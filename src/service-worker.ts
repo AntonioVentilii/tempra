@@ -12,7 +12,9 @@ import { build, files, prerendered, version } from '$service-worker';
 const sw = self as unknown as ServiceWorkerGlobalScope;
 
 const CACHE = `tempra-${version}`;
-const ASSETS = [...build, ...files, ...prerendered];
+// GitHub Pages does not serve dotfiles (`.nojekyll` answers 404), and one failed
+// request makes `cache.addAll` reject, so the worker would never install.
+const ASSETS = [...build, ...files, ...prerendered].filter((path) => !path.includes('/.'));
 
 sw.addEventListener('install', (event) => {
 	event.waitUntil(
