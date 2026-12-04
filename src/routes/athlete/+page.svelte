@@ -291,9 +291,9 @@
 	<div class="card card-accent flex flex-col gap-3" data-tid="athlete-home">
 		<div class="flex flex-wrap items-end gap-2.5">
 			<div class="min-w-0 flex-1 basis-40">
-				<label class="label" for="athlete-name"
-					>{t({ locale: $localeStore, key: 'join.name' })}</label
-				>
+				<label class="label" for="athlete-name">
+					{t({ locale: $localeStore, key: 'join.name' })}
+				</label>
 				<input
 					id="athlete-name"
 					class="input"
