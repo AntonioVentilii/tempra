@@ -1,8 +1,8 @@
-import { en } from '$lib/constants/messages/en';
-import { it as itCatalog } from '$lib/constants/messages/it';
-import { ptBR } from '$lib/constants/messages/pt-BR';
-import { matchLocale, t } from '$lib/utils/i18n.utils';
-import { createTrialGate } from '$lib/utils/trial.utils';
+import { en } from '#lib/constants/messages/en.js';
+import { it as itCatalog } from '#lib/constants/messages/it.js';
+import { ptBR } from '#lib/constants/messages/pt-BR.js';
+import { matchLocale, t } from '#lib/utils/i18n.utils.js';
+import { createTrialGate } from '#lib/utils/trial.utils.js';
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 

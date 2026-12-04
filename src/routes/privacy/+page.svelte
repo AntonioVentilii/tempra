@@ -1,10 +1,10 @@
 <script lang="ts">
-	import { localeStore } from '$lib/stores/locale.store';
-	import { toast } from '$lib/stores/toast.store';
-	import { clearLocal } from '$lib/utils/storage.utils';
-	import { t, type I18nKey } from '$lib/utils/i18n.utils';
-	import { isLegalDraft, legalValues } from '$lib/utils/legal.utils';
-	import { nonNullish } from '$lib/utils/nullish.utils';
+	import { localeStore } from '#lib/stores/locale.store.js';
+	import { toast } from '#lib/stores/toast.store.js';
+	import { clearLocal } from '#lib/utils/storage.utils.js';
+	import { t, type I18nKey } from '#lib/utils/i18n.utils.js';
+	import { isLegalDraft, legalValues } from '#lib/utils/legal.utils.js';
+	import { nonNullish } from '#lib/utils/nullish.utils.js';
 
 	interface Section {
 		title: I18nKey;

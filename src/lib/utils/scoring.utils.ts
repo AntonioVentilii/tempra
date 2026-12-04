@@ -1,6 +1,6 @@
-import type { Difficulty } from '$lib/types/config';
-import type { GameStats } from '$lib/types/result';
-import { isNullish } from '$lib/utils/nullish.utils';
+import type { Difficulty } from '#lib/types/config.js';
+import type { GameStats } from '#lib/types/result.js';
+import { isNullish } from '#lib/utils/nullish.utils.js';
 
 export const POINTS_PER_CORRECT = 10;
 export const PENALTY_PER_ERROR = 5;

@@ -1,11 +1,11 @@
 <script lang="ts">
-	import TrialTimer from '$lib/components/session/TrialTimer.svelte';
-	import { ladder } from '$lib/constants/config.constants';
-	import { localeStore } from '$lib/stores/locale.store';
-	import type { GameProps } from '$lib/types/game';
-	import { t, type I18nKey } from '$lib/utils/i18n.utils';
-	import { pick, shuffle, sleep } from '$lib/utils/random.utils';
-	import { createTrialGate } from '$lib/utils/trial.utils';
+	import TrialTimer from '#lib/components/session/TrialTimer.svelte';
+	import { ladder } from '#lib/constants/config.constants.js';
+	import { localeStore } from '#lib/stores/locale.store.js';
+	import type { GameProps } from '#lib/types/game.js';
+	import { t, type I18nKey } from '#lib/utils/i18n.utils.js';
+	import { pick, shuffle, sleep } from '#lib/utils/random.utils.js';
+	import { createTrialGate } from '#lib/utils/trial.utils.js';
 	import { onMount } from 'svelte';
 
 	let { difficulty, timePressure, onTrial }: GameProps = $props();

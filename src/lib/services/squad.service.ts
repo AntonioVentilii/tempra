@@ -1,8 +1,8 @@
-import { DEFAULT_SQUAD_CONFIG } from '$lib/constants/config.constants';
-import { supabase } from '$lib/services/supabase.service';
-import type { CoachSession, Squad, SquadConfig } from '$lib/types/config';
-import type { BlockResult, RemoteResult } from '$lib/types/result';
-import { isNullish } from '$lib/utils/nullish.utils';
+import { DEFAULT_SQUAD_CONFIG } from '#lib/constants/config.constants.js';
+import { supabase } from '#lib/services/supabase.service.js';
+import type { CoachSession, Squad, SquadConfig } from '#lib/types/config.js';
+import type { BlockResult, RemoteResult } from '#lib/types/result.js';
+import { isNullish } from '#lib/utils/nullish.utils.js';
 
 const normaliseConfig = (raw: unknown): SquadConfig => ({
 	...DEFAULT_SQUAD_CONFIG,
