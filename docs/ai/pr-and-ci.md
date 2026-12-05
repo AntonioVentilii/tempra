@@ -2,7 +2,7 @@
 
 ## 1. PR title
 
-Conventional Commits with a **required scope**: `type(scope): description`. The `pr-title` job rejects anything else. Verbs: `feat`, `fix`, `perf`, `refactor`, `style`, `docs`, `test`, `chore`, `build`, `ci`, `deps`, `revert`. Scopes in use: `games`, `session`, `coach`, `athlete`, `home`, `i18n`, `scoring`, `supabase`, `realtime`, `pages`, `ci`, `deps`, `ai` (for `docs/ai/**`), `release`, `mobile`.
+Conventional Commits with a **required scope**: `type(scope): description`. The `pr-title` job rejects anything else. Verbs: `feat`, `fix`, `perf`, `refactor`, `style`, `docs`, `test`, `chore`, `build`, `ci`, `deps`, `revert`. Scopes in use: `games`, `session`, `coach`, `athlete`, `home`, `i18n`, `scoring`, `supabase`, `realtime`, `pages`, `brand`, `repo`, `github`, `ci`, `actions`, `deps`, `npm-deps`, `ai` (for `docs/ai/**` and the agent pointer files), `release`, `mobile`. Prefer an existing scope; a new one names the area the change lives in.
 
 Examples: `feat(games): add simon sequence`, `fix(realtime): resubscribe after reconnect`, `docs(ai): document the game contract`.
 
@@ -10,20 +10,34 @@ Examples: `feat(games): add simon sequence`, `fix(realtime): resubscribe after r
 
 Follow [`.github/pull_request_template.md`](../../.github/pull_request_template.md): `# Motivation`, `# Changes`, `# Tests`. No hard-wrapped lines, no filler, no diff narration; write what the diff cannot say (why, trade-offs, what was left out). Tests are concrete: commands and outcomes, manual steps at 390px.
 
-## 3. Atomicity
+## 3. Scope and parallel PRs
 
-One logical change per PR. "And also" means split.
+[Rule 2, scoped](https://github.com/AntonioVentilii/officina/blob/main/standards/code.md#2-scoped) and [rule 3, parallel, not stacked](https://github.com/AntonioVentilii/officina/blob/main/standards/code.md#3-parallel-not-stacked) of the universal standard. What they mean in Tempra:
+
+- **One scope carries everything it needs to pass CI.** A new RPC travels with its migration, its wrapper in `squad.service.ts`, the mock in `e2e/supabase-mock.ts` and its spec; new copy travels with all three catalogs; a new coach parameter with `DEFAULT_SQUAD_CONFIG` and `default_squad_config()`. The [workflows](./workflows/) list each set.
+- **Merges are squash only**, so one PR is one commit on `main` and its title is the changelog line.
+- **Stack only on code another open PR adds:** a feature that calls an RPC still in review is stacked on it; docs, tooling and every other feature branch from `main`.
 
 ## 4. Local quality gates
 
 ```bash
-npm run quality   # format (prettier --write, eslint --fix) then lint (prettier --check, eslint --max-warnings 0, i18n catalogs)
+npm run quality   # format (prettier --write, eslint --fix) then lint (prettier --check, eslint --max-warnings 0, i18n catalogs, knip, jscpd)
 npm run check     # svelte-check against tsconfig.json
 npm test          # node --test, TypeScript via --experimental-strip-types
 npm run e2e       # Playwright, mocked Supabase (npm run e2e:install once)
 npm run build     # vite build, static export to build/
 npm run cap:sync  # build + copy into android/ and ios/ (only when touching the shells)
 ```
+
+## 4a. Quality gate
+
+`npm run lint` (inside `npm run quality`, and the `site` job in CI) also enforces, with no workflow of its own:
+
+- **ESLint limits** in `eslint.config.js`: `complexity` 10, `max-depth` 3, `max-params` 3, `max-nested-callbacks` 3, `max-lines` 300 and `max-lines-per-function` 60 (both off for catalogs and specs), `no-explicit-any`, no `as unknown as`, and `reportUnusedDisableDirectives`.
+- **Import boundaries:** `no-restricted-imports` blocks relative imports across folders (only `src/routes/+layout.svelte` may import `../app.css`), every import that points up the layers in [`structure.md`](./structure.md#direction-of-dependencies), and the component directions listed there (games, session, coach, ui).
+- **Baseline:** what already broke a limit when the gate landed is listed in `eslint-suppressions.json` (ESLint bulk suppressions). It may only shrink: fixing one makes ESLint fail until you run `npx eslint . --prune-suppressions`, and a new violation is never added with `--suppress-all`.
+- **Dead code:** `knip` (`knip.jsonc`, `npm run lint:dead`). Its only baseline is `ignoreDependencies` for the Capacitor plugins the native shells load; any other finding fails.
+- **Duplication:** `jscpd` (`.jscpd.json`, `npm run lint:dup`) fails above 2.2% duplicated lines (2.13% when it landed). Lower the threshold when a clone is removed.
 
 ## 5. What CI runs
 
@@ -54,7 +68,7 @@ The ruleset for `main` lives only in the repository settings (Settings → Rules
 
 ## 8. Database changes
 
-Write a new file under `supabase/migrations/` named `YYYYMMDDHHMMSS_<snake_case>.sql`, apply it to the `tempra` project (Supabase MCP `apply_migration` or the dashboard SQL editor), and describe the applied state in the file header. Never edit an applied migration.
+Follow [`workflows/change-the-schema.md`](./workflows/change-the-schema.md). Never edit an applied migration, and apply a new one to the live project before merging, since the deploy runs on every push to `main`.
 
 ## 9. Dependencies
 

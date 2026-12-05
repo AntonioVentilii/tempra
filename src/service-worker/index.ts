@@ -14,7 +14,11 @@ const sw = self as unknown as ServiceWorkerGlobalScope;
 
 const CACHE = `tempra-${version}`;
 // Manifest paths are relative to the base path, which is the domain root here.
-const ASSETS = [...immutable, ...assets, ...prerendered].map(({ path }) => `/${path}`);
+// GitHub Pages does not serve dotfiles (`.nojekyll` answers 404), and one failed
+// request makes `cache.addAll` reject, so the worker would never install.
+const ASSETS = [...immutable, ...assets, ...prerendered]
+	.map(({ path }) => `/${path}`)
+	.filter((path) => !path.includes('/.'));
 
 sw.addEventListener('install', (event) => {
 	event.waitUntil(
