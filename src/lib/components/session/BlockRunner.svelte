@@ -1,22 +1,22 @@
 <script lang="ts">
-	import { GAME_COMPONENTS } from '$lib/components/games';
-	import Distractors from '$lib/components/session/Distractors.svelte';
+	import { GAME_COMPONENTS } from '#lib/components/games/index.js';
+	import Distractors from '#lib/components/session/Distractors.svelte';
 	import {
 		BLOCK_TAIL_S,
 		INTERSTITIAL_MS,
 		MIN_GAME_SLOT_S,
 		NBACK_N,
 		ladder
-	} from '$lib/constants/config.constants';
-	import { hapticBlockEnd, hapticTap, hapticTrial } from '$lib/services/haptics.service';
-	import { localeStore } from '$lib/stores/locale.store';
-	import type { Difficulty, GameKey, SquadConfig } from '$lib/types/config';
-	import type { GameStats, TrialOutcome } from '$lib/types/result';
-	import { t, type I18nKey } from '$lib/utils/i18n.utils';
-	import { nonNullish } from '$lib/utils/nullish.utils';
-	import { sleep } from '$lib/utils/random.utils';
-	import { gameScore } from '$lib/utils/scoring.utils';
-	import { formatClock } from '$lib/utils/time.utils';
+	} from '#lib/constants/config.constants.js';
+	import { hapticBlockEnd, hapticTap, hapticTrial } from '#lib/services/haptics.service.js';
+	import { localeStore } from '#lib/stores/locale.store.js';
+	import type { Difficulty, GameKey, SquadConfig } from '#lib/types/config.js';
+	import type { GameStats, TrialOutcome } from '#lib/types/result.js';
+	import { t, type I18nKey } from '#lib/utils/i18n.utils.js';
+	import { nonNullish } from '#lib/utils/nullish.utils.js';
+	import { sleep } from '#lib/utils/random.utils.js';
+	import { gameScore } from '#lib/utils/scoring.utils.js';
+	import { formatClock } from '#lib/utils/time.utils.js';
 	import { onMount } from 'svelte';
 
 	interface Props {

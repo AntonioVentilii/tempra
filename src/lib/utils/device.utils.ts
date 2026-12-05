@@ -1,5 +1,5 @@
-import { readLocal, writeLocal } from '$lib/utils/storage.utils';
-import { isNullish } from '$lib/utils/nullish.utils';
+import { readLocal, writeLocal } from '#lib/utils/storage.utils.js';
+import { isNullish } from '#lib/utils/nullish.utils.js';
 
 const KEY = 'device.id';
 

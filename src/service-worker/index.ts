@@ -7,14 +7,18 @@
 // install, so an athlete on a track with no signal still opens Tempra and
 // plays with the last config the device saw. API calls are never cached here;
 // squad config and results live in localStorage via the stores.
-import { build, files, prerendered, version } from '$service-worker';
+import { version } from '$app/env';
+import { assets, immutable, prerendered } from '$app/manifest';
 
 const sw = self as unknown as ServiceWorkerGlobalScope;
 
 const CACHE = `tempra-${version}`;
+// Manifest paths are relative to the base path, which is the domain root here.
 // GitHub Pages does not serve dotfiles (`.nojekyll` answers 404), and one failed
 // request makes `cache.addAll` reject, so the worker would never install.
-const ASSETS = [...build, ...files, ...prerendered].filter((path) => !path.includes('/.'));
+const ASSETS = [...immutable, ...assets, ...prerendered]
+	.map(({ path }) => `/${path}`)
+	.filter((path) => !path.includes('/.'));
 
 sw.addEventListener('install', (event) => {
 	event.waitUntil(

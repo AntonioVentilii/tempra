@@ -1,4 +1,4 @@
-import type { Difficulty, GameKey } from '$lib/types/config';
+import type { Difficulty, GameKey } from '#lib/types/config.js';
 
 export interface TrialOutcome {
 	correct: boolean;

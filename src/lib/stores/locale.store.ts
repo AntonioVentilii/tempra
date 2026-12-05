@@ -1,8 +1,8 @@
-import { browser } from '$app/environment';
-import { DEFAULT_LOCALE, SUPPORTED_LOCALES, type Locale } from '$lib/constants/locale.constants';
-import { matchLocale } from '$lib/utils/i18n.utils';
-import { nonNullish } from '$lib/utils/nullish.utils';
-import { readLocal, writeLocal } from '$lib/utils/storage.utils';
+import { browser } from '$app/env';
+import { DEFAULT_LOCALE, SUPPORTED_LOCALES, type Locale } from '#lib/constants/locale.constants.js';
+import { matchLocale } from '#lib/utils/i18n.utils.js';
+import { nonNullish } from '#lib/utils/nullish.utils.js';
+import { readLocal, writeLocal } from '#lib/utils/storage.utils.js';
 import { writable } from 'svelte/store';
 
 const KEY = 'locale';

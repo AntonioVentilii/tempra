@@ -1,7 +1,7 @@
-import { LEGAL_EMAIL, LEGAL_OWNER } from '$lib/constants/legal.constants';
-import type { Locale } from '$lib/constants/locale.constants';
-import { t } from '$lib/utils/i18n.utils';
-import { isNullish } from '$lib/utils/nullish.utils';
+import { LEGAL_EMAIL, LEGAL_OWNER } from '#lib/constants/legal.constants.js';
+import type { Locale } from '#lib/constants/locale.constants.js';
+import { t } from '#lib/utils/i18n.utils.js';
+import { isNullish } from '#lib/utils/nullish.utils.js';
 
 interface LegalContact {
 	owner?: string;

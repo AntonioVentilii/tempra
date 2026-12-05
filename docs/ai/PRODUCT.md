@@ -37,7 +37,7 @@ Defaults: difficulty 3, all six games, 90 s block, 30 s per game, time pressure 
 
 | Key       | Name       | Rule                               | Ladder (level 1 → 5)                                                                       |
 | --------- | ---------- | ---------------------------------- | ------------------------------------------------------------------------------------------ |
-| `stroop`  | Stroop     | Tap the ink colour, not the word.  | Window 2500 → 1000 ms; congruent 60% → 20%; from level 4 buttons mis-coloured              |
+| `stroop`  | Stroop     | Tap the ink colour, not the word.  | Window 2500 → 1000 ms; congruent 60% → 20%; from level 4 each button names another colour  |
 | `gonogo`  | Go / No-Go | Tap GO, never NO.                  | Shown 900 → 400 ms; no-go 20% → 40%; from level 4 half the no-go are green with a NO label |
 | `nback`   | N-back     | Match if the letter equals N back. | N 1,1,2,2,3; stimulus 2000 → 1000 ms                                                       |
 | `flanker` | Flanker    | Direction of the centre arrow.     | Window 2000 → 800 ms; incongruent 50% → 80%; 3 → 7 arrows                                  |
