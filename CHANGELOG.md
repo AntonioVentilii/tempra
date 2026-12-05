@@ -1,5 +1,24 @@
 # Changelog
 
+## [0.1.6](https://github.com/EnricaCipolloni/tempra/compare/v0.1.5...v0.1.6) (2026-12-05)
+
+
+### Bug Fixes
+
+* **deps:** update cross-spawn, tar and glob to patched versions ([#68](https://github.com/EnricaCipolloni/tempra/issues/68)) ([c614cd3](https://github.com/EnricaCipolloni/tempra/commit/c614cd3020261555b449a0f39c7bfb2468330b0b))
+
+
+### Documentation
+
+* **ai:** adapt the agent docs to the Officina code standard ([#47](https://github.com/EnricaCipolloni/tempra/issues/47)) ([81e7ea6](https://github.com/EnricaCipolloni/tempra/commit/81e7ea6efbdc0eb40c783a9e9e53ed8702aff107))
+
+
+### Continuous Integration
+
+* **actions:** bump actions/setup-node from 7.1.0 to 7.2.0 ([#66](https://github.com/EnricaCipolloni/tempra/issues/66)) ([e8634b4](https://github.com/EnricaCipolloni/tempra/commit/e8634b419548f6238f924f477e04212135815338))
+* **actions:** bump googleapis/release-please-action from 0b6b3fc0186a2f7118bfd88fab9ea481e1839504 to 011f3b3af81986071d936946e60ee80d35545e60 ([#67](https://github.com/EnricaCipolloni/tempra/issues/67)) ([c25371a](https://github.com/EnricaCipolloni/tempra/commit/c25371af1943bb74afef24642f01892bb209f2e2))
+* **lint:** add the quality gate of the code standard ([#48](https://github.com/EnricaCipolloni/tempra/issues/48)) ([259a125](https://github.com/EnricaCipolloni/tempra/commit/259a125d7651812358a3be9a51c1aec3cd932f6c))
+
 ## [0.1.5](https://github.com/EnricaCipolloni/tempra/compare/v0.1.4...v0.1.5) (2026-12-05)
 
 
