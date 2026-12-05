@@ -1,5 +1,5 @@
-import type { Difficulty } from '$lib/types/config';
-import type { TrialOutcome } from '$lib/types/result';
+import type { Difficulty } from '#lib/types/config.js';
+import type { TrialOutcome } from '#lib/types/result.js';
 
 /**
  * Props every game component receives from the block runner. A game runs its

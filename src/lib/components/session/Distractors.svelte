@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { pick, randomInt } from '$lib/utils/random.utils';
+	import { pick, randomInt } from '#lib/utils/random.utils.js';
 	import { onMount } from 'svelte';
 
 	interface Blob {

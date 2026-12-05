@@ -6,7 +6,7 @@ Canonical entry point for every AI coding agent working in this repository: Clau
 
 ## 1. What this repo is
 
-Tempra is a static SvelteKit 2 / Svelte 5 app published on GitHub Pages at https://tempra.ventilii.dev, backed by a Supabase project (Postgres + Realtime) that the browser talks to directly with the publishable key. There is no server of our own. What `ls` and `package.json` cannot tell you:
+Tempra is a static SvelteKit 3 / Svelte 5 app published on GitHub Pages at https://tempra.ventilii.dev, backed by a Supabase project (Postgres + Realtime) that the browser talks to directly with the publishable key. There is no server of our own. What `ls` and `package.json` cannot tell you:
 
 - **Two actors, no accounts.** A coach owns a squad through a `coach_key` (random hex, created server-side, stored in the coach's browser and in the coach link). Athletes join with a six-character squad code and a display name. Every write goes through a `SECURITY DEFINER` RPC; see [`docs/ai/backend/README.md`](./docs/ai/backend/README.md).
 - **Config travels one way.** Coach publishes `SquadConfig` to `squad_config`; athletes subscribe over Realtime (`postgres_changes` filtered by code) with a 20 s poll as fallback. `DEFAULT_SQUAD_CONFIG` in `src/lib/constants/config.constants.ts` mirrors `default_squad_config()` in the migration: change both together.
@@ -42,8 +42,8 @@ Every change follows the universal standard in Officina: **https://github.com/An
 1. **Reuse first.** Check [`docs/ai/reusability.md`](./docs/ai/reusability.md) before writing anything. Primitives live in `src/app.css` (`.card`, `.btn`, `.kpi`, `.input`, `.badge`, `.stim`, `.answers`) and `src/lib/components/ui/`. Add a Tailwind utility before a new class, a new class before a new component.
 2. **Svelte 5 runes only.** `$props()` with a named `interface Props`, `$state`, `$derived`, `$effect`. No `export let`, no `$:`. Values derived from props are `$derived`, never plain `const` (svelte-check flags the capture as `state_referenced_locally`, and CI treats the repo as warning-free).
 3. **Game loops live in `onMount`**, not `$effect`, so writes to `$state` inside the loop cannot retrigger it. Clean up in the returned function and resolve any pending trial gate.
-4. **Nullish checks** use `isNullish` / `nonNullish` from `$lib/utils/nullish.utils`; eslint rejects direct `null` / `undefined` comparisons.
-5. **Import through `$lib/...`**, never relative paths across folders.
+4. **Nullish checks** use `isNullish` / `nonNullish` from `#lib/utils/nullish.utils.js`; eslint rejects direct `null` / `undefined` comparisons.
+5. **Import through `#lib/...`** (the `imports` entry in `package.json`, with the `.js` extension for TypeScript modules), never relative paths across folders.
 6. **UI copy is short, clear and human, in every locale.** Athletes read it out of breath; explanations go behind an `InfoTip`.
 7. **Mobile first.** The athlete screen is used one-handed, sweating, at arm's length: large targets, high contrast, verify at 390px.
 8. **The Supabase publishable key** in `src/lib/constants/supabase.constants.ts` is public by design. Never add a service-role key anywhere in this repo.

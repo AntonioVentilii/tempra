@@ -1,9 +1,9 @@
 <script lang="ts">
-	import { ladder } from '$lib/constants/config.constants';
-	import { localeStore } from '$lib/stores/locale.store';
-	import type { GameProps } from '$lib/types/game';
-	import { t } from '$lib/utils/i18n.utils';
-	import { randomInt, sleep } from '$lib/utils/random.utils';
+	import { ladder } from '#lib/constants/config.constants.js';
+	import { localeStore } from '#lib/stores/locale.store.js';
+	import type { GameProps } from '#lib/types/game.js';
+	import { t } from '#lib/utils/i18n.utils.js';
+	import { randomInt, sleep } from '#lib/utils/random.utils.js';
 	import { onMount } from 'svelte';
 
 	let { difficulty, onTrial }: GameProps = $props();

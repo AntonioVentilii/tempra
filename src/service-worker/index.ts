@@ -7,12 +7,14 @@
 // install, so an athlete on a track with no signal still opens Tempra and
 // plays with the last config the device saw. API calls are never cached here;
 // squad config and results live in localStorage via the stores.
-import { build, files, prerendered, version } from '$service-worker';
+import { version } from '$app/env';
+import { assets, immutable, prerendered } from '$app/manifest';
 
 const sw = self as unknown as ServiceWorkerGlobalScope;
 
 const CACHE = `tempra-${version}`;
-const ASSETS = [...build, ...files, ...prerendered];
+// Manifest paths are relative to the base path, which is the domain root here.
+const ASSETS = [...immutable, ...assets, ...prerendered].map(({ path }) => `/${path}`);
 
 sw.addEventListener('install', (event) => {
 	event.waitUntil(

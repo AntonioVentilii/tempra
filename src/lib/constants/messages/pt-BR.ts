@@ -1,4 +1,4 @@
-import type { I18nKey } from '$lib/constants/messages/it';
+import type { I18nKey } from '#lib/constants/messages/it.js';
 
 // Brazilian Portuguese throughout (você, celular, tela), never the European forms.
 export const ptBR: Record<I18nKey, string> = {

@@ -1,8 +1,8 @@
 <script lang="ts">
-	import Brand from '$lib/components/ui/Brand.svelte';
-	import { localeStore } from '$lib/stores/locale.store';
-	import { GAME_KEYS } from '$lib/types/config';
-	import { t, type I18nKey } from '$lib/utils/i18n.utils';
+	import Brand from '#lib/components/ui/Brand.svelte';
+	import { localeStore } from '#lib/stores/locale.store.js';
+	import { GAME_KEYS } from '#lib/types/config.js';
+	import { t, type I18nKey } from '#lib/utils/i18n.utils.js';
 
 	const steps: I18nKey[] = ['home.how.1', 'home.how.2', 'home.how.3', 'home.how.4'];
 </script>

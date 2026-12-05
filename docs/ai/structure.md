@@ -6,7 +6,7 @@
 src/
   app.css                     design tokens (dark-first), @theme bridge to Tailwind, shared primitives
   app.html                    font preload, manifest, favicon (fonts are self-hosted in static/fonts, @font-face in app.css)
-  service-worker.ts           offline shell (cache-first assets, network-first pages)
+  service-worker/             offline shell (cache-first assets, network-first pages), its own tsconfig, type-checked by `npm run check`
   routes/
     +layout.svelte            header (brand, Athlete / Coach tabs), footer (legal links, locale picker, vibration switch, version), Toast
     +layout.ts                ssr = false, prerender
@@ -26,10 +26,10 @@ src/
     stores/                   locale, haptics, squad (athlete side), coach, results (local history), outbox (unsent results), toast
     types/                    config, result, game, presence
     utils/                    i18n, legal, nullish, random, scoring, roster, storage, time, trial, device
-  tests/                      node --test specs, `$lib/...` imports resolved by scripts/test/lib-resolver.mjs
+  tests/                      node --test specs, `#lib/...` imports resolved by scripts/test/lib-resolver.mjs
 e2e/                          Playwright specs + supabase-mock.ts (every RPC intercepted, no network)
 supabase/migrations/          append-only SQL history of the live project
-scripts/                      check-locale-catalogs.mjs (run by npm run lint), test/ (the $lib resolver for node --test)
+scripts/                      check-locale-catalogs.mjs (run by npm run lint), test/ (the #lib resolver for node --test)
 static/                       fonts (with OFL.txt), icons, manifest, CNAME
 android/, ios/                Capacitor shells; `npm run cap:sync` copies build/ into them. Generated web assets inside them are gitignored.
 ```
@@ -57,7 +57,7 @@ A route wires stores, services and components together; logic worth a test does 
 
 ## Direction of dependencies
 
-A module may import any layer below its own (not only the next one), and modules of its own layer; never a layer above. Always through `$lib/...`, never a relative path across folders:
+A module may import any layer below its own (not only the next one), and modules of its own layer; never a layer above. Always through `#lib/...` (with the `.js` extension for TypeScript modules), never a relative path across folders:
 
 ```
 routes

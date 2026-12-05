@@ -1,5 +1,5 @@
-import { browser } from '$app/environment';
-import { isNullish } from '$lib/utils/nullish.utils';
+import { browser } from '$app/env';
+import { isNullish } from '#lib/utils/nullish.utils.js';
 
 const PREFIX = 'tempra.';
 
