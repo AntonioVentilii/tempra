@@ -1,4 +1,4 @@
-import type { Difficulty, SquadConfig } from '$lib/types/config';
+import type { Difficulty, SquadConfig } from '#lib/types/config.js';
 
 /** Mirrors `public.default_squad_config()` in the Supabase migration. */
 export const DEFAULT_SQUAD_CONFIG: SquadConfig = {

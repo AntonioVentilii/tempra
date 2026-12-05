@@ -1,4 +1,4 @@
-import type { I18nKey } from '$lib/constants/messages/it';
+import type { I18nKey } from '#lib/constants/messages/it.js';
 
 export const en: Record<I18nKey, string> = {
 	'app.name': 'Tempra',

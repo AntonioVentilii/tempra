@@ -1,13 +1,13 @@
 <script lang="ts">
 	import '../app.css';
 	import { page } from '$app/state';
-	import Brand from '$lib/components/ui/Brand.svelte';
-	import Toast from '$lib/components/ui/Toast.svelte';
-	import { LOCALE_NAME, SUPPORTED_LOCALES, type Locale } from '$lib/constants/locale.constants';
-	import { hapticsSupported } from '$lib/services/haptics.service';
-	import { hapticsStore, setHaptics } from '$lib/stores/haptics.store';
-	import { localeStore, setLocale } from '$lib/stores/locale.store';
-	import { t } from '$lib/utils/i18n.utils';
+	import Brand from '#lib/components/ui/Brand.svelte';
+	import Toast from '#lib/components/ui/Toast.svelte';
+	import { LOCALE_NAME, SUPPORTED_LOCALES, type Locale } from '#lib/constants/locale.constants.js';
+	import { hapticsSupported } from '#lib/services/haptics.service.js';
+	import { hapticsStore, setHaptics } from '#lib/stores/haptics.store.js';
+	import { localeStore, setLocale } from '#lib/stores/locale.store.js';
+	import { t } from '#lib/utils/i18n.utils.js';
 	import type { Snippet } from 'svelte';
 
 	interface Props {

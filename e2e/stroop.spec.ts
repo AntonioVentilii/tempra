@@ -20,8 +20,7 @@ const inkName = async (page: Page) => {
 	return INK_NAME[rgb];
 };
 
-// The haptics tell a correct trial (15) from a wrong one (40), so they expose the score per tap.
-test('tapping the ink colour counts as correct, any other colour as wrong', async ({ page }) => {
+const startStroop = async (page: Page, difficulty: 3 | 4) => {
 	await page.addInitScript((key) => {
 		navigator.vibrate = (pattern) => {
 			const calls = JSON.parse(sessionStorage.getItem(key) ?? '[]');
@@ -34,6 +33,7 @@ test('tapping the ink colour counts as correct, any other colour as wrong', asyn
 	const state = await mockSupabase(page);
 	state.config = {
 		...state.config,
+		difficulty,
 		block_duration_s: 60,
 		game_duration_s: 20,
 		games: ['stroop'],
@@ -48,6 +48,11 @@ test('tapping the ink colour counts as correct, any other colour as wrong', asyn
 
 	// The intro card between games also uses `.stim`: wait for the answer buttons instead.
 	await expect(page.locator('.answers .btn').first()).toBeVisible({ timeout: 10_000 });
+};
+
+// The haptics tell a correct trial (15) from a wrong one (40), so they expose the score per tap.
+test('tapping the ink colour counts as correct, any other colour as wrong', async ({ page }) => {
+	await startStroop(page, 3);
 
 	const ink = await inkName(page);
 	expect(ink).toBeDefined();
@@ -59,4 +64,25 @@ test('tapping the ink colour counts as correct, any other colour as wrong', asyn
 	const next = await inkName(page);
 	await page.locator(`.answers .btn:not([aria-label="${next}"])`).first().click();
 	await expect.poll(() => vibrations(page)).toEqual([15, 40]);
+});
+
+// From level 4 the labels lie, the colours do not: the button painted like the ink is the answer.
+test('from level 4 the button painted in the ink colour is correct', async ({ page }) => {
+	await startStroop(page, 4);
+
+	const ink = await page.locator('.stim').evaluate((el) => getComputedStyle(el).color);
+	const buttons = page.locator('.answers .btn');
+	const backgrounds = await buttons.evaluateAll((els) =>
+		els.map((el) => getComputedStyle(el).backgroundColor)
+	);
+	const labels = await buttons.allInnerTexts();
+	const names = await buttons.evaluateAll((els) => els.map((el) => el.getAttribute('aria-label')));
+	const target = backgrounds.indexOf(ink);
+
+	expect(target).toBeGreaterThanOrEqual(0);
+	// Each visible label names another colour than the button's own.
+	expect(labels.every((label, index) => !names[index]?.startsWith(label.trim()))).toBe(true);
+
+	await buttons.nth(target).click();
+	await expect.poll(() => vibrations(page)).toEqual([15]);
 });

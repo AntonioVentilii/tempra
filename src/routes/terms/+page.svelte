@@ -1,8 +1,8 @@
 <script lang="ts">
-	import { TERMS_SECTIONS } from '$lib/constants/legal.constants';
-	import { localeStore } from '$lib/stores/locale.store';
-	import { t, type I18nKey } from '$lib/utils/i18n.utils';
-	import { isLegalDraft, legalValues } from '$lib/utils/legal.utils';
+	import { TERMS_SECTIONS } from '#lib/constants/legal.constants.js';
+	import { localeStore } from '#lib/stores/locale.store.js';
+	import { t, type I18nKey } from '#lib/utils/i18n.utils.js';
+	import { isLegalDraft, legalValues } from '#lib/utils/legal.utils.js';
 
 	const values = $derived(legalValues({ locale: $localeStore }));
 </script>

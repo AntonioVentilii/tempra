@@ -1,6 +1,6 @@
-import { submitResult } from '$lib/services/squad.service';
-import type { BlockResult } from '$lib/types/result';
-import { readLocal, writeLocal } from '$lib/utils/storage.utils';
+import { submitResult } from '#lib/services/squad.service.js';
+import type { BlockResult } from '#lib/types/result.js';
+import { readLocal, writeLocal } from '#lib/utils/storage.utils.js';
 import { get, writable } from 'svelte/store';
 
 const KEY = 'outbox';

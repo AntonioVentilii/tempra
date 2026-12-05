@@ -111,5 +111,5 @@ Design tokens (`--bg`, `--fg`, `--accent`, ...) and their rules: [`frontend/READ
 | Path                                            | What it does                                                                                       |
 | ----------------------------------------------- | -------------------------------------------------------------------------------------------------- |
 | `scripts/check-locale-catalogs.mjs`             | Fails `npm run lint` when a catalog misses a key of the Italian one or has an extra one.           |
-| `scripts/test/register.mjs`, `lib-resolver.mjs` | Let `node --test` resolve `$lib/...` imports.                                                      |
+| `scripts/test/register.mjs`, `lib-resolver.mjs` | Let `node --test` resolve `#lib/...` imports.                                                      |
 | `e2e/supabase-mock.ts`                          | `mockSupabase(page)`, `SQUAD_CODE`, `COACH_KEY`, `defaultConfig`: the whole RPC contract, offline. |

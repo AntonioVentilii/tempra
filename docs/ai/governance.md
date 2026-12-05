@@ -15,7 +15,7 @@ A contradiction is a bug in the lower-ranked source: stop and ask the owner, or 
 
 ## Allowed without asking
 
-- Edit anything under `src/lib/**`, `src/routes/**`, `src/app.css`, `src/app.html`, `src/service-worker.ts`, `src/tests/**`, `e2e/**`.
+- Edit anything under `src/lib/**`, `src/routes/**`, `src/app.css`, `src/app.html`, `src/service-worker/**`, `src/tests/**`, `e2e/**`.
 - Add a game component under `src/lib/components/games/` and register it (see [`workflows/add-a-game.md`](./workflows/add-a-game.md)).
 - Add i18n keys to every catalog.
 - Update `docs/ai/**` when the meta-update rule fires.

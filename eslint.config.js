@@ -3,27 +3,32 @@ import prettier from 'eslint-config-prettier';
 import svelte from 'eslint-plugin-svelte';
 import globals from 'globals';
 import ts from 'typescript-eslint';
-import svelteConfig from './svelte.config.js';
 
 // Import boundaries: every layer of src/lib may import only the layers below it
 // (docs/ai/structure.md). In flat config a file-specific no-restricted-imports
 // replaces the global one, so each block spreads the shared relative-path ban.
+/** @typedef {{ regex: string, message: string }} ImportPattern */
+
+/** @type {ImportPattern} */
 const NO_RELATIVE_ACROSS_FOLDERS = {
 	regex: '^\\.\\./',
-	message: 'Import through $lib/... (AGENTS.md section 4).'
+	message: 'Import through #lib/... (AGENTS.md section 4).'
 };
 
+/** @type {(forbidden: string[], why: string) => ImportPattern} */
 const layer = (forbidden, why) => ({
-	regex: `^\\$lib/(${forbidden.join('|')})(/|$)`,
+	regex: `^#lib/(${forbidden.join('|')})(/|$)`,
 	message: `${why} See docs/ai/structure.md.`
 });
 
+/** @type {(...patterns: ImportPattern[]) => import('eslint').Linter.RulesRecord} */
 const restrictImports = (...patterns) => ({
 	'no-restricted-imports': ['error', { patterns: [NO_RELATIVE_ACROSS_FOLDERS, ...patterns] }]
 });
 
+/** @type {(forbidden: string[], why: string) => ImportPattern} */
 const componentsOf = (forbidden, why) => ({
-	regex: `^\\$lib/components/(${forbidden.join('|')})(/|$)`,
+	regex: `^#lib/components/(${forbidden.join('|')})(/|$)`,
 	message: `${why} See docs/ai/structure.md.`
 });
 
@@ -45,8 +50,7 @@ export default ts.config(
 			parserOptions: {
 				projectService: true,
 				extraFileExtensions: ['.svelte'],
-				parser: ts.parser,
-				svelteConfig
+				parser: ts.parser
 			}
 		}
 	},
@@ -59,7 +63,7 @@ export default ts.config(
 				{
 					selector:
 						"BinaryExpression[operator=/^[!=]==?$/]:matches([left.type='Identifier'][left.name='undefined'], [left.type='Literal'][left.raw='null'], [right.type='Identifier'][right.name='undefined'], [right.type='Literal'][right.raw='null'])",
-					message: 'Use isNullish() / nonNullish() from $lib/utils/nullish.utils.'
+					message: 'Use isNullish() / nonNullish() from #lib/utils/nullish.utils.js.'
 				},
 				{
 					selector:
@@ -132,7 +136,7 @@ export default ts.config(
 		rules: restrictImports(componentsOf(['coach'], 'Session components never import coach/.'))
 	},
 	{
-		// The global stylesheet lives outside $lib; this is the one file that imports it.
+		// The global stylesheet lives outside src/lib; this is the one file that imports it.
 		files: ['src/routes/+layout.svelte'],
 		rules: {
 			'no-restricted-imports': [
@@ -146,11 +150,11 @@ export default ts.config(
 		rules: restrictImports(
 			layer(['services'], 'A game gets everything through GameProps; BlockRunner plays haptics.'),
 			{
-				regex: '^\\$lib/stores/(?!locale\\.store$)',
+				regex: '^#lib/stores/(?!locale\\.store\\.js$)',
 				message: 'A game reads only locale.store. See docs/ai/structure.md.'
 			},
 			{
-				regex: '^\\$lib/components/(?!games/|session/TrialTimer\\.svelte$)',
+				regex: '^#lib/components/(?!games/|session/TrialTimer\\.svelte$)',
 				message: 'A game uses only session/TrialTimer. See docs/ai/structure.md.'
 			}
 		)

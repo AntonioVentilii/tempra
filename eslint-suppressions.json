@@ -33,5 +33,10 @@
     "no-restricted-syntax": {
       "count": 1
     }
+  },
+  "src/service-worker/index.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
   }
 }

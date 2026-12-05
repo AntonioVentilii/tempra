@@ -6,7 +6,7 @@ import {
 	hapticTap,
 	hapticTrial,
 	setHapticsEnabled
-} from '$lib/services/haptics.service';
+} from '#lib/services/haptics.service.js';
 
 const original = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
 

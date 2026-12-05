@@ -1,5 +1,5 @@
-import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from '$lib/constants/supabase.constants';
-import { isNullish } from '$lib/utils/nullish.utils';
+import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from '#lib/constants/supabase.constants.js';
+import { isNullish } from '#lib/utils/nullish.utils.js';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 
 let client: SupabaseClient | undefined;

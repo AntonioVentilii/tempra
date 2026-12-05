@@ -1,6 +1,6 @@
 # Frontend
 
-SvelteKit 2, Svelte 5 (runes), TypeScript, Tailwind 4, static adapter with `404.html` fallback, `ssr = false` (state lives in the browser).
+SvelteKit 3, Svelte 5 (runes), TypeScript, Tailwind 4, static adapter with `404.html` fallback, `ssr = false` (state lives in the browser). Kit options live in the `sveltekit({...})` call in `vite.config.ts`; there is no `svelte.config.js`.
 
 Where files go and which way imports point: [`../structure.md`](../structure.md). Svelte 5, state, loop and service patterns: [`../patterns.md`](../patterns.md). Shared components, utils and CSS classes: [`../reusability.md`](../reusability.md). Tests: [`../testing.md`](../testing.md). This page keeps what is specific to the frontend.
 
@@ -26,7 +26,7 @@ interface GameProps {
 
 ## i18n
 
-`t({ locale: $localeStore, key, values })` from `$lib/utils/i18n.utils`. Keys are flat dotted strings typed from the Italian catalog (`I18nKey`); `en.ts` and `pt-BR.ts` are `Record<I18nKey, string>` so TypeScript catches drift, and `scripts/check-locale-catalogs.mjs` catches it in `npm run lint` without a TS build. Placeholders are `{name}`. Locales are `it` (default), `en`, `pt-BR`: Portuguese copy is Brazilian (você, celular, tela). Resolution: the saved choice (`tempra.locale` in localStorage), else `matchLocale(navigator.languages)` by primary subtag (`pt-*` goes to `pt-BR`), else Italian. The footer picker is a native `<select>` with each language named in itself (`LOCALE_NAME`); the layout mirrors the locale onto `<html lang>`. Adding a key or a whole locale: [`../workflows/add-copy-or-a-locale.md`](../workflows/add-copy-or-a-locale.md). Labels that abbreviate a word (Stroop buttons) get their own `.short` key, since initials collide across languages.
+`t({ locale: $localeStore, key, values })` from `#lib/utils/i18n.utils.js`. Keys are flat dotted strings typed from the Italian catalog (`I18nKey`); `en.ts` and `pt-BR.ts` are `Record<I18nKey, string>` so TypeScript catches drift, and `scripts/check-locale-catalogs.mjs` catches it in `npm run lint` without a TS build. Placeholders are `{name}`. Locales are `it` (default), `en`, `pt-BR`: Portuguese copy is Brazilian (você, celular, tela). Resolution: the saved choice (`tempra.locale` in localStorage), else `matchLocale(navigator.languages)` by primary subtag (`pt-*` goes to `pt-BR`), else Italian. The footer picker is a native `<select>` with each language named in itself (`LOCALE_NAME`); the layout mirrors the locale onto `<html lang>`. Adding a key or a whole locale: [`../workflows/add-copy-or-a-locale.md`](../workflows/add-copy-or-a-locale.md). Labels that abbreviate a word (Stroop buttons) get their own `.short` key, since initials collide across languages.
 
 ## Design tokens
 
