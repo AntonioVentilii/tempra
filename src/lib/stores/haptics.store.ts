@@ -1,5 +1,5 @@
-import { hapticTap, setHapticsEnabled } from '$lib/services/haptics.service';
-import { readLocal, writeLocal } from '$lib/utils/storage.utils';
+import { hapticTap, setHapticsEnabled } from '#lib/services/haptics.service.js';
+import { readLocal, writeLocal } from '#lib/utils/storage.utils.js';
 import { writable } from 'svelte/store';
 
 const KEY = 'haptics';

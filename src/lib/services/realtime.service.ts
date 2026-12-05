@@ -1,8 +1,8 @@
-import { DEFAULT_SQUAD_CONFIG } from '$lib/constants/config.constants';
-import { supabase } from '$lib/services/supabase.service';
-import type { SquadConfig } from '$lib/types/config';
-import type { ResultBroadcast, SquadPresence } from '$lib/types/presence';
-import { nonNullish } from '$lib/utils/nullish.utils';
+import { DEFAULT_SQUAD_CONFIG } from '#lib/constants/config.constants.js';
+import { supabase } from '#lib/services/supabase.service.js';
+import type { SquadConfig } from '#lib/types/config.js';
+import type { ResultBroadcast, SquadPresence } from '#lib/types/presence.js';
+import { nonNullish } from '#lib/utils/nullish.utils.js';
 
 const RESULT_EVENT = 'result';
 

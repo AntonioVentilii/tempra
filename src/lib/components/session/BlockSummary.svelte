@@ -1,11 +1,11 @@
 <script lang="ts">
-	import Kpi from '$lib/components/ui/Kpi.svelte';
-	import { localeStore } from '$lib/stores/locale.store';
-	import type { Difficulty } from '$lib/types/config';
-	import type { BlockResult } from '$lib/types/result';
-	import { t, type I18nKey } from '$lib/utils/i18n.utils';
-	import { nonNullish } from '$lib/utils/nullish.utils';
-	import { ADAPT_DOWN_ACCURACY, ADAPT_UP_ACCURACY } from '$lib/utils/scoring.utils';
+	import Kpi from '#lib/components/ui/Kpi.svelte';
+	import { localeStore } from '#lib/stores/locale.store.js';
+	import type { Difficulty } from '#lib/types/config.js';
+	import type { BlockResult } from '#lib/types/result.js';
+	import { t, type I18nKey } from '#lib/utils/i18n.utils.js';
+	import { nonNullish } from '#lib/utils/nullish.utils.js';
+	import { ADAPT_DOWN_ACCURACY, ADAPT_UP_ACCURACY } from '#lib/utils/scoring.utils.js';
 
 	interface Props {
 		result: BlockResult;

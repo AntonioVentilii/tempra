@@ -6,7 +6,7 @@ import {
 	gameScore,
 	meanRtOf,
 	tempraIndex
-} from '$lib/utils/scoring.utils';
+} from '#lib/utils/scoring.utils.js';
 
 describe('gameScore', () => {
 	it('awards 10 per correct answer', () => {

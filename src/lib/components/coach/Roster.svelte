@@ -1,11 +1,11 @@
 <script lang="ts">
-	import Sparkline from '$lib/components/ui/Sparkline.svelte';
-	import { LOCALE_TAG } from '$lib/constants/locale.constants';
-	import { localeStore } from '$lib/stores/locale.store';
-	import { t, type I18nKey } from '$lib/utils/i18n.utils';
-	import { nonNullish } from '$lib/utils/nullish.utils';
-	import type { AthleteSummary } from '$lib/utils/roster.utils';
-	import { formatWhen } from '$lib/utils/time.utils';
+	import Sparkline from '#lib/components/ui/Sparkline.svelte';
+	import { LOCALE_TAG } from '#lib/constants/locale.constants.js';
+	import { localeStore } from '#lib/stores/locale.store.js';
+	import { t, type I18nKey } from '#lib/utils/i18n.utils.js';
+	import { nonNullish } from '#lib/utils/nullish.utils.js';
+	import type { AthleteSummary } from '#lib/utils/roster.utils.js';
+	import { formatWhen } from '#lib/utils/time.utils.js';
 
 	interface Props {
 		roster: AthleteSummary[];

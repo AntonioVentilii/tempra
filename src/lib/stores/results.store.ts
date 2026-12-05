@@ -1,6 +1,6 @@
-import type { Difficulty } from '$lib/types/config';
-import type { BlockResult } from '$lib/types/result';
-import { readLocal, writeLocal } from '$lib/utils/storage.utils';
+import type { Difficulty } from '#lib/types/config.js';
+import type { BlockResult } from '#lib/types/result.js';
+import { readLocal, writeLocal } from '#lib/utils/storage.utils.js';
 import { writable } from 'svelte/store';
 
 const KEY = 'results';

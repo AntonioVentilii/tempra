@@ -1,6 +1,6 @@
-import type { SquadPresence } from '$lib/types/presence';
-import type { RemoteResult } from '$lib/types/result';
-import { buildRoster, trendOf } from '$lib/utils/roster.utils';
+import type { SquadPresence } from '#lib/types/presence.js';
+import type { RemoteResult } from '#lib/types/result.js';
+import { buildRoster, trendOf } from '#lib/utils/roster.utils.js';
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
