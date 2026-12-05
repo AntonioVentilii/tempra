@@ -1,5 +1,5 @@
-import type { TrialOutcome } from '$lib/types/result';
-import { nonNullish } from '$lib/utils/nullish.utils';
+import type { TrialOutcome } from '#lib/types/result.js';
+import { nonNullish } from '#lib/utils/nullish.utils.js';
 import { Capacitor } from '@capacitor/core';
 import { Haptics, ImpactStyle, NotificationType } from '@capacitor/haptics';
 

@@ -1,6 +1,6 @@
-import type { SquadPresence } from '$lib/types/presence';
-import type { RemoteResult } from '$lib/types/result';
-import { nonNullish } from '$lib/utils/nullish.utils';
+import type { SquadPresence } from '#lib/types/presence.js';
+import type { RemoteResult } from '#lib/types/result.js';
+import { nonNullish } from '#lib/utils/nullish.utils.js';
 
 export type Trend = 'up' | 'down' | 'flat';
 

@@ -1,7 +1,7 @@
 <script lang="ts">
-	import { localeStore } from '$lib/stores/locale.store';
-	import { t } from '$lib/utils/i18n.utils';
-	import { nonNullish } from '$lib/utils/nullish.utils';
+	import { localeStore } from '#lib/stores/locale.store.js';
+	import { t } from '#lib/utils/i18n.utils.js';
+	import { nonNullish } from '#lib/utils/nullish.utils.js';
 
 	const NOTE_WIDTH = 256;
 	const GUTTER = 12;

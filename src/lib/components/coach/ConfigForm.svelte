@@ -1,11 +1,11 @@
 <script lang="ts">
-	import InfoTip from '$lib/components/ui/InfoTip.svelte';
-	import { BLOCK_DURATIONS_S, GAME_DURATIONS_S } from '$lib/constants/config.constants';
-	import { localeStore } from '$lib/stores/locale.store';
-	import { toast } from '$lib/stores/toast.store';
-	import { GAME_KEYS, type Difficulty, type GameKey, type SquadConfig } from '$lib/types/config';
-	import { t, type I18nKey } from '$lib/utils/i18n.utils';
-	import { formatDuration } from '$lib/utils/time.utils';
+	import InfoTip from '#lib/components/ui/InfoTip.svelte';
+	import { BLOCK_DURATIONS_S, GAME_DURATIONS_S } from '#lib/constants/config.constants.js';
+	import { localeStore } from '#lib/stores/locale.store.js';
+	import { toast } from '#lib/stores/toast.store.js';
+	import { GAME_KEYS, type Difficulty, type GameKey, type SquadConfig } from '#lib/types/config.js';
+	import { t, type I18nKey } from '#lib/utils/i18n.utils.js';
+	import { formatDuration } from '#lib/utils/time.utils.js';
 	import { untrack } from 'svelte';
 
 	interface Props {

@@ -1,6 +1,6 @@
 # Frontend
 
-SvelteKit 2, Svelte 5 (runes), TypeScript, Tailwind 4, static adapter with `404.html` fallback, `ssr = false` (state lives in the browser).
+SvelteKit 3, Svelte 5 (runes), TypeScript, Tailwind 4, static adapter with `404.html` fallback, `ssr = false` (state lives in the browser). Kit options live in the `sveltekit({...})` call in `vite.config.ts`; there is no `svelte.config.js`.
 
 ## Folder taxonomy (closed)
 
@@ -26,8 +26,8 @@ src/
     stores/                   locale, haptics, squad (athlete side), coach, results (local history), outbox (unsent results), toast
     types/                    config, result, game, presence
     utils/                    i18n, legal, nullish, random, scoring, roster, storage, time, trial, device
-  service-worker.ts           offline shell (cache-first assets, network-first pages)
-  tests/                      node --test specs, `$lib/...` imports resolved by scripts/test/lib-resolver.mjs
+  service-worker/             offline shell (cache-first assets, network-first pages), its own tsconfig, type-checked by `npm run check`
+  tests/                      node --test specs, `#lib/...` imports resolved by scripts/test/lib-resolver.mjs
 e2e/                          Playwright specs + supabase-mock.ts (every RPC intercepted, no network)
 android/, ios/                Capacitor shells; `npm run cap:sync` copies build/ into them. Generated web assets inside them are gitignored.
 ```
@@ -66,7 +66,7 @@ interface GameProps {
 
 ## i18n
 
-`t({ locale: $localeStore, key, values })` from `$lib/utils/i18n.utils`. Keys are flat dotted strings typed from the Italian catalog (`I18nKey`); `en.ts` and `pt-BR.ts` are `Record<I18nKey, string>` so TypeScript catches drift, and `scripts/check-locale-catalogs.mjs` catches it in `npm run lint` without a TS build. Placeholders are `{name}`. Locales are `it` (default), `en`, `pt-BR`: Portuguese copy is Brazilian (você, celular, tela). Resolution: the saved choice (`tempra.locale` in localStorage), else `matchLocale(navigator.languages)` by primary subtag (`pt-*` goes to `pt-BR`), else Italian. The footer picker is a native `<select>` with each language named in itself (`LOCALE_NAME`); the layout mirrors the locale onto `<html lang>`. A new locale touches `SUPPORTED_LOCALES`, `LOCALE_TAG`, `LOCALE_NAME`, the subtag map in `i18n.utils.ts`, `CATALOGS`, a new catalog file and the catalog tests. Labels that abbreviate a word (Stroop buttons) get their own `.short` key, since initials collide across languages.
+`t({ locale: $localeStore, key, values })` from `#lib/utils/i18n.utils.js`. Keys are flat dotted strings typed from the Italian catalog (`I18nKey`); `en.ts` and `pt-BR.ts` are `Record<I18nKey, string>` so TypeScript catches drift, and `scripts/check-locale-catalogs.mjs` catches it in `npm run lint` without a TS build. Placeholders are `{name}`. Locales are `it` (default), `en`, `pt-BR`: Portuguese copy is Brazilian (você, celular, tela). Resolution: the saved choice (`tempra.locale` in localStorage), else `matchLocale(navigator.languages)` by primary subtag (`pt-*` goes to `pt-BR`), else Italian. The footer picker is a native `<select>` with each language named in itself (`LOCALE_NAME`); the layout mirrors the locale onto `<html lang>`. A new locale touches `SUPPORTED_LOCALES`, `LOCALE_TAG`, `LOCALE_NAME`, the subtag map in `i18n.utils.ts`, `CATALOGS`, a new catalog file and the catalog tests. Labels that abbreviate a word (Stroop buttons) get their own `.short` key, since initials collide across languages.
 
 ## Design tokens
 

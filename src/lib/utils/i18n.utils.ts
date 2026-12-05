@@ -1,8 +1,8 @@
-import { DEFAULT_LOCALE, type Locale } from '$lib/constants/locale.constants';
-import { en } from '$lib/constants/messages/en';
-import { it, type I18nKey } from '$lib/constants/messages/it';
-import { ptBR } from '$lib/constants/messages/pt-BR';
-import { nonNullish } from '$lib/utils/nullish.utils';
+import { DEFAULT_LOCALE, type Locale } from '#lib/constants/locale.constants.js';
+import { en } from '#lib/constants/messages/en.js';
+import { it, type I18nKey } from '#lib/constants/messages/it.js';
+import { ptBR } from '#lib/constants/messages/pt-BR.js';
+import { nonNullish } from '#lib/utils/nullish.utils.js';
 
 const CATALOGS: Record<Locale, Record<I18nKey, string>> = { it, en, 'pt-BR': ptBR };
 

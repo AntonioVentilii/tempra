@@ -1,18 +1,18 @@
 <script lang="ts">
 	import { replaceState } from '$app/navigation';
 	import { page } from '$app/state';
-	import AthleteHistory from '$lib/components/coach/AthleteHistory.svelte';
-	import ConfigForm from '$lib/components/coach/ConfigForm.svelte';
-	import ResultsTable from '$lib/components/coach/ResultsTable.svelte';
-	import Roster from '$lib/components/coach/Roster.svelte';
-	import InfoTip from '$lib/components/ui/InfoTip.svelte';
+	import AthleteHistory from '#lib/components/coach/AthleteHistory.svelte';
+	import ConfigForm from '#lib/components/coach/ConfigForm.svelte';
+	import ResultsTable from '#lib/components/coach/ResultsTable.svelte';
+	import Roster from '#lib/components/coach/Roster.svelte';
+	import InfoTip from '#lib/components/ui/InfoTip.svelte';
 	import {
 		DEFAULT_SQUAD_CONFIG,
 		RESULTS_POLL_MS,
 		SQUAD_CODE_LENGTH
-	} from '$lib/constants/config.constants';
-	import { LOCALE_TAG } from '$lib/constants/locale.constants';
-	import { joinSquadChannel, type SquadChannel } from '$lib/services/realtime.service';
+	} from '#lib/constants/config.constants.js';
+	import { LOCALE_TAG } from '#lib/constants/locale.constants.js';
+	import { joinSquadChannel, type SquadChannel } from '#lib/services/realtime.service.js';
 	import {
 		createSquad,
 		deleteAthleteResults,
@@ -20,18 +20,18 @@
 		getSquad,
 		listResults,
 		updateSquadConfig
-	} from '$lib/services/squad.service';
-	import { clearCoachSession, coachStore, setCoachSession } from '$lib/stores/coach.store';
-	import { localeStore } from '$lib/stores/locale.store';
-	import { toast } from '$lib/stores/toast.store';
-	import type { SquadConfig } from '$lib/types/config';
-	import type { SquadPresence } from '$lib/types/presence';
-	import type { RemoteResult } from '$lib/types/result';
-	import { deviceId } from '$lib/utils/device.utils';
-	import { t } from '$lib/utils/i18n.utils';
-	import { isNullish, nonNullish } from '$lib/utils/nullish.utils';
-	import { buildRoster } from '$lib/utils/roster.utils';
-	import { formatWhen } from '$lib/utils/time.utils';
+	} from '#lib/services/squad.service.js';
+	import { clearCoachSession, coachStore, setCoachSession } from '#lib/stores/coach.store.js';
+	import { localeStore } from '#lib/stores/locale.store.js';
+	import { toast } from '#lib/stores/toast.store.js';
+	import type { SquadConfig } from '#lib/types/config.js';
+	import type { SquadPresence } from '#lib/types/presence.js';
+	import type { RemoteResult } from '#lib/types/result.js';
+	import { deviceId } from '#lib/utils/device.utils.js';
+	import { t } from '#lib/utils/i18n.utils.js';
+	import { isNullish, nonNullish } from '#lib/utils/nullish.utils.js';
+	import { buildRoster } from '#lib/utils/roster.utils.js';
+	import { formatWhen } from '#lib/utils/time.utils.js';
 	import { onMount, tick } from 'svelte';
 
 	const HISTORY_LIMIT = 1000;

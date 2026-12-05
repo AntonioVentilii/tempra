@@ -1,4 +1,4 @@
-import type { GameKey } from '$lib/types/config';
+import type { GameKey } from '#lib/types/config.js';
 
 export type PresenceStatus = 'idle' | 'block';
 

@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { toastStore } from '$lib/stores/toast.store';
-	import { nonNullish } from '$lib/utils/nullish.utils';
+	import { toastStore } from '#lib/stores/toast.store.js';
+	import { nonNullish } from '#lib/utils/nullish.utils.js';
 </script>
 
 <div

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { isLegalDraft, legalValues } from '$lib/utils/legal.utils';
+import { isLegalDraft, legalValues } from '#lib/utils/legal.utils.js';
 
 const owner = 'Tempra Srl';
 const email = 'ciao@example.com';

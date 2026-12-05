@@ -1,11 +1,11 @@
 <script lang="ts">
-	import { LOCALE_TAG } from '$lib/constants/locale.constants';
-	import { localeStore } from '$lib/stores/locale.store';
-	import type { RemoteResult } from '$lib/types/result';
-	import { t } from '$lib/utils/i18n.utils';
-	import { nonNullish } from '$lib/utils/nullish.utils';
-	import { indexOf } from '$lib/utils/roster.utils';
-	import { formatWhen } from '$lib/utils/time.utils';
+	import { LOCALE_TAG } from '#lib/constants/locale.constants.js';
+	import { localeStore } from '#lib/stores/locale.store.js';
+	import type { RemoteResult } from '#lib/types/result.js';
+	import { t } from '#lib/utils/i18n.utils.js';
+	import { nonNullish } from '#lib/utils/nullish.utils.js';
+	import { indexOf } from '#lib/utils/roster.utils.js';
+	import { formatWhen } from '#lib/utils/time.utils.js';
 
 	interface Props {
 		name: string;
