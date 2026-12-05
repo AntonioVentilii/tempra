@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.1.5](https://github.com/EnricaCipolloni/tempra/compare/v0.1.4...v0.1.5) (2026-12-05)
+
+
+### Bug Fixes
+
+* **games:** answer the Stroop by colour at every level ([#59](https://github.com/EnricaCipolloni/tempra/issues/59)) ([9b382ad](https://github.com/EnricaCipolloni/tempra/commit/9b382ad0defb7b4e6aa54f91a6eac6072838fb31))
+* **pages:** let the service worker install on GitHub Pages ([#61](https://github.com/EnricaCipolloni/tempra/issues/61)) ([0fc7ff3](https://github.com/EnricaCipolloni/tempra/commit/0fc7ff34c8fe5a2be54b8ed29208a0bc9cf4e771))
+
+
+### Build System
+
+* **deps:** move to SvelteKit 3 ([#60](https://github.com/EnricaCipolloni/tempra/issues/60)) ([79df1f6](https://github.com/EnricaCipolloni/tempra/commit/79df1f62e77ef1cc2fc417e58519c2a8116c9d62))
+
 ## [0.1.4](https://github.com/EnricaCipolloni/tempra/compare/v0.1.3...v0.1.4) (2026-11-06)
 
 
