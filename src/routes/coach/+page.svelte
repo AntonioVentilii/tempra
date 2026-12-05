@@ -304,9 +304,9 @@
 		<p class="text-fg-2 text-sm">{t({ locale: $localeStore, key: 'coach.restore.text' })}</p>
 		<div class="flex flex-wrap gap-2.5">
 			<div class="min-w-0 flex-1 basis-32">
-				<label class="label" for="restore-code"
-					>{t({ locale: $localeStore, key: 'join.code' })}</label
-				>
+				<label class="label" for="restore-code">
+					{t({ locale: $localeStore, key: 'join.code' })}
+				</label>
 				<input
 					id="restore-code"
 					class="input uppercase"
