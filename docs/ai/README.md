@@ -4,6 +4,7 @@ Long-form documentation behind [`AGENTS.md`](../../AGENTS.md). Do not read every
 
 ## Cross-cutting
 
+- [`code-standard.md`](./code-standard.md): the code standard: the numbered rules every change follows, and the truth hierarchy.
 - [`governance.md`](./governance.md): truth hierarchy, protected and generated paths, what agents may change without asking, the meta-update map.
 - [`structure.md`](./structure.md): the folder taxonomy, where each kind of new code goes, the direction of dependencies.
 - [`patterns.md`](./patterns.md): the patterns the code really uses, with examples, and the anti-patterns not to copy.
