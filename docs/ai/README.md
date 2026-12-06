@@ -1,6 +1,6 @@
 # AI agents documentation
 
-Long-form documentation behind [`AGENTS.md`](../../AGENTS.md). Do not read everything: start from `AGENTS.md`, then open the one page that covers your task. The rules that hold in every repository live in the universal standard (https://github.com/AntonioVentilii/officina/blob/main/standards/code.md); these pages only say what is specific to Tempra.
+Long-form documentation behind [`AGENTS.md`](../../AGENTS.md). Do not read everything: start from `AGENTS.md`, then open the one page that covers your task. The rules live in the [code standard](./code-standard.md); these pages only say what is specific to Tempra.
 
 ## Cross-cutting
 

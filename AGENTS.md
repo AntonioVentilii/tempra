@@ -37,7 +37,7 @@ All five gates (`quality`, `check`, `test`, `e2e`, `build`) pass before a PR. De
 
 ## 4. The code standard
 
-Every change follows the universal standard in Officina: **https://github.com/AntonioVentilii/officina/blob/main/standards/code.md** (rules 1 to 14 and the truth hierarchy). It is the only copy; this repository never restates it. What follows are only Tempra's additions to it.
+Every change follows the code standard: **[`docs/ai/code-standard.md`](./docs/ai/code-standard.md)** (its numbered rules and the truth hierarchy). What follows are only Tempra's additions to it.
 
 1. **Reuse first.** Check [`docs/ai/reusability.md`](./docs/ai/reusability.md) before writing anything. Primitives live in `src/app.css` (`.card`, `.btn`, `.kpi`, `.input`, `.badge`, `.stim`, `.answers`) and `src/lib/components/ui/`. Add a Tailwind utility before a new class, a new class before a new component.
 2. **Svelte 5 runes only.** `$props()` with a named `interface Props`, `$state`, `$derived`, `$effect`. No `export let`, no `$:`. Values derived from props are `$derived`, never plain `const` (svelte-check flags the capture as `state_referenced_locally`, and CI treats the repo as warning-free).
@@ -69,7 +69,7 @@ Every change follows the universal standard in Officina: **https://github.com/An
 
 ## 6. Truth hierarchy
 
-Code, then CI, then `CODEOWNERS` (none today), then `docs/ai/**`, then this file together with the universal standard, then the tool layers (`CLAUDE.md`, `GEMINI.md`, Copilot, Cursor, Windsurf, Aider files). The full order and how to resolve a contradiction: [`docs/ai/governance.md`](./docs/ai/governance.md#truth-hierarchy). On a contradiction, stop and ask, or fix the lower source in its own change.
+Code, then CI, then `CODEOWNERS` (none today), then `docs/ai/**`, then this file together with the code standard, then the tool layers (`CLAUDE.md`, `GEMINI.md`, Copilot, Cursor, Windsurf, Aider files). The full order and how to resolve a contradiction: [`docs/ai/governance.md`](./docs/ai/governance.md#truth-hierarchy). On a contradiction, stop and ask, or fix the lower source in its own change.
 
 ## 7. Meta-update rule
 

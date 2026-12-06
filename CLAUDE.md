@@ -4,7 +4,7 @@ Claude-specific runtime layer. [`AGENTS.md`](./AGENTS.md) is the canonical entry
 
 > **Handover:** while [`HANDOVER.md`](./HANDOVER.md) exists, read it before anything else.
 
-> **Mandatory first step:** read [`AGENTS.md`](./AGENTS.md) and the universal standard it links, then the page its "Where to look" table names for your task.
+> **Mandatory first step:** read [`AGENTS.md`](./AGENTS.md) and the code standard it links, then the page its "Where to look" table names for your task.
 
 ## Claude-only hints
 

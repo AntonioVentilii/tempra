@@ -1,6 +1,6 @@
 # Reusability catalog
 
-Everything shared that already exists. Search here and in the code before writing a component, a util, a constant, a store, a service or a type (rule 4 of the universal standard). When you add something others could use, add its line here in the same PR.
+Everything shared that already exists. Search here and in the code before writing a component, a util, a constant, a store, a service or a type (rule 4 of the code standard). When you add something others could use, add its line here in the same PR.
 
 ## CSS primitives (`src/app.css`)
 

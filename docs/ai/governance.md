@@ -2,13 +2,13 @@
 
 ## Truth hierarchy
 
-The order is the one in the universal standard (https://github.com/AntonioVentilii/officina/blob/main/standards/code.md#truth-hierarchy). In this repository it reads:
+The order is the one in the [code standard](./code-standard.md#truth-hierarchy). In this repository it reads:
 
 1. The code (`src/**`, `supabase/migrations/**`, `scripts/**`, `e2e/**`).
 2. CI workflows (`.github/workflows/**`), with `checks-pass` the single required status.
 3. `CODEOWNERS`: none today (removed in `e812aa3`); the ruleset's code owner review stays inactive until one exists.
 4. This folder (`docs/ai/**`).
-5. [`AGENTS.md`](../../AGENTS.md) and the universal standard.
+5. [`AGENTS.md`](../../AGENTS.md) and the code standard.
 6. Tool-specific layers: `CLAUDE.md` and `.claude/` (Claude Code), `GEMINI.md` (Gemini CLI), `.github/copilot-instructions.md` (Copilot), `.cursor/rules/tempra.mdc` (Cursor), `.windsurfrules` (Windsurf), `.aider.conf.yml` (Aider). Codex, opencode and Continue read `AGENTS.md` directly. Each layer is a thin pointer and never contradicts 1 to 5; new substance lands in `docs/ai/` first, then the pointers are updated in the same PR.
 
 A contradiction is a bug in the lower-ranked source: stop and ask the owner, or fix it in its own change.
