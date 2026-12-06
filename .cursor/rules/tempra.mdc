@@ -4,4 +4,4 @@ globs:
 alwaysApply: true
 ---
 
-Read `AGENTS.md` first: it links the universal code standard and lists Tempra's own rules (section 4), the commands (section 2) and the page to read for each kind of change (section 5). `docs/ai/` is the source of truth; this rule file never overrides it.
+Read `AGENTS.md` first: it links the code standard and lists Tempra's own rules (section 4), the commands (section 2) and the page to read for each kind of change (section 5). `docs/ai/` is the source of truth; this rule file never overrides it.

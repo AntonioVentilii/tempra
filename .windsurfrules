@@ -1,1 +1,1 @@
-Read AGENTS.md first: it links the universal code standard and lists Tempra's own rules, commands and the page to read for each kind of change. docs/ai/ is the source of truth; this file never overrides it. Before declaring done run the gates in AGENTS.md section 2.
+Read AGENTS.md first: it links the code standard and lists Tempra's own rules, commands and the page to read for each kind of change. docs/ai/ is the source of truth; this file never overrides it. Before declaring done run the gates in AGENTS.md section 2.

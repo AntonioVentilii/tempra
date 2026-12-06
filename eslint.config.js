@@ -68,7 +68,7 @@ export default ts.config(
 				{
 					selector:
 						"TSAsExpression[expression.type='TSAsExpression'][expression.typeAnnotation.type='TSUnknownKeyword']",
-					message: 'No `as unknown as`: type the value (universal standard, rule 6).'
+					message: 'No `as unknown as`: type the value (code standard, rule 6).'
 				}
 			],
 			'@typescript-eslint/no-explicit-any': 'error',
