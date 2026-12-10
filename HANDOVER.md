@@ -16,7 +16,16 @@ The repository stays public, under the MIT licence.
 - [x] Release bot back on Antonio's `av-automation` app (installed on all of his repositories): variable `RELEASE_BOT_APP_ID` and secret `RELEASE_BOT_PRIVATE_KEY` overwritten, "Release Please" re-run green. Enrica's `tempra-release-bot` app no longer has access and can be deleted from her account.
 - [x] DNS line updated in [`docs/ai/pr-and-ci.md`](./docs/ai/pr-and-ci.md) section 6 and in `README.md`.
 
-## 2. Supabase
+## 2. Own domain (Antonio)
+
+Enrica chose `tempra.training` on 2026-12-10; Antonio also bought `tempra.coach`, which only redirects to it.
+
+- [ ] DNS for `tempra.training` as in [`docs/ai/pr-and-ci.md`](./docs/ai/pr-and-ci.md) section 6.
+- [ ] Repository Settings → Pages: custom domain `tempra.training`, then **Enforce HTTPS** once the certificate is approved. Merge the PR that moves `static/CNAME` and the CI assertion in the same window.
+- [ ] `tempra.coach` and the old `tempra.ventilii.dev` redirect to `https://tempra.training`, keeping the path and the query, so old coach links (`/coach?code=...&key=...`) keep working. Anything saved in the browser (coach key, local history) stays on the old origin: a coach without the link reopens the squad from the coach link.
+- [ ] A mailbox on the new domain for `LEGAL_EMAIL` (section 4).
+
+## 3. Supabase
 
 The backend project `tempra` (ref `znhomweyvdkkhvgcnvdc`) lives in Antonio's Supabase organisation and kept working through both GitHub transfers; nothing in the repo points to a GitHub owner. Decide with Enrica whether to:
 
@@ -25,13 +34,13 @@ The backend project `tempra` (ref `znhomweyvdkkhvgcnvdc`) lives in Antonio's Sup
 
 Never add a service-role key or database password to the repo, whoever owns the project.
 
-## 3. Publishing the Android and iOS apps
+## 4. Publishing the Android and iOS apps
 
 Nothing is in the stores yet. CI builds only a debug APK and an unsigned iOS simulator build (`mobile.yml`). The store accounts belong to Enrica, since she publishes the app.
 
 Decide first:
 
-- [ ] **App ID.** It is `dev.ventilii.tempra` (Antonio's domain) in `capacitor.config.ts`, `android/app/build.gradle` and the iOS project. It can still change, but once the first build is submitted to a store it is fixed forever. If Enrica wants her own (for example a reverse domain she owns), change it in all three places in one PR **before** the first submission.
+- [ ] **App ID.** It is `dev.ventilii.tempra` (Antonio's domain) in `capacitor.config.ts`, `android/app/build.gradle` and the iOS project. It can still change, but once the first build is submitted to a store it is fixed forever. With the new domain the natural ID is `training.tempra.app`: if Enrica and Antonio switch to it, change it in all three places in one PR **before** the first submission.
 
 Google Play:
 
@@ -56,7 +65,7 @@ Both stores:
 
 Every release already attaches the APK, AAB and IPA built by [`release-assets.yml`](./.github/workflows/release-assets.yml); until the signing secrets exist they are a debug APK and an unsigned IPA. Once the keystore and the Apple distribution certificate and profile exist, Antonio adds them as the repository secrets listed in [`docs/ai/pr-and-ci.md`](./docs/ai/pr-and-ci.md) section 7 and the next release is signed. Uploading to the stores (fastlane, App Store Connect API key) is a later `ci(mobile): ...` PR. Secrets are never exposed to fork pull requests, so this stays safe on a public repo.
 
-## 4. State
+## 5. State
 
 - `main` is green; CI is `checks.yml` (`checks-pass` is the only required status), `deploy.yml`, `mobile.yml`, `release-please.yml`.
 - `v0.1.6` is tagged. release-please keeps the next release PR open; merging it only tags a release and updates `CHANGELOG.md`, the deploy already happens on every merge to `main`.

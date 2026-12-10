@@ -8,7 +8,7 @@ Athletes rest between sets for one to four minutes. Tempra fills that window wit
 
 ## Surfaces
 
-The same SvelteKit static build ships three ways: the website at https://tempra.ventilii.dev, an Android app and an iOS app (Capacitor shells in `android/` and `ios/`, `appId` `dev.ventilii.tempra`). All three talk to the same Supabase project; a squad created on one surface is visible on the others.
+The same SvelteKit static build ships three ways: the website at https://tempra.training, an Android app and an iOS app (Capacitor shells in `android/` and `ios/`, `appId` `dev.ventilii.tempra`). All three talk to the same Supabase project; a squad created on one surface is visible on the others.
 
 ## Actors
 

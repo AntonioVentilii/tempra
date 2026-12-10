@@ -6,7 +6,7 @@ Canonical entry point for every AI coding agent working in this repository: Clau
 
 ## 1. What this repo is
 
-Tempra is a static SvelteKit 3 / Svelte 5 app published on GitHub Pages at https://tempra.ventilii.dev, backed by a Supabase project (Postgres + Realtime) that the browser talks to directly with the publishable key. There is no server of our own. What `ls` and `package.json` cannot tell you:
+Tempra is a static SvelteKit 3 / Svelte 5 app published on GitHub Pages at https://tempra.training, backed by a Supabase project (Postgres + Realtime) that the browser talks to directly with the publishable key. There is no server of our own. What `ls` and `package.json` cannot tell you:
 
 - **Two actors, no accounts.** A coach owns a squad through a `coach_key` (random hex, created server-side, stored in the coach's browser and in the coach link). Athletes join with a six-character squad code and a display name. Every write goes through a `SECURITY DEFINER` RPC; see [`docs/ai/backend/README.md`](./docs/ai/backend/README.md).
 - **Config travels one way.** Coach publishes `SquadConfig` to `squad_config`; athletes subscribe over Realtime (`postgres_changes` filtered by code) with a 20 s poll as fallback. `DEFAULT_SQUAD_CONFIG` in `src/lib/constants/config.constants.ts` mirrors `default_squad_config()` in the migration: change both together.
