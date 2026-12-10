@@ -77,7 +77,7 @@ jobs:
           test -f build/404.html
           test -f build/athlete.html
           test -f build/coach.html
-          test "$(cat build/CNAME)" = "tempra.ventilii.dev"
+          test "$(cat build/CNAME)" = "tempra.training"
 
   e2e:
     runs-on: ubuntu-24.04

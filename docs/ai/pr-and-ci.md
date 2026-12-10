@@ -41,7 +41,7 @@ npm run cap:sync  # build + copy into android/ and ios/ (only when touching the 
 
 ## 5. What CI runs
 
-[`checks.yml`](../../.github/workflows/checks.yml): `pr-title`, `site` (npm ci, lint, check, test, build, and asserts `build/index.html`, `build/404.html`, `build/athlete.html`, `build/coach.html` and `build/CNAME` = `tempra.ventilii.dev`) and `e2e` (Playwright against the mocked Supabase). `checks-pass` is the single required status.
+[`checks.yml`](../../.github/workflows/checks.yml): `pr-title`, `site` (npm ci, lint, check, test, build, and asserts `build/index.html`, `build/404.html`, `build/athlete.html`, `build/coach.html` and `build/CNAME` = `tempra.training`) and `e2e` (Playwright against the mocked Supabase). `checks-pass` is the single required status.
 
 [`mobile.yml`](../../.github/workflows/mobile.yml): Android debug APK (uploaded as a run artifact) and an unsigned iOS simulator build, on every PR and push to `main`. Not part of `checks-pass` yet; promote it once the first store build exists.
 
@@ -51,7 +51,7 @@ The ruleset for `main` lives only in the repository settings (Settings → Rules
 
 ## 6. Deploy
 
-[`deploy.yml`](../../.github/workflows/deploy.yml) runs on every push to `main`: builds and publishes `build/` to GitHub Pages at https://tempra.ventilii.dev. Pages must be configured once in the repository settings (source: GitHub Actions, custom domain `tempra.ventilii.dev`, enforce HTTPS). DNS: `tempra.ventilii.dev CNAME antonioventilii.github.io` at Namecheap (the domain, the repository and the Pages site are Antonio's).
+[`deploy.yml`](../../.github/workflows/deploy.yml) runs on every push to `main`: builds and publishes `build/` to GitHub Pages at https://tempra.training. Pages must be configured once in the repository settings (source: GitHub Actions, custom domain `tempra.training`, enforce HTTPS). DNS: `tempra.training` has the four GitHub Pages `A` records (`185.199.108.153` to `185.199.111.153`) and the four `AAAA` records (`2606:50c0:8000::153` to `2606:50c0:8003::153`), plus `www CNAME antonioventilii.github.io`. `tempra.coach` and the old `tempra.ventilii.dev` only redirect to it. The domains, the repository and the Pages site are Antonio's.
 
 ## 7. Release
 

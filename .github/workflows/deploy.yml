@@ -1,6 +1,6 @@
 name: Deploy
 
-# Publishes the static export to GitHub Pages (https://tempra.ventilii.dev).
+# Publishes the static export to GitHub Pages (https://tempra.training).
 # Runs on every push to `main` so a merge is a deploy; release-please keeps
 # the version and CHANGELOG moving in parallel. It can also be run by hand.
 
@@ -52,7 +52,7 @@ jobs:
       id-token: write
     environment:
       name: github-pages
-      url: https://tempra.ventilii.dev
+      url: https://tempra.training
     steps:
       - name: Deploy to GitHub Pages
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

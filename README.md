@@ -2,7 +2,7 @@
 
 Cognitive-load games for athletes, played during the recovery breaks between sets. The coach controls difficulty and every other parameter from their own phone; athletes receive the new settings in real time, without accounts or passwords.
 
-Live at https://tempra.ventilii.dev (GitHub Pages), plus Android and iOS apps built from the same code with Capacitor. Backend: Supabase project `tempra` (Postgres + Realtime, eu-central-2).
+Live at https://tempra.training (GitHub Pages), plus Android and iOS apps built from the same code with Capacitor. Backend: Supabase project `tempra` (Postgres + Realtime, eu-central-2).
 
 ## What it does
 
@@ -40,7 +40,7 @@ Identity (logo, palette, type, screens) lives on the Claude Design canvas linked
 
 ## Deploy
 
-Every push to `main` builds the static site and publishes it to GitHub Pages ([`.github/workflows/deploy.yml`](./.github/workflows/deploy.yml)). `static/CNAME` pins the custom domain; the DNS record is a CNAME from `tempra.ventilii.dev` to `antonioventilii.github.io`. Versioning and the changelog are handled by release-please from Conventional Commit PR titles.
+Every push to `main` builds the static site and publishes it to GitHub Pages ([`.github/workflows/deploy.yml`](./.github/workflows/deploy.yml)). `static/CNAME` pins the custom domain; the apex `tempra.training` points to GitHub Pages (`A`/`AAAA` records, see [`docs/ai/pr-and-ci.md`](./docs/ai/pr-and-ci.md) section 6), and `tempra.coach` and the old `tempra.ventilii.dev` redirect to it. Versioning and the changelog are handled by release-please from Conventional Commit PR titles.
 
 The database schema and RPCs are in [`supabase/migrations/`](./supabase/migrations/); see [`docs/ai/backend/README.md`](./docs/ai/backend/README.md) for the security model.
 
