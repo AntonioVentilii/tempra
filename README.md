@@ -40,7 +40,7 @@ Identity (logo, palette, type, screens) lives on the Claude Design canvas linked
 
 ## Deploy
 
-Every push to `main` builds the static site and publishes it to GitHub Pages ([`.github/workflows/deploy.yml`](./.github/workflows/deploy.yml)). `static/CNAME` pins the custom domain; the apex `tempra.training` points to GitHub Pages (`A`/`AAAA` records, see [`docs/ai/pr-and-ci.md`](./docs/ai/pr-and-ci.md) section 6), and `tempra.coach` and the old `tempra.ventilii.dev` redirect to it. Versioning and the changelog are handled by release-please from Conventional Commit PR titles.
+Every push to `main` builds the static site and publishes it to GitHub Pages ([`.github/workflows/deploy.yml`](./.github/workflows/deploy.yml)). `static/CNAME` pins the custom domain; the apex `tempra.training` points to GitHub Pages (`A`/`AAAA` records, see [`docs/ai/pr-and-ci.md`](./docs/ai/pr-and-ci.md) section 6), and `tempra.coach` and the old `tempra.ventilii.dev` are redirected to it at Namecheap (set up before the Pages domain changes, same section). Versioning and the changelog are handled by release-please from Conventional Commit PR titles.
 
 The database schema and RPCs are in [`supabase/migrations/`](./supabase/migrations/); see [`docs/ai/backend/README.md`](./docs/ai/backend/README.md) for the security model.
 
