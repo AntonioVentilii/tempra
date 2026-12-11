@@ -21,8 +21,8 @@ const html = ({ name, tagline }: { name: string; tagline: string }) => `<!doctyp
 body { margin: 0; }
 .card { width: 1200px; height: 630px; box-sizing: border-box; padding: 0 96px; display: flex;
 	align-items: center; gap: 56px; background: #0b0c0f; position: relative; overflow: hidden; }
-.card::after { content: ''; position: absolute; right: -120px; top: -120px; width: 520px; height: 520px;
-	border-radius: 50%; background: radial-gradient(circle, rgba(204, 255, 0, 0.14), transparent 70%); }
+/* The top rule of a .card, at preview scale: no radius, no gradient, no shadow. */
+.card::before { content: ''; position: absolute; left: 0; top: 0; width: 100%; height: 12px; background: #ccff00; }
 .logo svg { width: 260px; height: 260px; display: block; }
 .name { font-family: Display; font-size: 168px; line-height: 0.9; color: #f4f5f0; letter-spacing: 2px; text-transform: uppercase; }
 .tagline { font-family: Body; font-size: 46px; color: #ccff00; margin-top: 18px; }
