@@ -5,7 +5,7 @@
 ```
 src/
   app.css                     design tokens (dark-first), @theme bridge to Tailwind, shared primitives
-  app.html                    font preload, manifest, favicon (fonts are self-hosted in static/fonts, @font-face in app.css)
+  app.html                    font preload, manifest, favicon, apple-touch-icon, Open Graph tags for link previews (fonts are self-hosted in static/fonts, @font-face in app.css)
   service-worker/             offline shell (cache-first assets, network-first pages), its own tsconfig, type-checked by `npm run check`
   routes/
     +layout.svelte            header (brand, Athlete / Coach tabs), footer (legal links, locale picker, vibration switch, version), Toast
