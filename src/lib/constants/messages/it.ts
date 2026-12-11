@@ -255,8 +255,7 @@ export const it = {
 		'Il codice di Tempra è pubblico con licenza MIT. La licenza non comprende il nome e il logo Tempra.',
 	'terms.law.title': 'Legge applicabile',
 	'terms.law.text':
-		'Si applica la legge italiana, salvi i diritti inderogabili del consumatore nel suo Paese di residenza. Se cambiamo questi termini aggiorniamo la data in alto.',
-	'footer.made': 'Un progetto di Antonio Ventilii.'
+		'Si applica la legge italiana, salvi i diritti inderogabili del consumatore nel suo Paese di residenza. Se cambiamo questi termini aggiorniamo la data in alto.'
 } as const;
 
 export type I18nKey = keyof typeof it;
