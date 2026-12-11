@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.8](https://github.com/AntonioVentilii/tempra/compare/v0.1.7...v0.1.8) (2026-12-11)
+
+
+### Features
+
+* **site:** add a link preview image and an apple touch icon ([#75](https://github.com/AntonioVentilii/tempra/issues/75)) ([375fb6b](https://github.com/AntonioVentilii/tempra/commit/375fb6be0787042e3978b897060b12d337968316))
+
 ## [0.1.7](https://github.com/AntonioVentilii/tempra/compare/v0.1.6...v0.1.7) (2026-12-11)
 
 
