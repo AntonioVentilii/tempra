@@ -1,5 +1,24 @@
 # Changelog
 
+## [0.1.7](https://github.com/AntonioVentilii/tempra/compare/v0.1.6...v0.1.7) (2026-12-11)
+
+
+### Features
+
+* **site:** move the website to tempra.training ([#73](https://github.com/AntonioVentilii/tempra/issues/73)) ([a19f4c9](https://github.com/AntonioVentilii/tempra/commit/a19f4c92bb2f1036a78d2b9e5b64a7564dcb0e71))
+
+
+### Documentation
+
+* **ai:** keep the code standard in this repository ([#69](https://github.com/AntonioVentilii/tempra/issues/69)) ([72e9a8a](https://github.com/AntonioVentilii/tempra/commit/72e9a8aff59eba9b047c2def09266fae089d83b0))
+* **ai:** record the redirect sites for tempra.coach and the old domain ([#74](https://github.com/AntonioVentilii/tempra/issues/74)) ([faa2303](https://github.com/AntonioVentilii/tempra/commit/faa2303b5a5afbbfcc7aadd29fa7b1bb1f2ff6f8))
+* **ai:** record the repository transfer back to Antonio ([#72](https://github.com/AntonioVentilii/tempra/issues/72)) ([798c3d9](https://github.com/AntonioVentilii/tempra/commit/798c3d9d6e8d4eda42ab12478af004df7b939ad1))
+
+
+### Miscellaneous Chores
+
+* **npm-deps:** bump the npm-deps group with 4 updates ([#71](https://github.com/AntonioVentilii/tempra/issues/71)) ([1698074](https://github.com/AntonioVentilii/tempra/commit/16980745807a24f1ea6d966b441e25887e8f6658))
+
 ## [0.1.6](https://github.com/EnricaCipolloni/tempra/compare/v0.1.5...v0.1.6) (2026-12-05)
 
 
