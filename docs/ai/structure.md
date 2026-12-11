@@ -5,12 +5,14 @@
 ```
 src/
   app.css                     design tokens (dark-first), @theme bridge to Tailwind, shared primitives
-  app.html                    font preload, manifest, favicon, apple-touch-icon, Open Graph tags for link previews (fonts are self-hosted in static/fonts, @font-face in app.css)
+  app.html                    font preload, manifest, favicon, apple-touch-icon, %tempra.share% for the description and link preview tags (fonts are self-hosted in static/fonts, @font-face in app.css)
+  hooks.server.ts             at prerender, fills %tempra.share% with the Italian tags from share.utils
   service-worker/             offline shell (cache-first assets, network-first pages), its own tsconfig, type-checked by `npm run check`
   routes/
     +layout.svelte            header (brand, Athlete / Coach tabs), footer (legal links, locale picker, vibration switch, version), Toast
     +layout.ts                ssr = false, prerender
     +page.svelte              landing
+    [slug]/+server.ts         prerendered share pages /it, /en, /pt-br: preview tags in that language, then save it and open /
     athlete/+page.svelte      join form → home card → BlockRunner → BlockSummary
     coach/+page.svelte        create / restore → squad card + ConfigForm + ResultsTable
     privacy/+page.svelte      privacy notice, one section per catalog key group (privacy.*)
@@ -21,15 +23,15 @@ src/
       session/                BlockRunner, BlockSummary, TrialTimer, Distractors
       coach/                  Roster, AthleteHistory, ConfigForm, ResultsTable
       ui/                     Brand, Kpi, Toast, Sparkline, InfoTip ("i" button that shows a detail on demand)
-    constants/                config, legal, locale, supabase, messages/{it,en,pt-BR}.ts
+    constants/                config, legal, locale, site, storage, supabase, messages/{it,en,pt-BR}.ts
     services/                 supabase.service (lazy client), squad.service (RPC wrappers), realtime.service (channel: config, presence, result broadcast), haptics.service (fire-and-forget vibration)
     stores/                   locale, haptics, squad (athlete side), coach, results (local history), outbox (unsent results), toast
     types/                    config, result, game, presence
-    utils/                    i18n, legal, nullish, random, scoring, roster, storage, time, trial, device
+    utils/                    i18n, legal, nullish, random, scoring, roster, share, storage, time, trial, device
   tests/                      node --test specs, `#lib/...` imports resolved by scripts/test/lib-resolver.mjs
 e2e/                          Playwright specs + supabase-mock.ts (every RPC intercepted, no network)
 supabase/migrations/          append-only SQL history of the live project
-scripts/                      check-locale-catalogs.mjs (run by npm run lint), test/ (the #lib resolver for node --test)
+scripts/                      check-locale-catalogs.mjs (run by npm run lint), og-images.ts (npm run og:images, renders static/og/*.png), test/ (the #lib resolver for node --test)
 static/                       fonts (with OFL.txt), icons, manifest, CNAME
 android/, ios/                Capacitor shells; `npm run cap:sync` copies build/ into them. Generated web assets inside them are gitignored.
 ```

@@ -26,6 +26,7 @@
 		"test": "node --experimental-strip-types --no-warnings=ExperimentalWarning --import ./scripts/test/register.mjs --test src/tests/*.test.ts",
 		"e2e": "playwright test",
 		"e2e:install": "playwright install --with-deps chromium",
+		"og:images": "node --experimental-strip-types --no-warnings=ExperimentalWarning --import ./scripts/test/register.mjs scripts/og-images.ts",
 		"cap:sync": "npm run build && cap sync",
 		"cap:android": "npm run cap:sync && cap open android",
 		"cap:ios": "npm run cap:sync && cap open ios"

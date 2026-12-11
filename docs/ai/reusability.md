@@ -47,20 +47,21 @@ Design tokens (`--bg`, `--fg`, `--accent`, ...) and their rules: [`frontend/READ
 
 ## Utils (`src/lib/utils/`, pure, unit-tested where marked)
 
-| Export                                                                                                  | What it does                                                                                    |
-| ------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| `isNullish`, `nonNullish` (`nullish.utils`)                                                             | The only allowed null / undefined checks; type guards.                                          |
-| `t`, `matchLocale`, type `I18nKey` (`i18n.utils`, tested)                                               | Translate a key with `{name}` placeholders and fallbacks; pick a locale from browser languages. |
-| `isLegalDraft`, `legalValues` (`legal.utils`, tested)                                                   | Whether operator and contact are set; the `{owner}` / `{contact}` values or placeholders.       |
-| `gameScore`, `accuracyOf`, `meanRtOf`, `tempraIndex`, `adaptDifficulty` (`scoring.utils`, tested)       | Every score, accuracy, mean reaction time, composite index and auto-adapt step.                 |
-| `POINTS_PER_CORRECT`, `PENALTY_PER_ERROR`, `ADAPT_UP_ACCURACY`, `ADAPT_DOWN_ACCURACY` (`scoring.utils`) | The scoring and adaptation thresholds.                                                          |
-| `buildRoster`, `trendOf`, `indexOf`, types `AthleteSummary`, `Trend` (`roster.utils`, tested)           | One summary row per athlete from results plus presence; up / down / flat trend.                 |
-| `readLocal`, `writeLocal`, `removeLocal`, `clearLocal` (`storage.utils`)                                | localStorage under the `tempra.` prefix that never throws.                                      |
-| `deviceId` (`device.utils`)                                                                             | Stable per-browser id, the presence key.                                                        |
-| `randomInt`, `pick`, `shuffle` (`random.utils`)                                                         | Random integer, element, shuffled copy.                                                         |
-| `sleep` (`random.utils`)                                                                                | Promise that resolves after `ms`.                                                               |
-| `createTrialGate` (`trial.utils`)                                                                       | One-shot gate a tap and a timer race to resolve.                                                |
-| `formatClock`, `formatDuration`, `formatWhen` (`time.utils`)                                            | `m:ss`, `90 s` / `2 min`, localised date and time.                                              |
+| Export                                                                                                             | What it does                                                                                    |
+| ------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------- |
+| `isNullish`, `nonNullish` (`nullish.utils`)                                                                        | The only allowed null / undefined checks; type guards.                                          |
+| `t`, `matchLocale`, type `I18nKey` (`i18n.utils`, tested)                                                          | Translate a key with `{name}` placeholders and fallbacks; pick a locale from browser languages. |
+| `isLegalDraft`, `legalValues` (`legal.utils`, tested)                                                              | Whether operator and contact are set; the `{owner}` / `{contact}` values or placeholders.       |
+| `gameScore`, `accuracyOf`, `meanRtOf`, `tempraIndex`, `adaptDifficulty` (`scoring.utils`, tested)                  | Every score, accuracy, mean reaction time, composite index and auto-adapt step.                 |
+| `POINTS_PER_CORRECT`, `PENALTY_PER_ERROR`, `ADAPT_UP_ACCURACY`, `ADAPT_DOWN_ACCURACY` (`scoring.utils`)            | The scoring and adaptation thresholds.                                                          |
+| `buildRoster`, `trendOf`, `indexOf`, types `AthleteSummary`, `Trend` (`roster.utils`, tested)                      | One summary row per athlete from results plus presence; up / down / flat trend.                 |
+| `shareSlug`, `shareLocale`, `shareImagePath`, `shareMeta`, `defaultShareMeta`, `sharePage` (`share.utils`, tested) | Share addresses per language (`/en`, `/pt-br`), their preview tags and the page behind them.    |
+| `readLocal`, `writeLocal`, `removeLocal`, `clearLocal` (`storage.utils`)                                           | localStorage under the `tempra.` prefix that never throws.                                      |
+| `deviceId` (`device.utils`)                                                                                        | Stable per-browser id, the presence key.                                                        |
+| `randomInt`, `pick`, `shuffle` (`random.utils`)                                                                    | Random integer, element, shuffled copy.                                                         |
+| `sleep` (`random.utils`)                                                                                           | Promise that resolves after `ms`.                                                               |
+| `createTrialGate` (`trial.utils`)                                                                                  | One-shot gate a tap and a timer race to resolve.                                                |
+| `formatClock`, `formatDuration`, `formatWhen` (`time.utils`)                                                       | `m:ss`, `90 s` / `2 min`, localised date and time.                                              |
 
 ## Services (`src/lib/services/`)
 
@@ -85,17 +86,19 @@ Design tokens (`--bg`, `--fg`, `--accent`, ...) and their rules: [`frontend/READ
 
 ## Constants (`src/lib/constants/`)
 
-| Export                                                                                                 | What it is                                                                 |
-| ------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------- |
-| `DEFAULT_SQUAD_CONFIG` (`config.constants`)                                                            | Default parameters; mirrors `default_squad_config()` in SQL.               |
-| `BLOCK_DURATIONS_S`, `GAME_DURATIONS_S` (`config.constants`)                                           | The durations a coach can choose.                                          |
-| `BLOCK_TAIL_S`, `MIN_GAME_SLOT_S`, `INTERSTITIAL_MS` (`config.constants`)                              | Block runner timing.                                                       |
-| `SQUAD_CODE_LENGTH`, `CONFIG_POLL_MS`, `RESULTS_POLL_MS` (`config.constants`)                          | Code length and fallback poll intervals.                                   |
-| `ladder`, `NBACK_N` (`config.constants`)                                                               | Read a five-entry difficulty ladder; the N-back ladder.                    |
-| `SUPPORTED_LOCALES`, `DEFAULT_LOCALE`, `LOCALE_TAG`, `LOCALE_NAME`, type `Locale` (`locale.constants`) | Locales, their BCP 47 tags and their own names.                            |
-| `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` (`supabase.constants`)                                      | The project; public by design.                                             |
-| `LEGAL_OWNER`, `LEGAL_EMAIL`, `TERMS_SECTIONS` (`legal.constants`)                                     | Operator and contact for the legal pages; the order of the terms sections. |
-| `it`, `en`, `ptBR` (`messages/`)                                                                       | The catalogs; read them only through `t(...)`.                             |
+| Export                                                                                                                       | What it is                                                                 |
+| ---------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| `DEFAULT_SQUAD_CONFIG` (`config.constants`)                                                                                  | Default parameters; mirrors `default_squad_config()` in SQL.               |
+| `BLOCK_DURATIONS_S`, `GAME_DURATIONS_S` (`config.constants`)                                                                 | The durations a coach can choose.                                          |
+| `BLOCK_TAIL_S`, `MIN_GAME_SLOT_S`, `INTERSTITIAL_MS` (`config.constants`)                                                    | Block runner timing.                                                       |
+| `SQUAD_CODE_LENGTH`, `CONFIG_POLL_MS`, `RESULTS_POLL_MS` (`config.constants`)                                                | Code length and fallback poll intervals.                                   |
+| `ladder`, `NBACK_N` (`config.constants`)                                                                                     | Read a five-entry difficulty ladder; the N-back ladder.                    |
+| `SUPPORTED_LOCALES`, `DEFAULT_LOCALE`, `LOCALE_TAG`, `LOCALE_NAME`, `LOCALE_STORAGE_KEY`, type `Locale` (`locale.constants`) | Locales, their BCP 47 tags, their own names, where the choice is saved.    |
+| `SITE_ORIGIN` (`site.constants`)                                                                                             | The public address, for absolute URLs in link previews.                    |
+| `STORAGE_PREFIX` (`storage.constants`)                                                                                       | The `tempra.` prefix of every localStorage key.                            |
+| `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` (`supabase.constants`)                                                            | The project; public by design.                                             |
+| `LEGAL_OWNER`, `LEGAL_EMAIL`, `TERMS_SECTIONS` (`legal.constants`)                                                           | Operator and contact for the legal pages; the order of the terms sections. |
+| `it`, `en`, `ptBR` (`messages/`)                                                                                             | The catalogs; read them only through `t(...)`.                             |
 
 ## Types (`src/lib/types/`)
 
@@ -108,8 +111,9 @@ Design tokens (`--bg`, `--fg`, `--accent`, ...) and their rules: [`frontend/READ
 
 ## Scripts and test helpers
 
-| Path                                            | What it does                                                                                       |
-| ----------------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| `scripts/check-locale-catalogs.mjs`             | Fails `npm run lint` when a catalog misses a key of the Italian one or has an extra one.           |
-| `scripts/test/register.mjs`, `lib-resolver.mjs` | Let `node --test` resolve `#lib/...` imports.                                                      |
-| `e2e/supabase-mock.ts`                          | `mockSupabase(page)`, `SQUAD_CODE`, `COACH_KEY`, `defaultConfig`: the whole RPC contract, offline. |
+| Path                                            | What it does                                                                                                                                          |
+| ----------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `scripts/check-locale-catalogs.mjs`             | Fails `npm run lint` when a catalog misses a key of the Italian one or has an extra one.                                                              |
+| `scripts/og-images.ts`                          | `npm run og:images`: renders `static/og/<slug>.png` per language from the catalog tagline; rerun after changing the tagline, the mark or the colours. |
+| `scripts/test/register.mjs`, `lib-resolver.mjs` | Let `node --test` resolve `#lib/...` imports.                                                                                                         |
+| `e2e/supabase-mock.ts`                          | `mockSupabase(page)`, `SQUAD_CODE`, `COACH_KEY`, `defaultConfig`: the whole RPC contract, offline.                                                    |
