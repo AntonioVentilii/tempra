@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.9](https://github.com/AntonioVentilii/tempra/compare/v0.1.8...v0.1.9) (2026-12-11)
+
+
+### Features
+
+* **site:** link previews in Italian, English and Brazilian Portuguese ([#77](https://github.com/AntonioVentilii/tempra/issues/77)) ([984ddaa](https://github.com/AntonioVentilii/tempra/commit/984ddaae0c025c312f39d042e89a15aaef331c09))
+
 ## [0.1.8](https://github.com/AntonioVentilii/tempra/compare/v0.1.7...v0.1.8) (2026-12-11)
 
 
