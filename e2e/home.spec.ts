@@ -108,14 +108,15 @@ test('report link lands on the open reports section, on a cold load too', async 
 
 	await page.goto('/terms#report');
 	await expect(page.locator('#report')).toBeInViewport();
-	await expect(page.locator('#report')).toContainText('[DA COMPLETARE: email]');
+	await expect(page.locator('#report')).toContainText('privacy@tempra.training');
 });
 
-test('privacy shows the same placeholders as the terms, never a raw key', async ({ page }) => {
+test('privacy shows the same contact as the terms, never a raw key', async ({ page }) => {
 	await page.goto('/privacy');
+	// Still a draft: the owner is not set yet.
 	await expect(page.getByTestId('legal-draft')).toBeVisible();
 	await page.getByText('I tuoi diritti').click();
-	await expect(page.getByTestId('privacy')).toContainText('[DA COMPLETARE: email]');
+	await expect(page.getByTestId('privacy')).toContainText('privacy@tempra.training');
 	await expect(page.getByTestId('privacy')).not.toContainText('{contact}');
 });
 
