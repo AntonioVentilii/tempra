@@ -254,6 +254,5 @@ export const en: Record<I18nKey, string> = {
 		'Tempra’s code is public under the MIT licence. The licence does not cover the Tempra name and logo.',
 	'terms.law.title': 'Governing law',
 	'terms.law.text':
-		'Italian law applies, without affecting the mandatory rights of consumers in their country of residence. When we change these terms we update the date at the top.',
-	'footer.made': 'A project by Antonio Ventilii.'
+		'Italian law applies, without affecting the mandatory rights of consumers in their country of residence. When we change these terms we update the date at the top.'
 };

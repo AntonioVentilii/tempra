@@ -259,6 +259,5 @@ export const ptBR: Record<I18nKey, string> = {
 		'O código do Tempra é público sob a licença MIT. A licença não inclui o nome e o logo Tempra.',
 	'terms.law.title': 'Lei aplicável',
 	'terms.law.text':
-		'Aplica-se a lei italiana, sem prejuízo dos direitos obrigatórios do consumidor no país onde reside. Quando mudamos estes termos, atualizamos a data no topo.',
-	'footer.made': 'Um projeto de Antonio Ventilii.'
+		'Aplica-se a lei italiana, sem prejuízo dos direitos obrigatórios do consumidor no país onde reside. Quando mudamos estes termos, atualizamos a data no topo.'
 };
