@@ -20,9 +20,9 @@ The repository stays public, under the MIT licence.
 
 Enrica chose `tempra.training` on 2026-12-10; Antonio also bought `tempra.coach`, which only redirects to it.
 
-- [ ] DNS for `tempra.training` as in [`docs/ai/pr-and-ci.md`](./docs/ai/pr-and-ci.md) section 6.
-- [ ] Repository Settings → Pages: custom domain `tempra.training`, then **Enforce HTTPS** once the certificate is approved. Merge the PR that moves `static/CNAME` and the CI assertion in the same window.
-- [ ] `tempra.coach` and the old `tempra.ventilii.dev` redirect to `https://tempra.training`, keeping the path and the query, so old coach links (`/coach?code=...&key=...`) keep working. Anything saved in the browser (coach key, local history) stays on the old origin: a coach without the link reopens the squad from the coach link.
+- [x] DNS for `tempra.training` as in [`docs/ai/pr-and-ci.md`](./docs/ai/pr-and-ci.md) section 6.
+- [x] Repository Settings → Pages: custom domain `tempra.training`, **Enforce HTTPS** on (2026-12-10).
+- [x] `tempra.coach` and the old `tempra.ventilii.dev` redirect to `https://tempra.training`, keeping the path and the query, through the `tempra-coach-redirect` and `tempra-legacy-redirect` Pages sites ([`docs/ai/pr-and-ci.md`](./docs/ai/pr-and-ci.md) section 6). The legacy one carries a saved coach session or squad over and retires the old offline worker; local game history stays on the old origin.
 - [ ] A mailbox on the new domain for `LEGAL_EMAIL` (section 4).
 
 ## 3. Supabase
