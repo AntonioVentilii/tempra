@@ -1,7 +1,6 @@
 import { browser } from '$app/env';
+import { STORAGE_PREFIX } from '#lib/constants/storage.constants.js';
 import { isNullish } from '#lib/utils/nullish.utils.js';
-
-const PREFIX = 'tempra.';
 
 /** localStorage can throw (private mode, blocked storage): never let it break the page. */
 export const readLocal = <T>(key: string): T | undefined => {
@@ -10,7 +9,7 @@ export const readLocal = <T>(key: string): T | undefined => {
 	}
 
 	try {
-		const raw = localStorage.getItem(PREFIX + key);
+		const raw = localStorage.getItem(STORAGE_PREFIX + key);
 
 		return isNullish(raw) ? undefined : (JSON.parse(raw) as T);
 	} catch {
@@ -24,7 +23,7 @@ export const writeLocal = (key: string, value: unknown) => {
 	}
 
 	try {
-		localStorage.setItem(PREFIX + key, JSON.stringify(value));
+		localStorage.setItem(STORAGE_PREFIX + key, JSON.stringify(value));
 	} catch {
 		// Storage unavailable: the in-memory state still works for this visit.
 	}
@@ -38,7 +37,7 @@ export const clearLocal = ({ keep = [] }: { keep?: string[] } = {}) => {
 
 	try {
 		Object.keys(localStorage)
-			.filter((k) => k.startsWith(PREFIX) && !keep.includes(k.slice(PREFIX.length)))
+			.filter((k) => k.startsWith(STORAGE_PREFIX) && !keep.includes(k.slice(STORAGE_PREFIX.length)))
 			.forEach((k) => localStorage.removeItem(k));
 	} catch {
 		// Nothing to clean when storage is unavailable.
@@ -51,7 +50,7 @@ export const removeLocal = (key: string) => {
 	}
 
 	try {
-		localStorage.removeItem(PREFIX + key);
+		localStorage.removeItem(STORAGE_PREFIX + key);
 	} catch {
 		// Nothing to clean when storage is unavailable.
 	}

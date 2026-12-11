@@ -118,3 +118,10 @@ test('privacy shows the same placeholders as the terms, never a raw key', async 
 	await expect(page.getByTestId('privacy')).toContainText('[DA COMPLETARE: email]');
 	await expect(page.getByTestId('privacy')).not.toContainText('{contact}');
 });
+
+test('a share link opens the app in its language', async ({ page }) => {
+	await page.goto('/pt-br');
+	await expect(page).toHaveURL(/\/$/);
+	await expect(page.getByRole('link', { name: 'Entrar na equipe' })).toBeVisible();
+	await expect(page.locator('html')).toHaveAttribute('lang', 'pt-BR');
+});

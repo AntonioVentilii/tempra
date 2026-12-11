@@ -37,7 +37,7 @@ Identity lives on the Claude Design canvas "Tempra Brand" (https://claude.ai/art
 - Light theme under `prefers-color-scheme: light`: volt stays on buttons (dark text on it), `--accent-2` turns to a dark olive so small volt text keeps contrast.
 - Type: Saira Extra Condensed 800 italic for headings, numbers, codes (always uppercase); Saira 400 to 600 for body and tables; `.tnum` wherever digits line up. Fonts stay self-hosted (`e2e/fonts.spec.ts` fails on a CDN) and `static/fonts/OFL.txt` travels with them, as the SIL Open Font License asks.
 - Shapes: no radius, no gradient, no shadow. Buttons are bibs: slanted edges with `clip-path`, text upright. Cards carry a 3px top rule (`.card`, volt with `.card-accent`). Status is a left rule on a `.badge`. The block progress is `.track`: lane stripes under a volt fill.
-- The mark (`Brand.svelte`, `static/logo.svg`, `favicon.svg`, `icon-512.svg`, `apple-touch-icon.png`; `og-image.png` is the 1200×630 link preview with the mark, the name and the tagline): a slanted T whose stem is a pulse spike. Drawn as two shapes, 13% stroke, readable at 16px. Never outlined, never shadowed, never recoloured outside volt / asphalt / chalk.
+- The mark (`Brand.svelte`, `static/logo.svg`, `favicon.svg`, `icon-512.svg`, `apple-touch-icon.png`; `og/<slug>.png` are the 1200×630 link previews with the mark, the name and the tagline of each language, from `npm run og:images`; share `/en` or `/pt-br` for a preview and a first visit in that language): a slanted T whose stem is a pulse spike. Drawn as two shapes, 13% stroke, readable at 16px. Never outlined, never shadowed, never recoloured outside volt / asphalt / chalk.
 
 ## Copy
 

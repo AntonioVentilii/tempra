@@ -12,3 +12,6 @@ export const LOCALE_NAME: Record<Locale, string> = {
 	en: 'English',
 	'pt-BR': 'Português (Brasil)'
 };
+
+/** Where the chosen language is saved on the device (see `storage.utils`). */
+export const LOCALE_STORAGE_KEY = 'locale';
