@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.1.10](https://github.com/AntonioVentilii/tempra/compare/v0.1.9...v0.1.10) (2026-12-11)
+
+
+### Features
+
+* **legal:** set privacy@tempra.training as the legal contact ([#80](https://github.com/AntonioVentilii/tempra/issues/80)) ([262d60c](https://github.com/AntonioVentilii/tempra/commit/262d60caa880d21bd01cec36bdb5f05611198428))
+
+
+### Bug Fixes
+
+* **site:** drop the footer credit ([#79](https://github.com/AntonioVentilii/tempra/issues/79)) ([9c63b9f](https://github.com/AntonioVentilii/tempra/commit/9c63b9f7de31d3200f44a047ae7711574591e7e7))
+
 ## [0.1.9](https://github.com/AntonioVentilii/tempra/compare/v0.1.8...v0.1.9) (2026-12-11)
 
 

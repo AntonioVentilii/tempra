@@ -1,6 +1,6 @@
 {
 	"name": "tempra",
-	"version": "0.1.9",
+	"version": "0.1.10",
 	"description": "tempra.training: cognitive-load games for athletes during recovery breaks, with coach-controlled remote parameters. Version is managed by release-please.",
 	"private": true,
 	"license": "MIT",
