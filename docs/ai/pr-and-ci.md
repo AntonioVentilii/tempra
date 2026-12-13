@@ -68,7 +68,7 @@ The ruleset for `main` lives only in the repository settings (Settings → Rules
 
 ## 8. Database changes
 
-Follow [`workflows/change-the-schema.md`](./workflows/change-the-schema.md). Never edit an applied migration, and apply a new one to the live project before merging, since the deploy runs on every push to `main`.
+Follow [`workflows/change-the-schema.md`](./workflows/change-the-schema.md). Never edit an applied migration, and apply a new one to the live project before merging, since the deploy runs on every push to `main`. The one exception, a migration that takes away something the deployed client still uses, is applied right after the deploy ([step 7](./workflows/change-the-schema.md)).
 
 ## 9. Dependencies
 

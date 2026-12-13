@@ -17,7 +17,7 @@ The patterns Tempra really uses, each with an example to copy. When the code hol
 - **A game is a model plus a view.** The model is a class in `src/lib/components/games/<Game>.model.svelte.ts` with `$state` fields, plain timers and a `start()` that returns its stop; the view creates it from its props and runs it with `onMount(game.start)` (`src/lib/components/looks/base/games/Flanker.svelte:11`), so the runner's `{#key}` remount gives every slot a fresh model.
 - **One trial, one answer, one deadline.** `TrialLoop` (`src/lib/components/games/TrialLoop.svelte.ts:24`) shows a trial, takes the first answer or the deadline (`:89`), reports it and pauses; later answers are ignored. The deadline lives in the model, never in what a view draws: `TrialTimer` only draws `timerMs`, keyed on `trialId`.
 - **`$effect` only for subscriptions that must restart** when a dependency changes: the squad channel keyed by code, with its poll, and a cleanup that leaves the channel and clears the interval (`src/routes/athlete/+page.svelte:115`, `src/routes/coach/+page.svelte:234`).
-- **Realtime first, poll as the safety net.** `joinSquadChannel` (`src/lib/services/realtime.service.ts:23`) carries config, presence and the result broadcast; sends are skipped while the socket is not live (`src/lib/services/realtime.service.ts:79`) because the poll catches up.
+- **Realtime first, poll as the safety net.** `joinSquadChannel` (`src/lib/services/realtime.service.ts:26`) carries config, presence and the result broadcast; sends are skipped while the socket is not live (`src/lib/services/realtime.service.ts:74`) because the poll catches up.
 
 ## State
 
@@ -50,7 +50,6 @@ The patterns Tempra really uses, each with an example to copy. When the code hol
 Each is a named follow-up. Do not copy it; fix it only in a PR of its own.
 
 - **The game list is written twice:** `GAME_KEYS` (`src/lib/types/config.ts:1`) and `DEFAULT_SQUAD_CONFIG.games` (`src/lib/constants/config.constants.ts:6`). New code reads `GAME_KEYS`.
-- **The config default merge is written twice:** `normaliseConfig` (`src/lib/services/squad.service.ts:7`) and inline in `src/lib/services/realtime.service.ts:49`.
 - **`mean` is written inline three times** (`src/lib/utils/roster.utils.ts:16`, `:52`, `src/lib/utils/scoring.utils.ts:32`), and the same `reduce` sum appears in `src/lib/utils/scoring.utils.ts:23`, `src/lib/services/squad.service.ts:74` and `src/routes/athlete/+page.svelte:190`.
 - **Block result assembly lives in a route:** `finish` (`src/routes/athlete/+page.svelte:179`) computes score, accuracy and index, untested. It belongs in `scoring.utils`.
 - **A repeated block in a route:** the coach page repeats the `busy` / `try` / toast / `finally` block five times (from `src/routes/coach/+page.svelte:63` to `:203`).

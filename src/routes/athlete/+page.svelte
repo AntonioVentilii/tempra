@@ -122,10 +122,7 @@
 		channel = joinSquadChannel({
 			code,
 			presenceKey: `athlete:${deviceId()}`,
-			onConfig: ({ config, updated_at }) => {
-				setSquad({ ...squad, config, updated_at });
-				toast(t({ locale: $localeStore, key: 'athlete.config.live' }));
-			},
+			onConfigChanged: () => void refreshConfig({ announce: true }),
 			onStatus: (live) => {
 				realtimeLive = live;
 
