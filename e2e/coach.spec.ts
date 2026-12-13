@@ -145,3 +145,16 @@ test('coach link restores the session on a new device', async ({ page }) => {
 	await page.getByTestId('coach-leave').click();
 	await expect(page.getByTestId('create-squad')).toBeVisible();
 });
+
+test('a result signal makes the coach read results again at once', async ({ page }) => {
+	const state = await mockSupabase(page);
+	await page.goto(`/coach?code=${SQUAD_CODE}&key=${COACH_KEY}`);
+	await expect(page.getByTestId('roster')).toContainText('Nessun atleta ancora');
+	await expect.poll(() => state.joined).toContain(`realtime:squad:${SQUAD_CODE}`);
+
+	// The signal is empty: the row reaches the panel through list_results, well before the 10 s poll.
+	state.results.unshift(giuliaResult());
+	state.signal('result');
+
+	await expect(page.getByTestId('roster')).toContainText('Giulia', { timeout: 5_000 });
+});

@@ -25,7 +25,7 @@ src/
       session/                BlockRunner (the block clock; mounts the active look's block and game views)
       ui/                     Brand, Kpi, Toast, Sparkline, InfoTip ("i" button that shows a detail on demand), TrialTimer, Distractors: pieces with no look of their own, drawn from the tokens
     constants/                analytics (event catalog), config, legal, locale, looks, privacy, site, storage, stroop, supabase, messages/{it,en,pt-BR}.ts
-    services/                 supabase.service (lazy client), squad.service (RPC wrappers), realtime.service (channel: config, presence, result broadcast), haptics.service (fire-and-forget vibration), analytics.service (track, device queue, batches, erasure)
+    services/                 supabase.service (lazy client), squad.service (RPC wrappers), realtime.service (channel: config and result signals, presence), haptics.service (fire-and-forget vibration), analytics.service (track, device queue, batches, erasure)
     stores/                   locale, haptics, squad (athlete side), coach, results (local history), outbox (unsent results), toast
     types/                    analytics (role, platform, screen, entry), config, result, game, look (the look contract), presence, roster
     utils/                    analytics, config, i18n, legal, look, nullish, random, scoring, roster, share, storage, time, device

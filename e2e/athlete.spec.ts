@@ -74,6 +74,10 @@ test('a short block ends on its own, shows the summary and submits the result', 
 	expect(state.calls.some((c) => c.fn === 'submit_result' && c.body.p_athlete === 'Marco')).toBe(
 		true
 	);
+	// The coach hears about it, but nothing about Marco travels on the squad topic.
+	await expect
+		.poll(() => state.sent.filter((s) => s.event === 'result'))
+		.toEqual([{ topic: `realtime:squad:${SQUAD_CODE}`, event: 'result', payload: {} }]);
 
 	await page.getByRole('button', { name: 'Pronto per il prossimo' }).click();
 	await expect(page.getByTestId('athlete-history')).toBeVisible();
@@ -102,12 +106,10 @@ test('the coach publishes and the athlete reads it again at once, on the squad s
 	// The signal carries no config: the athlete takes it from get_squad, well before the 20 s poll.
 	state.config = { ...state.config, message: 'Ritmo alto oggi' };
 	state.updated_at = new Date().toISOString();
-	const readsBefore = state.calls.filter((c) => c.fn === 'get_squad').length;
-	state.signalConfigChanged();
+	state.signal('config');
 
 	await expect(page.getByTestId('coach-message')).toContainText('Ritmo alto oggi', {
 		timeout: 5_000
 	});
 	await expect(page.getByText('Parametri aggiornati dal coach')).toBeVisible();
-	expect(state.calls.filter((c) => c.fn === 'get_squad').length).toBeGreaterThan(readsBefore);
 });
