@@ -52,7 +52,11 @@ export interface AnalyticsEventProps {
 	squad_look_default_set: { to: LookId };
 }
 
-/** Every event the app may send; `track` refuses any other name at compile time. */
+/**
+ * Every event the app may send; `track` refuses any other name at compile time. Mirrored by
+ * the `analytics_events_name_known` constraint in the database: a new event needs a migration
+ * that replaces it, or the server drops the event.
+ */
 export const ANALYTICS_EVENTS = [
 	'app_opened',
 	'squad_created',

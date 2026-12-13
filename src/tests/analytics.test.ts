@@ -139,6 +139,16 @@ describe('the device queue', () => {
 		);
 	});
 
+	it('reads back only a list of events, whatever storage holds', () => {
+		assert.deepEqual(knownEvents(undefined), []);
+		assert.deepEqual(knownEvents('broken'), []);
+		assert.deepEqual(knownEvents({ id: 'a' }), []);
+		assert.deepEqual(
+			knownEvents([null, 7, 'x', { name: 'app_opened' }, event({ id: 'a' })]).map(({ id }) => id),
+			['a']
+		);
+	});
+
 	it('forgets events whose name left the catalog', () => {
 		const stale = { ...event({ id: 'old' }), name: 'retired_event' } as unknown;
 

@@ -184,8 +184,12 @@
 		track('block_started', blockSetupOf(squad.config));
 	};
 
+	// BlockRunner clears the game just before it aborts: keep the last one for the event.
 	const gameChanged = (game?: GameKey) => {
-		currentGame = game;
+		if (nonNullish(game)) {
+			currentGame = game;
+		}
+
 		announce('block', game);
 	};
 

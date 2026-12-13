@@ -131,6 +131,15 @@ export const withoutSent = ({
 	return queue.filter(({ id }) => !ids.has(id));
 };
 
-/** Drops what an older version queued under a name the catalog no longer has. */
-export const knownEvents = (queue: AnalyticsEvent[]): AnalyticsEvent[] =>
-	queue.filter(({ name }) => (ANALYTICS_EVENTS as readonly string[]).includes(name));
+const isKnownEvent = (item: unknown): item is AnalyticsEvent =>
+	typeof item === 'object' &&
+	nonNullish(item) &&
+	typeof (item as Partial<AnalyticsEvent>).id === 'string' &&
+	(ANALYTICS_EVENTS as readonly unknown[]).includes((item as Partial<AnalyticsEvent>).name);
+
+/**
+ * The queue read back from storage is untrusted: anything that is not a list of events, or an
+ * event under a name an older version had and the catalog no longer has, is dropped.
+ */
+export const knownEvents = (stored: unknown): AnalyticsEvent[] =>
+	Array.isArray(stored) ? stored.filter(isKnownEvent) : [];

@@ -1,7 +1,8 @@
 -- Product analytics with consent (stage 1, PR A). With a yes on the consent card the app
 -- sends batches of pseudonymous events through track_events: a random install id made only
 -- for analytics (not the presence device id), never a name or free text. The catalog of
--- events lives in src/lib/constants/analytics.constants.ts.
+-- events lives in src/lib/constants/analytics.constants.ts; the table refuses any other
+-- event name and any prop that is not a closed value.
 -- Nobody reads the events from the browser: RLS on, no policies, no table grants, like
 -- results. Withdrawing consent or erasing the device calls forget_analytics.
 -- Events expire after 13 months, deleted every night by pg_cron; anonymous monthly totals
@@ -11,10 +12,42 @@
 -- is signed.
 -- Applied to project znhomweyvdkkhvgcnvdc on <date> as `analytics_events`.
 
+-- Props carry closed values only, as the client catalog types them: numbers, flags, short keys
+-- and lists of short keys. A string with a space, punctuation or more than 24 characters is
+-- refused, so free text (a name, a message) cannot be stored even by a hand-made call.
+create or replace function public.analytics_props_closed(p_props jsonb)
+returns boolean
+language sql immutable set search_path = public
+as $$
+  select coalesce(bool_and(
+    key ~ '^[a-z][a-z0-9_]{0,31}$'
+    and case jsonb_typeof(value)
+      when 'number' then true
+      when 'boolean' then true
+      when 'string' then value #>> '{}' ~ '^[A-Za-z0-9_-]{1,24}$'
+      when 'array' then jsonb_array_length(value) <= 16 and not exists (
+        select 1 from jsonb_array_elements(value) as item
+        where jsonb_typeof(item) <> 'string' or item #>> '{}' !~ '^[A-Za-z0-9_-]{1,24}$'
+      )
+      else false
+    end
+  ), true)
+  from jsonb_each(p_props);
+$$;
+
+revoke all on function public.analytics_props_closed(jsonb) from public, anon, authenticated;
+
 create table if not exists public.analytics_events (
   -- Made on the device, so a batch sent twice inserts once.
   id uuid primary key,
-  name text not null check (name ~ '^[a-z][a-z0-9_]{1,47}$'),
+  -- Mirrors ANALYTICS_EVENTS in src/lib/constants/analytics.constants.ts: a new event needs a
+  -- migration that replaces this constraint, or track_events drops it.
+  name text not null constraint analytics_events_name_known check (name in (
+    'app_opened', 'squad_created', 'squad_restored', 'squad_deleted', 'squad_joined',
+    'squad_left', 'config_published', 'block_started', 'block_finished', 'block_aborted',
+    'athlete_history_opened', 'athlete_results_deleted', 'locale_changed', 'haptics_changed',
+    'look_changed', 'look_offer_shown', 'look_offer_answered', 'squad_look_default_set'
+  )),
   occurred_at timestamptz not null,
   received_at timestamptz not null default now(),
   install_id uuid not null,
@@ -27,7 +60,11 @@ create table if not exists public.analytics_events (
   app_version text not null check (length(app_version) between 1 and 32),
   screen text not null check (screen in ('phone', 'tablet', 'desktop')),
   props jsonb not null default '{}'::jsonb
-    check (jsonb_typeof(props) = 'object' and pg_column_size(props) <= 2048),
+    check (
+      jsonb_typeof(props) = 'object'
+      and pg_column_size(props) <= 2048
+      and public.analytics_props_closed(props)
+    ),
   -- A device may stay offline for a while, never for months, and its clock is never days ahead.
   check (occurred_at between received_at - interval '30 days' and received_at + interval '1 day')
 );
@@ -230,7 +267,10 @@ group by 1, 2, 3, 4, 5, 6;
 create or replace view public.analytics_config_changes with (security_invoker = true) as
 select changed.parameter, count(*) as publishes
 from public.analytics_events e
-cross join lateral jsonb_array_elements_text(e.props->'changed') as changed(parameter)
+-- Guarded anyway: the view keeps working even if a row ever holds something else there.
+cross join lateral jsonb_array_elements_text(
+  case when jsonb_typeof(e.props->'changed') = 'array' then e.props->'changed' else '[]'::jsonb end
+) as changed(parameter)
 where e.name = 'config_published'
 group by changed.parameter;
 

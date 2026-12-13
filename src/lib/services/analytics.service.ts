@@ -38,7 +38,7 @@ let enabled = false;
 let context: Context = { locale: DEFAULT_LOCALE };
 // One app visit; a new one starts on every load.
 const sessionId = randomUuid();
-let queue = knownEvents(readLocal<AnalyticsEvent[]>(ANALYTICS_STORAGE_KEY.queue) ?? []);
+let queue = knownEvents(readLocal<unknown>(ANALYTICS_STORAGE_KEY.queue));
 let flushing: Promise<void> | undefined;
 
 /** Set by the consent store: without consent nothing is queued and nothing is sent. */

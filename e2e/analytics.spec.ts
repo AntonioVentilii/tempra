@@ -137,3 +137,22 @@ test('the privacy page has the switch, and erasing the device deletes its statis
 	);
 	expect(left).toEqual(['tempra.locale']);
 });
+
+test('an aborted block reports the game that was on', async ({ page }) => {
+	const state = await mockSupabase(page);
+	state.config = { ...state.config, games: ['trail'] };
+	await page.goto(`/athlete?code=${SQUAD_CODE}`);
+	await page.getByTestId('analytics-yes').click();
+	await page.fill('#join-name', 'Marco');
+	await page.getByTestId('join-submit').click();
+	await page.getByTestId('start-block').click();
+	await expect(page.locator('.grid .btn').first()).toBeVisible({ timeout: 10_000 });
+	await page.getByRole('button', { name: 'Interrompi' }).click();
+	// The runner ends the block on its next tick: wait for the home before sending.
+	await expect(page.getByTestId('start-block')).toBeVisible();
+	await sendToBackground(page);
+
+	await expect
+		.poll(() => state.events.find((event) => event.name === 'block_aborted')?.props)
+		.toMatchObject({ game: 'trail' });
+});
