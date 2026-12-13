@@ -14,7 +14,7 @@
 		<HapticsToggle class="flex cursor-pointer items-center gap-1.5 py-1" />
 	{/if}
 	<span class="ml-auto flex flex-wrap items-center gap-3">
-		<LegalLinks class="text-fg-2" />
+		<LegalLinks />
 		<label class="flex cursor-pointer items-center gap-1.5">
 			<svg
 				viewBox="0 0 24 24"
@@ -29,7 +29,7 @@
 					d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9s1.3-6.3 3.8-9z"
 				/>
 			</svg>
-			<LocaleSelect class="text-fg-2 cursor-pointer bg-transparent py-1 underline" />
+			<LocaleSelect class="cursor-pointer bg-transparent py-1 underline" />
 		</label>
 		<span class="tnum">{t({ locale: $localeStore, key: 'app.version' })} {version}</span>
 	</span>

@@ -1,19 +1,22 @@
 <script lang="ts">
+	import Arrow from '#lib/components/looks/essenziale/ui/Arrow.svelte';
 	import { isNullish, nonNullish } from '#lib/utils/nullish.utils.js';
 	import type { HTMLButtonAttributes } from 'svelte/elements';
 
-	interface Props extends HTMLButtonAttributes {
+	interface Content {
 		label: string;
 		/** A smaller second line under the label. */
 		detail?: string;
-		/** Makes the bar a link to this address (a way in on the landing); the button attributes then do not apply. */
-		href?: string;
 	}
+
+	/** A button; or, given only an `href`, a link that looks the same (a way in on the landing). */
+	type Props = Content &
+		((HTMLButtonAttributes & { href?: undefined }) | { href: string; type?: undefined });
 
 	let { label, detail, href, type = 'button', ...rest }: Props = $props();
 
 	const BAR =
-		'group bg-accent text-on-accent font-display flex min-h-[30dvh] w-full cursor-pointer items-center justify-between gap-4 px-6 pt-7 pb-[calc(--spacing(7)+env(safe-area-inset-bottom,0px))] text-left text-6xl leading-none font-extrabold no-underline disabled:cursor-default disabled:opacity-50';
+		'group bg-accent text-on-accent font-display flex min-h-[30dvh] w-full cursor-pointer items-center justify-between gap-4 px-6 pt-7 pb-[calc(--spacing(7)+env(safe-area-inset-bottom,0px))] text-left text-6xl leading-none font-extrabold disabled:cursor-default disabled:opacity-50';
 </script>
 
 <!-- The one action of a screen: a black bar across the bottom, label left, arrow right. -->
@@ -24,12 +27,7 @@
 			<small class="font-body text-on-accent/60 text-base font-normal">{detail}</small>
 		{/if}
 	</span>
-	<span
-		aria-hidden="true"
-		class="transition-transform duration-200 group-hover:translate-x-2 group-disabled:translate-x-0"
-	>
-		→
-	</span>
+	<Arrow />
 {/snippet}
 
 {#if isNullish(href)}

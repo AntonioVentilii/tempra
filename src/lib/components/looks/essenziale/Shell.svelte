@@ -15,7 +15,7 @@
 	<header class="flex h-(--shell-header) items-center justify-between gap-3">
 		<a
 			href="/"
-			class="font-display text-fg flex items-center gap-2 text-2xl leading-none font-extrabold no-underline"
+			class="font-display flex items-center gap-2 text-2xl leading-none font-extrabold"
 			aria-label={t({ locale: $localeStore, key: 'nav.home' })}
 		>
 			<!-- The app icon is the mark: black ink with the volt spike, already served for the tab. -->
@@ -26,7 +26,7 @@
 			{#each tabs as tab (tab.href)}
 				<a
 					href={tab.href}
-					class="px-3 py-3 font-semibold no-underline {tab.active
+					class="p-3 font-semibold {tab.active
 						? 'text-fg underline decoration-2 underline-offset-8'
 						: 'text-fg-2'}"
 					aria-current={tab.active ? 'page' : undefined}
@@ -44,12 +44,12 @@
 	<!-- Small grey type after the page: it never competes with the screen's one action. -->
 	<footer class="text-fg-2 flex flex-wrap items-center gap-x-4 text-xs">
 		<LocaleSelect
-			class="text-fg-2 cursor-pointer appearance-none bg-transparent py-3 underline underline-offset-4"
+			class="field-sizing-content cursor-pointer appearance-none bg-transparent py-3 underline underline-offset-4"
 		/>
 		{#if hapticsSupported}
 			<HapticsToggle class="accent-fg flex cursor-pointer items-center gap-1.5 py-3" />
 		{/if}
-		<LegalLinks class="text-fg-2 py-3" />
+		<LegalLinks class="py-3" />
 		<span class="tnum ml-auto py-3">
 			{t({ locale: $localeStore, key: 'app.version' })}
 			{version}

@@ -9,12 +9,7 @@
 	const values = $derived(legalValues({ locale: $localeStore }));
 </script>
 
-<LegalPage
-	tid="terms"
-	title={t({ locale: $localeStore, key: 'terms.title' })}
-	lead={t({ locale: $localeStore, key: 'terms.lead' })}
-	updated={t({ locale: $localeStore, key: 'terms.updated' })}
->
+<LegalPage page="terms">
 	{#each TERMS_SECTIONS as id (id)}
 		<!-- Reports stay open: the footer link lands here and a closed section would hide the answer. -->
 		<Fold

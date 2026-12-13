@@ -12,7 +12,7 @@
 	let { title, id, open = false, children }: Props = $props();
 </script>
 
-<!-- A section folded under its title: a hairline, the title, a plus that turns into a minus. -->
+<!-- Folded by default: a long page reads as a short list of titles. -->
 <details {id} {open} class="group border-line scroll-mt-4 border-b">
 	<summary
 		class="flex cursor-pointer list-none items-center justify-between gap-4 py-4 text-xl font-semibold [&::-webkit-details-marker]:hidden"

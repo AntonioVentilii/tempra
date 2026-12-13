@@ -13,12 +13,7 @@
 	const values = $derived(legalValues({ locale: $localeStore }));
 </script>
 
-<LegalPage
-	tid="privacy"
-	title={t({ locale: $localeStore, key: 'privacy.title' })}
-	lead={t({ locale: $localeStore, key: 'privacy.lead' })}
-	updated={t({ locale: $localeStore, key: 'privacy.updated' })}
->
+<LegalPage page="privacy">
 	{#each PRIVACY_SECTIONS as section (section.title)}
 		<Fold title={t({ locale: $localeStore, key: section.title })}>
 			{#if nonNullish(section.text)}
