@@ -206,12 +206,7 @@
 
 		try {
 			await submitResult({ code: squad.code, result });
-			void channel?.announceResult({
-				athlete: result.athlete,
-				index: result.index,
-				score: result.score,
-				at: result.at
-			});
+			void channel?.announceResult();
 			toast(t({ locale: $localeStore, key: 'summary.saved' }));
 		} catch {
 			queueResult({ code: squad.code, result });

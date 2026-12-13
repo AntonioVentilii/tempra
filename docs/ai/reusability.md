@@ -68,12 +68,12 @@ The primitives read the design tokens (`--bg`, `--fg`, `--accent`, ...), which e
 
 ## Services (`src/lib/services/`)
 
-| Export                                                                                                                                            | What it does                                                                |
-| ------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
-| `supabase()` (`supabase.service`)                                                                                                                 | The lazy Supabase client; the only place a client is created.               |
-| `createSquad`, `getSquad`, `updateSquadConfig`, `submitResult`, `listResults`, `deleteAthleteResults`, `deleteSquad` (`squad.service`)            | One typed wrapper per RPC.                                                  |
-| `joinSquadChannel`, type `SquadChannel` (`realtime.service`)                                                                                      | The squad channel: config updates, presence, result broadcast, live status. |
-| `hapticTap`, `hapticCorrect`, `hapticWrong`, `hapticBlockEnd`, `hapticTrial`, `hapticsSupported`, `setHapticsEnabled` (`haptics.service`, tested) | Fire-and-forget vibration on native and web.                                |
+| Export                                                                                                                                            | What it does                                                         |
+| ------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| `supabase()` (`supabase.service`)                                                                                                                 | The lazy Supabase client; the only place a client is created.        |
+| `createSquad`, `getSquad`, `updateSquadConfig`, `submitResult`, `listResults`, `deleteAthleteResults`, `deleteSquad` (`squad.service`)            | One typed wrapper per RPC.                                           |
+| `joinSquadChannel`, type `SquadChannel` (`realtime.service`)                                                                                      | The squad channel: config and result signals, presence, live status. |
+| `hapticTap`, `hapticCorrect`, `hapticWrong`, `hapticBlockEnd`, `hapticTrial`, `hapticsSupported`, `setHapticsEnabled` (`haptics.service`, tested) | Fire-and-forget vibration on native and web.                         |
 
 ## Stores (`src/lib/stores/`)
 
@@ -116,7 +116,7 @@ The primitives read the design tokens (`--bg`, `--fg`, `--accent`, ...), which e
 | `GameProps`, `GameModel` (`game`)                                                            | What every game view takes; what every game model offers (`start`, which returns the stop).          |
 | `ShellViews`, `PageViews`, `AthleteViews`, `CoachViews`, `GameViews`, `<View>Props` (`look`) | The look contract: every view a look may draw, by surface, and the data and actions each one gets.   |
 | `AthleteSummary`, `Trend` (`roster`)                                                         | One roster row, built by `buildRoster`, drawn by the roster view.                                    |
-| `SquadPresence`, `PresenceStatus`, `ResultBroadcast` (`presence`)                            | What a device announces on the channel; the result broadcast payload.                                |
+| `SquadPresence`, `PresenceStatus` (`presence`)                                               | What a device announces on the channel.                                                              |
 
 ## Scripts and test helpers
 
