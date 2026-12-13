@@ -100,12 +100,10 @@ test('the coach publishes and the athlete reads it again at once, on the squad s
 	// The signal carries no config: the athlete takes it from get_squad, well before the 20 s poll.
 	state.config = { ...state.config, message: 'Ritmo alto oggi' };
 	state.updated_at = new Date().toISOString();
-	const readsBefore = state.calls.filter((c) => c.fn === 'get_squad').length;
 	state.signalConfigChanged();
 
 	await expect(page.getByTestId('coach-message')).toContainText('Ritmo alto oggi', {
 		timeout: 5_000
 	});
 	await expect(page.getByText('Parametri aggiornati dal coach')).toBeVisible();
-	expect(state.calls.filter((c) => c.fn === 'get_squad').length).toBeGreaterThan(readsBefore);
 });

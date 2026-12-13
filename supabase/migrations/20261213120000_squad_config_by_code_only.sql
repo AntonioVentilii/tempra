@@ -1,16 +1,8 @@
--- squad_config is readable only by whoever holds the squad code.
--- Until now an open SELECT policy let anyone with the publishable key list
--- every squad's parameters (and their codes). Realtime postgres_changes was
--- the only reason for it: Realtime checks the table's RLS, and with no
--- accounts a row filter cannot know which code the caller holds.
--- Now nothing outside the RPCs reads the table:
---   * one-off reads go through get_squad(p_code), SECURITY DEFINER, as before;
---   * live pushes go through a trigger that broadcasts a `config` signal on
---     the public channel `squad:<code>`, the one athletes already join for
---     presence. The signal carries no config: any client on a public topic
---     can send the same event, so athletes only take it as "read it again"
---     and fetch the config through get_squad. A forged signal costs one read.
--- The topic and the event name mirror joinSquadChannel and CONFIG_EVENT in
+-- squad_config is readable only by whoever holds the squad code: no policy,
+-- no grant, out of the Realtime publication. Reads go through get_squad; after
+-- each update a trigger sends an empty `config` signal on `squad:<code>` and
+-- athletes read again (why it is empty: docs/ai/backend/README.md, Realtime).
+-- The event and the topic mirror CONFIG_EVENT and joinSquadChannel in
 -- src/lib/services/realtime.service.ts: change them together.
 -- Apply it after the client that listens to the broadcast is deployed: an
 -- older client still subscribes to postgres_changes on this table, and the
@@ -23,7 +15,7 @@ language plpgsql security definer set search_path = public
 as $$
 begin
   perform realtime.send(
-    jsonb_build_object('updated_at', new.updated_at),
+    '{}'::jsonb,
     'config',
     'squad:' || new.code,
     false

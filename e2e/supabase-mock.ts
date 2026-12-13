@@ -36,6 +36,21 @@ export interface MockState {
 	signalConfigChanged: () => void;
 }
 
+// Phoenix protocol, serializer 2.0.0: a text frame is [join_ref, ref, topic, event, payload].
+const frame = ({
+	joinRef = null,
+	ref = null,
+	topic,
+	event,
+	payload
+}: {
+	joinRef?: string | null;
+	ref?: string | null;
+	topic: string;
+	event: string;
+	payload: unknown;
+}): string => JSON.stringify([joinRef, ref, topic, event, payload]);
+
 export const mockSupabase = async (page: Page): Promise<MockState> => {
 	const sockets: WebSocketRoute[] = [];
 	const state: MockState = {
@@ -48,19 +63,16 @@ export const mockSupabase = async (page: Page): Promise<MockState> => {
 		signalConfigChanged: () => {
 			for (const ws of sockets) {
 				ws.send(
-					JSON.stringify([
-						null,
-						null,
-						`realtime:squad:${SQUAD_CODE}`,
-						'broadcast',
-						{ type: 'broadcast', event: 'config', payload: { updated_at: state.updated_at } }
-					])
+					frame({
+						topic: `realtime:squad:${SQUAD_CODE}`,
+						event: 'broadcast',
+						payload: { type: 'broadcast', event: 'config', payload: {} }
+					})
 				);
 			}
 		}
 	};
 
-	// Phoenix protocol, serializer 2.0.0: text frames are [join_ref, ref, topic, event, payload].
 	// Client broadcasts travel as binary frames; no other client listens in a spec, so they get no reply.
 	await page.routeWebSocket(/\.supabase\.co\/realtime\//, (ws) => {
 		sockets.push(ws);
@@ -80,7 +92,9 @@ export const mockSupabase = async (page: Page): Promise<MockState> => {
 				state.joined.push(topic);
 			}
 
-			ws.send(JSON.stringify([joinRef, ref, topic, 'phx_reply', { status: 'ok', response: {} }]));
+			ws.send(
+				frame({ joinRef, ref, topic, event: 'phx_reply', payload: { status: 'ok', response: {} } })
+			);
 		});
 	});
 
@@ -131,6 +145,7 @@ export const mockSupabase = async (page: Page): Promise<MockState> => {
 
 				state.config = body.p_config as Record<string, unknown>;
 				state.updated_at = new Date().toISOString();
+				state.signalConfigChanged();
 				await json(route, [{ config: state.config, updated_at: state.updated_at }]);
 
 				return;

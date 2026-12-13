@@ -3,10 +3,8 @@ import type { ResultBroadcast, SquadPresence } from '#lib/types/presence.js';
 import { nonNullish } from '#lib/utils/nullish.utils.js';
 
 const RESULT_EVENT = 'result';
-// The database sends it: broadcast_squad_config() in supabase/migrations/ uses
-// the same event name and the same `squad:<code>` topic as the channel below.
-// The topic is public, so any client holding the code can send it too: it
-// carries no config and only means "read it again", which get_squad answers.
+// Sent by broadcast_squad_config() (supabase/migrations/) on the same `squad:<code>`
+// topic: change both together. Why it carries no config: docs/ai/backend/README.md.
 const CONFIG_EVENT = 'config';
 
 export interface SquadChannel {

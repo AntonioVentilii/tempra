@@ -16,7 +16,7 @@ The patterns Tempra really uses, each with an example to copy. When the code hol
 - **Timers and async loops start in `onMount`** and are torn down in its return. A game's trial loop: `src/lib/components/games/Flanker.svelte:27`, with an `active` flag checked after every `await`.
 - **One trial, one gate.** `createTrialGate()` (`src/lib/utils/trial.utils.ts:5`) lets a tap and the time-pressure timer race; the first answer wins and later ones are ignored. Render `TrialTimer` inside `{#key trialId}` (`src/lib/components/games/Flanker.svelte:69`).
 - **`$effect` only for subscriptions that must restart** when a dependency changes: the squad channel keyed by code, with its poll, and a cleanup that leaves the channel and clears the interval (`src/routes/athlete/+page.svelte:119`, `src/routes/coach/+page.svelte:227`).
-- **Realtime first, poll as the safety net.** `joinSquadChannel` (`src/lib/services/realtime.service.ts:26`) carries config, presence and the result broadcast; sends are skipped while the socket is not live (`src/lib/services/realtime.service.ts:74`) because the poll catches up.
+- **Realtime first, poll as the safety net.** `joinSquadChannel` (`src/lib/services/realtime.service.ts:24`) carries config, presence and the result broadcast; sends are skipped while the socket is not live (`src/lib/services/realtime.service.ts:72`) because the poll catches up.
 
 ## State
 
