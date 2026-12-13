@@ -69,7 +69,7 @@ export const it = {
 	'summary.saved': 'Inviato al coach',
 	'summary.save.failed': 'Salvato sul telefono, invio non riuscito',
 	'summary.back': 'Pronto per il prossimo',
-	'summary.done': 'Fatto',
+	'summary.delta': 'rispetto al blocco precedente',
 
 	'coach.title': 'Pannello coach',
 	'coach.create.title': 'Crea una squadra',

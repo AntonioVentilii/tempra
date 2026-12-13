@@ -1,6 +1,7 @@
 <script lang="ts">
 	import Fold from '#lib/components/looks/essenziale/ui/Fold.svelte';
 	import LegalPage from '#lib/components/looks/essenziale/ui/LegalPage.svelte';
+	import TextButton from '#lib/components/looks/essenziale/ui/TextButton.svelte';
 	import { PRIVACY_SECTIONS } from '#lib/constants/privacy.constants.js';
 	import { localeStore } from '#lib/stores/locale.store.js';
 	import type { PrivacyProps } from '#lib/types/look.js';
@@ -29,11 +30,9 @@
 		</Fold>
 	{/each}
 
-	<button
-		class="text-bad self-start py-4 font-semibold underline underline-offset-4"
+	<TextButton
+		label={t({ locale: $localeStore, key: 'privacy.device.erase' })}
 		data-tid="erase-device"
 		onclick={onEraseDevice}
-	>
-		{t({ locale: $localeStore, key: 'privacy.device.erase' })}
-	</button>
+	/>
 </LegalPage>

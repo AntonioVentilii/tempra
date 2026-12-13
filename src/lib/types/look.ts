@@ -37,6 +37,9 @@ export interface PrivacyProps {
 	onEraseDevice: () => void;
 }
 
+/** The athlete's latest blocks on this device, newest first. */
+export type AthleteBlocks = BlockResult[];
+
 export interface AthleteJoinProps {
 	/** The first values of the fields: the code from a shared link, the last name used. */
 	code: string;
@@ -53,8 +56,7 @@ export interface AthleteHomeProps {
 	realtimeLive: boolean;
 	/** Results waiting to be sent. */
 	pending: number;
-	/** The athlete's latest blocks on this device, newest first. */
-	history: BlockResult[];
+	history: AthleteBlocks;
 	/** The name field changed: save it and tell the coach. */
 	onRename: (name: string) => void;
 	onStart: (name: string) => void;
@@ -86,6 +88,8 @@ export interface SummaryProps {
 	result: BlockResult;
 	/** The level the next block starts at, when auto-adapt changes it. */
 	nextDifficulty?: Difficulty;
+	/** The blocks before `result`, for the change since the last one and the trend. */
+	history: AthleteBlocks;
 	onBack: () => void;
 }
 

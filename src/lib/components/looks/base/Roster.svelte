@@ -4,6 +4,7 @@
 	import { localeStore } from '#lib/stores/locale.store.js';
 	import type { RosterProps } from '#lib/types/look.js';
 	import type { AthleteSummary } from '#lib/types/roster.js';
+	import { formatPercent } from '#lib/utils/format.utils.js';
 	import { t, type I18nKey } from '#lib/utils/i18n.utils.js';
 	import { nonNullish } from '#lib/utils/nullish.utils.js';
 	import { formatWhen } from '#lib/utils/time.utils.js';
@@ -87,7 +88,7 @@
 								</span>
 								<span>
 									{t({ locale: $localeStore, key: 'summary.accuracy' })}
-									<b class="text-fg">{Math.round(athlete.meanAccuracy * 100)}%</b>
+									<b class="text-fg">{formatPercent(athlete.meanAccuracy)}</b>
 								</span>
 							{/if}
 							{#if nonNullish(athlete.lastAt)}

@@ -1,10 +1,12 @@
 <script lang="ts">
-	import BlockInfoTip from '#lib/components/ui/BlockInfoTip.svelte';
+	import InfoTip from '#lib/components/ui/InfoTip.svelte';
 	import Kpi from '#lib/components/ui/Kpi.svelte';
 	import { ATHLETE_NAME_MAX } from '#lib/constants/config.constants.js';
 	import { LOCALE_TAG } from '#lib/constants/locale.constants.js';
 	import { localeStore } from '#lib/stores/locale.store.js';
 	import type { AthleteHomeProps } from '#lib/types/look.js';
+	import { blockInfo } from '#lib/utils/block-info.utils.js';
+	import { formatPercent } from '#lib/utils/format.utils.js';
 	import { t } from '#lib/utils/i18n.utils.js';
 	import { formatDuration, formatWhen } from '#lib/utils/time.utils.js';
 	import { untrack } from 'svelte';
@@ -71,7 +73,7 @@
 				key: realtimeLive ? 'athlete.realtime.on' : 'athlete.realtime.off'
 			})}
 		</span>
-		<BlockInfoTip {squad} />
+		<InfoTip {...blockInfo({ squad, locale: $localeStore })} />
 		{#if pending > 0}
 			<span class="badge badge-warn">
 				{t({ locale: $localeStore, key: 'athlete.outbox', values: { n: pending } })}
@@ -126,7 +128,7 @@
 							<td class="border-line border-b px-1.5 py-2">{row.difficulty}</td>
 							<td class="border-line border-b px-1.5 py-2 text-right">{row.score}</td>
 							<td class="border-line border-b px-1.5 py-2 text-right">
-								{Math.round(row.accuracy * 100)}%
+								{formatPercent(row.accuracy)}
 							</td>
 							<td class="border-line border-b px-1.5 py-2 text-right">{row.index}</td>
 						</tr>

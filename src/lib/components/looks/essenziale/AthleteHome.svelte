@@ -1,14 +1,18 @@
 <script lang="ts">
 	import ActionBar from '#lib/components/looks/essenziale/ui/ActionBar.svelte';
 	import Dot from '#lib/components/looks/essenziale/ui/Dot.svelte';
+	import Fold from '#lib/components/looks/essenziale/ui/Fold.svelte';
 	import Field from '#lib/components/looks/essenziale/ui/Field.svelte';
 	import Headline from '#lib/components/looks/essenziale/ui/Headline.svelte';
 	import MetaLine from '#lib/components/looks/essenziale/ui/MetaLine.svelte';
-	import BlockInfoTip from '#lib/components/ui/BlockInfoTip.svelte';
+	import TextButton from '#lib/components/looks/essenziale/ui/TextButton.svelte';
+	import InfoTip from '#lib/components/ui/InfoTip.svelte';
 	import { ATHLETE_NAME_MAX } from '#lib/constants/config.constants.js';
 	import { LOCALE_TAG } from '#lib/constants/locale.constants.js';
 	import { localeStore } from '#lib/stores/locale.store.js';
 	import type { AthleteHomeProps } from '#lib/types/look.js';
+	import { blockInfo } from '#lib/utils/block-info.utils.js';
+	import { formatPercent } from '#lib/utils/format.utils.js';
 	import { t } from '#lib/utils/i18n.utils.js';
 	import { formatDuration, formatWhen } from '#lib/utils/time.utils.js';
 	import { untrack } from 'svelte';
@@ -39,7 +43,7 @@
 			</span>
 			<span aria-hidden="true">·</span>
 			<span class="tnum">{formatDuration(squad.config.block_duration_s)}</span>
-			<BlockInfoTip {squad} />
+			<InfoTip {...blockInfo({ squad, locale: $localeStore })} />
 		</p>
 		{#if squad.config.message.length > 0}
 			<p class="flex max-w-xs items-baseline gap-2.5 text-lg" data-tid="coach-message">
@@ -81,47 +85,44 @@
 		/>
 		<p class="text-fg-2 flex items-baseline gap-2 text-sm">
 			{t({ locale: $localeStore, key: 'athlete.squad' })}
-			<span class="text-fg tnum tracking-widest" data-tid="squad-code">{squad.code}</span>
+			<span class="text-fg tnum tracking-[.12em]" data-tid="squad-code">{squad.code}</span>
 		</p>
 
 		{#if history.length > 0}
-			<details data-tid="athlete-history">
-				<summary class="label cursor-pointer py-2">
-					{t({ locale: $localeStore, key: 'athlete.history' })}
-				</summary>
-				<table class="tnum mt-2 w-full border-collapse text-sm">
-					<thead>
-						<tr class="label text-left">
-							<th class="py-2 font-semibold">
-								{t({ locale: $localeStore, key: 'coach.results.when' })}
-							</th>
-							<th class="py-2 text-right font-semibold">
-								{t({ locale: $localeStore, key: 'summary.accuracy' })}
-							</th>
-							<th class="py-2 text-right font-semibold">
-								{t({ locale: $localeStore, key: 'summary.index' })}
-							</th>
-						</tr>
-					</thead>
-					<tbody>
-						{#each history as row (row.at)}
-							<tr class="border-fg/10 border-t">
-								<td class="text-fg-2 py-3">{formatWhen(row.at, LOCALE_TAG[$localeStore])}</td>
-								<td class="py-3 text-right">{Math.round(row.accuracy * 100)}%</td>
-								<td class="font-display py-3 text-right text-2xl font-extrabold">{row.index}</td>
+			<div data-tid="athlete-history">
+				<Fold title={t({ locale: $localeStore, key: 'athlete.history' })}>
+					<table class="tnum text-fg w-full border-collapse text-sm">
+						<thead>
+							<tr class="text-fg-2 text-left text-xs tracking-[.14em] uppercase">
+								<th class="py-2 font-semibold">
+									{t({ locale: $localeStore, key: 'coach.results.when' })}
+								</th>
+								<th class="px-2 py-2 text-right font-semibold">
+									{t({ locale: $localeStore, key: 'summary.accuracy' })}
+								</th>
+								<th class="px-2 py-2 text-right font-semibold">
+									{t({ locale: $localeStore, key: 'summary.index' })}
+								</th>
 							</tr>
-						{/each}
-					</tbody>
-				</table>
-			</details>
+						</thead>
+						<tbody>
+							{#each history as row (row.at)}
+								<tr class="border-fg/10 border-t">
+									<td class="text-fg-2 py-3">{formatWhen(row.at, LOCALE_TAG[$localeStore])}</td>
+									<td class="px-2 py-3 text-right">{formatPercent(row.accuracy)}</td>
+									<td class="font-display py-3 text-right text-2xl font-extrabold">{row.index}</td>
+								</tr>
+							{/each}
+						</tbody>
+					</table>
+				</Fold>
+			</div>
 		{/if}
 
-		<button
-			class="text-fg-2 cursor-pointer self-start text-sm underline"
+		<TextButton
+			label={t({ locale: $localeStore, key: 'join.leave' })}
 			data-tid="leave-squad"
 			onclick={onLeave}
-		>
-			{t({ locale: $localeStore, key: 'join.leave' })}
-		</button>
+		/>
 	</div>
 </div>
