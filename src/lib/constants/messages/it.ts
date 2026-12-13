@@ -163,6 +163,7 @@ export const it = {
 	'coach.status.block': 'In blocco',
 	'coach.status.online': 'Online',
 	'coach.status.offline': 'Offline',
+	'coach.status.block.now': 'in blocco adesso',
 	'coach.athlete.history': 'Storico di {name}',
 	'coach.athlete.chart': 'Indice Tempra e precisione nel tempo',
 	'coach.athlete.back': 'Chiudi',
