@@ -16,7 +16,8 @@ A contradiction is a bug in the lower-ranked source: stop and ask the owner, or 
 ## Allowed without asking
 
 - Edit anything under `src/lib/**`, `src/routes/**`, `src/app.css`, `src/app.html`, `src/service-worker/**`, `src/tests/**`, `e2e/**`.
-- Add a game component under `src/lib/components/games/` and register it (see [`workflows/add-a-game.md`](./workflows/add-a-game.md)).
+- Add a game (a model under `src/lib/components/games/` and its view in the default look) and register it (see [`workflows/add-a-game.md`](./workflows/add-a-game.md)).
+- Add or change a look's views and tokens under `src/lib/components/looks/` and `src/app.css` (see [`workflows/add-a-look.md`](./workflows/add-a-look.md)). Changing `DEFAULT_LOOK` changes what every user sees: ask first.
 - Add i18n keys to every catalog.
 - Update `docs/ai/**` when the meta-update rule fires.
 - Run any `npm run …` script.
@@ -70,6 +71,7 @@ A PR that introduces a new pattern, shared component, game, remote parameter, na
 | Test layout, a mock, a test command                   | [`testing.md`](./testing.md)                 |
 | A gate, a CI job, a title scope, a release step       | [`pr-and-ci.md`](./pr-and-ci.md)             |
 | The game contract, i18n, tokens, copy rules, shells   | [`frontend/README.md`](./frontend/README.md) |
+| A look, the look contract, a view's props             | [`frontend/README.md`](./frontend/README.md) |
 | A table, an RPC, a grant, realtime, retention, keys   | [`backend/README.md`](./backend/README.md)   |
 | A recurring kind of change with several steps         | a page under [`workflows/`](./workflows/)    |
 | A protected path, a permission, a tool layer          | this page, then the pointers in the same PR  |

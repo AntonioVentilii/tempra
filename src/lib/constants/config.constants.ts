@@ -24,6 +24,13 @@ export const MIN_GAME_SLOT_S = 8;
 export const INTERSTITIAL_MS = 1500;
 
 export const SQUAD_CODE_LENGTH = 6;
+/** Longest names the RPCs accept (the `length(...)` checks in the migrations). */
+export const ATHLETE_NAME_MAX = 40;
+export const SQUAD_NAME_MAX = 60;
+/** Longest message a coach can publish to the squad. */
+export const COACH_MESSAGE_MAX = 120;
+/** Seconds left in a block from which the clock warns. */
+export const BLOCK_ENDING_S = 10;
 
 /** Fallback polling interval when realtime is unavailable. */
 export const CONFIG_POLL_MS = 20_000;

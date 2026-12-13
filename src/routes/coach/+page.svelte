@@ -1,17 +1,12 @@
 <script lang="ts">
 	import { replaceState } from '$app/navigation';
 	import { page } from '$app/state';
-	import AthleteHistory from '#lib/components/coach/AthleteHistory.svelte';
-	import ConfigForm from '#lib/components/coach/ConfigForm.svelte';
-	import ResultsTable from '#lib/components/coach/ResultsTable.svelte';
-	import Roster from '#lib/components/coach/Roster.svelte';
-	import InfoTip from '#lib/components/ui/InfoTip.svelte';
+	import { COACH_VIEWS } from '#lib/components/looks/coach.js';
 	import {
 		DEFAULT_SQUAD_CONFIG,
 		RESULTS_POLL_MS,
 		SQUAD_CODE_LENGTH
 	} from '#lib/constants/config.constants.js';
-	import { LOCALE_TAG } from '#lib/constants/locale.constants.js';
 	import { joinSquadChannel, type SquadChannel } from '#lib/services/realtime.service.js';
 	import {
 		createSquad,
@@ -28,18 +23,14 @@
 	import type { SquadPresence } from '#lib/types/presence.js';
 	import type { RemoteResult } from '#lib/types/result.js';
 	import { deviceId } from '#lib/utils/device.utils.js';
-	import { t } from '#lib/utils/i18n.utils.js';
+	import { t, type I18nKey } from '#lib/utils/i18n.utils.js';
 	import { isNullish, nonNullish } from '#lib/utils/nullish.utils.js';
 	import { buildRoster } from '#lib/utils/roster.utils.js';
-	import { formatWhen } from '#lib/utils/time.utils.js';
 	import { onMount, tick } from 'svelte';
 
 	const HISTORY_LIMIT = 1000;
 	const RECENT_LIMIT = 15;
 
-	let nameInput = $state('');
-	let restoreCode = $state('');
-	let restoreKey = $state('');
 	let busy = $state(false);
 	let config = $state<SquadConfig>(DEFAULT_SQUAD_CONFIG);
 	let updatedAt = $state<string | undefined>(undefined);
@@ -57,10 +48,18 @@
 		nonNullish(selected) ? results.filter((r) => r.athlete === selected) : []
 	);
 
-	const siteOrigin = () => page.url.origin;
+	const {
+		coachStart: CoachStart,
+		squadCard: SquadCard,
+		roster: Roster,
+		athleteHistory: AthleteHistory,
+		configForm: ConfigForm,
+		resultsTable: ResultsTable,
+		squadDelete: SquadDelete
+	} = COACH_VIEWS;
 
-	const create = async () => {
-		const name = nameInput.trim();
+	const create = async (typed: string) => {
+		const name = typed.trim();
 
 		if (name.length === 0) {
 			return;
@@ -77,7 +76,10 @@
 		}
 	};
 
-	const restore = async ({ code, key }: { code: string; key: string }) => {
+	const restore = async ({ code: typedCode, key: typedKey }: { code: string; key: string }) => {
+		const code = typedCode.trim().toUpperCase();
+		const key = typedKey.trim();
+
 		if (code.length !== SQUAD_CODE_LENGTH || key.length === 0) {
 			return;
 		}
@@ -129,15 +131,24 @@
 		}
 	};
 
-	const publish = async (next: SquadConfig) => {
+	const publish = async (draft: SquadConfig) => {
 		if (isNullish(session)) {
+			return;
+		}
+
+		if (draft.games.length === 0) {
+			toast(t({ locale: $localeStore, key: 'coach.games.min' }));
+
 			return;
 		}
 
 		busy = true;
 
 		try {
-			const saved = await updateSquadConfig({ session, config: next });
+			const saved = await updateSquadConfig({
+				session,
+				config: { ...draft, message: draft.message.trim() }
+			});
 			config = saved.config;
 			updatedAt = saved.updated_at;
 			toast(t({ locale: $localeStore, key: 'coach.published' }));
@@ -198,18 +209,21 @@
 		}
 	};
 
-	const copy = async ({ text, done }: { text: string; done: string }) => {
+	const copyLink = async ({ path, done }: { path: string; done: I18nKey }) => {
+		const text = `${page.url.origin}${path}`;
+		const message = t({ locale: $localeStore, key: done });
+
 		try {
 			await navigator.clipboard.writeText(text);
-			toast(done);
+			toast(message);
 		} catch {
-			window.prompt(done, text);
+			window.prompt(message, text);
 		}
 	};
 
 	// Coach link: /coach?code=XXXXXX&key=… restores the session on a new device.
 	onMount(() => {
-		const code = page.url.searchParams.get('code')?.toUpperCase();
+		const code = page.url.searchParams.get('code');
 		const key = page.url.searchParams.get('key');
 
 		// The key is a password: keep it out of the address bar, history and screenshots.
@@ -262,135 +276,28 @@
 </script>
 
 {#if isNullish(session)}
-	<form
-		class="card flex flex-col gap-3"
-		data-tid="create-squad"
-		onsubmit={(e) => {
-			e.preventDefault();
-			void create();
-		}}
-	>
-		<h2 class="text-2xl font-bold">{t({ locale: $localeStore, key: 'coach.create.title' })}</h2>
-		<div>
-			<label class="label" for="squad-name">
-				{t({ locale: $localeStore, key: 'coach.create.name' })}
-			</label>
-			<input
-				id="squad-name"
-				class="input"
-				type="text"
-				maxlength="60"
-				placeholder={t({ locale: $localeStore, key: 'coach.create.name.placeholder' })}
-				bind:value={nameInput}
-				required
-			/>
-		</div>
-		<button class="btn btn-primary btn-big" type="submit" disabled={busy} data-tid="create-submit">
-			{t({ locale: $localeStore, key: 'coach.create.cta' })}
-		</button>
-	</form>
-
-	<form
-		class="card flex flex-col gap-3"
-		data-tid="restore-squad"
-		onsubmit={(e) => {
-			e.preventDefault();
-			void restore({ code: restoreCode.trim().toUpperCase(), key: restoreKey.trim() });
-		}}
-	>
-		<h3 class="text-fg-2 text-base font-bold tracking-[.08em]">
-			{t({ locale: $localeStore, key: 'coach.restore.title' })}
-		</h3>
-		<p class="text-fg-2 text-sm">{t({ locale: $localeStore, key: 'coach.restore.text' })}</p>
-		<div class="flex flex-wrap gap-2.5">
-			<div class="min-w-0 flex-1 basis-32">
-				<label class="label" for="restore-code">
-					{t({ locale: $localeStore, key: 'join.code' })}
-				</label>
-				<input
-					id="restore-code"
-					class="input uppercase"
-					type="text"
-					maxlength={SQUAD_CODE_LENGTH}
-					autocapitalize="characters"
-					bind:value={restoreCode}
-				/>
-			</div>
-			<div class="min-w-0 flex-[2] basis-48">
-				<label class="label" for="restore-key">
-					{t({ locale: $localeStore, key: 'coach.restore.key' })}
-				</label>
-				<input id="restore-key" class="input" type="password" bind:value={restoreKey} />
-			</div>
-		</div>
-		<button class="btn" type="submit" disabled={busy}>
-			{t({ locale: $localeStore, key: 'coach.restore.cta' })}
-		</button>
-	</form>
+	<CoachStart
+		{busy}
+		onCreate={(name) => void create(name)}
+		onRestore={(typed) => void restore(typed)}
+	/>
 {:else}
-	<div
-		class="card card-accent flex flex-wrap items-start justify-between gap-3"
-		data-tid="squad-card"
-	>
-		<div>
-			<span class="label">{t({ locale: $localeStore, key: 'coach.squad' })}</span>
-			<div class="code" data-tid="squad-code">{session.code}</div>
-			<span class="text-fg-2 text-sm">{session.name}</span>
-			<p class="text-fg-2 mt-1 text-xs">{t({ locale: $localeStore, key: 'coach.code.share' })}</p>
-		</div>
-		<div class="flex flex-col items-end gap-1.5 text-right">
-			<span class="flex items-center gap-2">
-				<span class="badge {realtimeLive ? 'badge-ok' : 'badge-warn'}">
-					{t({
-						locale: $localeStore,
-						key: realtimeLive ? 'coach.realtime.on' : 'coach.realtime.off'
-					})}
-				</span>
-				<InfoTip
-					label={t({ locale: $localeStore, key: 'coach.live' })}
-					text={t({ locale: $localeStore, key: 'coach.live.hint' })}
-				/>
-			</span>
-			{#if nonNullish(updatedAt)}
-				<p class="text-fg-2 m-0 text-xs">
-					{t({
-						locale: $localeStore,
-						key: 'coach.publish.last',
-						values: { when: formatWhen(updatedAt, LOCALE_TAG[$localeStore]) }
-					})}
-				</p>
-			{/if}
-		</div>
-		<div class="flex w-full flex-wrap gap-2">
-			<button
-				class="btn btn-ghost px-3 py-2 text-sm"
-				onclick={() =>
-					copy({
-						text: `${siteOrigin()}/athlete?code=${session.code}`,
-						done: t({ locale: $localeStore, key: 'coach.link.athletes.copied' })
-					})}
-			>
-				{t({ locale: $localeStore, key: 'coach.link.athletes' })}
-			</button>
-			<button
-				class="btn btn-ghost px-3 py-2 text-sm"
-				onclick={() =>
-					copy({
-						text: `${siteOrigin()}/coach?code=${session.code}&key=${session.coach_key}`,
-						done: t({ locale: $localeStore, key: 'coach.link.copied' })
-					})}
-			>
-				{t({ locale: $localeStore, key: 'coach.link.copy' })}
-			</button>
-			<button
-				class="btn btn-ghost ml-auto px-3 py-2 text-sm"
-				data-tid="coach-leave"
-				onclick={clearCoachSession}
-			>
-				{t({ locale: $localeStore, key: 'coach.leave' })}
-			</button>
-		</div>
-	</div>
+	<SquadCard
+		{session}
+		{realtimeLive}
+		{updatedAt}
+		onCopyAthleteLink={() =>
+			void copyLink({
+				path: `/athlete?code=${session.code}`,
+				done: 'coach.link.athletes.copied'
+			})}
+		onCopyCoachLink={() =>
+			void copyLink({
+				path: `/coach?code=${session.code}&key=${session.coach_key}`,
+				done: 'coach.link.copied'
+			})}
+		onLeave={clearCoachSession}
+	/>
 
 	<Roster
 		{roster}
@@ -413,18 +320,5 @@
 
 	<ResultsTable results={results.slice(0, RECENT_LIMIT)} onRefresh={() => void load()} />
 
-	<div class="card flex flex-col gap-2" data-tid="squad-delete-card">
-		<h3 class="text-fg-2 text-base font-bold tracking-[.08em]">
-			{t({ locale: $localeStore, key: 'coach.squad.delete.title' })}
-		</h3>
-		<p class="text-fg-2 text-sm">{t({ locale: $localeStore, key: 'coach.squad.delete.text' })}</p>
-		<button
-			class="btn btn-ghost self-start px-3 py-2 text-sm"
-			data-tid="squad-delete"
-			disabled={busy}
-			onclick={() => void removeSquad()}
-		>
-			{t({ locale: $localeStore, key: 'coach.squad.delete' })}
-		</button>
-	</div>
+	<SquadDelete {busy} onDelete={() => void removeSquad()} />
 {/if}

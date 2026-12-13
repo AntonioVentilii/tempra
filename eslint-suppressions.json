@@ -4,23 +4,8 @@
       "count": 1
     }
   },
-  "src/lib/components/games/NBack.svelte": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/lib/stores/outbox.store.ts": {
     "max-depth": {
-      "count": 1
-    }
-  },
-  "src/routes/athlete/+page.svelte": {
-    "max-lines": {
-      "count": 1
-    }
-  },
-  "src/routes/coach/+page.svelte": {
-    "max-lines": {
       "count": 1
     }
   },

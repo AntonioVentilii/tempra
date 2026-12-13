@@ -1,40 +1,23 @@
 <script lang="ts">
 	import InfoTip from '#lib/components/ui/InfoTip.svelte';
-	import { BLOCK_DURATIONS_S, GAME_DURATIONS_S } from '#lib/constants/config.constants.js';
+	import {
+		BLOCK_DURATIONS_S,
+		COACH_MESSAGE_MAX,
+		GAME_DURATIONS_S
+	} from '#lib/constants/config.constants.js';
 	import { localeStore } from '#lib/stores/locale.store.js';
-	import { toast } from '#lib/stores/toast.store.js';
-	import { GAME_KEYS, type Difficulty, type GameKey, type SquadConfig } from '#lib/types/config.js';
+	import { GAME_KEYS, type Difficulty, type SquadConfig } from '#lib/types/config.js';
+	import type { ConfigFormProps } from '#lib/types/look.js';
+	import { toggleGame } from '#lib/utils/config.utils.js';
 	import { t, type I18nKey } from '#lib/utils/i18n.utils.js';
 	import { formatDuration } from '#lib/utils/time.utils.js';
 	import { untrack } from 'svelte';
 
-	interface Props {
-		config: SquadConfig;
-		busy: boolean;
-		onPublish: (config: SquadConfig) => void;
-	}
-
-	let { config, busy, onPublish }: Props = $props();
+	let { config, busy, onPublish }: ConfigFormProps = $props();
 
 	// Local draft: edits stay here until the coach publishes. The parent keys this
 	// component on the server's updated_at, so a publish from any device resets it.
 	let draft = $state<SquadConfig>(untrack(() => ({ ...config, games: [...config.games] })));
-
-	const toggleGame = (key: GameKey) => {
-		draft.games = draft.games.includes(key)
-			? draft.games.filter((g) => g !== key)
-			: GAME_KEYS.filter((g) => g === key || draft.games.includes(g));
-	};
-
-	const publish = () => {
-		if (draft.games.length === 0) {
-			toast(t({ locale: $localeStore, key: 'coach.games.min' }));
-
-			return;
-		}
-
-		onPublish({ ...draft, message: draft.message.trim() });
-	};
 </script>
 
 <div class="card flex flex-col gap-3">
@@ -72,7 +55,7 @@
 						type="checkbox"
 						class="accent-accent m-0"
 						checked={draft.games.includes(key)}
-						onchange={() => toggleGame(key)}
+						onchange={() => (draft.games = toggleGame({ games: draft.games, key }))}
 					/>
 					{t({ locale: $localeStore, key: `game.${key}.name` as I18nKey })}
 				</label>
@@ -158,13 +141,13 @@
 			id="c-msg"
 			type="text"
 			class="input"
-			maxlength="120"
+			maxlength={COACH_MESSAGE_MAX}
 			placeholder={t({ locale: $localeStore, key: 'coach.message.placeholder' })}
 			bind:value={draft.message}
 		/>
 	</div>
 
-	<button class="btn btn-primary btn-big" disabled={busy} onclick={publish}>
+	<button class="btn btn-primary btn-big" disabled={busy} onclick={() => onPublish(draft)}>
 		{t({ locale: $localeStore, key: 'coach.publish' })}
 	</button>
 </div>

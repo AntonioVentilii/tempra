@@ -8,6 +8,6 @@
 </script>
 
 <div class="kpi">
-	<b>{value}</b>
+	<b data-kpi-value>{value}</b>
 	<span>{label}</span>
 </div>

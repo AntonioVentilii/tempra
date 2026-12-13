@@ -33,9 +33,12 @@
 	src: url('/fonts/saira-extra-condensed-800.woff2') format('woff2');
 }
 
-/* Track and field, not dashboard: asphalt ground, volt accent (spikes and bibs),
-   forward-leaning condensed italics, hard edges, no gradients, no shadows. */
-:root {
+/* Tokens per look: each look sets them under its own [data-look] (the layout keeps the
+   attribute on <html>), and the @theme bridge below turns them into Tailwind utilities.
+
+   The base look. Track and field, not dashboard: asphalt ground, volt accent (spikes and
+   bibs), forward-leaning condensed italics, hard edges, no gradients, no shadows. */
+[data-look='base'] {
 	--bg: #0b0c0f;
 	--bg-2: #15171c;
 	--bg-3: #1f2229;
@@ -55,7 +58,7 @@
 }
 
 @media (prefers-color-scheme: light) {
-	:root:not([data-theme='dark']) {
+	[data-look='base']:not([data-theme='dark']) {
 		--bg: #f2f4ee;
 		--bg-2: #ffffff;
 		--bg-3: #e6e9df;
