@@ -1,10 +1,11 @@
 import { defineConfig, devices } from '@playwright/test';
+import type { LookOptions } from './e2e/look';
 
 const isCI = process.env.CI === 'true';
 
 const BASE_URL = 'http://localhost:5173';
 
-export default defineConfig({
+export default defineConfig<LookOptions>({
 	testDir: 'e2e',
 	testMatch: ['**/*.spec.ts'],
 	timeout: 60_000,
@@ -22,7 +23,13 @@ export default defineConfig({
 	},
 	projects: [
 		{ name: 'chromium', use: devices['Desktop Chrome'] },
-		{ name: 'phone', use: { ...devices['Pixel 7'], defaultBrowserType: 'chromium' } }
+		{ name: 'phone', use: { ...devices['Pixel 7'], defaultBrowserType: 'chromium' } },
+		// Every other look, on a phone, through the specs written against its views.
+		{
+			name: 'essenziale',
+			testMatch: ['home.spec.ts'],
+			use: { ...devices['Pixel 7'], defaultBrowserType: 'chromium', look: 'essenziale' }
+		}
 	],
 	webServer: {
 		command: 'npm run dev -- --port 5173 --strictPort',

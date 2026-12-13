@@ -1,10 +1,9 @@
 <script lang="ts">
 	import Brand from '#lib/components/ui/Brand.svelte';
+	import { HOW_IT_WORKS } from '#lib/constants/home.constants.js';
 	import { localeStore } from '#lib/stores/locale.store.js';
 	import { GAME_KEYS } from '#lib/types/config.js';
 	import { t, type I18nKey } from '#lib/utils/i18n.utils.js';
-
-	const steps: I18nKey[] = ['home.how.1', 'home.how.2', 'home.how.3', 'home.how.4'];
 </script>
 
 <section class="card flex flex-col gap-4 py-6">
@@ -35,7 +34,7 @@
 		{t({ locale: $localeStore, key: 'home.how.title' })}
 	</summary>
 	<ol class="mt-3 grid gap-2 pl-5 text-sm">
-		{#each steps as step (step)}
+		{#each HOW_IT_WORKS as step (step)}
 			<li>{t({ locale: $localeStore, key: step })}</li>
 		{/each}
 	</ol>
