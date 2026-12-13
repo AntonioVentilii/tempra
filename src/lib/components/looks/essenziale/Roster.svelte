@@ -3,6 +3,7 @@
 	import BigNumber from '#lib/components/looks/essenziale/ui/BigNumber.svelte';
 	import Dot from '#lib/components/looks/essenziale/ui/Dot.svelte';
 	import Sparkline from '#lib/components/ui/Sparkline.svelte';
+	import { SPARKLINE_BLOCKS } from '#lib/constants/config.constants.js';
 	import { LOCALE_TAG } from '#lib/constants/locale.constants.js';
 	import { localeStore } from '#lib/stores/locale.store.js';
 	import type { RosterProps } from '#lib/types/look.js';
@@ -56,7 +57,7 @@
 				<li class="row border-line border-t" style="--i: {i}">
 					<button
 						class="flex w-full cursor-pointer items-center gap-4 py-4 text-left"
-						aria-expanded={open}
+						aria-pressed={open}
 						onclick={() => onSelect(athlete.name)}
 					>
 						<Dot tone={status.tone} />
@@ -79,7 +80,7 @@
 					{#if open && athlete.blocks > 0}
 						<div class="details flex flex-wrap items-center gap-x-6 gap-y-2 pb-5 pl-6.5">
 							<Sparkline
-								values={athlete.indices}
+								values={athlete.indices.slice(-SPARKLINE_BLOCKS)}
 								label={t({ locale: $localeStore, key: 'summary.index' })}
 							/>
 							<span class="text-fg-2 tnum text-sm">
