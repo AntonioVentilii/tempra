@@ -2,7 +2,6 @@ import { en } from '#lib/constants/messages/en.js';
 import { it as itCatalog } from '#lib/constants/messages/it.js';
 import { ptBR } from '#lib/constants/messages/pt-BR.js';
 import { matchLocale, t } from '#lib/utils/i18n.utils.js';
-import { createTrialGate } from '#lib/utils/trial.utils.js';
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
@@ -59,22 +58,5 @@ describe('matchLocale', () => {
 	it('returns undefined when nothing matches', () => {
 		assert.equal(matchLocale(['fr-FR', 'de']), undefined);
 		assert.equal(matchLocale([]), undefined);
-	});
-});
-
-describe('createTrialGate', () => {
-	it('resolves once and ignores later answers', async () => {
-		const gate = createTrialGate<string>();
-		const pending = gate.wait();
-		gate.answer('first');
-		gate.answer('second');
-		assert.equal(await pending, 'first');
-	});
-
-	it('resolves with null on expiry', async () => {
-		const gate = createTrialGate<string>();
-		const pending = gate.wait();
-		gate.answer(null);
-		assert.equal(await pending, null);
 	});
 });

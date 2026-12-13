@@ -40,7 +40,7 @@ test('taps and the end of a block vibrate, each with its own pattern', async ({ 
 	await joinWithShortTrailBlock(page);
 	await page.getByTestId('start-block').click();
 
-	const cell = (n: number) => page.locator('.grid .btn', { hasText: new RegExp(`^${n}$`) });
+	const cell = (n: number) => page.locator('[data-answer]', { hasText: new RegExp(`^${n}$`) });
 	await expect(cell(1)).toBeVisible({ timeout: 10_000 });
 	await cell(1).click();
 	await cell(3).click();

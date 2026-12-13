@@ -1,21 +1,7 @@
 import type { SquadPresence } from '#lib/types/presence.js';
+import type { AthleteSummary, Trend } from '#lib/types/roster.js';
 import type { RemoteResult } from '#lib/types/result.js';
 import { nonNullish } from '#lib/utils/nullish.utils.js';
-
-export type Trend = 'up' | 'down' | 'flat';
-
-export interface AthleteSummary {
-	name: string;
-	blocks: number;
-	lastAt: string | undefined;
-	lastIndex: number | undefined;
-	meanAccuracy: number;
-	meanIndex: number;
-	/** Indices in chronological order, for the sparkline. */
-	indices: number[];
-	trend: Trend;
-	presence: SquadPresence | undefined;
-}
 
 const TREND_WINDOW = 3;
 const TREND_MIN_DELTA = 3;

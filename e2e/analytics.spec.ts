@@ -59,7 +59,7 @@ test('an aborted block reports the game that was on', async ({ page }) => {
 	state.config = { ...state.config, games: ['trail'] };
 	await joinSquad(page, { name: 'Marco' });
 	await page.getByTestId('start-block').click();
-	await expect(page.locator('.grid .btn').first()).toBeVisible({ timeout: 10_000 });
+	await expect(page.locator('[data-answer]').first()).toBeVisible({ timeout: 10_000 });
 	await page.getByRole('button', { name: 'Interrompi' }).click();
 	// The runner ends the block on its next tick: wait for the home before sending.
 	await expect(page.getByTestId('start-block')).toBeVisible();

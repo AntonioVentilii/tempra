@@ -55,6 +55,31 @@ export const tempraIndex = ({
 export const ADAPT_UP_ACCURACY = 0.9;
 export const ADAPT_DOWN_ACCURACY = 0.6;
 
+export type Verdict = 'high' | 'mid' | 'low';
+
+/** How a block went, on the same thresholds auto-adapt uses to move the level. */
+export const verdictOf = (accuracy: number): Verdict => {
+	if (accuracy >= ADAPT_UP_ACCURACY) {
+		return 'high';
+	}
+
+	return accuracy >= ADAPT_DOWN_ACCURACY ? 'mid' : 'low';
+};
+
+const INDEX_GOOD = 75;
+const INDEX_FAIR = 50;
+
+export type IndexBand = 'ok' | 'warn' | 'bad';
+
+/** Where a Tempra index sits: good, fair or poor. */
+export const indexBand = (index: number): IndexBand => {
+	if (index >= INDEX_GOOD) {
+		return 'ok';
+	}
+
+	return index >= INDEX_FAIR ? 'warn' : 'bad';
+};
+
 export const adaptDifficulty = ({
 	current,
 	accuracy

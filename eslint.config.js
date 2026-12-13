@@ -21,6 +21,13 @@ const layer = (forbidden, why) => ({
 	message: `${why} See docs/ai/structure.md.`
 });
 
+/** @type {ImportPattern} */
+const VIEWS_THROUGH_REGISTRY = {
+	regex: '^#lib/components/looks/[^/]+/',
+	message:
+		"Reach a look's views through the registry of their surface (#lib/components/looks/<surface>.js). See docs/ai/structure.md."
+};
+
 /** @type {(...patterns: ImportPattern[]) => import('eslint').Linter.RulesRecord} */
 const restrictImports = (...patterns) => ({
 	'no-restricted-imports': ['error', { patterns: [NO_RELATIVE_ACROSS_FOLDERS, ...patterns] }]
@@ -126,14 +133,27 @@ export default ts.config(
 		)
 	},
 	{
-		files: ['src/lib/components/coach/**'],
+		files: ['src/lib/components/session/**'],
+		rules: restrictImports(VIEWS_THROUGH_REGISTRY, {
+			regex: '^#lib/components/(?!looks/)',
+			message: 'The runner draws only through the looks registries. See docs/ai/structure.md.'
+		})
+	},
+	{
+		files: ['src/lib/components/looks/**'],
 		rules: restrictImports(
-			componentsOf(['games', 'session'], 'Coach components use only ui/ components.')
+			layer(['services'], 'A view gets data and actions through its props.'),
+			componentsOf(['session'], 'Views never import the runner that mounts them.'),
+			{
+				regex: '^#lib/stores/(?!(locale|haptics)\\.store\\.js$)',
+				message:
+					'A view reads locale.store (the footer also sets locale and vibration); the route owns every other store. See docs/ai/structure.md.'
+			}
 		)
 	},
 	{
-		files: ['src/lib/components/session/**'],
-		rules: restrictImports(componentsOf(['coach'], 'Session components never import coach/.'))
+		files: ['src/routes/**'],
+		rules: restrictImports(VIEWS_THROUGH_REGISTRY)
 	},
 	{
 		// The global stylesheet lives outside src/lib; this is the one file that imports it.
@@ -141,21 +161,26 @@ export default ts.config(
 		rules: {
 			'no-restricted-imports': [
 				'error',
-				{ patterns: [{ ...NO_RELATIVE_ACROSS_FOLDERS, regex: '^\\.\\./(?!app\\.css$)' }] }
+				{
+					patterns: [
+						{ ...NO_RELATIVE_ACROSS_FOLDERS, regex: '^\\.\\./(?!app\\.css$)' },
+						VIEWS_THROUGH_REGISTRY
+					]
+				}
 			]
 		}
 	},
 	{
+		// Game models: views depend on them, never the other way round.
 		files: ['src/lib/components/games/**'],
 		rules: restrictImports(
-			layer(['services'], 'A game gets everything through GameProps; BlockRunner plays haptics.'),
+			layer(
+				['services', 'stores'],
+				'A game model gets everything through GameProps; BlockRunner plays haptics.'
+			),
 			{
-				regex: '^#lib/stores/(?!locale\\.store\\.js$)',
-				message: 'A game reads only locale.store. See docs/ai/structure.md.'
-			},
-			{
-				regex: '^#lib/components/(?!games/|session/TrialTimer\\.svelte$)',
-				message: 'A game uses only session/TrialTimer. See docs/ai/structure.md.'
+				regex: '^#lib/components/(?!games/)',
+				message: 'A game model imports no view. See docs/ai/structure.md.'
 			}
 		)
 	},
