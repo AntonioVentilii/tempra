@@ -3,12 +3,12 @@
 	import { localeStore } from '#lib/stores/locale.store.js';
 	import type { PrivacyProps } from '#lib/types/look.js';
 	import { t } from '#lib/utils/i18n.utils.js';
-	import { isLegalDraft, legalValues } from '#lib/utils/legal.utils.js';
+	import { isLegalDraft, privacyValues } from '#lib/utils/legal.utils.js';
 	import { nonNullish } from '#lib/utils/nullish.utils.js';
 
 	let { onEraseDevice }: PrivacyProps = $props();
 
-	const values = $derived(legalValues({ locale: $localeStore }));
+	const values = $derived(privacyValues({ locale: $localeStore }));
 </script>
 
 <article class="card flex flex-col gap-3" data-tid="privacy">
@@ -35,7 +35,7 @@
 				{#if nonNullish(section.items)}
 					<ul class="text-fg-2 mt-1.5 flex max-w-prose list-disc flex-col gap-1 pl-5 text-sm">
 						{#each section.items as item (item)}
-							<li>{t({ locale: $localeStore, key: item })}</li>
+							<li>{t({ locale: $localeStore, key: item, values })}</li>
 						{/each}
 					</ul>
 				{/if}

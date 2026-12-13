@@ -1,3 +1,6 @@
+/** Whole seconds in a span of milliseconds, as events report them. */
+export const toSeconds = (ms: number): number => Math.round(ms / 1000);
+
 export const formatClock = (seconds: number): string => {
 	const s = Math.max(0, Math.floor(seconds));
 

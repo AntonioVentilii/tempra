@@ -191,7 +191,7 @@ export const it = {
 	'privacy.title': 'Privacy',
 	'privacy.lead':
 		'Solo un nome, anche un soprannome, e i punteggi. Niente account, email, età o pubblicità.',
-	'privacy.updated': 'Aggiornata il 31 ottobre 2026.',
+	'privacy.updated': 'Aggiornata il 13 dicembre 2026.',
 	'privacy.who.title': 'Chi è responsabile',
 	'privacy.who.text': 'Titolare: {owner}, {contact}. Ruolo della società sportiva: [DA DECIDERE].',
 	'privacy.data.title': 'Quali dati',
@@ -200,6 +200,7 @@ export const it = {
 	'privacy.data.3': 'Nome della squadra.',
 	'privacy.data.4':
 		'Un codice casuale salvato sul telefono, per mostrare chi è online. Non finisce nel database.',
+	'privacy.data.5': 'Statistiche d’uso senza nome (vedi sotto).',
 	'privacy.why.title': 'Perché',
 	'privacy.why.text':
 		'Per allenarti con i parametri del coach e mostrargli i risultati. Niente pubblicità né profilazione. Base giuridica: [DA COMPLETARE].',
@@ -212,13 +213,22 @@ export const it = {
 	'privacy.where.3': 'Sul telefono: squadra, nome e ultimi risultati.',
 	'privacy.keep.title': 'Per quanto',
 	'privacy.keep.text':
-		'Finché il coach non li cancella: puoi chiederglielo tu. Non c’è una scadenza automatica.',
+		'Finché il coach non li cancella: puoi chiederglielo tu. Per i risultati non c’è una scadenza automatica.',
+	'privacy.analytics.title': 'Statistiche d’uso',
+	'privacy.analytics.1':
+		'Cosa: schermate e funzioni usate, parametri dei blocchi, lingua, tipo di dispositivo e versione dell’app, con un codice casuale di questo telefono e il codice squadra. Mai nomi, testi o punteggi.',
+	'privacy.analytics.2': 'Perché: capire come si usa Tempra e migliorarla.',
+	'privacy.analytics.3': 'Base giuridica: il nostro legittimo interesse a migliorare l’app.',
+	'privacy.analytics.4':
+		'Per quanto: {months} mesi, poi cancellate ogni notte. Restano solo totali mensili anonimi.',
+	'privacy.analytics.5':
+		'Per cancellarle: il bottone qui sotto cancella anche quelle inviate da questo telefono.',
 	'privacy.minors.title': 'Atleti minorenni',
 	'privacy.minors.text':
 		'Sotto i 14 anni passa dalla società sportiva, che informa i genitori. Usa solo nome o soprannome.',
 	'privacy.device.erase': 'Cancella i dati da questo telefono',
 	'privacy.device.confirm':
-		'Cancellare squadra, nome, risultati e invii in attesa salvati su questo telefono?',
+		'Cancellare squadra, nome, risultati e invii in attesa salvati su questo telefono, e le statistiche d’uso che ha inviato?',
 	'privacy.device.erased': 'Dati cancellati da questo telefono',
 	'privacy.rights.title': 'I tuoi diritti',
 	'privacy.rights.text':
