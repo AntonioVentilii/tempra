@@ -1,5 +1,6 @@
 import { browser, dev } from '$app/env';
 import { BASE_LOOK } from '#lib/components/looks/base/index.js';
+import { ESSENZIALE_LOOK } from '#lib/components/looks/essenziale/index.js';
 import { DEFAULT_LOOK, LOOK_PREVIEW_PARAM, type LookId } from '#lib/constants/looks.constants.js';
 import type { LookViews, PartialLookViews } from '#lib/types/look.js';
 import { lookFromParam } from '#lib/utils/look.utils.js';
@@ -11,7 +12,8 @@ import { lookFromParam } from '#lib/utils/look.utils.js';
 const LOOK_VIEWS: {
 	[Id in LookId]: Id extends typeof DEFAULT_LOOK ? LookViews : PartialLookViews;
 } = {
-	base: BASE_LOOK
+	base: BASE_LOOK,
+	essenziale: ESSENZIALE_LOOK
 };
 
 // A view a look leaves out is the default look's.

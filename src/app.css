@@ -76,6 +76,28 @@
 	}
 }
 
+/* Essenziale. One thing at a time: chalk ground, black ink, huge condensed type, no cards
+   and no borders; black is the action (the big Inizia bar), volt is only a small mark.
+   Light only: the chalk is the look. */
+[data-look='essenziale'] {
+	--bg: #f3f2ee;
+	--bg-2: #eae8e2;
+	--bg-3: #dfddd6;
+	--fg: #0b0c0f;
+	--fg-2: #66696e;
+	--line: #d9d7d0;
+	--accent: #0b0c0f;
+	--accent-2: #b8e600;
+	--cool: #2a63d4;
+	--ok: #13945a;
+	--bad: #e0352f;
+	--warn: #b47d00;
+	--on-accent: #f3f2ee;
+	--font-display: 'Saira Extra Condensed', 'Arial Narrow', Impact, sans-serif;
+	--font-body: 'Saira', 'Helvetica Neue', Arial, sans-serif;
+	color-scheme: light;
+}
+
 @theme inline {
 	--color-bg: var(--bg);
 	--color-bg-2: var(--bg-2);

@@ -3,7 +3,7 @@
  * `src/lib/components/looks/<id>/` plus its tokens under `[data-look='<id>']` in
  * `src/app.css`; `base` is the look the app had before looks existed.
  */
-export const LOOKS = ['base'] as const;
+export const LOOKS = ['base', 'essenziale'] as const;
 
 export type LookId = (typeof LOOKS)[number];
 
