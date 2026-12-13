@@ -13,9 +13,10 @@ const rgbOf = (hex: string) => {
 };
 
 // Ink colour of the stimulus (computed style) to the Italian name each answer button carries.
-// The inks are the game's, not the look's: read them where the game keeps them.
+// The inks are the game's, not the look's: read them where the game keeps them, in both
+// shades, so the check holds whichever look is the default.
 const INK_NAME: Record<string, string> = Object.fromEntries(
-	STROOP_INKS.map((ink) => [rgbOf(ink.hex), it[ink.key]])
+	STROOP_INKS.flatMap((ink) => [ink.hex, ink.lightHex].map((hex) => [rgbOf(hex), it[ink.key]]))
 );
 
 const vibrations = (page: Page) =>
