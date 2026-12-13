@@ -3,5 +3,8 @@ import { isNullish } from '#lib/utils/nullish.utils.js';
 /** A share from 0 to 1 as a whole percent: `0.873` reads `87%`. */
 export const formatPercent = (share: number): string => `${Math.round(share * 100)}%`;
 
+/** What a table cell shows for a value the block does not have. */
+export const MISSING_VALUE = '–';
+
 /** A mean reaction time, or a dash when the block had no correct answer to time. */
-export const formatRt = (ms: number | null): string => (isNullish(ms) ? '–' : `${ms} ms`);
+export const formatRt = (ms: number | null): string => (isNullish(ms) ? MISSING_VALUE : `${ms} ms`);

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import Section from '#lib/components/looks/essenziale/Section.svelte';
+	import Section from '#lib/components/looks/essenziale/ui/Section.svelte';
 	import TextButton from '#lib/components/looks/essenziale/ui/TextButton.svelte';
 	import { localeStore } from '#lib/stores/locale.store.js';
 	import type { SquadDeleteProps } from '#lib/types/look.js';

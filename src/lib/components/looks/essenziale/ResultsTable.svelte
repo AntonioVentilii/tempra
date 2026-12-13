@@ -1,10 +1,7 @@
 <script lang="ts">
-	import ResultsList from '#lib/components/looks/essenziale/ResultsList.svelte';
-	import {
-		ATHLETE_COLUMN,
-		BLOCK_COLUMNS
-	} from '#lib/components/looks/essenziale/results.columns.js';
-	import Section from '#lib/components/looks/essenziale/Section.svelte';
+	import ResultsList from '#lib/components/looks/essenziale/ui/ResultsList.svelte';
+	import { SQUAD_COLUMNS } from '#lib/components/looks/essenziale/ui/results.columns.js';
+	import Section from '#lib/components/looks/essenziale/ui/Section.svelte';
 	import TextButton from '#lib/components/looks/essenziale/ui/TextButton.svelte';
 	import { localeStore } from '#lib/stores/locale.store.js';
 	import type { ResultsTableProps } from '#lib/types/look.js';
@@ -20,5 +17,5 @@
 			onclick={onRefresh}
 		/>
 	{/snippet}
-	<ResultsList {results} columns={[ATHLETE_COLUMN, ...BLOCK_COLUMNS]} />
+	<ResultsList {results} columns={SQUAD_COLUMNS} />
 </Section>

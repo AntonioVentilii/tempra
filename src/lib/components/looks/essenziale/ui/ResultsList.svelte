@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { ResultColumn } from '#lib/components/looks/essenziale/results.columns.js';
+	import type { ResultColumn } from '#lib/components/looks/essenziale/ui/results.columns.js';
 	import { localeStore } from '#lib/stores/locale.store.js';
 	import type { RemoteResult } from '#lib/types/result.js';
 	import { t } from '#lib/utils/i18n.utils.js';

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import Section from '#lib/components/looks/essenziale/Section.svelte';
+	import Section from '#lib/components/looks/essenziale/ui/Section.svelte';
 	import BigNumber from '#lib/components/looks/essenziale/ui/BigNumber.svelte';
 	import Dot from '#lib/components/looks/essenziale/ui/Dot.svelte';
 	import Sparkline from '#lib/components/ui/Sparkline.svelte';
@@ -8,6 +8,7 @@
 	import type { RosterProps } from '#lib/types/look.js';
 	import type { AthleteSummary } from '#lib/types/roster.js';
 	import type { ComponentProps } from 'svelte';
+	import { formatPercent } from '#lib/utils/format.utils.js';
 	import { t, type I18nKey } from '#lib/utils/i18n.utils.js';
 	import { isNullish, nonNullish } from '#lib/utils/nullish.utils.js';
 	import { formatWhen } from '#lib/utils/time.utils.js';
@@ -60,9 +61,7 @@
 					>
 						<Dot tone={status.tone} />
 						<span class="min-w-0 flex-1">
-							<span
-								class="block truncate text-2xl {isNullish(athlete.presence) ? 'text-fg-2' : ''}"
-							>
+							<span class="block truncate text-2xl {status.tone === 'faint' ? 'text-fg-2' : ''}">
 								{athlete.name}
 							</span>
 							<span class="text-fg-2 block text-sm">
@@ -85,7 +84,7 @@
 							/>
 							<span class="text-fg-2 tnum text-sm">
 								{t({ locale: $localeStore, key: 'summary.accuracy' })}
-								{Math.round(athlete.meanAccuracy * 100)}%
+								{formatPercent(athlete.meanAccuracy)}
 							</span>
 							{#if nonNullish(athlete.lastAt)}
 								<span class="text-fg-2 tnum text-sm">

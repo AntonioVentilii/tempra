@@ -1,7 +1,7 @@
 import { LOCALE_TAG, type Locale } from '#lib/constants/locale.constants.js';
 import type { RemoteResult } from '#lib/types/result.js';
+import { formatPercent, formatRt, MISSING_VALUE } from '#lib/utils/format.utils.js';
 import type { I18nKey } from '#lib/utils/i18n.utils.js';
-import { nonNullish } from '#lib/utils/nullish.utils.js';
 import { indexOf } from '#lib/utils/roster.utils.js';
 import { formatWhen } from '#lib/utils/time.utils.js';
 
@@ -13,9 +13,7 @@ export interface ResultColumn {
 	numeric: boolean;
 }
 
-const MISSING = '–';
-
-export const ATHLETE_COLUMN: ResultColumn = {
+const ATHLETE_COLUMN: ResultColumn = {
 	head: 'coach.results.athlete',
 	cell: ({ row }) => row.athlete,
 	numeric: false
@@ -32,13 +30,12 @@ export const BLOCK_COLUMNS: ResultColumn[] = [
 	{ head: 'coach.results.score', cell: ({ row }) => row.score, numeric: true },
 	{
 		head: 'coach.results.accuracy',
-		cell: ({ row }) => `${Math.round(Number(row.accuracy) * 100)}%`,
+		cell: ({ row }) => formatPercent(Number(row.accuracy)),
 		numeric: true
 	},
-	{
-		head: 'coach.results.rt',
-		cell: ({ row }) => (nonNullish(row.mean_rt_ms) ? `${row.mean_rt_ms} ms` : MISSING),
-		numeric: true
-	},
-	{ head: 'coach.results.index', cell: ({ row }) => indexOf(row) ?? MISSING, numeric: true }
+	{ head: 'coach.results.rt', cell: ({ row }) => formatRt(row.mean_rt_ms), numeric: true },
+	{ head: 'coach.results.index', cell: ({ row }) => indexOf(row) ?? MISSING_VALUE, numeric: true }
 ];
+
+/** The squad's latest blocks: whose, then the block. */
+export const SQUAD_COLUMNS: ResultColumn[] = [ATHLETE_COLUMN, ...BLOCK_COLUMNS];
