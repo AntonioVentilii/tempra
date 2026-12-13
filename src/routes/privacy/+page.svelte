@@ -1,7 +1,6 @@
 <script lang="ts">
 	import { ANALYTICS_STORAGE_KEY } from '#lib/constants/analytics.constants.js';
 	import { forgetAnalytics } from '#lib/services/analytics.service.js';
-	import { analyticsConsentStore, setAnalyticsConsent } from '#lib/stores/analytics.store.js';
 	import { localeStore } from '#lib/stores/locale.store.js';
 	import { toast } from '#lib/stores/toast.store.js';
 	import { clearLocal } from '#lib/utils/storage.utils.js';
@@ -105,16 +104,6 @@
 			</details>
 		{/each}
 	</div>
-
-	<label class="toggle-row border-line border-t" data-tid="privacy-analytics">
-		{t({ locale: $localeStore, key: 'analytics.label' })}
-		<input
-			type="checkbox"
-			data-tid="privacy-analytics-toggle"
-			checked={$analyticsConsentStore === 'granted'}
-			onchange={(e) => setAnalyticsConsent(e.currentTarget.checked)}
-		/>
-	</label>
 
 	<button
 		class="btn btn-ghost self-start px-3 py-2 text-sm"

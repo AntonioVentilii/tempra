@@ -14,7 +14,7 @@ Two layers, nothing in between: unit specs for pure modules (plus `haptics.servi
 - `npm run e2e` runs Playwright (`playwright.config.ts`): chromium desktop plus Pixel 7, locale `it-IT`, the dev server on port 5173, one retry on CI. Specs are written against the Italian copy.
 - `e2e/supabase-mock.ts` intercepts every call to the Supabase host and plays the RPC contract back, so the suite is deterministic and never touches the live project. Mock state is per test: `const state = await mockSupabase(page)`, then set `state.config` before `page.goto`. `state.calls` records every RPC for assertions.
 - Select by `data-tid` (`page.getByTestId(...)`, the configured `testIdAttribute`), by role and accessible name, or by label. A CSS class only where none of them reaches the element (the answer buttons of a game, a `.kpi` value).
-- One spec per surface or concern: `home`, `athlete`, `coach`, `outbox`, `haptics`, `stroop`, `analytics` (consent, batches, erasure), `fonts` (fails if a font comes from a CDN).
+- One spec per surface or concern: `home`, `athlete`, `coach`, `outbox`, `haptics`, `stroop`, `analytics` (context, batches, erasure), `fonts` (fails if a font comes from a CDN).
 - A new page, flow or RPC gets a spec, and the mock learns the RPC in the same PR.
 - Locally without a Playwright download: `PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers npx playwright test` where that folder exists; otherwise `npm run e2e:install` once.
 

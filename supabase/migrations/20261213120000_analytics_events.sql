@@ -1,10 +1,9 @@
--- Product analytics with consent (stage 1, PR A). With a yes on the consent card the app
--- sends batches of pseudonymous events through track_events: a random install id made only
+-- Product analytics (stage 1, PR A). The app, always on, sends batches of pseudonymous events through track_events: a random install id made only
 -- for analytics (not the presence device id), never a name or free text. The catalog of
 -- events lives in src/lib/constants/analytics.constants.ts; the table refuses any other
 -- event name and any prop that is not a closed value.
 -- Nobody reads the events from the browser: RLS on, no policies, no table grants, like
--- results. Withdrawing consent or erasing the device calls forget_analytics.
+-- results. Erasing the device from the privacy page calls forget_analytics.
 -- Events expire after 13 months, deleted every night by pg_cron; anonymous monthly totals
 -- without the install id are kept. Antonio approved this automatic deletion for analytics
 -- events only on 2026-12-13; results keep their no-expiry rule.

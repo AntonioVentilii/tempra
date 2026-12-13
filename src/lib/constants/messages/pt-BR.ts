@@ -10,13 +10,6 @@ export const ptBR: Record<I18nKey, string> = {
 	'nav.home': 'Início',
 	'lang.label': 'Idioma',
 	'haptics.label': 'Vibração',
-	'analytics.label': 'Estatísticas de uso',
-	'analytics.card.title': 'Nos ajuda a melhorar o Tempra?',
-	'analytics.card.text': 'Estatísticas de uso sem nomes. Você pode mudar de ideia quando quiser.',
-	'analytics.card.more': 'Detalhes',
-	'analytics.card.minors': 'Tem menos de 14 anos? Pergunte a um responsável.',
-	'analytics.card.yes': 'Sim',
-	'analytics.card.no': 'Não',
 
 	'home.title': 'Cabeça fria quando as pernas queimam.',
 	'home.lead':
@@ -208,7 +201,7 @@ export const ptBR: Record<I18nKey, string> = {
 	'privacy.data.3': 'Nome da equipe.',
 	'privacy.data.4':
 		'Um código aleatório salvo no celular para mostrar quem está online. Não vai para o banco de dados.',
-	'privacy.data.5': 'Só se você disser sim: estatísticas de uso sem nomes (veja abaixo).',
+	'privacy.data.5': 'Estatísticas de uso sem nomes (veja abaixo).',
 	'privacy.why.title': 'Por quê',
 	'privacy.why.text':
 		'Para você treinar com os parâmetros do treinador e mostrar a ele os seus resultados. Sem anúncios nem criação de perfis. Base legal: [A COMPLETAR].',
@@ -226,11 +219,11 @@ export const ptBR: Record<I18nKey, string> = {
 	'privacy.analytics.1':
 		'O quê: telas e funções usadas, parâmetros dos blocos, idioma, tipo de aparelho e versão do app, com um código aleatório deste celular e o código da equipe. Nunca nomes, textos ou pontuações.',
 	'privacy.analytics.2': 'Por quê: entender como o Tempra é usado e melhorá-lo.',
-	'privacy.analytics.3': 'Base legal: o seu consentimento. Sem um sim, nada é enviado.',
+	'privacy.analytics.3': 'Base legal: o nosso legítimo interesse em melhorar o app.',
 	'privacy.analytics.4':
 		'Por quanto tempo: 13 meses, depois apagadas toda noite. Ficam só totais mensais anônimos.',
 	'privacy.analytics.5':
-		'Diga não quando quiser no botão Estatísticas de uso, aqui embaixo ou no fim da página: o que este celular já enviou também é apagado.',
+		'Para apagá-las: o botão aqui embaixo também apaga o que este celular enviou.',
 	'privacy.minors.title': 'Atletas menores de idade',
 	'privacy.minors.text':
 		'Abaixo de 14 anos, o uso passa pelo clube esportivo, que informa os pais. Use só um nome ou apelido.',

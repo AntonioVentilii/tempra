@@ -9,13 +9,6 @@ export const en: Record<I18nKey, string> = {
 	'nav.home': 'Home',
 	'lang.label': 'Language',
 	'haptics.label': 'Vibration',
-	'analytics.label': 'Usage statistics',
-	'analytics.card.title': 'Help us improve Tempra?',
-	'analytics.card.text': 'Usage statistics without names. You can change your mind at any time.',
-	'analytics.card.more': 'Details',
-	'analytics.card.minors': 'Under 14? Ask a parent.',
-	'analytics.card.yes': 'Yes',
-	'analytics.card.no': 'No',
 
 	'home.title': 'Clear head while the legs are burning.',
 	'home.lead':
@@ -204,7 +197,7 @@ export const en: Record<I18nKey, string> = {
 	'privacy.data.3': 'Squad name.',
 	'privacy.data.4':
 		'A random code saved on your phone to show who is online. It never reaches the database.',
-	'privacy.data.5': 'Only if you say yes: usage statistics without names (see below).',
+	'privacy.data.5': 'Usage statistics without names (see below).',
 	'privacy.why.title': 'Why',
 	'privacy.why.text':
 		'To train with the coach parameters and show the coach your results. No ads, no profiling. Legal basis: [TO COMPLETE].',
@@ -222,11 +215,10 @@ export const en: Record<I18nKey, string> = {
 	'privacy.analytics.1':
 		'What: screens and features used, block parameters, language, device type and app version, with a random code of this phone and the squad code. Never names, text or scores.',
 	'privacy.analytics.2': 'Why: to understand how Tempra is used and improve it.',
-	'privacy.analytics.3': 'Legal basis: your consent. Nothing is sent without a yes.',
+	'privacy.analytics.3': 'Legal basis: our legitimate interest in improving the app.',
 	'privacy.analytics.4':
 		'How long: 13 months, then deleted every night. Only anonymous monthly totals are kept.',
-	'privacy.analytics.5':
-		'Say no at any time with the Usage statistics switch, below or at the bottom of the page: what this phone already sent is deleted too.',
+	'privacy.analytics.5': 'To delete them: the button below also deletes what this phone sent.',
 	'privacy.minors.title': 'Under-age athletes',
 	'privacy.minors.text':
 		'Under 14, use goes through the sports club, which informs the parents. Use only a name or nickname.',

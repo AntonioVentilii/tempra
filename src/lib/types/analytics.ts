@@ -1,8 +1,6 @@
 // The closed vocabulary of product analytics. The event catalog itself (names and props)
 // lives in `analytics.constants`, next to `Locale`, which some props need.
 
-export type AnalyticsConsent = 'granted' | 'denied';
-
 /** Who the device is acting as when the event happens. */
 export type AnalyticsRole = 'coach' | 'athlete' | 'visitor';
 

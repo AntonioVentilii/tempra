@@ -67,13 +67,13 @@ Design tokens (`--bg`, `--fg`, `--accent`, ...) and their rules: [`frontend/READ
 
 ## Services (`src/lib/services/`)
 
-| Export                                                                                                                                            | What it does                                                                                                   |
-| ------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| `supabase()` (`supabase.service`)                                                                                                                 | The lazy Supabase client; the only place a client is created.                                                  |
-| `createSquad`, `getSquad`, `updateSquadConfig`, `submitResult`, `listResults`, `deleteAthleteResults`, `deleteSquad` (`squad.service`)            | One typed wrapper per RPC.                                                                                     |
-| `joinSquadChannel`, type `SquadChannel` (`realtime.service`)                                                                                      | The squad channel: config updates, presence, result broadcast, live status.                                    |
-| `hapticTap`, `hapticCorrect`, `hapticWrong`, `hapticBlockEnd`, `hapticTrial`, `hapticsSupported`, `setHapticsEnabled` (`haptics.service`, tested) | Fire-and-forget vibration on native and web.                                                                   |
-| `track`, `flushAnalytics`, `forgetAnalytics`, `startAnalytics`, `setAnalyticsEnabled`, `setAnalyticsContext` (`analytics.service`)                | Product analytics: `track(name, props)` from routes and stores, typed by the catalog; nothing without consent. |
+| Export                                                                                                                                            | What it does                                                                                                                                            |
+| ------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `supabase()` (`supabase.service`)                                                                                                                 | The lazy Supabase client; the only place a client is created.                                                                                           |
+| `createSquad`, `getSquad`, `updateSquadConfig`, `submitResult`, `listResults`, `deleteAthleteResults`, `deleteSquad` (`squad.service`)            | One typed wrapper per RPC.                                                                                                                              |
+| `joinSquadChannel`, type `SquadChannel` (`realtime.service`)                                                                                      | The squad channel: config updates, presence, result broadcast, live status.                                                                             |
+| `hapticTap`, `hapticCorrect`, `hapticWrong`, `hapticBlockEnd`, `hapticTrial`, `hapticsSupported`, `setHapticsEnabled` (`haptics.service`, tested) | Fire-and-forget vibration on native and web.                                                                                                            |
+| `track`, `flushAnalytics`, `forgetAnalytics`, `startAnalytics`, `setAnalyticsContext` (`analytics.service`)                                       | Product analytics: `track(name, props)` from routes and stores, typed by the catalog. `analytics.store` (imported by the layout) pushes the context in. |
 
 ## Stores (`src/lib/stores/`)
 
@@ -86,7 +86,6 @@ Design tokens (`--bg`, `--fg`, `--accent`, ...) and their rules: [`frontend/READ
 | `resultsStore`, `addResult`, `readAdaptedDifficulty`, `writeAdaptedDifficulty` (`results.store`) | The athlete's own history on the device and the adapted difficulty per athlete. |
 | `outboxStore`, `queueResult`, `flushOutbox` (`outbox.store`)                                     | Results not yet sent, flushed in order.                                         |
 | `toastStore`, `toast` (`toast.store`)                                                            | The one transient message; call `toast(text)`.                                  |
-| `analyticsConsentStore`, `setAnalyticsConsent` (`analytics.store`)                               | The usage statistics consent; a no also erases what the device sent.            |
 
 ## Constants (`src/lib/constants/`)
 
@@ -108,13 +107,13 @@ Design tokens (`--bg`, `--fg`, `--accent`, ...) and their rules: [`frontend/READ
 
 ## Types (`src/lib/types/`)
 
-| Export                                                                                                                  | What it describes                                                                                    |
-| ----------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| `GAME_KEYS`, `GameKey`, `Difficulty`, `SquadConfig`, `Squad`, `CoachSession` (`config`)                                 | The game keys (the one list of games), levels, the remote parameters, a squad, the coach credential. |
-| `TrialOutcome`, `GameStats`, `BlockResult`, `RemoteResult` (`result`)                                                   | One trial, one game slot, one block on the device, one row from `list_results`.                      |
-| `GameProps` (`game`)                                                                                                    | The contract every game takes.                                                                       |
-| `SquadPresence`, `PresenceStatus`, `ResultBroadcast` (`presence`)                                                       | What a device announces on the channel; the result broadcast payload.                                |
-| `AnalyticsConsent`, `AnalyticsRole`, `AnalyticsPlatform`, `ScreenClass`, `EntryPoint`, `LookChangeSource` (`analytics`) | The closed values analytics events carry.                                                            |
+| Export                                                                                              | What it describes                                                                                    |
+| --------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `GAME_KEYS`, `GameKey`, `Difficulty`, `SquadConfig`, `Squad`, `CoachSession` (`config`)             | The game keys (the one list of games), levels, the remote parameters, a squad, the coach credential. |
+| `TrialOutcome`, `GameStats`, `BlockResult`, `RemoteResult` (`result`)                               | One trial, one game slot, one block on the device, one row from `list_results`.                      |
+| `GameProps` (`game`)                                                                                | The contract every game takes.                                                                       |
+| `SquadPresence`, `PresenceStatus`, `ResultBroadcast` (`presence`)                                   | What a device announces on the channel; the result broadcast payload.                                |
+| `AnalyticsRole`, `AnalyticsPlatform`, `ScreenClass`, `EntryPoint`, `LookChangeSource` (`analytics`) | The closed values analytics events carry.                                                            |
 
 ## Scripts and test helpers
 

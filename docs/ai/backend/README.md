@@ -4,13 +4,13 @@ Project `tempra`, ref `znhomweyvdkkhvgcnvdc`, region eu-central-2, organisation 
 
 ## Tables
 
-| Table               | Purpose                                                                           | RLS                                                                                                       |
-| ------------------- | --------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| `squads`            | id, code (unique, 6 chars), name, coach_key                                       | Enabled, no policies: reachable only through RPCs.                                                        |
-| `squad_config`      | squad_id, code, config jsonb, updated_at                                          | `select` open to anon (athletes read and subscribe). No write policy. In `supabase_realtime` publication. |
-| `results`           | one row per completed block                                                       | Enabled, no policies: insert and read via RPCs.                                                           |
-| `analytics_events`  | one product analytics event, sent only with consent (see [Analytics](#analytics)) | Enabled, no policies, no grants: written via `track_events`, read only from the SQL editor.               |
-| `analytics_monthly` | anonymous monthly totals of the events, without install id                        | Enabled, no policies, no grants: written by the nightly job.                                              |
+| Table               | Purpose                                                    | RLS                                                                                                       |
+| ------------------- | ---------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `squads`            | id, code (unique, 6 chars), name, coach_key                | Enabled, no policies: reachable only through RPCs.                                                        |
+| `squad_config`      | squad_id, code, config jsonb, updated_at                   | `select` open to anon (athletes read and subscribe). No write policy. In `supabase_realtime` publication. |
+| `results`           | one row per completed block                                | Enabled, no policies: insert and read via RPCs.                                                           |
+| `analytics_events`  | one product analytics event (see [Analytics](#analytics))  | Enabled, no policies, no grants: written via `track_events`, read only from the SQL editor.               |
+| `analytics_monthly` | anonymous monthly totals of the events, without install id | Enabled, no policies, no grants: written by the nightly job.                                              |
 
 The coach key never leaves Postgres except once, in the `create_squad` response.
 
@@ -26,7 +26,7 @@ The coach key never leaves Postgres except once, in the `create_squad` response.
 | `delete_athlete_results(p_code, p_coach_key, p_athlete)`                                                                       | coach   | Verifies the key, deletes every result of that athlete name in the squad, returns how many.                                               |
 | `delete_squad(p_code, p_coach_key)`                                                                                            | coach   | Verifies the key and deletes the squad; `squad_config` and `results` go with it (`on delete cascade`).                                    |
 | `track_events(p_events)`                                                                                                       | anyone  | Inserts up to 50 analytics events per call, `on conflict (id) do nothing`; a malformed event is skipped alone. Returns how many landed.   |
-| `forget_analytics(p_install_id)`                                                                                               | anyone  | Deletes every event of that install id (consent withdrawn, device erased). Returns how many.                                              |
+| `forget_analytics(p_install_id)`                                                                                               | anyone  | Deletes every event of that install id (the device erased from `/privacy`). Returns how many.                                             |
 
 Validation lives in the functions (name lengths, unknown squad, unauthorized). The client surfaces failures as toasts and never retries blindly. The one exception is `unknown squad` in `flushOutbox`: the coach deleted the squad, so the queued result is dropped instead of retried forever.
 
@@ -38,7 +38,7 @@ The one automatic deletion is for analytics events, approved by Antonio on 2026-
 
 ## Analytics
 
-Product analytics, only with consent (the card on the homes, the Statistiche d'uso switch in the footer and on `/privacy`). The catalog of events and their props is `ANALYTICS_EVENTS` and `AnalyticsEventProps` in `src/lib/constants/analytics.constants.ts`; `track(name, props)` in `analytics.service.ts` adds the context: a random install id made only for analytics (not the presence `deviceId`), a session id per app load, role and squad code of the page in use, look, locale, platform, app version, screen class. Props are closed values only, never names or free text; block scores stay in `results`. Events queue on the device (`tempra.analytics.queue`, at most 500) and go out in batches of 50 every 30 s, when the app goes to the background and when it comes back online. A no, the switch turned off or "erase this device's data" drops the queue and the install id and calls `forget_analytics`; an erasure that cannot reach the server is kept and retried on every flush.
+Product analytics, always on: no consent card and no switch, by Antonio's decision of 2026-12-13; the privacy page says what is collected, on legitimate interest. The catalog of events and their props is `ANALYTICS_EVENTS` and `AnalyticsEventProps` in `src/lib/constants/analytics.constants.ts`; `track(name, props)` in `analytics.service.ts` adds the context: a random install id made only for analytics (not the presence `deviceId`), a session id per app load, role and squad code of the page in use, look, locale, platform, app version, screen class. Props are closed values only, never names or free text; block scores stay in `results`. Events queue on the device (`tempra.analytics.queue`, at most 500) and go out in batches of 50 every 30 s, when the app goes to the background and when it comes back online. "Erase this device's data" on `/privacy` drops the queue and the install id and calls `forget_analytics`; an erasure that cannot reach the server is kept and retried on every flush.
 
 The table accepts only the catalog's event names (constraint `analytics_events_name_known`, which mirrors `ANALYTICS_EVENTS`) and props made of closed values (`analytics_props_closed`: numbers, flags, keys of up to 24 letters, digits, `_` or `-`, lists of them), so free text cannot be stored even by a hand-made call. **A new event** goes into `ANALYTICS_EVENTS` and into a migration that drops and re-adds that constraint with the new name, in the same PR; until then `track_events` drops it.
 

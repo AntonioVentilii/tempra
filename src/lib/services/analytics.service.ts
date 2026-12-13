@@ -24,8 +24,8 @@ import { randomUuid } from '#lib/utils/random.utils.js';
 import { readLocal, removeLocal, writeLocal } from '#lib/utils/storage.utils.js';
 import { Capacitor } from '@capacitor/core';
 
-// Product analytics with consent. Screens call `track(name, props)` and nothing else: the
-// context every event carries is added here. Stores push the consent and what they know
+// Product analytics. Screens call `track(name, props)` and nothing else: the context every
+// event carries is added here. `analytics.store` pushes in what other stores know
 // (language, squads) in, as `haptics.store` does for the vibration switch.
 
 interface Context {
@@ -34,17 +34,11 @@ interface Context {
 	athleteCode?: string;
 }
 
-let enabled = false;
 let context: Context = { locale: DEFAULT_LOCALE };
 // One app visit; a new one starts on every load.
 const sessionId = randomUuid();
 let queue = knownEvents(readLocal<unknown>(ANALYTICS_STORAGE_KEY.queue));
 let flushing: Promise<void> | undefined;
-
-/** Set by the consent store: without consent nothing is queued and nothing is sent. */
-export const setAnalyticsEnabled = (on: boolean) => {
-	enabled = on;
-};
 
 export const setAnalyticsContext = (next: Partial<Context>) => {
 	context = { ...context, ...next };
@@ -55,7 +49,7 @@ const persist = (events: AnalyticsEvent[]) => {
 	writeLocal(ANALYTICS_STORAGE_KEY.queue, events);
 };
 
-/** Random, made on the first event after consent, and separate from the presence `deviceId`. */
+/** Random, made on the first event, and separate from the presence `deviceId`. */
 const installId = (): string => {
 	const saved = readLocal<string>(ANALYTICS_STORAGE_KEY.install);
 
@@ -92,7 +86,7 @@ const forgetInstall = async (id: string) => {
 };
 
 const sendQueue = async () => {
-	while (enabled && queue.length > 0) {
+	while (queue.length > 0) {
 		const batch = queue.slice(0, ANALYTICS_BATCH_MAX);
 		await sendEvents(batch);
 		// Reread the queue: events tracked while the batch was in flight stay.
@@ -133,10 +127,6 @@ export const flushAnalytics = (): Promise<void> => {
 };
 
 export const track = <N extends AnalyticsEventName>(name: N, props: AnalyticsEventProps[N]) => {
-	if (!enabled) {
-		return;
-	}
-
 	const { coachCode, athleteCode, locale } = context;
 	const event: AnalyticsEvent = {
 		id: randomUuid(),
@@ -160,11 +150,10 @@ export const track = <N extends AnalyticsEventName>(name: N, props: AnalyticsEve
 };
 
 /**
- * Consent withdrawn or the device erased: drop the queue and the install id, then delete
+ * The device erased from the privacy page: drop the queue and the install id, then delete
  * what this install sent. A batch already in flight lands first, so it is deleted too.
  */
 export const forgetAnalytics = async (): Promise<void> => {
-	enabled = false;
 	persist([]);
 	const id = readLocal<string>(ANALYTICS_STORAGE_KEY.install);
 	removeLocal(ANALYTICS_STORAGE_KEY.install);

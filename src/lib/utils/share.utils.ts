@@ -54,7 +54,7 @@ export const defaultShareMeta = (): string => shareMeta({ locale: DEFAULT_LOCALE
 /**
  * The page behind a share address: the preview tags of its language, then it saves that
  * language on the device and opens the home, so the app starts in the language of the link
- * (and analytics, with consent, can tell the visit came from a share link).
+ * (and analytics can tell the visit came from a share link).
  */
 export const sharePage = ({ locale }: { locale: Locale }): string => `<!doctype html>
 <html lang="${locale}">

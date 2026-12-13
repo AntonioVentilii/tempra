@@ -115,7 +115,6 @@ export const SHARE_ENTRY: EntryPoint = 'share';
 
 /** Where analytics keeps its state on the device (see `storage.utils`). */
 export const ANALYTICS_STORAGE_KEY = {
-	consent: 'analytics.consent',
 	install: 'analytics.install',
 	queue: 'analytics.queue',
 	forget: 'analytics.forget'

@@ -7,13 +7,6 @@ export const it = {
 	'nav.home': 'Home',
 	'lang.label': 'Lingua',
 	'haptics.label': 'Vibrazione',
-	'analytics.label': 'Statistiche d’uso',
-	'analytics.card.title': 'Ci aiuti a migliorare Tempra?',
-	'analytics.card.text': 'Statistiche d’uso senza nome. Puoi cambiare idea quando vuoi.',
-	'analytics.card.more': 'Dettagli',
-	'analytics.card.minors': 'Hai meno di 14 anni? Chiedilo a un genitore.',
-	'analytics.card.yes': 'Sì',
-	'analytics.card.no': 'No',
 
 	'home.title': 'Testa lucida quando le gambe bruciano.',
 	'home.lead':
@@ -205,7 +198,7 @@ export const it = {
 	'privacy.data.3': 'Nome della squadra.',
 	'privacy.data.4':
 		'Un codice casuale salvato sul telefono, per mostrare chi è online. Non finisce nel database.',
-	'privacy.data.5': 'Solo se dici sì: statistiche d’uso senza nome (vedi sotto).',
+	'privacy.data.5': 'Statistiche d’uso senza nome (vedi sotto).',
 	'privacy.why.title': 'Perché',
 	'privacy.why.text':
 		'Per allenarti con i parametri del coach e mostrargli i risultati. Niente pubblicità né profilazione. Base giuridica: [DA COMPLETARE].',
@@ -223,11 +216,11 @@ export const it = {
 	'privacy.analytics.1':
 		'Cosa: schermate e funzioni usate, parametri dei blocchi, lingua, tipo di dispositivo e versione dell’app, con un codice casuale di questo telefono e il codice squadra. Mai nomi, testi o punteggi.',
 	'privacy.analytics.2': 'Perché: capire come si usa Tempra e migliorarla.',
-	'privacy.analytics.3': 'Base giuridica: il tuo consenso. Senza un sì non parte nulla.',
+	'privacy.analytics.3': 'Base giuridica: il nostro legittimo interesse a migliorare l’app.',
 	'privacy.analytics.4':
 		'Per quanto: 13 mesi, poi cancellate ogni notte. Restano solo totali mensili anonimi.',
 	'privacy.analytics.5':
-		'Puoi dire no quando vuoi con l’interruttore Statistiche d’uso, qui sotto o in fondo alla pagina: si cancellano anche quelle già inviate da questo telefono.',
+		'Per cancellarle: il bottone qui sotto cancella anche quelle inviate da questo telefono.',
 	'privacy.minors.title': 'Atleti minorenni',
 	'privacy.minors.text':
 		'Sotto i 14 anni passa dalla società sportiva, che informa i genitori. Usa solo nome o soprannome.',
