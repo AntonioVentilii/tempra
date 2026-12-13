@@ -1,9 +1,9 @@
 <script lang="ts">
-	import { VIEWS } from '#lib/components/looks/index.js';
+	import { PAGE_VIEWS } from '#lib/components/looks/pages.js';
 	import { localeStore } from '#lib/stores/locale.store.js';
 	import { t } from '#lib/utils/i18n.utils.js';
 
-	const Terms = VIEWS.screens.terms;
+	const Terms = PAGE_VIEWS.terms;
 </script>
 
 <svelte:head>

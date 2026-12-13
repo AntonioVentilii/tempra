@@ -1,15 +1,4 @@
-import type { ScreenViews } from '#lib/types/look.js';
+import type { CoachViews } from '#lib/types/look.js';
 
-/** Essenziale's coach screens (PR "Essenziale coach screens"); the rest keep the default look's. */
-export const ESSENZIALE_COACH: Partial<
-	Pick<
-		ScreenViews,
-		| 'coachStart'
-		| 'squadCard'
-		| 'roster'
-		| 'athleteHistory'
-		| 'configForm'
-		| 'resultsTable'
-		| 'squadDelete'
-	>
-> = {};
+/** Essenziale's views of the coach screens; the ones it leaves out are the default look's. */
+export const ESSENZIALE_COACH_VIEWS: Partial<CoachViews> = {};

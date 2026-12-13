@@ -65,7 +65,6 @@ export class ArithmeticModel extends TrialLoop<ArithmeticTrial, number> {
 		const range = ladder(RANGE, difficulty);
 		const times = difficulty >= TIMES_FROM;
 		const closeOnly = difficulty >= CLOSE_ONLY_FROM;
-		const deadlineMs = timePressure ? ladder(WINDOW_MS, difficulty) : undefined;
 
 		super({
 			next: () => {
@@ -78,8 +77,8 @@ export class ArithmeticModel extends TrialLoop<ArithmeticTrial, number> {
 				};
 			},
 			judge: ({ trial, answer }) => answer === trial.result,
-			deadlineMs,
-			timerMs: deadlineMs,
+			time: { windowMs: ladder(WINDOW_MS, difficulty) },
+			timePressure,
 			gapMs: GAP_MS,
 			onTrial
 		});

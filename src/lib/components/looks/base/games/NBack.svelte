@@ -1,16 +1,14 @@
 <script lang="ts">
+	import { mountGame } from '#lib/components/games/mountGame.js';
 	import { NBackModel } from '#lib/components/games/NBack.model.svelte.js';
-	import TrialTimer from '#lib/components/looks/base/TrialTimer.svelte';
+	import TrialTimer from '#lib/components/ui/TrialTimer.svelte';
 	import { localeStore } from '#lib/stores/locale.store.js';
 	import type { GameProps } from '#lib/types/game.js';
 	import { t } from '#lib/utils/i18n.utils.js';
-	import { onMount, untrack } from 'svelte';
 
 	let props: GameProps = $props();
 
-	const game = new NBackModel(untrack(() => props));
-
-	onMount(game.start);
+	const game = mountGame(NBackModel, () => props);
 </script>
 
 <!-- The letter goes away in the pause after an answer, so a repeat still reads as a new letter. -->
@@ -24,4 +22,3 @@
 	</button>
 </div>
 <TrialTimer durationMs={game.timerMs} trialId={game.trialId} />
-<p class="hint">{t({ locale: $localeStore, key: 'game.nback.hint', values: { n: game.n } })}</p>

@@ -31,13 +31,14 @@ export const fixRandom = (value: number) => mock.method(Math, 'random', () => va
 export const gameProps = ({
 	difficulty = 1,
 	timePressure = false
-}: { difficulty?: Difficulty; timePressure?: boolean } = {}) => {
+}: { difficulty?: Difficulty; timePressure?: boolean } = {}): {
+	props: GameProps;
+	outcomes: TrialOutcome[];
+} => {
 	const outcomes: TrialOutcome[] = [];
-	const props: GameProps = {
-		difficulty,
-		timePressure,
-		onTrial: (outcome) => outcomes.push(outcome)
-	};
 
-	return { props, outcomes };
+	return {
+		props: { difficulty, timePressure, onTrial: (outcome) => outcomes.push(outcome) },
+		outcomes
+	};
 };

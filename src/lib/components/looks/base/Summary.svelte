@@ -4,17 +4,11 @@
 	import type { SummaryProps } from '#lib/types/look.js';
 	import { t, type I18nKey } from '#lib/utils/i18n.utils.js';
 	import { nonNullish } from '#lib/utils/nullish.utils.js';
-	import { ADAPT_DOWN_ACCURACY, ADAPT_UP_ACCURACY } from '#lib/utils/scoring.utils.js';
+	import { verdictOf } from '#lib/utils/scoring.utils.js';
 
 	let { result, nextDifficulty, onBack }: SummaryProps = $props();
 
-	const verdictKey = $derived<I18nKey>(
-		result.accuracy >= ADAPT_UP_ACCURACY
-			? 'summary.verdict.high'
-			: result.accuracy >= ADAPT_DOWN_ACCURACY
-				? 'summary.verdict.mid'
-				: 'summary.verdict.low'
-	);
+	const verdict = $derived(verdictOf(result.accuracy));
 	const maxScore = $derived(Math.max(1, ...result.games.map((g) => g.score)));
 </script>
 
@@ -33,7 +27,7 @@
 		<Kpi value={result.index} label={t({ locale: $localeStore, key: 'summary.index' })} />
 	</div>
 	<p class="text-fg-2 mt-3 text-sm">
-		{t({ locale: $localeStore, key: verdictKey })}
+		{t({ locale: $localeStore, key: `summary.verdict.${verdict}` })}
 		{#if nonNullish(nextDifficulty) && nextDifficulty !== result.difficulty}
 			{t({ locale: $localeStore, key: 'summary.next.level', values: { level: nextDifficulty } })}
 		{/if}

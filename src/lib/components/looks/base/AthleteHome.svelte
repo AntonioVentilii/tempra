@@ -1,6 +1,7 @@
 <script lang="ts">
 	import InfoTip from '#lib/components/ui/InfoTip.svelte';
 	import Kpi from '#lib/components/ui/Kpi.svelte';
+	import { ATHLETE_NAME_MAX } from '#lib/constants/config.constants.js';
 	import { LOCALE_TAG } from '#lib/constants/locale.constants.js';
 	import { localeStore } from '#lib/stores/locale.store.js';
 	import type { AthleteHomeProps } from '#lib/types/look.js';
@@ -32,7 +33,7 @@
 				id="athlete-name"
 				class="input"
 				type="text"
-				maxlength="40"
+				maxlength={ATHLETE_NAME_MAX}
 				bind:value={nameInput}
 				onchange={() => onRename(nameInput)}
 			/>

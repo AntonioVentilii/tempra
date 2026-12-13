@@ -8,9 +8,20 @@ const SHOW_MS = 2000;
 const GAP_MS = 250;
 
 describe('NBackModel', () => {
-	it('compares with the letter n steps back, from the level ladder', () => {
-		assert.equal(new NBackModel(gameProps({ difficulty: 1 }).props).n, 1);
-		assert.equal(new NBackModel(gameProps({ difficulty: 5 }).props).n, 3);
+	it('compares with the letter n steps back, n from the level ladder', () => {
+		const clock = fakeClock();
+		// Level 5: three back, so the first three letters have nothing to compare with.
+		const game = new NBackModel(gameProps({ difficulty: 5 }).props);
+		game.start();
+		const comparable: boolean[] = [];
+
+		for (let i = 0; i < 4; i++) {
+			comparable.push(game.trial.comparable);
+			clock.advance(1000);
+			clock.advance(GAP_MS);
+		}
+
+		assert.deepEqual(comparable, [false, false, false, true]);
 	});
 
 	it('lets the first letters pass without a verdict', () => {

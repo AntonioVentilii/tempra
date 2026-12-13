@@ -15,3 +15,6 @@ export const STROOP_INKS: readonly StroopInk[] = [
 	{ key: 'color.blue', short: 'color.blue.short', hex: '#6fa8ff' },
 	{ key: 'color.yellow', short: 'color.yellow.short', hex: '#ffc857' }
 ];
+
+/** The label colour on an ink button: dark enough on every ink. */
+export const STROOP_LABEL_HEX = '#15181c';

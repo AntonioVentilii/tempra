@@ -3,9 +3,26 @@ import type { Difficulty } from '#lib/types/config.js';
 import type { GameModel, GameProps } from '#lib/types/game.js';
 import type { TrialOutcome } from '#lib/types/result.js';
 import { randomInt } from '#lib/utils/random.utils.js';
+import { elapsedMs } from '#lib/utils/time.utils.js';
 
-/** `nogo-deceptive` wears the go colour: only the label tells it apart. */
 export type GoNoGoPhase = 'idle' | 'go' | 'nogo' | 'nogo-deceptive';
+
+/** What a stimulus shows: a colour (its tone) and a word. `undefined` between stimuli. */
+export type GoNoGoSignal = 'go' | 'nogo' | undefined;
+
+// A deceptive no-go wears the go colour: only its word tells it apart.
+const TONE: Record<GoNoGoPhase, GoNoGoSignal> = {
+	idle: undefined,
+	go: 'go',
+	nogo: 'nogo',
+	'nogo-deceptive': 'go'
+};
+const WORD: Record<GoNoGoPhase, GoNoGoSignal> = {
+	idle: undefined,
+	go: 'go',
+	nogo: 'nogo',
+	'nogo-deceptive': 'nogo'
+};
 
 const SHOW_MS = [900, 750, 600, 500, 400] as const;
 const NOGO_P = [0.2, 0.25, 0.3, 0.35, 0.4] as const;
@@ -18,13 +35,16 @@ const IDLE_SPREAD_MS = 900;
 /** Go/No-Go: tap on go, hold back on no-go. Silence is the answer when the stimulus goes away. */
 export class GoNoGoModel implements GameModel {
 	phase = $state<GoNoGoPhase>('idle');
+	/** The colour to draw: a view maps it to its own go and no-go colours. */
+	tone = $derived(TONE[this.phase]);
+	/** The word to show. */
+	word = $derived(WORD[this.phase]);
 
 	readonly #showMs: number;
 	readonly #noGoP: number;
 	readonly #deceptive: boolean;
 	readonly #onTrial: (outcome: TrialOutcome) => void;
 	#running = false;
-	#go = false;
 	#answered = false;
 	#shownAt = 0;
 	#timer: ReturnType<typeof setTimeout> | undefined;
@@ -54,11 +74,9 @@ export class GoNoGoModel implements GameModel {
 			return;
 		}
 
+		const go = this.phase === 'go';
 		this.#answered = true;
-		this.#onTrial({
-			correct: this.#go,
-			rt_ms: this.#go ? Math.round(performance.now() - this.#shownAt) : null
-		});
+		this.#onTrial({ correct: go, rt_ms: go ? elapsedMs(this.#shownAt) : null });
 	};
 
 	#rest = () => {
@@ -67,10 +85,9 @@ export class GoNoGoModel implements GameModel {
 	};
 
 	#show = () => {
-		this.#go = Math.random() >= this.#noGoP;
 		this.#answered = false;
 		this.#shownAt = performance.now();
-		this.phase = this.#go ? 'go' : this.#nogoPhase();
+		this.phase = Math.random() >= this.#noGoP ? 'go' : this.#nogoPhase();
 		this.#timer = setTimeout(this.#close, this.#showMs);
 	};
 
@@ -80,7 +97,7 @@ export class GoNoGoModel implements GameModel {
 	#close = () => {
 		if (!this.#answered) {
 			this.#answered = true;
-			this.#onTrial({ correct: !this.#go, rt_ms: null });
+			this.#onTrial({ correct: this.phase !== 'go', rt_ms: null });
 		}
 
 		this.#rest();

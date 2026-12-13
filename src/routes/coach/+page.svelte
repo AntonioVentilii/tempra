@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { replaceState } from '$app/navigation';
 	import { page } from '$app/state';
-	import { VIEWS } from '#lib/components/looks/index.js';
+	import { COACH_VIEWS } from '#lib/components/looks/coach.js';
 	import {
 		DEFAULT_SQUAD_CONFIG,
 		RESULTS_POLL_MS,
@@ -56,9 +56,7 @@
 		configForm: ConfigForm,
 		resultsTable: ResultsTable,
 		squadDelete: SquadDelete
-	} = VIEWS.screens;
-
-	const siteOrigin = () => page.url.origin;
+	} = COACH_VIEWS;
 
 	const create = async (typed: string) => {
 		const name = typed.trim();
@@ -133,15 +131,24 @@
 		}
 	};
 
-	const publish = async (next: SquadConfig) => {
+	const publish = async (draft: SquadConfig) => {
 		if (isNullish(session)) {
+			return;
+		}
+
+		if (draft.games.length === 0) {
+			toast(t({ locale: $localeStore, key: 'coach.games.min' }));
+
 			return;
 		}
 
 		busy = true;
 
 		try {
-			const saved = await updateSquadConfig({ session, config: next });
+			const saved = await updateSquadConfig({
+				session,
+				config: { ...draft, message: draft.message.trim() }
+			});
 			config = saved.config;
 			updatedAt = saved.updated_at;
 			toast(t({ locale: $localeStore, key: 'coach.published' }));
@@ -202,21 +209,21 @@
 		}
 	};
 
-	const copy = async ({ text, done }: { text: string; done: string }) => {
+	const copyLink = async ({ path, done }: { path: string; done: I18nKey }) => {
+		const text = `${page.url.origin}${path}`;
+		const message = t({ locale: $localeStore, key: done });
+
 		try {
 			await navigator.clipboard.writeText(text);
-			toast(done);
+			toast(message);
 		} catch {
-			window.prompt(done, text);
+			window.prompt(message, text);
 		}
 	};
 
-	const copyLink = ({ path, done }: { path: string; done: I18nKey }) =>
-		void copy({ text: `${siteOrigin()}${path}`, done: t({ locale: $localeStore, key: done }) });
-
 	// Coach link: /coach?code=XXXXXX&key=… restores the session on a new device.
 	onMount(() => {
-		const code = page.url.searchParams.get('code')?.toUpperCase();
+		const code = page.url.searchParams.get('code');
 		const key = page.url.searchParams.get('key');
 
 		// The key is a password: keep it out of the address bar, history and screenshots.
@@ -280,12 +287,12 @@
 		{realtimeLive}
 		{updatedAt}
 		onCopyAthleteLink={() =>
-			copyLink({
+			void copyLink({
 				path: `/athlete?code=${session.code}`,
 				done: 'coach.link.athletes.copied'
 			})}
 		onCopyCoachLink={() =>
-			copyLink({
+			void copyLink({
 				path: `/coach?code=${session.code}&key=${session.coach_key}`,
 				done: 'coach.link.copied'
 			})}

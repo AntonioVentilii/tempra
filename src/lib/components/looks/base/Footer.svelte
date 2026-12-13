@@ -2,10 +2,10 @@
 	import { LOCALE_NAME, SUPPORTED_LOCALES, type Locale } from '#lib/constants/locale.constants.js';
 	import { hapticsStore, setHaptics } from '#lib/stores/haptics.store.js';
 	import { localeStore, setLocale } from '#lib/stores/locale.store.js';
-	import type { FooterProps } from '#lib/types/look.js';
+	import type { ShellProps } from '#lib/types/look.js';
 	import { t } from '#lib/utils/i18n.utils.js';
 
-	let { hapticsSupported, version }: FooterProps = $props();
+	let { hapticsSupported, version }: Pick<ShellProps, 'hapticsSupported' | 'version'> = $props();
 </script>
 
 <footer class="text-fg-2 flex flex-wrap items-center justify-between gap-2 text-xs">

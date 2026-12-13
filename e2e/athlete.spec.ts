@@ -87,3 +87,27 @@ test('unknown code is rejected with a readable error', async ({ page }) => {
 	await page.getByTestId('join-submit').click();
 	await expect(page.getByTestId('join-error')).toContainText('Codice non trovato');
 });
+
+test('the coach publishes and the athlete reads it again at once, on the squad signal', async ({
+	page
+}) => {
+	const state = await mockSupabase(page);
+
+	await page.goto(`/athlete?code=${SQUAD_CODE}`);
+	await page.fill('#join-name', 'Giulia');
+	await page.getByTestId('join-submit').click();
+	await expect(page.getByTestId('athlete-home')).toBeVisible();
+	await expect.poll(() => state.joined).toContain(`realtime:squad:${SQUAD_CODE}`);
+
+	// The signal carries no config: the athlete takes it from get_squad, well before the 20 s poll.
+	state.config = { ...state.config, message: 'Ritmo alto oggi' };
+	state.updated_at = new Date().toISOString();
+	const readsBefore = state.calls.filter((c) => c.fn === 'get_squad').length;
+	state.signalConfigChanged();
+
+	await expect(page.getByTestId('coach-message')).toContainText('Ritmo alto oggi', {
+		timeout: 5_000
+	});
+	await expect(page.getByText('Parametri aggiornati dal coach')).toBeVisible();
+	expect(state.calls.filter((c) => c.fn === 'get_squad').length).toBeGreaterThan(readsBefore);
+});

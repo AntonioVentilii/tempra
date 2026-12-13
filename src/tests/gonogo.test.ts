@@ -21,6 +21,8 @@ describe('GoNoGoModel', () => {
 
 		clock.advance(IDLE_MS + 891);
 		assert.equal(game.phase, 'go');
+		assert.equal(game.tone, 'go');
+		assert.equal(game.word, 'go');
 		clock.advance(280);
 		game.tap();
 		game.tap();
@@ -59,7 +61,7 @@ describe('GoNoGoModel', () => {
 		]);
 	});
 
-	it('from level 4 dresses no-go stimuli in the go colour', () => {
+	it('from level 4 dresses no-go stimuli in the go colour, with the no-go word', () => {
 		const clock = fakeClock();
 		fixRandom(0);
 		const game = new GoNoGoModel(gameProps({ difficulty: 4 }).props);
@@ -67,6 +69,8 @@ describe('GoNoGoModel', () => {
 		clock.advance(IDLE_MS);
 
 		assert.equal(game.phase, 'nogo-deceptive');
+		assert.equal(game.tone, 'go');
+		assert.equal(game.word, 'nogo');
 	});
 
 	it('stops showing stimuli once stopped', () => {

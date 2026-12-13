@@ -1,7 +1,7 @@
 <script lang="ts">
-	import { VIEWS } from '#lib/components/looks/index.js';
+	import { PAGE_VIEWS } from '#lib/components/looks/pages.js';
 
-	const Landing = VIEWS.screens.landing;
+	const Landing = PAGE_VIEWS.landing;
 </script>
 
 <Landing />

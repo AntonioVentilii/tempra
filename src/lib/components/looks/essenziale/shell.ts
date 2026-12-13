@@ -1,6 +1,4 @@
-import type { ScreenViews } from '#lib/types/look.js';
+import type { ShellViews } from '#lib/types/look.js';
 
-/** Essenziale's shell and pages (PR "Essenziale shell and pages"); the rest keep the default look's. */
-export const ESSENZIALE_SHELL: Partial<
-	Pick<ScreenViews, 'header' | 'footer' | 'landing' | 'privacy' | 'terms'>
-> = {};
+/** Essenziale's views of the shell (header, footer); the ones it leaves out are the default look's. */
+export const ESSENZIALE_SHELL_VIEWS: Partial<ShellViews> = {};

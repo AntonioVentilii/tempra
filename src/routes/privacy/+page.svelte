@@ -1,11 +1,11 @@
 <script lang="ts">
-	import { VIEWS } from '#lib/components/looks/index.js';
+	import { PAGE_VIEWS } from '#lib/components/looks/pages.js';
 	import { localeStore } from '#lib/stores/locale.store.js';
 	import { toast } from '#lib/stores/toast.store.js';
 	import { clearLocal } from '#lib/utils/storage.utils.js';
 	import { t } from '#lib/utils/i18n.utils.js';
 
-	const Privacy = VIEWS.screens.privacy;
+	const Privacy = PAGE_VIEWS.privacy;
 
 	// Stores read localStorage once at load, so a reload is the simplest full reset.
 	const eraseDevice = () => {

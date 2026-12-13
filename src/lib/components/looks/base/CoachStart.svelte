@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { SQUAD_CODE_LENGTH } from '#lib/constants/config.constants.js';
+	import { SQUAD_NAME_MAX, SQUAD_CODE_LENGTH } from '#lib/constants/config.constants.js';
 	import { localeStore } from '#lib/stores/locale.store.js';
 	import type { CoachStartProps } from '#lib/types/look.js';
 	import { t } from '#lib/utils/i18n.utils.js';
@@ -28,7 +28,7 @@
 			id="squad-name"
 			class="input"
 			type="text"
-			maxlength="60"
+			maxlength={SQUAD_NAME_MAX}
 			placeholder={t({ locale: $localeStore, key: 'coach.create.name.placeholder' })}
 			bind:value={nameInput}
 			required

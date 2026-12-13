@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { SQUAD_CODE_LENGTH } from '#lib/constants/config.constants.js';
+	import { ATHLETE_NAME_MAX, SQUAD_CODE_LENGTH } from '#lib/constants/config.constants.js';
 	import { localeStore } from '#lib/stores/locale.store.js';
 	import type { AthleteJoinProps } from '#lib/types/look.js';
 	import { t } from '#lib/utils/i18n.utils.js';
@@ -41,7 +41,7 @@
 			id="join-name"
 			class="input"
 			type="text"
-			maxlength="40"
+			maxlength={ATHLETE_NAME_MAX}
 			autocomplete="given-name"
 			placeholder={t({ locale: $localeStore, key: 'join.name.placeholder' })}
 			aria-describedby="join-name-hint"

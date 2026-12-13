@@ -32,11 +32,8 @@ const judge = ({ trial, answer }: { trial: NBackTrial; answer: boolean | null })
  * "different", so a silent match is an error and a silent non-match is right.
  */
 export class NBackModel extends TrialLoop<NBackTrial, boolean> {
-	readonly n: number;
-
 	constructor({ difficulty, timePressure, onTrial }: GameProps) {
 		const n = ladder(NBACK_N, difficulty);
-		const showMs = ladder(SHOW_MS, difficulty);
 		const seq: string[] = [];
 
 		super({
@@ -51,11 +48,10 @@ export class NBackModel extends TrialLoop<NBackTrial, boolean> {
 				return { letter, isMatch, comparable };
 			},
 			judge,
-			deadlineMs: showMs,
-			timerMs: timePressure ? showMs : undefined,
+			time: { showMs: ladder(SHOW_MS, difficulty) },
+			timePressure,
 			gapMs: GAP_MS,
 			onTrial
 		});
-		this.n = n;
 	}
 }
