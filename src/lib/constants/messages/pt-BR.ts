@@ -46,6 +46,7 @@ export const ptBR: Record<I18nKey, string> = {
 	'athlete.config.default': 'Parâmetros padrão.',
 	'athlete.config.live': 'Parâmetros atualizados pelo treinador',
 	'athlete.start': 'Iniciar descanso',
+	'athlete.ready': 'Vamos?',
 	'athlete.history': 'Últimos blocos',
 	'athlete.realtime.on': 'Ao vivo',
 	'athlete.realtime.off': 'A cada 20 s',
@@ -71,6 +72,7 @@ export const ptBR: Record<I18nKey, string> = {
 	'summary.saved': 'Enviado ao treinador',
 	'summary.save.failed': 'Salvo no celular, envio falhou',
 	'summary.back': 'Pronto para o próximo',
+	'summary.delta': 'desde o último bloco',
 
 	'coach.title': 'Painel do treinador',
 	'coach.create.title': 'Criar uma equipe',
