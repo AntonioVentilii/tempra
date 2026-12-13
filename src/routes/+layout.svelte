@@ -4,10 +4,12 @@
 	import { ACTIVE_LOOK } from '#lib/components/looks/index.js';
 	import { SHELL_VIEWS } from '#lib/components/looks/shell.js';
 	import Toast from '#lib/components/ui/Toast.svelte';
+	import { startAnalytics } from '#lib/services/analytics.service.js';
 	import { hapticsSupported } from '#lib/services/haptics.service.js';
 	import { localeStore } from '#lib/stores/locale.store.js';
+	import { entryOf } from '#lib/utils/analytics.utils.js';
 	import { t, type I18nKey } from '#lib/utils/i18n.utils.js';
-	import type { Snippet } from 'svelte';
+	import { onMount, type Snippet } from 'svelte';
 
 	interface Props {
 		children: Snippet;
@@ -29,6 +31,8 @@
 			active: page.url.pathname.startsWith(href)
 		}))
 	);
+
+	onMount(() => startAnalytics({ entry: entryOf(page.url.pathname) }));
 
 	// Screen readers and the browser's own hyphenation follow the chosen language.
 	$effect(() => {

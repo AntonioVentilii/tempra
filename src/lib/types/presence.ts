@@ -10,10 +10,3 @@ export interface SquadPresence {
 	game?: GameKey;
 	since: string;
 }
-
-export interface ResultBroadcast {
-	athlete: string;
-	index: number;
-	score: number;
-	at: string;
-}
