@@ -1,9 +1,11 @@
-import type { Page, Route } from '@playwright/test';
+import type { Page, Route, WebSocketRoute } from '@playwright/test';
 
 /**
  * Intercepts every call to the Supabase project so specs run without network
  * and never write to the live database. RPC bodies mirror what PostgREST
- * returns for the SECURITY DEFINER functions in supabase/migrations/.
+ * returns for the SECURITY DEFINER functions in supabase/migrations/; the
+ * Realtime socket accepts every join and push, and plays back the `config`
+ * signal that broadcast_squad_config() sends when the coach publishes.
  */
 export const SQUAD_CODE = 'TESTSQ';
 export const COACH_KEY = 'test-coach-key';
@@ -30,17 +32,60 @@ export interface MockState {
 	events: Record<string, unknown>[];
 	/** While set, `list_results` answers with the rows it saw on arrival only once this resolves. */
 	holdListResults?: Promise<void>;
+	/** Realtime topics joined so far, e.g. `realtime:squad:TESTSQ`. */
+	joined: string[];
+	/** Signal every open socket that the config changed, as the database trigger does after `update_squad_config`. */
+	signalConfigChanged: () => void;
 }
 
 export const mockSupabase = async (page: Page): Promise<MockState> => {
+	const sockets: WebSocketRoute[] = [];
 	const state: MockState = {
 		config: { ...defaultConfig },
 		updated_at: '2026-10-24T09:00:00.000Z',
 		results: [],
 		calls: [],
 		squadDeleted: false,
-		events: []
+		events: [],
+		joined: [],
+		signalConfigChanged: () => {
+			for (const ws of sockets) {
+				ws.send(
+					JSON.stringify([
+						null,
+						null,
+						`realtime:squad:${SQUAD_CODE}`,
+						'broadcast',
+						{ type: 'broadcast', event: 'config', payload: { updated_at: state.updated_at } }
+					])
+				);
+			}
+		}
 	};
+
+	// Phoenix protocol, serializer 2.0.0: text frames are [join_ref, ref, topic, event, payload].
+	// Client broadcasts travel as binary frames; no other client listens in a spec, so they get no reply.
+	await page.routeWebSocket(/\.supabase\.co\/realtime\//, (ws) => {
+		sockets.push(ws);
+		ws.onMessage((message) => {
+			if (typeof message !== 'string') {
+				return;
+			}
+
+			const [joinRef, ref, topic, event] = JSON.parse(message) as [
+				string | null,
+				string | null,
+				string,
+				string
+			];
+
+			if (event === 'phx_join') {
+				state.joined.push(topic);
+			}
+
+			ws.send(JSON.stringify([joinRef, ref, topic, 'phx_reply', { status: 'ok', response: {} }]));
+		});
+	});
 
 	const json = (route: Route, body: unknown, status = 200) =>
 		route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body) });

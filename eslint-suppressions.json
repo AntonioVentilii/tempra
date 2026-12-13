@@ -9,11 +9,6 @@
       "count": 1
     }
   },
-  "src/lib/services/realtime.service.ts": {
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
   "src/lib/stores/outbox.store.ts": {
     "max-depth": {
       "count": 1
