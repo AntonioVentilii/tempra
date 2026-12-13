@@ -2,7 +2,7 @@
 
 ## 1. PR title
 
-Conventional Commits with a **required scope**: `type(scope): description`. The `pr-title` job rejects anything else. Verbs: `feat`, `fix`, `perf`, `refactor`, `style`, `docs`, `test`, `chore`, `build`, `ci`, `deps`, `revert`. Scopes in use: `games`, `session`, `coach`, `athlete`, `home`, `i18n`, `scoring`, `supabase`, `realtime`, `pages`, `brand`, `repo`, `github`, `ci`, `actions`, `deps`, `npm-deps`, `ai` (for `docs/ai/**` and the agent pointer files), `release`, `mobile`. Prefer an existing scope; a new one names the area the change lives in.
+Conventional Commits with a **required scope**: `type(scope): description`. The `pr-title` job rejects anything else. Verbs: `feat`, `fix`, `perf`, `refactor`, `style`, `docs`, `test`, `chore`, `build`, `ci`, `deps`, `revert`. Scopes in use: `games`, `looks`, `session`, `coach`, `athlete`, `home`, `i18n`, `scoring`, `supabase`, `realtime`, `pages`, `brand`, `repo`, `github`, `ci`, `actions`, `deps`, `npm-deps`, `ai` (for `docs/ai/**` and the agent pointer files), `release`, `mobile`. Prefer an existing scope; a new one names the area the change lives in.
 
 Examples: `feat(games): add simon sequence`, `fix(realtime): resubscribe after reconnect`, `docs(ai): document the game contract`.
 
@@ -34,7 +34,7 @@ npm run cap:sync  # build + copy into android/ and ios/ (only when touching the 
 `npm run lint` (inside `npm run quality`, and the `site` job in CI) also enforces, with no workflow of its own:
 
 - **ESLint limits** in `eslint.config.js`: `complexity` 10, `max-depth` 3, `max-params` 3, `max-nested-callbacks` 3, `max-lines` 300 and `max-lines-per-function` 60 (both off for catalogs and specs), `no-explicit-any`, no `as unknown as`, and `reportUnusedDisableDirectives`.
-- **Import boundaries:** `no-restricted-imports` blocks relative imports across folders (only `src/routes/+layout.svelte` may import `../app.css`), every import that points up the layers in [`structure.md`](./structure.md#direction-of-dependencies), and the component directions listed there (games, session, coach, ui).
+- **Import boundaries:** `no-restricted-imports` blocks relative imports across folders (only `src/routes/+layout.svelte` may import `../app.css`), every import that points up the layers in [`structure.md`](./structure.md#direction-of-dependencies), and the component directions listed there (games, looks, session, ui).
 - **Baseline:** what already broke a limit when the gate landed is listed in `eslint-suppressions.json` (ESLint bulk suppressions). It may only shrink: fixing one makes ESLint fail until you run `npx eslint . --prune-suppressions`, and a new violation is never added with `--suppress-all`.
 - **Dead code:** `knip` (`knip.jsonc`, `npm run lint:dead`). Its only baseline is `ignoreDependencies` for the Capacitor plugins the native shells load; any other finding fails.
 - **Duplication:** `jscpd` (`.jscpd.json`, `npm run lint:dup`) fails above 2.2% duplicated lines (2.13% when it landed). Lower the threshold when a clone is removed.
