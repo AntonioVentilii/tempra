@@ -5,7 +5,7 @@ import type { Page, Route, WebSocketRoute } from '@playwright/test';
  * and never write to the live database. RPC bodies mirror what PostgREST
  * returns for the SECURITY DEFINER functions in supabase/migrations/; the
  * Realtime socket accepts every join and push, and plays back the `config`
- * broadcast that broadcast_squad_config() sends when the coach publishes.
+ * signal that broadcast_squad_config() sends when the coach publishes.
  */
 export const SQUAD_CODE = 'TESTSQ';
 export const COACH_KEY = 'test-coach-key';
@@ -32,8 +32,8 @@ export interface MockState {
 	holdListResults?: Promise<void>;
 	/** Realtime topics joined so far, e.g. `realtime:squad:TESTSQ`. */
 	joined: string[];
-	/** Push a config to every open socket, as the database trigger does after `update_squad_config`. */
-	broadcastConfig: (payload: { config: Record<string, unknown>; updated_at: string }) => void;
+	/** Signal every open socket that the config changed, as the database trigger does after `update_squad_config`. */
+	signalConfigChanged: () => void;
 }
 
 export const mockSupabase = async (page: Page): Promise<MockState> => {
@@ -45,7 +45,7 @@ export const mockSupabase = async (page: Page): Promise<MockState> => {
 		calls: [],
 		squadDeleted: false,
 		joined: [],
-		broadcastConfig: (payload) => {
+		signalConfigChanged: () => {
 			for (const ws of sockets) {
 				ws.send(
 					JSON.stringify([
@@ -53,7 +53,7 @@ export const mockSupabase = async (page: Page): Promise<MockState> => {
 						null,
 						`realtime:squad:${SQUAD_CODE}`,
 						'broadcast',
-						{ type: 'broadcast', event: 'config', payload }
+						{ type: 'broadcast', event: 'config', payload: { updated_at: state.updated_at } }
 					])
 				);
 			}

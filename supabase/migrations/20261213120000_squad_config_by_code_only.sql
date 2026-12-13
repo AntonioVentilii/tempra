@@ -5,9 +5,11 @@
 -- accounts a row filter cannot know which code the caller holds.
 -- Now nothing outside the RPCs reads the table:
 --   * one-off reads go through get_squad(p_code), SECURITY DEFINER, as before;
---   * live pushes go through a trigger that broadcasts the new config on the
---     public channel `squad:<code>`, the one athletes already join for
---     presence. Knowing the code is what it takes to join it.
+--   * live pushes go through a trigger that broadcasts a `config` signal on
+--     the public channel `squad:<code>`, the one athletes already join for
+--     presence. The signal carries no config: any client on a public topic
+--     can send the same event, so athletes only take it as "read it again"
+--     and fetch the config through get_squad. A forged signal costs one read.
 -- The topic and the event name mirror joinSquadChannel and CONFIG_EVENT in
 -- src/lib/services/realtime.service.ts: change them together.
 -- Apply it after the client that listens to the broadcast is deployed: an
@@ -21,7 +23,7 @@ language plpgsql security definer set search_path = public
 as $$
 begin
   perform realtime.send(
-    jsonb_build_object('config', new.config, 'updated_at', new.updated_at),
+    jsonb_build_object('updated_at', new.updated_at),
     'config',
     'squad:' || new.code,
     false

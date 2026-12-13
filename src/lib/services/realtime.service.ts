@@ -1,12 +1,12 @@
-import { DEFAULT_SQUAD_CONFIG } from '#lib/constants/config.constants.js';
 import { supabase } from '#lib/services/supabase.service.js';
-import type { SquadConfig } from '#lib/types/config.js';
 import type { ResultBroadcast, SquadPresence } from '#lib/types/presence.js';
 import { nonNullish } from '#lib/utils/nullish.utils.js';
 
 const RESULT_EVENT = 'result';
 // The database sends it: broadcast_squad_config() in supabase/migrations/ uses
 // the same event name and the same `squad:<code>` topic as the channel below.
+// The topic is public, so any client holding the code can send it too: it
+// carries no config and only means "read it again", which get_squad answers.
 const CONFIG_EVENT = 'config';
 
 export interface SquadChannel {
@@ -18,22 +18,22 @@ export interface SquadChannel {
 }
 
 /**
- * One Realtime channel per squad carries three things: config updates
- * broadcast by Postgres (coach → athletes), presence (who is online and what they are
+ * One Realtime channel per squad carries three things: a "config changed"
+ * signal broadcast by Postgres (coach → athletes), presence (who is online and what they are
  * doing) and a `result` broadcast (athlete → coach). Callers keep a slow poll
  * as a fallback: phones suspend sockets, gyms have bad reception.
  */
 export const joinSquadChannel = ({
 	code,
 	presenceKey,
-	onConfig,
+	onConfigChanged,
 	onResult,
 	onPresence,
 	onStatus
 }: {
 	code: string;
 	presenceKey: string;
-	onConfig?: (payload: { config: SquadConfig; updated_at: string }) => void;
+	onConfigChanged?: () => void;
 	onResult?: (payload: ResultBroadcast) => void;
 	onPresence?: (presences: SquadPresence[]) => void;
 	onStatus?: (live: boolean) => void;
@@ -42,15 +42,8 @@ export const joinSquadChannel = ({
 		config: { presence: { key: presenceKey }, broadcast: { self: false } }
 	});
 
-	if (nonNullish(onConfig)) {
-		// squad_config has no table grant: holding the code (this topic) is the access check.
-		channel.on('broadcast', { event: CONFIG_EVENT }, ({ payload }) => {
-			const row = payload as { config?: Partial<SquadConfig>; updated_at?: string };
-			onConfig({
-				config: { ...DEFAULT_SQUAD_CONFIG, ...(row.config ?? {}) },
-				updated_at: row.updated_at ?? new Date().toISOString()
-			});
-		});
+	if (nonNullish(onConfigChanged)) {
+		channel.on('broadcast', { event: CONFIG_EVENT }, () => onConfigChanged());
 	}
 
 	if (nonNullish(onResult)) {
