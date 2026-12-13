@@ -43,6 +43,7 @@ export const it = {
 	'athlete.config.default': 'Parametri standard.',
 	'athlete.config.live': 'Parametri aggiornati dal coach',
 	'athlete.start': 'Avvia recupero',
+	'athlete.ready': 'Pronti?',
 	'athlete.history': 'Ultimi blocchi',
 	'athlete.realtime.on': 'Live',
 	'athlete.realtime.off': 'Ogni 20 s',
@@ -68,6 +69,7 @@ export const it = {
 	'summary.saved': 'Inviato al coach',
 	'summary.save.failed': 'Salvato sul telefono, invio non riuscito',
 	'summary.back': 'Pronto per il prossimo',
+	'summary.done': 'Fatto',
 
 	'coach.title': 'Pannello coach',
 	'coach.create.title': 'Crea una squadra',

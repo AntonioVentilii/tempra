@@ -1,5 +1,5 @@
 <script lang="ts">
-	import InfoTip from '#lib/components/ui/InfoTip.svelte';
+	import BlockInfoTip from '#lib/components/ui/BlockInfoTip.svelte';
 	import Kpi from '#lib/components/ui/Kpi.svelte';
 	import { ATHLETE_NAME_MAX } from '#lib/constants/config.constants.js';
 	import { LOCALE_TAG } from '#lib/constants/locale.constants.js';
@@ -71,20 +71,7 @@
 				key: realtimeLive ? 'athlete.realtime.on' : 'athlete.realtime.off'
 			})}
 		</span>
-		<InfoTip
-			label={t({ locale: $localeStore, key: 'athlete.block' })}
-			text={t({
-				locale: $localeStore,
-				key: 'athlete.info',
-				values: {
-					pressure: t({
-						locale: $localeStore,
-						key: squad.config.time_pressure ? 'athlete.yes' : 'athlete.no'
-					}),
-					when: formatWhen(squad.updated_at, LOCALE_TAG[$localeStore])
-				}
-			})}
-		/>
+		<BlockInfoTip {squad} />
 		{#if pending > 0}
 			<span class="badge badge-warn">
 				{t({ locale: $localeStore, key: 'athlete.outbox', values: { n: pending } })}
