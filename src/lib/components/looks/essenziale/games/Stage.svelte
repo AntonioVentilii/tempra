@@ -1,10 +1,11 @@
 <script lang="ts">
 	import type { TrialFeedback } from '#lib/components/looks/essenziale/games/feedback.svelte.js';
+	import Dot from '#lib/components/looks/essenziale/ui/Dot.svelte';
 	import TrialTimer from '#lib/components/ui/TrialTimer.svelte';
+	import { motionMs } from '#lib/utils/motion.utils.js';
 	import { nonNullish } from '#lib/utils/nullish.utils.js';
 	import type { Snippet } from 'svelte';
 	import type { Attachment } from 'svelte/attachments';
-	import { prefersReducedMotion } from 'svelte/motion';
 
 	/*
 	 * Essenziale's game language, shared by the six games: the stimulus alone and
@@ -32,26 +33,32 @@
 	const BLINK: Keyframe[] = [{ opacity: 1 }, { opacity: 1, offset: 0.6 }, { opacity: 0 }];
 	const BLINK_MS = 700;
 
-	// Script animations escape the reduced-motion rule of app.css, so each one asks first.
-	// A new attachment per answer (`feedback` is a new object), so two errors in a row shake twice.
+	// Script animations escape the reduced-motion rule of app.css: under reduced motion none
+	// plays, so the dot stays shown. A new attachment per answer (`feedback` is a new object),
+	// so two errors in a row shake twice.
 	const play =
-		(keyframes: Keyframe[], options: KeyframeAnimationOptions): Attachment<HTMLElement> =>
+		(
+			keyframes: Keyframe[],
+			{ ms, fill }: { ms: number; fill?: FillMode }
+		): Attachment<HTMLElement> =>
 		(element) => {
-			if (prefersReducedMotion.current) {
+			const duration = motionMs(ms);
+
+			if (duration === 0) {
 				return;
 			}
 
-			const animation = element.animate(keyframes, { easing: 'ease', ...options });
+			const animation = element.animate(keyframes, { duration, fill, easing: 'ease' });
 
 			return () => animation.cancel();
 		};
 
 	const shakeOn = (last: TrialFeedback | undefined) =>
-		last?.correct === false ? play(SHAKE, { duration: SHAKE_MS }) : undefined;
+		last?.correct === false ? play(SHAKE, { ms: SHAKE_MS }) : undefined;
 
-	// The dot shows, then fades and stays hidden; with reduced motion it stays.
+	// The dot shows, then fades and stays hidden until the next answer.
 	const blinkOn = (last: TrialFeedback | undefined) =>
-		nonNullish(last) ? play(BLINK, { duration: BLINK_MS, fill: 'forwards' }) : undefined;
+		nonNullish(last) ? play(BLINK, { ms: BLINK_MS, fill: 'forwards' }) : undefined;
 </script>
 
 <div class="flex w-full flex-1 flex-col">
@@ -68,12 +75,9 @@
 				<TrialTimer durationMs={timer.timerMs} trialId={timer.trialId} />
 			</div>
 		{/if}
-		<div class="flex h-4 items-center" aria-hidden="true">
+		<div class="flex h-4 items-center" {@attach blinkOn(feedback)}>
 			{#if nonNullish(feedback)}
-				<span
-					class="block size-3.5 rounded-full {feedback.correct ? 'bg-ok' : 'bg-bad'}"
-					{@attach blinkOn(feedback)}
-				></span>
+				<Dot tone={feedback.correct ? 'ok' : 'bad'} />
 			{/if}
 		</div>
 	</div>
