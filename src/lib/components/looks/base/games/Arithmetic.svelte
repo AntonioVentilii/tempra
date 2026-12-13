@@ -1,16 +1,12 @@
 <script lang="ts">
 	import { ArithmeticModel } from '#lib/components/games/Arithmetic.model.svelte.js';
-	import TrialTimer from '#lib/components/looks/base/TrialTimer.svelte';
-	import { localeStore } from '#lib/stores/locale.store.js';
+	import { mountGame } from '#lib/components/games/mountGame.js';
+	import TrialTimer from '#lib/components/ui/TrialTimer.svelte';
 	import type { GameProps } from '#lib/types/game.js';
-	import { t } from '#lib/utils/i18n.utils.js';
-	import { onMount, untrack } from 'svelte';
 
 	let props: GameProps = $props();
 
-	const game = new ArithmeticModel(untrack(() => props));
-
-	onMount(game.start);
+	const game = mountGame(ArithmeticModel, () => props);
 </script>
 
 <div class="stim tnum" data-stim>{game.trial.prompt}</div>
@@ -20,4 +16,3 @@
 	{/each}
 </div>
 <TrialTimer durationMs={game.timerMs} trialId={game.trialId} />
-<p class="hint">{t({ locale: $localeStore, key: 'game.math.hint' })}</p>

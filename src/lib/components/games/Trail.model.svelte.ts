@@ -3,6 +3,7 @@ import type { Difficulty } from '#lib/types/config.js';
 import type { GameModel, GameProps } from '#lib/types/game.js';
 import type { TrialOutcome } from '#lib/types/result.js';
 import { shuffle } from '#lib/utils/random.utils.js';
+import { elapsedMs } from '#lib/utils/time.utils.js';
 
 const TOTAL = [9, 12, 16, 20, 25] as const;
 const COLS = [3, 4, 4, 5, 5] as const;
@@ -17,7 +18,7 @@ const DONE_FLASH_MS = 700;
  */
 export class TrailModel implements GameModel {
 	/** The numbers in grid order. */
-	order = $state<number[]>([]);
+	order: number[];
 	/** The number to tap now; every number below it is done. */
 	next = $state(1);
 	/** True while a finished grid flashes before the next one. */
@@ -35,7 +36,7 @@ export class TrailModel implements GameModel {
 		this.cols = ladder(COLS, difficulty);
 		this.#moving = difficulty >= MOVING_FROM;
 		this.#onTrial = onTrial;
-		this.order = this.#fresh();
+		this.order = $state(this.#fresh());
 	}
 
 	start = (): (() => void) => {
@@ -57,9 +58,8 @@ export class TrailModel implements GameModel {
 			return;
 		}
 
-		const now = performance.now();
-		this.#onTrial({ correct: true, rt_ms: Math.round(now - this.#lastTap) });
-		this.#lastTap = now;
+		this.#onTrial({ correct: true, rt_ms: elapsedMs(this.#lastTap) });
+		this.#lastTap = performance.now();
 		this.next++;
 
 		if (this.next > this.total) {

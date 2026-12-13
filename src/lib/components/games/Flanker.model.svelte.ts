@@ -15,21 +15,22 @@ const INCONGRUENT_P = [0.5, 0.6, 0.7, 0.8, 0.8] as const;
 const ARROWS = [3, 5, 5, 7, 7] as const;
 const GAP_MS = 200;
 
+/** The glyph of each direction: what every look draws, and the accessible name of its answer. */
+export const FLANKER_ARROWS: Record<FlankerDir, string> = { L: '←', R: '→' };
+
 const opposite = (dir: FlankerDir): FlankerDir => (dir === 'L' ? 'R' : 'L');
 
 /** Flanker: tap the direction of the middle arrow, whatever its neighbours point to. */
 export class FlankerModel extends TrialLoop<FlankerTrial, FlankerDir> {
 	constructor({ difficulty, timePressure, onTrial }: GameProps) {
-		const windowMs = ladder(WINDOW_MS, difficulty);
 		const incongruentP = ladder(INCONGRUENT_P, difficulty);
 		const count = ladder(ARROWS, difficulty);
-		const deadlineMs = timePressure ? windowMs : undefined;
+		const mid = Math.floor(count / 2);
 
 		super({
 			next: () => {
 				const target: FlankerDir = Math.random() < 0.5 ? 'L' : 'R';
 				const flank = Math.random() < incongruentP ? opposite(target) : target;
-				const mid = Math.floor(count / 2);
 
 				return {
 					target,
@@ -37,8 +38,8 @@ export class FlankerModel extends TrialLoop<FlankerTrial, FlankerDir> {
 				};
 			},
 			judge: ({ trial, answer }) => answer === trial.target,
-			deadlineMs,
-			timerMs: deadlineMs,
+			time: { windowMs: ladder(WINDOW_MS, difficulty) },
+			timePressure,
 			gapMs: GAP_MS,
 			onTrial
 		});

@@ -1,11 +1,12 @@
-import type { Difficulty, GameKey, Squad, SquadConfig, CoachSession } from '#lib/types/config.js';
+import type { CoachSession, Difficulty, GameKey, Squad, SquadConfig } from '#lib/types/config.js';
 import type { GameProps } from '#lib/types/game.js';
 import type { BlockResult, RemoteResult } from '#lib/types/result.js';
 import type { AthleteSummary } from '#lib/types/roster.js';
 import type { Component, Snippet } from 'svelte';
 
 /*
- * The contract of a look: every view it may draw and the props each one takes.
+ * The contract of a look: every view it may draw, grouped by the surface that
+ * shows it, and the props each one takes.
  * Routes and the block runner keep the logic (stores, services, realtime,
  * outbox, presence, clocks) and hand a view only data and actions, so a look
  * changes how Tempra looks and never what it does.
@@ -22,14 +23,13 @@ export interface HeaderTab {
 	active: boolean;
 }
 
-export interface HeaderProps {
+/** The frame of every page. Locale and vibration are read and set through their stores, which own them. */
+export interface ShellProps {
 	tabs: HeaderTab[];
-}
-
-/** Locale and vibration are read and set through their stores, which own them. */
-export interface FooterProps {
 	hapticsSupported: boolean;
 	version: string;
+	/** The page. */
+	children: Snippet;
 }
 
 export interface PrivacyProps {
@@ -66,10 +66,13 @@ export interface BlockProps {
 	game: GameKey | undefined;
 	/** False while the next game is announced, true while it is played. */
 	playing: boolean;
-	difficulty: Difficulty;
+	/** The rule of the game, shown while it is announced and while it is played. */
+	hint: string;
 	/** Seconds left in the block and in the game slot. */
 	leftS: number;
 	gameLeftS: number;
+	/** The block is about to end: the clock warns. */
+	ending: boolean;
 	/** Share of the block gone, from 0 to 1. */
 	progress: number;
 	points: number;
@@ -133,16 +136,31 @@ export interface SquadDeleteProps {
 	onDelete: () => void;
 }
 
-export interface ScreenViews {
-	header: Component<HeaderProps>;
-	footer: Component<FooterProps>;
+/*
+ * One group of views per surface, so each route loads only its own. A look
+ * provides each group in its folder (`<look>/shell.ts`, `pages.ts`, `athlete.ts`,
+ * `coach.ts`, `games.ts`) and registers it in the matching registry
+ * (`looks/shell.ts`...).
+ */
+
+export interface ShellViews {
+	shell: Component<ShellProps>;
+}
+
+export interface PageViews {
 	landing: Component;
 	privacy: Component<PrivacyProps>;
 	terms: Component;
+}
+
+export interface AthleteViews {
 	athleteJoin: Component<AthleteJoinProps>;
 	athleteHome: Component<AthleteHomeProps>;
 	block: Component<BlockProps>;
 	summary: Component<SummaryProps>;
+}
+
+export interface CoachViews {
 	coachStart: Component<CoachStartProps>;
 	squadCard: Component<SquadCardProps>;
 	roster: Component<RosterProps>;
@@ -152,17 +170,5 @@ export interface ScreenViews {
 	squadDelete: Component<SquadDeleteProps>;
 }
 
-/** One view per game: it creates the game's model from `GameProps` and starts it on mount. */
+/** One view per game: it builds the game's model with `mountGame` and draws it. */
 export type GameViews = Record<GameKey, Component<GameProps>>;
-
-/** Every view: what the default look provides. */
-export interface LookViews {
-	screens: ScreenViews;
-	games: GameViews;
-}
-
-/** What any other look provides: the views it leaves out come from the default look. */
-export interface PartialLookViews {
-	screens?: Partial<ScreenViews>;
-	games?: Partial<GameViews>;
-}

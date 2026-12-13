@@ -4,12 +4,10 @@
 	import type { ResultsTableProps } from '#lib/types/look.js';
 	import { t } from '#lib/utils/i18n.utils.js';
 	import { nonNullish } from '#lib/utils/nullish.utils.js';
+	import { indexBand } from '#lib/utils/scoring.utils.js';
 	import { formatWhen } from '#lib/utils/time.utils.js';
 
 	let { results, onRefresh }: ResultsTableProps = $props();
-
-	const badgeClass = (index: number | undefined) =>
-		nonNullish(index) ? (index >= 75 ? 'badge-ok' : index >= 50 ? 'badge-warn' : 'badge-bad') : '';
 </script>
 
 <div class="card">
@@ -68,7 +66,7 @@
 							</td>
 							<td class="border-line border-b px-1.5 py-2 text-right">
 								{#if nonNullish(row.params?.index)}
-									<span class="badge {badgeClass(row.params.index)}">{row.params.index}</span>
+									<span class="badge badge-{indexBand(row.params.index)}">{row.params.index}</span>
 								{:else}
 									–
 								{/if}

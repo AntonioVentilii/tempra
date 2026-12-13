@@ -1,8 +1,6 @@
 <script lang="ts">
-	import Distractors from '#lib/components/looks/base/Distractors.svelte';
-	import { ladder, NBACK_N } from '#lib/constants/config.constants.js';
+	import Distractors from '#lib/components/ui/Distractors.svelte';
 	import { localeStore } from '#lib/stores/locale.store.js';
-	import type { GameKey } from '#lib/types/config.js';
 	import type { BlockProps } from '#lib/types/look.js';
 	import { t, type I18nKey } from '#lib/utils/i18n.utils.js';
 	import { nonNullish } from '#lib/utils/nullish.utils.js';
@@ -11,31 +9,21 @@
 	let {
 		game,
 		playing,
-		difficulty,
+		hint,
 		leftS,
 		gameLeftS,
+		ending,
 		progress,
 		points,
 		distractors,
 		onAbort,
 		children
 	}: BlockProps = $props();
-
-	const hintFor = (key: GameKey) =>
-		t({
-			locale: $localeStore,
-			key: `game.${key}.hint` as I18nKey,
-			values: { n: ladder(NBACK_N, difficulty) }
-		});
 </script>
 
 <div class="flex min-h-[70vh] flex-col gap-2.5">
 	<div class="flex items-baseline justify-between gap-2">
-		<div
-			class="font-display tnum text-4xl leading-none font-extrabold {leftS <= 10
-				? 'text-warn'
-				: ''}"
-		>
+		<div class="font-display tnum text-4xl leading-none font-extrabold {ending ? 'text-warn' : ''}">
 			{formatClock(leftS)}
 		</div>
 		<div class="font-display text-accent-2 text-lg font-bold tracking-[.08em] uppercase">
@@ -57,6 +45,7 @@
 		{#if nonNullish(game)}
 			{#if playing}
 				{@render children()}
+				<p class="hint">{hint}</p>
 			{:else}
 				<div class="flex flex-col gap-2.5 text-center">
 					<h3 class="text-fg-2 text-base font-bold tracking-[.08em]">
@@ -65,7 +54,7 @@
 					<div class="stim text-accent">
 						{t({ locale: $localeStore, key: `game.${game}.name` as I18nKey })}
 					</div>
-					<p class="hint">{hintFor(game)}</p>
+					<p class="hint">{hint}</p>
 				</div>
 			{/if}
 		{/if}

@@ -4,8 +4,10 @@ import {
 	accuracyOf,
 	adaptDifficulty,
 	gameScore,
+	indexBand,
 	meanRtOf,
-	tempraIndex
+	tempraIndex,
+	verdictOf
 } from '#lib/utils/scoring.utils.js';
 
 describe('gameScore', () => {
@@ -59,5 +61,23 @@ describe('adaptDifficulty', () => {
 		assert.equal(adaptDifficulty({ current: 3, accuracy: 0.75 }), 3);
 		assert.equal(adaptDifficulty({ current: 5, accuracy: 1 }), 5);
 		assert.equal(adaptDifficulty({ current: 1, accuracy: 0 }), 1);
+	});
+});
+
+describe('verdictOf', () => {
+	it('reads a block on the auto-adapt thresholds', () => {
+		assert.equal(verdictOf(0.9), 'high');
+		assert.equal(verdictOf(0.89), 'mid');
+		assert.equal(verdictOf(0.6), 'mid');
+		assert.equal(verdictOf(0.59), 'low');
+	});
+});
+
+describe('indexBand', () => {
+	it('bands an index as good from 75, fair from 50, poor below', () => {
+		assert.equal(indexBand(75), 'ok');
+		assert.equal(indexBand(74), 'warn');
+		assert.equal(indexBand(50), 'warn');
+		assert.equal(indexBand(49), 'bad');
 	});
 });

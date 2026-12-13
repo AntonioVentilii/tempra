@@ -12,3 +12,6 @@ export const formatWhen = (iso: string, locale: string): string => {
 
 	return `${d.toLocaleDateString(locale, { day: '2-digit', month: '2-digit' })} ${d.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' })}`;
 };
+
+/** Whole milliseconds since a `performance.now()` reading: how every reaction time is measured. */
+export const elapsedMs = (since: number): number => Math.round(performance.now() - since);

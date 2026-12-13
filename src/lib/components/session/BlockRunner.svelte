@@ -1,13 +1,19 @@
 <script lang="ts">
-	import { VIEWS } from '#lib/components/looks/index.js';
+	import { ATHLETE_VIEWS } from '#lib/components/looks/athlete.js';
+	import { GAME_VIEWS } from '#lib/components/looks/games.js';
 	import {
+		BLOCK_ENDING_S,
 		BLOCK_TAIL_S,
 		INTERSTITIAL_MS,
-		MIN_GAME_SLOT_S
+		ladder,
+		MIN_GAME_SLOT_S,
+		NBACK_N
 	} from '#lib/constants/config.constants.js';
 	import { hapticBlockEnd, hapticTap, hapticTrial } from '#lib/services/haptics.service.js';
+	import { localeStore } from '#lib/stores/locale.store.js';
 	import type { Difficulty, GameKey, SquadConfig } from '#lib/types/config.js';
 	import type { GameStats, TrialOutcome } from '#lib/types/result.js';
+	import { t, type I18nKey } from '#lib/utils/i18n.utils.js';
 	import { nonNullish } from '#lib/utils/nullish.utils.js';
 	import { sleep } from '#lib/utils/random.utils.js';
 	import { gameScore } from '#lib/utils/scoring.utils.js';
@@ -40,8 +46,17 @@
 			gameScore({ correct: live.correct, wrong: live.wrong, penalty: config.penalty_on_error })
 	);
 	const leftS = $derived(Math.max(0, total - elapsedS));
-	const Game = $derived(nonNullish(currentGame) ? VIEWS.games[currentGame] : undefined);
-	const Block = VIEWS.screens.block;
+	const Game = $derived(nonNullish(currentGame) ? GAME_VIEWS[currentGame] : undefined);
+	const hint = $derived(
+		nonNullish(currentGame)
+			? t({
+					locale: $localeStore,
+					key: `game.${currentGame}.hint` as I18nKey,
+					values: { n: ladder(NBACK_N, difficulty) }
+				})
+			: ''
+	);
+	const Block = ATHLETE_VIEWS.block;
 
 	const onTrial = ({ correct, rt_ms }: TrialOutcome) => {
 		hapticTrial({ correct, rt_ms });
@@ -133,9 +148,10 @@
 <Block
 	game={currentGame}
 	playing={showingGame}
-	{difficulty}
+	{hint}
 	{leftS}
 	{gameLeftS}
+	ending={leftS <= BLOCK_ENDING_S}
 	progress={Math.min(1, elapsedS / total)}
 	points={liveScore}
 	distractors={config.distractors}

@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	import { VIEWS } from '#lib/components/looks/index.js';
+	import { ATHLETE_VIEWS } from '#lib/components/looks/athlete.js';
 	import BlockRunner from '#lib/components/session/BlockRunner.svelte';
 	import { CONFIG_POLL_MS, SQUAD_CODE_LENGTH } from '#lib/constants/config.constants.js';
 	import { joinSquadChannel, type SquadChannel } from '#lib/services/realtime.service.js';
@@ -41,7 +41,7 @@
 	let sessionDifficulty = $state<Difficulty>(3);
 	let channel: SquadChannel | undefined;
 
-	const { athleteJoin: AthleteJoin, athleteHome: AthleteHome, summary: Summary } = VIEWS.screens;
+	const { athleteJoin: AthleteJoin, athleteHome: AthleteHome, summary: Summary } = ATHLETE_VIEWS;
 
 	const squad = $derived($squadStore);
 	const myHistory = $derived(

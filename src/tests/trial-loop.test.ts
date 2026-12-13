@@ -1,19 +1,20 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { TrialLoop } from '#lib/components/games/TrialLoop.svelte.js';
+import { TrialLoop, type TrialLoopOptions } from '#lib/components/games/TrialLoop.svelte.js';
 import { fakeClock, gameProps } from './game-harness.ts';
 
 // Trials are the numbers 1, 2, 3...; the right answer repeats the trial.
-const loop = ({ deadlineMs }: { deadlineMs?: number } = {}) => {
+const loop = (overrides: Partial<TrialLoopOptions<number, number>> = {}) => {
 	const { props, outcomes } = gameProps();
 	let n = 0;
 	const game = new TrialLoop<number, number>({
 		next: () => ++n,
 		judge: ({ trial, answer }) => answer === trial,
-		deadlineMs,
-		timerMs: deadlineMs,
+		time: { windowMs: 1000 },
+		timePressure: false,
 		gapMs: 200,
-		onTrial: props.onTrial
+		onTrial: props.onTrial,
+		...overrides
 	});
 
 	return { game, outcomes };
@@ -48,10 +49,11 @@ describe('TrialLoop', () => {
 		assert.equal(game.open, true);
 	});
 
-	it('expires a trial at its deadline, whatever a view draws', () => {
+	it('expires a trial at its window under time pressure, whatever a view draws', () => {
 		const clock = fakeClock();
-		const { game, outcomes } = loop({ deadlineMs: 1000 });
+		const { game, outcomes } = loop({ timePressure: true });
 		game.start();
+		assert.equal(game.timerMs, 1000);
 		clock.advance(999);
 		assert.deepEqual(outcomes, []);
 		clock.advance(1);
@@ -63,27 +65,21 @@ describe('TrialLoop', () => {
 		assert.equal(outcomes.length, 2);
 	});
 
-	it('waits for an answer when there is no deadline', () => {
+	it('waits for an answer without time pressure, and shows no bar', () => {
 		const clock = fakeClock();
 		const { game, outcomes } = loop();
 		game.start();
+		assert.equal(game.timerMs, undefined);
 		clock.advance(60_000);
 		assert.deepEqual(outcomes, []);
 		assert.equal(game.trial, 1);
 	});
 
-	it('reports nothing for a trial the judge leaves out', () => {
+	it('moves on after a show time even without time pressure, with no bar and no verdict the judge leaves out', () => {
 		const clock = fakeClock();
-		const { props, outcomes } = gameProps();
-		const game = new TrialLoop<number, number>({
-			next: () => 1,
-			judge: () => undefined,
-			deadlineMs: 500,
-			timerMs: undefined,
-			gapMs: 100,
-			onTrial: props.onTrial
-		});
+		const { game, outcomes } = loop({ time: { showMs: 500 }, judge: () => undefined });
 		game.start();
+		assert.equal(game.timerMs, undefined);
 		clock.advance(500);
 		assert.deepEqual(outcomes, []);
 		assert.equal(game.open, false);
@@ -91,7 +87,7 @@ describe('TrialLoop', () => {
 
 	it('stops: no answer, no deadline and no next trial after the cleanup', () => {
 		const clock = fakeClock();
-		const { game, outcomes } = loop({ deadlineMs: 1000 });
+		const { game, outcomes } = loop({ timePressure: true });
 		const stop = game.start();
 		game.answer(1);
 		stop();

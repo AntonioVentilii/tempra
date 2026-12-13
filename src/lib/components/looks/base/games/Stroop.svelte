@@ -1,16 +1,15 @@
 <script lang="ts">
+	import { mountGame } from '#lib/components/games/mountGame.js';
 	import { StroopModel } from '#lib/components/games/Stroop.model.svelte.js';
-	import TrialTimer from '#lib/components/looks/base/TrialTimer.svelte';
+	import TrialTimer from '#lib/components/ui/TrialTimer.svelte';
+	import { STROOP_LABEL_HEX } from '#lib/constants/stroop.constants.js';
 	import { localeStore } from '#lib/stores/locale.store.js';
 	import type { GameProps } from '#lib/types/game.js';
 	import { t } from '#lib/utils/i18n.utils.js';
-	import { onMount, untrack } from 'svelte';
 
 	let props: GameProps = $props();
 
-	const game = new StroopModel(untrack(() => props));
-
-	onMount(game.start);
+	const game = mountGame(StroopModel, () => props);
 </script>
 
 <div class="stim" data-stim style="color: {game.trial.ink.hex};">
@@ -21,7 +20,7 @@
 		<button
 			class="btn btn-pad"
 			data-answer
-			style="background: {button.ink.hex}; color: #15181c;"
+			style="background: {button.ink.hex}; color: {STROOP_LABEL_HEX};"
 			aria-label={t({ locale: $localeStore, key: button.ink.key })}
 			onclick={() => game.answer(button.ink)}
 		>
@@ -30,4 +29,3 @@
 	{/each}
 </div>
 <TrialTimer durationMs={game.timerMs} trialId={game.trialId} />
-<p class="hint">{t({ locale: $localeStore, key: 'game.stroop.hint' })}</p>

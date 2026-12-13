@@ -1,15 +1,13 @@
 <script lang="ts">
+	import { mountGame } from '#lib/components/games/mountGame.js';
 	import { TrailModel } from '#lib/components/games/Trail.model.svelte.js';
 	import { localeStore } from '#lib/stores/locale.store.js';
 	import type { GameProps } from '#lib/types/game.js';
 	import { t } from '#lib/utils/i18n.utils.js';
-	import { onMount, untrack } from 'svelte';
 
 	let props: GameProps = $props();
 
-	const game = new TrailModel(untrack(() => props));
-
-	onMount(game.start);
+	const game = mountGame(TrailModel, () => props);
 </script>
 
 {#if game.completed}
@@ -33,4 +31,3 @@
 		{/each}
 	</div>
 {/if}
-<p class="hint">{t({ locale: $localeStore, key: 'game.trail.hint' })}</p>

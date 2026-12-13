@@ -1,10 +1,10 @@
 <script lang="ts">
 	import Brand from '#lib/components/ui/Brand.svelte';
 	import { localeStore } from '#lib/stores/locale.store.js';
-	import type { HeaderProps } from '#lib/types/look.js';
+	import type { ShellProps } from '#lib/types/look.js';
 	import { t } from '#lib/utils/i18n.utils.js';
 
-	let { tabs }: HeaderProps = $props();
+	let { tabs }: Pick<ShellProps, 'tabs'> = $props();
 </script>
 
 <header class="flex items-center justify-between gap-3">

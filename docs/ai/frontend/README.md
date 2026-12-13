@@ -6,13 +6,14 @@ Where files go and which way imports point: [`../structure.md`](../structure.md)
 
 ## Looks
 
-A look is how Tempra looks, never what it does. It is a folder of views, `src/lib/components/looks/<id>/`, plus its tokens under `[data-look='<id>']` in `src/app.css`, registered once in `src/lib/components/looks/index.ts`; its id is in `LOOKS` (`src/lib/constants/looks.constants.ts`). The contract is `src/lib/types/look.ts`: every screen view and game view a look may draw, with the data and actions each one gets. `DEFAULT_LOOK` provides every view (TypeScript checks it); any other look provides only what it redraws, and the registry fills the rest from the default. Adding one: [`../workflows/add-a-look.md`](../workflows/add-a-look.md).
+A look is how Tempra looks, never what it does. It is a folder of views, `src/lib/components/looks/<id>/`, plus its tokens under `[data-look='<id>']` in `src/app.css`, registered in one registry per surface; its id is in `LOOKS` (`src/lib/constants/looks.constants.ts`). The contract is `src/lib/types/look.ts`: every view a look may draw, grouped by surface (shell, pages, athlete, coach, games), with the data and actions each one gets. Each surface has its registry (`src/lib/components/looks/<surface>.ts`), so a route loads only its own views. `DEFAULT_LOOK` provides every view (TypeScript checks it); any other look provides only what it redraws, and `viewsOf` fills the rest from the default. Adding one: [`../workflows/add-a-look.md`](../workflows/add-a-look.md).
 
-- **Logic stays out of views.** Routes and `BlockRunner` keep stores, services, realtime, the outbox, presence and clocks, and hand views data and actions; a game's rules live in its model. A view only draws and calls its actions.
+- **Logic stays out of views.** Routes and `BlockRunner` keep stores, services, realtime, the outbox, presence, clocks and validation, and hand views data and actions; a game's rules live in its model, and shared judgements in utils (`verdictOf`, `indexBand`, `toggleGame`). A view only draws what it gets, as categories it styles (a Go/No-Go `tone`, an index band), and calls its actions.
 - **Activation.** `app.html` carries `data-look` on `<html>`, filled at prerender with `DEFAULT_LOOK` (`hooks.server.ts`), so the tokens apply before the app starts; the layout keeps the attribute on the active look, like `lang`. In stage 1 the active look is always the default.
 - **Preview.** On the dev server only, `?look=<id>` on the first load shows that look until the next reload (`LOOK_PREVIEW_PARAM`). `dev` is false in every build, so the preview never reaches the site or the apps.
 - **Stable hooks.** Every look keeps the `data-tid` attributes of the base look, `data-stim` on a game's stimulus, `data-answer` on every answer, `data-kpi-value` on a KPI's number, the same accessible names, and real buttons, links and labelled inputs. The e2e specs select only by these.
-- **What belongs to the game.** The Stroop inks (`STROOP_INKS`) and every rule are the game's: a look paints with them and never changes them.
+- **What belongs to the game.** The Stroop inks and their label colour (`STROOP_INKS`, `STROOP_LABEL_HEX`), the Flanker arrows (`FLANKER_ARROWS`, also the answers' accessible names) and every rule are the game's: a look draws with them and never changes them.
+- **Shared pieces** with no look of their own (`TrialTimer`, `Distractors`, `Kpi`...) live in `src/lib/components/ui/` and draw from the tokens; a look never imports another look's files.
 
 ## The game contract
 
@@ -28,7 +29,7 @@ interface GameProps {
 
 - The model holds the trial state in `$state` fields, its timers, the deadline and the answer actions, and implements `GameModel`: `start()` runs it and returns the stop. Choice games extend `TrialLoop` (first answer or deadline wins, report, pause, next); Go/No-Go and Trail have their own cycle.
 - The deadline lives in the model, never in what a view draws. `timerMs` is what a view may show as a bar (`undefined` without time pressure); `trialId` changes with every trial.
-- A view takes `GameProps`, creates the model with `new <Game>Model(untrack(() => props))` and runs it with `onMount(game.start)`. BlockRunner remounts the view per slot with `{#key}`, so every slot gets a fresh model.
+- A view takes `GameProps` and gets its model from `mountGame(<Game>Model, () => props)`, which starts it on mount and stops it on unmount. BlockRunner remounts the view per slot with `{#key}`, so every slot gets a fresh model. The rule shown under the game (`hint`) is the block view's, not the game view's.
 - Read ladders with `ladder([l1, l2, l3, l4, l5], difficulty)`; keep the five values at the top of the model so the tuning is visible.
 - Report `rt_ms` only for correct trials (mean RT is over correct answers).
 - BlockRunner owns the slot clock and unmounts the game when the slot ends. A game never knows how long it runs.

@@ -37,7 +37,6 @@ const misnamedButtons = (): StroopButton[] => {
 export class StroopModel extends TrialLoop<StroopTrial, StroopInk> {
 	constructor({ difficulty, timePressure, onTrial }: GameProps) {
 		const congruentP = ladder(CONGRUENT_P, difficulty);
-		const deadlineMs = timePressure ? ladder(WINDOW_MS, difficulty) : undefined;
 		const buttons = difficulty >= MISNAMED_FROM ? misnamedButtons : () => PLAIN_BUTTONS;
 
 		super({
@@ -48,8 +47,8 @@ export class StroopModel extends TrialLoop<StroopTrial, StroopInk> {
 				return { word, ink, buttons: buttons() };
 			},
 			judge: ({ trial, answer }) => answer?.key === trial.ink.key,
-			deadlineMs,
-			timerMs: deadlineMs,
+			time: { windowMs: ladder(WINDOW_MS, difficulty) },
+			timePressure,
 			gapMs: GAP_MS,
 			onTrial
 		});

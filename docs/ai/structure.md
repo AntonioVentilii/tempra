@@ -9,7 +9,7 @@ src/
   hooks.server.ts             at prerender, fills %tempra.share% with the Italian tags from share.utils and %tempra.look% with DEFAULT_LOOK
   service-worker/             offline shell (cache-first assets, network-first pages), its own tsconfig, type-checked by `npm run check`
   routes/
-    +layout.svelte            the look's header and footer, Toast, <html lang> and <html data-look>
+    +layout.svelte            the look's shell (header, page, footer), Toast, <html lang> and <html data-look>
     +layout.ts                ssr = false, prerender
     +page.svelte              landing (the look's view)
     [slug]/+server.ts         prerendered share pages /it, /en, /pt-br: preview tags in that language, then save it and open /
@@ -19,16 +19,16 @@ src/
     terms/+page.svelte        title → terms view, one section per entry of TERMS_SECTIONS (terms.<id>.title|text)
   lib/
     components/
-      games/                  one model per game (<Game>.model.svelte.ts: trials, timers, deadline, answers, onTrial) + TrialLoop.svelte.ts, the cycle the choice games share
-      looks/                  index.ts (the registry: ACTIVE_LOOK, VIEWS) + one folder per look
-        base/                 the base look: index.ts (BASE_LOOK), one view per screen, games/ (one view per game), TrialTimer, Distractors
+      games/                  one model per game (<Game>.model.svelte.ts: trials, timers, deadline, answers, onTrial), TrialLoop.svelte.ts (the cycle the choice games share), mountGame.ts
+      looks/                  index.ts (ACTIVE_LOOK, viewsOf) + one registry per surface (shell, pages, athlete, coach, games .ts) + one folder per look
+        base/                 the base look: one file per surface listing its views (shell.ts ... games.ts), one view per screen, games/ (one view per game)
       session/                BlockRunner (the block clock; mounts the active look's block and game views)
-      ui/                     Brand, Kpi, Toast, Sparkline, InfoTip ("i" button that shows a detail on demand)
+      ui/                     Brand, Kpi, Toast, Sparkline, InfoTip ("i" button that shows a detail on demand), TrialTimer, Distractors: pieces with no look of their own, drawn from the tokens
     constants/                config, legal, locale, looks, privacy, site, storage, stroop, supabase, messages/{it,en,pt-BR}.ts
     services/                 supabase.service (lazy client), squad.service (RPC wrappers), realtime.service (channel: config, presence, result broadcast), haptics.service (fire-and-forget vibration)
     stores/                   locale, haptics, squad (athlete side), coach, results (local history), outbox (unsent results), toast
     types/                    config, result, game, look (the look contract), presence, roster
-    utils/                    i18n, legal, look, nullish, random, scoring, roster, share, storage, time, device
+    utils/                    config, i18n, legal, look, nullish, random, scoring, roster, share, storage, time, device
   tests/                      node --test specs, `#lib/...` imports resolved by scripts/test/lib-resolver.mjs
 e2e/                          Playwright specs + supabase-mock.ts (every RPC intercepted, no network)
 supabase/migrations/          append-only SQL history of the live project
@@ -64,7 +64,7 @@ A module may import any layer below its own (not only the next one), and modules
 
 ```
 routes
-  → components   (session → looks/index; looks → games, ui; games → nothing; ui → nothing)
+  → components   (session → looks registries; looks → games, ui; games → nothing; ui → nothing)
     → stores
       → services
         → utils
@@ -78,8 +78,8 @@ routes
 - `services/` never import a store or a component. They may use each other (`squad.service` → `supabase.service`), and they are the only modules that talk to Supabase or Capacitor.
 - `stores/` may call a service (`outbox.store` → `squad.service`, `haptics.store` → `haptics.service`), never a component.
 - **Views depend on models, never the reverse.** A game model (`games/`) imports no component, no store and no service: it gets everything through `GameProps` and reports through `onTrial`. Its view in a look creates it and reads its state.
-- A view (`looks/<look>/`) never imports a service or `session/`: it gets data and actions through its props from `types/look.ts`. It may read stores (`locale.store` to translate; the footer also sets locale and vibration, which their stores own) and use `ui/` and its own look's files.
-- Only routes and `BlockRunner` reach views, and only through the registry (`looks/index.ts`, `VIEWS`). Only `BlockRunner` mounts game views and plays the haptics.
+- A view (`looks/<look>/`) never imports a service or `session/`: it gets data and actions through its props from `types/look.ts`. Of the stores it reads only `locale.store`, and the footer `haptics.store` (it sets locale and vibration, which their stores own). It uses `ui/`, the game models and its own look's files, never another look's.
+- Only routes and `BlockRunner` reach views, and only through the registry of their surface (`looks/shell.ts`, `pages.ts`, `athlete.ts`, `coach.ts`, `games.ts`), so each route loads only its own views. Only `BlockRunner` mounts game views and plays the haptics.
 - `ui/` components import no other component; they may read `locale.store` and `toast.store`.
 
 The code follows this today and `eslint.config.js` enforces it; keep it that way.
