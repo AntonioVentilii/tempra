@@ -37,6 +37,12 @@
 :root {
 	--font-display: 'Saira Extra Condensed', 'Arial Narrow', Impact, sans-serif;
 	--font-body: 'Saira', 'Helvetica Neue', Arial, sans-serif;
+	/* Headings: forward-leaning capitals, the base look's way; a look sets its own. */
+	--heading-style: italic;
+	--heading-case: uppercase;
+	--heading-tracking: 0.02em;
+	/* A small decorative accent (a dot, a tick), never text, so no contrast rule binds it. */
+	--mark: var(--accent);
 }
 
 /* Tokens per look: each look sets them under its own [data-look] (the layout keeps the
@@ -81,7 +87,8 @@
 }
 
 /* Essenziale. One thing at a time: chalk ground, black ink, huge condensed type, no cards
-   and no borders; black is the action (the big Inizia bar), volt is only a small mark.
+   and no borders; black is the action (the big Inizia bar), volt is only a small mark (`--mark`); every
+   colour used as text reads at 4.5:1 or more on the chalk.
    Light only: the chalk is the look. */
 [data-look='essenziale'] {
 	--bg: #f3f2ee;
@@ -91,12 +98,16 @@
 	--fg-2: #66696e;
 	--line: #d9d7d0;
 	--accent: #0b0c0f;
-	--accent-2: #b8e600;
+	--accent-2: #4f6b00;
 	--cool: #2a63d4;
-	--ok: #13945a;
-	--bad: #e0352f;
-	--warn: #b47d00;
+	--ok: #0f7a4a;
+	--bad: #c62f28;
+	--warn: #8f6300;
 	--on-accent: #f3f2ee;
+	--heading-style: normal;
+	--heading-case: none;
+	--heading-tracking: -0.01em;
+	--mark: #b8e600;
 	color-scheme: light;
 }
 
@@ -114,6 +125,7 @@
 	--color-bad: var(--bad);
 	--color-warn: var(--warn);
 	--color-on-accent: var(--on-accent);
+	--color-mark: var(--mark);
 	--font-display: var(--font-display);
 	--font-body: var(--font-body);
 }
@@ -136,14 +148,16 @@ body {
 	-webkit-tap-highlight-color: transparent;
 }
 
+/* One heading rule for every look; the look decides slant, case and tracking through its
+   tokens. Unlayered, so these win over Tailwind utilities: change them in the look's block. */
 h1,
 h2,
 h3 {
 	font-family: var(--font-display);
-	font-style: italic;
+	font-style: var(--heading-style);
 	font-weight: 800;
-	text-transform: uppercase;
-	letter-spacing: 0.02em;
+	text-transform: var(--heading-case);
+	letter-spacing: var(--heading-tracking);
 	line-height: 0.95;
 	text-wrap: balance;
 }

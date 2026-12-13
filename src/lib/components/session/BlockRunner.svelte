@@ -23,7 +23,8 @@
 		config: SquadConfig;
 		difficulty: Difficulty;
 		onDone: (games: GameStats[], durationMs: number) => void;
-		onAbort: () => void;
+		/** How long the block ran and the game it stopped in, as `onDone` reports its length. */
+		onAbort: (durationMs: number, game?: GameKey) => void;
 		onGameChange?: (game: GameKey | undefined) => void;
 	}
 
@@ -127,7 +128,7 @@
 			onGameChange?.(undefined);
 
 			if (aborted) {
-				onAbort();
+				onAbort(Date.now() - startedAt, currentGame);
 
 				return;
 			}

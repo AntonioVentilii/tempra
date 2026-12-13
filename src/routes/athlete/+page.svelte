@@ -3,6 +3,7 @@
 	import { ATHLETE_VIEWS } from '#lib/components/looks/athlete.js';
 	import BlockRunner from '#lib/components/session/BlockRunner.svelte';
 	import { CONFIG_POLL_MS, SQUAD_CODE_LENGTH } from '#lib/constants/config.constants.js';
+	import { track } from '#lib/services/analytics.service.js';
 	import { joinSquadChannel, type SquadChannel } from '#lib/services/realtime.service.js';
 	import { getSquad, submitResult } from '#lib/services/squad.service.js';
 	import { localeStore } from '#lib/stores/locale.store.js';
@@ -24,10 +25,12 @@
 	import type { Difficulty, GameKey } from '#lib/types/config.js';
 	import type { PresenceStatus } from '#lib/types/presence.js';
 	import type { BlockResult, GameStats } from '#lib/types/result.js';
+	import { blockSetupOf } from '#lib/utils/analytics.utils.js';
 	import { deviceId } from '#lib/utils/device.utils.js';
 	import { t } from '#lib/utils/i18n.utils.js';
 	import { isNullish, nonNullish } from '#lib/utils/nullish.utils.js';
 	import { accuracyOf, adaptDifficulty, meanRtOf, tempraIndex } from '#lib/utils/scoring.utils.js';
+	import { toSeconds } from '#lib/utils/time.utils.js';
 	import { onMount } from 'svelte';
 
 	type View = 'home' | 'session' | 'summary';
@@ -47,6 +50,7 @@
 	const myHistory = $derived(
 		$resultsStore.filter((r) => r.athlete === $athleteNameStore).slice(0, 8)
 	);
+	const earlierBlocks = $derived(myHistory.filter((r) => r.at !== lastResult?.at));
 
 	const announce = (status: PresenceStatus, game?: GameKey) => {
 		if (isNullish(channel) || $athleteNameStore.length === 0) {
@@ -84,6 +88,7 @@
 
 			setAthleteName(name);
 			setSquad(found);
+			track('squad_joined', {});
 		} catch {
 			joinError = t({ locale: $localeStore, key: 'join.error.offline' });
 		} finally {
@@ -171,6 +176,7 @@
 			: squad.config.difficulty;
 		view = 'session';
 		announce('block');
+		track('block_started', blockSetupOf(squad.config));
 	};
 
 	const finish = async (games: GameStats[], durationMs: number) => {
@@ -203,15 +209,11 @@
 
 		view = 'summary';
 		announce('idle');
+		track('block_finished', { seconds: toSeconds(durationMs) });
 
 		try {
 			await submitResult({ code: squad.code, result });
-			void channel?.announceResult({
-				athlete: result.athlete,
-				index: result.index,
-				score: result.score,
-				at: result.at
-			});
+			void channel?.announceResult();
 			toast(t({ locale: $localeStore, key: 'summary.saved' }));
 		} catch {
 			queueResult({ code: squad.code, result });
@@ -219,7 +221,8 @@
 		}
 	};
 
-	const abort = () => {
+	const abort = (durationMs: number, game?: GameKey) => {
+		track('block_aborted', { seconds: toSeconds(durationMs), game });
 		view = 'home';
 		announce('idle');
 		toast(t({ locale: $localeStore, key: 'session.aborted' }));
@@ -243,7 +246,12 @@
 		onGameChange={(game) => announce('block', game)}
 	/>
 {:else if view === 'summary' && nonNullish(lastResult)}
-	<Summary result={lastResult} {nextDifficulty} onBack={() => (view = 'home')} />
+	<Summary
+		result={lastResult}
+		{nextDifficulty}
+		history={earlierBlocks}
+		onBack={() => (view = 'home')}
+	/>
 {:else}
 	<AthleteHome
 		{squad}

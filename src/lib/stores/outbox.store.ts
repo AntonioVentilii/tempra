@@ -1,7 +1,6 @@
 import { submitResult } from '#lib/services/squad.service.js';
 import type { BlockResult } from '#lib/types/result.js';
-import { readLocal, writeLocal } from '#lib/utils/storage.utils.js';
-import { get, writable } from 'svelte/store';
+import { storedList } from '#lib/utils/storage.utils.js';
 
 const KEY = 'outbox';
 const UNKNOWN_SQUAD = 'unknown squad';
@@ -12,16 +11,9 @@ interface QueuedResult {
 }
 
 /** Results that could not reach the server yet. Flushed on load and when the device comes back online. */
-export const outboxStore = writable<QueuedResult[]>(readLocal<QueuedResult[]>(KEY) ?? []);
+export const outboxStore = storedList<QueuedResult>({ key: KEY });
 
-const persist = (items: QueuedResult[]) => {
-	writeLocal(KEY, items);
-	outboxStore.set(items);
-};
-
-export const queueResult = (item: QueuedResult) => {
-	persist([...get(outboxStore), item]);
-};
+export const queueResult = (item: QueuedResult) => outboxStore.push(item);
 
 let flushing = false;
 
@@ -35,11 +27,11 @@ export const flushOutbox = async (): Promise<number> => {
 	let sent = 0;
 
 	try {
-		let pending = get(outboxStore);
+		while (outboxStore.items().length > 0) {
+			const [head] = outboxStore.items();
 
-		while (pending.length > 0) {
 			try {
-				await submitResult(pending[0]);
+				await submitResult(head);
 				sent++;
 			} catch (err: unknown) {
 				// A squad the coach deleted will never accept it: drop it instead of retrying forever.
@@ -48,9 +40,8 @@ export const flushOutbox = async (): Promise<number> => {
 				}
 			}
 
-			// Reread the store: a block can end and queue another result while this one was in flight.
-			pending = get(outboxStore).slice(1);
-			persist(pending);
+			// Removed by identity: a block that ended while this one was in flight stays queued.
+			outboxStore.remove([head]);
 		}
 	} finally {
 		flushing = false;

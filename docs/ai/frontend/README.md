@@ -12,7 +12,7 @@ A look is how Tempra looks, never what it does. It is a folder of views, `src/li
 - **Activation.** `app.html` carries `data-look` on `<html>`, filled at prerender with `DEFAULT_LOOK` (`hooks.server.ts`), so the tokens apply before the app starts; the layout keeps the attribute on the active look, like `lang`. In stage 1 the active look is always the default.
 - **Preview.** On the dev server only, `?look=<id>` on the first load shows that look until the next reload (`LOOK_PREVIEW_PARAM`). `dev` is false in every build, so the preview never reaches the site or the apps.
 - **Stable hooks.** Every look keeps the `data-tid` attributes of the base look, `data-stim` on a game's stimulus, `data-answer` on every answer, `data-kpi-value` on a KPI's number, the same accessible names, and real buttons, links and labelled inputs. The e2e specs select only by these.
-- **What belongs to the game.** The Stroop inks and their label colour (`STROOP_INKS`, `STROOP_LABEL_HEX`), the Flanker arrows (`FLANKER_ARROWS`, also the answers' accessible names) and every rule are the game's: a look draws with them and never changes them.
+- **What belongs to the game.** The Stroop inks, in a shade for a dark ground (`hex`) and one for a light ground (`lightHex`), and their label colour (`STROOP_INKS`, `STROOP_LABEL_HEX`), the Flanker arrows (`FLANKER_ARROWS`, also the answers' accessible names) and every rule are the game's: a look draws with them and never changes them.
 - **Shared pieces** with no look of their own (`TrialTimer`, `Distractors`, `Kpi`...) live in `src/lib/components/ui/` and draw from the tokens; a look never imports another look's files.
 
 ## The game contract
@@ -42,7 +42,7 @@ interface GameProps {
 
 ## Design tokens
 
-Every look sets the same tokens (`--bg`, `--bg-2`, `--bg-3`, `--fg`, `--fg-2`, `--line`, `--accent`, `--accent-2`, `--cool`, `--ok`, `--bad`, `--warn`, `--on-accent`, `--font-display`, `--font-body`) under its own `[data-look='<id>']` block in `src/app.css`, light theme included. The `@theme inline` bridge maps them to Tailwind utilities (`bg-bg-2`, `text-accent`, `font-display`) once for all looks, and the shared primitives (`.card`, `.btn`, `.stim`...) read them, so a look that only changes tokens already restyles every view. A look adds a class only for what the tokens cannot say.
+Every look sets the same colour tokens (`--bg`, `--bg-2`, `--bg-3`, `--fg`, `--fg-2`, `--line`, `--accent`, `--accent-2`, `--cool`, `--ok`, `--bad`, `--warn`, `--on-accent`) under its own `[data-look='<id>']` block in `src/app.css`, light theme included; every colour a view uses as text reads at 4.5:1 or more on that look's ground. The typefaces (`--font-display`, `--font-body`), the heading style (`--heading-style`, `--heading-case`, `--heading-tracking`) and `--mark` (a small decorative accent such as a dot, never text; defaults to `--accent`) have defaults in `:root`, and a look overrides only the ones it changes. The `@theme inline` bridge maps them to Tailwind utilities (`bg-bg-2`, `text-accent`, `font-display`) once for all looks, and the shared primitives (`.card`, `.btn`, `.stim`...) read them, so a look that only changes tokens already restyles every view. A look adds a class only for what the tokens cannot say.
 
 The base look's identity lives on the Claude Design canvas "Tempra Brand" (https://claude.ai/artifact/6JbvJwk8r5RqrwRJybdYn2): marchio, palette, caratteri, tre schermate. The code mirrors it under `[data-look='base']` in `src/app.css`:
 

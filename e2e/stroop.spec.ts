@@ -1,9 +1,9 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 import { it } from '#lib/constants/messages/it.js';
 import { STROOP_INKS } from '#lib/constants/stroop.constants.js';
-import { mockSupabase, SQUAD_CODE } from './supabase-mock';
-
-const KEY = 'tempra.test.vibrations';
+import { test } from './look';
+import { startBlock } from './supabase-mock';
+import { recordVibrations, vibrations } from './vibrations';
 
 // `#rrggbb` as getComputedStyle reports it.
 const rgbOf = (hex: string) => {
@@ -13,13 +13,11 @@ const rgbOf = (hex: string) => {
 };
 
 // Ink colour of the stimulus (computed style) to the Italian name each answer button carries.
-// The inks are the game's, not the look's: read them where the game keeps them.
+// The inks are the game's, not the look's: read them where the game keeps them, in both
+// shades, so the check holds whichever look draws them.
 const INK_NAME: Record<string, string> = Object.fromEntries(
-	STROOP_INKS.map((ink) => [rgbOf(ink.hex), it[ink.key]])
+	STROOP_INKS.flatMap((ink) => [ink.hex, ink.lightHex].map((hex) => [rgbOf(hex), it[ink.key]]))
 );
-
-const vibrations = (page: Page) =>
-	page.evaluate((key) => JSON.parse(sessionStorage.getItem(key) ?? '[]'), KEY);
 
 const inkName = async (page: Page) => {
 	const rgb = await page.locator('[data-stim]').evaluate((el) => getComputedStyle(el).color);
@@ -28,33 +26,8 @@ const inkName = async (page: Page) => {
 };
 
 const startStroop = async (page: Page, difficulty: 3 | 4) => {
-	await page.addInitScript((key) => {
-		navigator.vibrate = (pattern) => {
-			const calls = JSON.parse(sessionStorage.getItem(key) ?? '[]');
-			sessionStorage.setItem(key, JSON.stringify([...calls, pattern]));
-
-			return true;
-		};
-	}, KEY);
-
-	const state = await mockSupabase(page);
-	state.config = {
-		...state.config,
-		difficulty,
-		block_duration_s: 60,
-		game_duration_s: 20,
-		games: ['stroop'],
-		time_pressure: false
-	};
-
-	await page.goto(`/athlete?code=${SQUAD_CODE}`);
-	await page.fill('#join-name', 'Marco');
-	await page.getByTestId('join-submit').click();
-	await expect(page.getByTestId('athlete-home')).toBeVisible();
-	await page.getByTestId('start-block').click();
-
-	// The intro card between games comes first: wait for the answers of the first trial.
-	await expect(page.locator('[data-answer]').first()).toBeVisible({ timeout: 10_000 });
+	await recordVibrations(page);
+	await startBlock(page, { config: { difficulty, games: ['stroop'] } });
 };
 
 // The haptics tell a correct trial (15) from a wrong one (40), so they expose the score per tap.

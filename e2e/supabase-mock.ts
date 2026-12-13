@@ -1,11 +1,11 @@
-import type { Page, Route, WebSocketRoute } from '@playwright/test';
+import { expect, type Page, type Route, type WebSocketRoute } from '@playwright/test';
 
 /**
  * Intercepts every call to the Supabase project so specs run without network
  * and never write to the live database. RPC bodies mirror what PostgREST
  * returns for the SECURITY DEFINER functions in supabase/migrations/; the
- * Realtime socket accepts every join and push, and plays back the `config`
- * signal that broadcast_squad_config() sends when the coach publishes.
+ * Realtime socket accepts every join and push, records what the page
+ * broadcasts and plays back the empty signals other devices would send.
  */
 export const SQUAD_CODE = 'TESTSQ';
 export const COACH_KEY = 'test-coach-key';
@@ -28,13 +28,47 @@ export interface MockState {
 	results: Record<string, unknown>[];
 	calls: { fn: string; body: Record<string, unknown> }[];
 	squadDeleted: boolean;
+	/** Rows `track_events` accepted, as `analytics_events` would hold them. */
+	events: Record<string, unknown>[];
 	/** While set, `list_results` answers with the rows it saw on arrival only once this resolves. */
 	holdListResults?: Promise<void>;
 	/** Realtime topics joined so far, e.g. `realtime:squad:TESTSQ`. */
 	joined: string[];
-	/** Signal every open socket that the config changed, as the database trigger does after `update_squad_config`. */
-	signalConfigChanged: () => void;
+	/** Broadcasts the page sent on the squad topic, decoded. */
+	sent: { topic: string; event: string; payload: unknown }[];
+	/** Send an empty signal to every open socket: `config` as the database trigger does, `result` as an athlete does. */
+	signal: (event: 'config' | 'result') => void;
 }
+
+// Phoenix protocol, serializer 2.0.0: a text frame is [join_ref, ref, topic, event, payload].
+const frame = ({
+	joinRef = null,
+	ref = null,
+	topic,
+	event,
+	payload
+}: {
+	joinRef?: string | null;
+	ref?: string | null;
+	topic: string;
+	event: string;
+	payload: unknown;
+}): string => JSON.stringify([joinRef, ref, topic, event, payload]);
+
+// A client broadcast is a binary frame: kind, five lengths and the payload encoding
+// (one byte each), then join_ref, ref, topic, event and metadata, then the JSON payload.
+const decodeBroadcast = (data: Buffer): MockState['sent'][number] => {
+	const [, joinRefLength, refLength, topicLength, eventLength, metadataLength] = data;
+	const topicStart = 7 + joinRefLength + refLength;
+	const eventStart = topicStart + topicLength;
+	const payloadStart = eventStart + eventLength + metadataLength;
+
+	return {
+		topic: data.subarray(topicStart, eventStart).toString(),
+		event: data.subarray(eventStart, eventStart + eventLength).toString(),
+		payload: JSON.parse(data.subarray(payloadStart).toString())
+	};
+};
 
 export const mockSupabase = async (page: Page): Promise<MockState> => {
 	const sockets: WebSocketRoute[] = [];
@@ -44,28 +78,29 @@ export const mockSupabase = async (page: Page): Promise<MockState> => {
 		results: [],
 		calls: [],
 		squadDeleted: false,
+		events: [],
 		joined: [],
-		signalConfigChanged: () => {
+		sent: [],
+		signal: (event) => {
 			for (const ws of sockets) {
 				ws.send(
-					JSON.stringify([
-						null,
-						null,
-						`realtime:squad:${SQUAD_CODE}`,
-						'broadcast',
-						{ type: 'broadcast', event: 'config', payload: { updated_at: state.updated_at } }
-					])
+					frame({
+						topic: `realtime:squad:${SQUAD_CODE}`,
+						event: 'broadcast',
+						payload: { type: 'broadcast', event, payload: {} }
+					})
 				);
 			}
 		}
 	};
 
-	// Phoenix protocol, serializer 2.0.0: text frames are [join_ref, ref, topic, event, payload].
-	// Client broadcasts travel as binary frames; no other client listens in a spec, so they get no reply.
+	// No other client listens in a spec, so a client broadcast is only recorded, with no reply.
 	await page.routeWebSocket(/\.supabase\.co\/realtime\//, (ws) => {
 		sockets.push(ws);
 		ws.onMessage((message) => {
 			if (typeof message !== 'string') {
+				state.sent.push(decodeBroadcast(message));
+
 				return;
 			}
 
@@ -80,7 +115,9 @@ export const mockSupabase = async (page: Page): Promise<MockState> => {
 				state.joined.push(topic);
 			}
 
-			ws.send(JSON.stringify([joinRef, ref, topic, 'phx_reply', { status: 'ok', response: {} }]));
+			ws.send(
+				frame({ joinRef, ref, topic, event: 'phx_reply', payload: { status: 'ok', response: {} } })
+			);
 		});
 	});
 
@@ -131,6 +168,7 @@ export const mockSupabase = async (page: Page): Promise<MockState> => {
 
 				state.config = body.p_config as Record<string, unknown>;
 				state.updated_at = new Date().toISOString();
+				state.signal('config');
 				await json(route, [{ config: state.config, updated_at: state.updated_at }]);
 
 				return;
@@ -196,10 +234,54 @@ export const mockSupabase = async (page: Page): Promise<MockState> => {
 				await json(route, null);
 
 				return;
+			case 'track_events': {
+				const fresh = (body.p_events as Record<string, unknown>[]).filter(
+					(event) => !state.events.some((row) => row.id === event.id)
+				);
+				state.events.push(...fresh);
+				await json(route, fresh.length);
+
+				return;
+			}
+			case 'forget_analytics': {
+				const before = state.events.length;
+				state.events = state.events.filter((row) => row.install_id !== body.p_install_id);
+				await json(route, before - state.events.length);
+
+				return;
+			}
 			default:
 				await json(route, { message: `unmocked rpc ${fn}` }, 404);
 		}
 	});
 
 	return state;
+};
+
+/** Opens the athlete page with the squad code in the link and joins under `name`. */
+export const joinSquad = async (page: Page, { name }: { name: string }) => {
+	await page.goto(`/athlete?code=${SQUAD_CODE}`);
+	await page.fill('#join-name', name);
+	await page.getByTestId('join-submit').click();
+	await expect(page.getByTestId('athlete-home')).toBeVisible();
+};
+
+/** Joins with `config` over the mock's, starts a block and waits for the first trial's answers. */
+export const startBlock = async (
+	page: Page,
+	{ config }: { config: Partial<typeof defaultConfig> }
+) => {
+	const state = await mockSupabase(page);
+	state.config = {
+		...state.config,
+		block_duration_s: 60,
+		game_duration_s: 20,
+		time_pressure: false,
+		...config
+	};
+
+	await joinSquad(page, { name: 'Marco' });
+	await page.getByTestId('start-block').click();
+	// The intro card between games comes first: wait for the answers of the first trial.
+	await expect(page.locator('[data-answer]').first()).toBeVisible({ timeout: 10_000 });
 };

@@ -72,7 +72,7 @@ export const ptBR: Record<I18nKey, string> = {
 	'summary.saved': 'Enviado ao treinador',
 	'summary.save.failed': 'Salvo no celular, envio falhou',
 	'summary.back': 'Pronto para o próximo',
-	'summary.done': 'Feito',
+	'summary.delta': 'desde o último bloco',
 
 	'coach.title': 'Painel do treinador',
 	'coach.create.title': 'Criar uma equipe',
@@ -195,7 +195,7 @@ export const ptBR: Record<I18nKey, string> = {
 	'privacy.title': 'Privacidade',
 	'privacy.lead':
 		'Só um nome, mesmo um apelido, e as suas pontuações. Sem conta, e-mail, idade ou anúncios.',
-	'privacy.updated': 'Atualizada em 31 de outubro de 2026.',
+	'privacy.updated': 'Atualizada em 13 de dezembro de 2026.',
 	'privacy.who.title': 'Quem é responsável',
 	'privacy.who.text': 'Controlador: {owner}, {contact}. Papel do clube esportivo: [A DECIDIR].',
 	'privacy.data.title': 'Quais dados',
@@ -204,6 +204,7 @@ export const ptBR: Record<I18nKey, string> = {
 	'privacy.data.3': 'Nome da equipe.',
 	'privacy.data.4':
 		'Um código aleatório salvo no celular para mostrar quem está online. Não vai para o banco de dados.',
+	'privacy.data.5': 'Estatísticas de uso sem nomes (veja abaixo).',
 	'privacy.why.title': 'Por quê',
 	'privacy.why.text':
 		'Para você treinar com os parâmetros do treinador e mostrar a ele os seus resultados. Sem anúncios nem criação de perfis. Base legal: [A COMPLETAR].',
@@ -216,13 +217,22 @@ export const ptBR: Record<I18nKey, string> = {
 	'privacy.where.3': 'No seu celular: equipe, nome e últimos resultados.',
 	'privacy.keep.title': 'Por quanto tempo',
 	'privacy.keep.text':
-		'Até o treinador apagar, o que você pode pedir a ele. Não há prazo automático.',
+		'Até o treinador apagar, o que você pode pedir a ele. Os resultados não têm prazo automático.',
+	'privacy.analytics.title': 'Estatísticas de uso',
+	'privacy.analytics.1':
+		'O quê: telas e funções usadas, parâmetros dos blocos, idioma, tipo de aparelho e versão do app, com um código aleatório deste celular e o código da equipe. Nunca nomes, textos ou pontuações.',
+	'privacy.analytics.2': 'Por quê: entender como o Tempra é usado e melhorá-lo.',
+	'privacy.analytics.3': 'Base legal: o nosso legítimo interesse em melhorar o app.',
+	'privacy.analytics.4':
+		'Por quanto tempo: {months} meses, depois apagadas toda noite. Ficam só totais mensais anônimos.',
+	'privacy.analytics.5':
+		'Para apagá-las: o botão aqui embaixo também apaga o que este celular enviou.',
 	'privacy.minors.title': 'Atletas menores de idade',
 	'privacy.minors.text':
 		'Abaixo de 14 anos, o uso passa pelo clube esportivo, que informa os pais. Use só um nome ou apelido.',
 	'privacy.device.erase': 'Apagar os dados deste celular',
 	'privacy.device.confirm':
-		'Apagar a equipe, o nome, os resultados e os envios pendentes salvos neste celular?',
+		'Apagar a equipe, o nome, os resultados e os envios pendentes salvos neste celular, e as estatísticas de uso que ele enviou?',
 	'privacy.device.erased': 'Dados apagados deste celular',
 	'privacy.rights.title': 'Seus direitos',
 	'privacy.rights.text':
