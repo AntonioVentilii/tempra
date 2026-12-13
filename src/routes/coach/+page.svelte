@@ -7,6 +7,7 @@
 		RESULTS_POLL_MS,
 		SQUAD_CODE_LENGTH
 	} from '#lib/constants/config.constants.js';
+	import { track } from '#lib/services/analytics.service.js';
 	import { joinSquadChannel, type SquadChannel } from '#lib/services/realtime.service.js';
 	import {
 		createSquad,
@@ -22,6 +23,7 @@
 	import type { SquadConfig } from '#lib/types/config.js';
 	import type { SquadPresence } from '#lib/types/presence.js';
 	import type { RemoteResult } from '#lib/types/result.js';
+	import { publishedConfigOf } from '#lib/utils/analytics.utils.js';
 	import { deviceId } from '#lib/utils/device.utils.js';
 	import { t, type I18nKey } from '#lib/utils/i18n.utils.js';
 	import { isNullish, nonNullish } from '#lib/utils/nullish.utils.js';
@@ -69,6 +71,7 @@
 
 		try {
 			setCoachSession(await createSquad({ name }));
+			track('squad_created', {});
 		} catch {
 			toast(t({ locale: $localeStore, key: 'coach.create.error' }));
 		} finally {
@@ -96,6 +99,7 @@
 			}
 
 			setCoachSession({ code: squad.code, name: squad.name, coach_key: key });
+			track('squad_restored', {});
 		} catch {
 			toast(t({ locale: $localeStore, key: 'join.error.offline' }));
 		} finally {
@@ -149,6 +153,7 @@
 				session,
 				config: { ...draft, message: draft.message.trim() }
 			});
+			track('config_published', publishedConfigOf({ before: config, after: saved.config }));
 			config = saved.config;
 			updatedAt = saved.updated_at;
 			toast(t({ locale: $localeStore, key: 'coach.published' }));
@@ -174,6 +179,7 @@
 
 		try {
 			await deleteAthleteResults({ session, athlete });
+			track('athlete_results_deleted', {});
 			loadGeneration += 1;
 			results = results.filter((r) => r.athlete !== athlete);
 			selected = undefined;
@@ -197,6 +203,8 @@
 
 		try {
 			await deleteSquad({ session });
+			// Tracked before the session goes: the event carries the squad code.
+			track('squad_deleted', {});
 			loadGeneration += 1;
 			clearCoachSession();
 			results = [];
@@ -206,6 +214,14 @@
 			toast(t({ locale: $localeStore, key: 'coach.delete.error' }));
 		} finally {
 			busy = false;
+		}
+	};
+
+	const selectAthlete = (name: string) => {
+		selected = selected === name ? undefined : name;
+
+		if (nonNullish(selected)) {
+			track('athlete_history_opened', {});
 		}
 	};
 
@@ -299,11 +315,7 @@
 		onLeave={clearCoachSession}
 	/>
 
-	<Roster
-		{roster}
-		{selected}
-		onSelect={(name) => (selected = selected === name ? undefined : name)}
-	/>
+	<Roster {roster} {selected} onSelect={selectAthlete} />
 
 	{#if nonNullish(selected)}
 		<AthleteHistory

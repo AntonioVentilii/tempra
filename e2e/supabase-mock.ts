@@ -1,4 +1,4 @@
-import type { Page, Route, WebSocketRoute } from '@playwright/test';
+import { expect, type Page, type Route, type WebSocketRoute } from '@playwright/test';
 
 /**
  * Intercepts every call to the Supabase project so specs run without network
@@ -28,6 +28,8 @@ export interface MockState {
 	results: Record<string, unknown>[];
 	calls: { fn: string; body: Record<string, unknown> }[];
 	squadDeleted: boolean;
+	/** Rows `track_events` accepted, as `analytics_events` would hold them. */
+	events: Record<string, unknown>[];
 	/** While set, `list_results` answers with the rows it saw on arrival only once this resolves. */
 	holdListResults?: Promise<void>;
 	/** Realtime topics joined so far, e.g. `realtime:squad:TESTSQ`. */
@@ -76,6 +78,7 @@ export const mockSupabase = async (page: Page): Promise<MockState> => {
 		results: [],
 		calls: [],
 		squadDeleted: false,
+		events: [],
 		joined: [],
 		sent: [],
 		signal: (event) => {
@@ -231,10 +234,34 @@ export const mockSupabase = async (page: Page): Promise<MockState> => {
 				await json(route, null);
 
 				return;
+			case 'track_events': {
+				const fresh = (body.p_events as Record<string, unknown>[]).filter(
+					(event) => !state.events.some((row) => row.id === event.id)
+				);
+				state.events.push(...fresh);
+				await json(route, fresh.length);
+
+				return;
+			}
+			case 'forget_analytics': {
+				const before = state.events.length;
+				state.events = state.events.filter((row) => row.install_id !== body.p_install_id);
+				await json(route, before - state.events.length);
+
+				return;
+			}
 			default:
 				await json(route, { message: `unmocked rpc ${fn}` }, 404);
 		}
 	});
 
 	return state;
+};
+
+/** Opens the athlete page with the squad code in the link and joins under `name`. */
+export const joinSquad = async (page: Page, { name }: { name: string }) => {
+	await page.goto(`/athlete?code=${SQUAD_CODE}`);
+	await page.fill('#join-name', name);
+	await page.getByTestId('join-submit').click();
+	await expect(page.getByTestId('athlete-home')).toBeVisible();
 };
