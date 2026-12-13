@@ -7,16 +7,14 @@
 	let { text, as }: Props = $props();
 </script>
 
-<!-- The one word a screen says, in the display face: upright and as written, not shouted. -->
+<!-- The one word a screen says, as large as the screen allows ("Pronti?", a game's name). -->
 <svelte:element this={as} class="headline">{text}</svelte:element>
 
 <style>
+	/* Size and leading only: face, case and tracking come from the look's heading tokens. */
 	.headline {
-		margin: 0;
-		font: 800 clamp(4rem, 22vw, 8rem) / 0.85 var(--font-display);
-		font-style: normal;
-		text-transform: none;
-		letter-spacing: -0.01em;
+		font-size: clamp(4rem, 22vw, 8rem);
+		line-height: 0.85;
 		overflow-wrap: anywhere;
 	}
 </style>

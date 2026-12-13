@@ -7,18 +7,20 @@
 
 	let { share, label }: Props = $props();
 
-	const percent = $derived(Math.round(Math.min(1, Math.max(0, share)) * 100));
+	const done = $derived(Math.min(1, Math.max(0, share)));
 </script>
 
-<!-- A thin black line across the top that fills as time goes. -->
+<!-- A thin black line across the top that fills as time goes; it scales, so a tick never relays out the page. -->
 <div
-	class="bg-fg/10 h-0.75 w-full"
+	class="bg-fg/10 h-0.75 w-full overflow-hidden"
 	role="progressbar"
 	aria-label={label}
 	aria-valuemin={0}
 	aria-valuemax={100}
-	aria-valuenow={percent}
+	aria-valuenow={Math.round(done * 100)}
 >
-	<i class="bg-fg block h-full transition-[width] duration-300 ease-linear" style:width="{percent}%"
+	<i
+		class="bg-fg block h-full origin-left transition-transform duration-300 ease-linear"
+		style:transform="scaleX({done})"
 	></i>
 </div>

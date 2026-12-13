@@ -50,6 +50,7 @@
 	const myHistory = $derived(
 		$resultsStore.filter((r) => r.athlete === $athleteNameStore).slice(0, 8)
 	);
+	const earlierBlocks = $derived(myHistory.filter((r) => r.at !== lastResult?.at));
 
 	const announce = (status: PresenceStatus, game?: GameKey) => {
 		if (isNullish(channel) || $athleteNameStore.length === 0) {
@@ -245,7 +246,12 @@
 		onGameChange={(game) => announce('block', game)}
 	/>
 {:else if view === 'summary' && nonNullish(lastResult)}
-	<Summary result={lastResult} {nextDifficulty} onBack={() => (view = 'home')} />
+	<Summary
+		result={lastResult}
+		{nextDifficulty}
+		history={earlierBlocks}
+		onBack={() => (view = 'home')}
+	/>
 {:else}
 	<AthleteHome
 		{squad}

@@ -71,7 +71,7 @@ export const en: Record<I18nKey, string> = {
 	'summary.saved': 'Sent to the coach',
 	'summary.save.failed': 'Saved on the phone, upload failed',
 	'summary.back': 'Ready for the next one',
-	'summary.done': 'Done',
+	'summary.delta': 'since the last block',
 
 	'coach.title': 'Coach panel',
 	'coach.create.title': 'Create a squad',
