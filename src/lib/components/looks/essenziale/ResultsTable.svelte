@@ -15,9 +15,10 @@
 
 <Section title={t({ locale: $localeStore, key: 'coach.recent' })}>
 	{#snippet action()}
-		<TextButton onclick={onRefresh}>
-			{t({ locale: $localeStore, key: 'coach.results.refresh' })}
-		</TextButton>
+		<TextButton
+			label={t({ locale: $localeStore, key: 'coach.results.refresh' })}
+			onclick={onRefresh}
+		/>
 	{/snippet}
 	<ResultsList {results} columns={[ATHLETE_COLUMN, ...BLOCK_COLUMNS]} />
 </Section>

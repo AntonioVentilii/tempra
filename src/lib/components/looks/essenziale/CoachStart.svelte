@@ -68,7 +68,9 @@
 		type="password"
 		bind:value={restore.key}
 	/>
-	<TextButton class="self-start" type="submit" disabled={busy}>
-		{t({ locale: $localeStore, key: 'coach.restore.cta' })}
-	</TextButton>
+	<TextButton
+		label={t({ locale: $localeStore, key: 'coach.restore.cta' })}
+		type="submit"
+		disabled={busy}
+	/>
 </form>

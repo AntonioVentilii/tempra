@@ -1,12 +1,13 @@
 <script lang="ts">
 	import Section from '#lib/components/looks/essenziale/Section.svelte';
 	import BigNumber from '#lib/components/looks/essenziale/ui/BigNumber.svelte';
-	import Dot, { type DotTone } from '#lib/components/looks/essenziale/ui/Dot.svelte';
+	import Dot from '#lib/components/looks/essenziale/ui/Dot.svelte';
 	import Sparkline from '#lib/components/ui/Sparkline.svelte';
 	import { LOCALE_TAG } from '#lib/constants/locale.constants.js';
 	import { localeStore } from '#lib/stores/locale.store.js';
 	import type { RosterProps } from '#lib/types/look.js';
 	import type { AthleteSummary } from '#lib/types/roster.js';
+	import type { ComponentProps } from 'svelte';
 	import { t, type I18nKey } from '#lib/utils/i18n.utils.js';
 	import { isNullish, nonNullish } from '#lib/utils/nullish.utils.js';
 	import { formatWhen } from '#lib/utils/time.utils.js';
@@ -15,7 +16,9 @@
 
 	const inBlock = $derived(roster.filter((a) => a.presence?.status === 'block').length);
 
-	const statusOf = ({ presence }: AthleteSummary): { tone: DotTone; text: string } => {
+	type Tone = ComponentProps<typeof Dot>['tone'];
+
+	const statusOf = ({ presence }: AthleteSummary): { tone: Tone; text: string } => {
 		if (isNullish(presence)) {
 			return { tone: 'faint', text: t({ locale: $localeStore, key: 'coach.status.offline' }) };
 		}

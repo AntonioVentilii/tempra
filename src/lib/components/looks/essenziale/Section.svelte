@@ -15,9 +15,7 @@
 <!-- One part of the coach page: no box, only air above it and its title. -->
 <section class="flex flex-col gap-4 pt-12 {extra}" {...rest}>
 	<header class="flex items-baseline justify-between gap-3">
-		<h2 class="text-fg-2 font-body text-sm font-normal tracking-normal normal-case not-italic">
-			{title}
-		</h2>
+		<h2 class="text-2xl">{title}</h2>
 		{@render action?.()}
 	</header>
 	{@render children()}

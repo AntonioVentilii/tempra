@@ -18,11 +18,9 @@
 		{t({ locale: $localeStore, key: 'coach.squad.delete.text' })}
 	</p>
 	<TextButton
-		class="text-bad self-start"
+		label={t({ locale: $localeStore, key: 'coach.squad.delete' })}
 		data-tid="squad-delete"
 		disabled={busy}
 		onclick={onDelete}
-	>
-		{t({ locale: $localeStore, key: 'coach.squad.delete' })}
-	</TextButton>
+	/>
 </Section>

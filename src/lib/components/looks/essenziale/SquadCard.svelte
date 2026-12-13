@@ -43,12 +43,14 @@
 	</div>
 
 	<div class="flex flex-wrap items-center gap-x-6 gap-y-3">
-		<TextButton onclick={onCopyAthleteLink}>
-			{t({ locale: $localeStore, key: 'coach.link.athletes' })}
-		</TextButton>
-		<TextButton onclick={onCopyCoachLink}>
-			{t({ locale: $localeStore, key: 'coach.link.copy' })}
-		</TextButton>
+		<TextButton
+			label={t({ locale: $localeStore, key: 'coach.link.athletes' })}
+			onclick={onCopyAthleteLink}
+		/>
+		<TextButton
+			label={t({ locale: $localeStore, key: 'coach.link.copy' })}
+			onclick={onCopyCoachLink}
+		/>
 		<span class="text-fg-2 flex items-center gap-2 text-sm sm:ml-auto">
 			<Dot tone={realtimeLive ? 'live' : 'faint'} />
 			{t({ locale: $localeStore, key: realtimeLive ? 'coach.realtime.on' : 'coach.realtime.off' })}
@@ -59,7 +61,9 @@
 		</span>
 	</div>
 
-	<TextButton class="text-fg-2 self-start" data-tid="coach-leave" onclick={onLeave}>
-		{t({ locale: $localeStore, key: 'coach.leave' })}
-	</TextButton>
+	<TextButton
+		label={t({ locale: $localeStore, key: 'coach.leave' })}
+		data-tid="coach-leave"
+		onclick={onLeave}
+	/>
 </section>
