@@ -12,7 +12,7 @@ A look is how Tempra looks, never what it does. It is a folder of views, `src/li
 - **Activation.** `app.html` carries `data-look` on `<html>`, filled at prerender with `DEFAULT_LOOK` (`hooks.server.ts`), so the tokens apply before the app starts; the layout keeps the attribute on the active look, like `lang`. In stage 1 the active look is always the default.
 - **Preview.** On the dev server only, `?look=<id>` on the first load shows that look until the next reload (`LOOK_PREVIEW_PARAM`). `dev` is false in every build, so the preview never reaches the site or the apps.
 - **Stable hooks.** Every look keeps the `data-tid` attributes of the base look, `data-stim` on a game's stimulus, `data-answer` on every answer, `data-kpi-value` on a KPI's number, the same accessible names, and real buttons, links and labelled inputs. The e2e specs select only by these.
-- **What belongs to the game.** The Stroop inks and their label colour (`STROOP_INKS`, `STROOP_LABEL_HEX`), the Flanker arrows (`FLANKER_ARROWS`, also the answers' accessible names) and every rule are the game's: a look draws with them and never changes them.
+- **What belongs to the game.** The Stroop inks, in a shade for a dark ground (`hex`) and one for a light ground (`lightHex`), and their label colour (`STROOP_INKS`, `STROOP_LABEL_HEX`), the Flanker arrows (`FLANKER_ARROWS`, also the answers' accessible names) and every rule are the game's: a look draws with them and never changes them.
 - **Shared pieces** with no look of their own (`TrialTimer`, `Distractors`, `Kpi`...) live in `src/lib/components/ui/` and draw from the tokens; a look never imports another look's files.
 
 ## The game contract

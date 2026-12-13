@@ -265,3 +265,23 @@ export const joinSquad = async (page: Page, { name }: { name: string }) => {
 	await page.getByTestId('join-submit').click();
 	await expect(page.getByTestId('athlete-home')).toBeVisible();
 };
+
+/** Joins with `config` over the mock's, starts a block and waits for the first trial's answers. */
+export const startBlock = async (
+	page: Page,
+	{ config }: { config: Partial<typeof defaultConfig> }
+) => {
+	const state = await mockSupabase(page);
+	state.config = {
+		...state.config,
+		block_duration_s: 60,
+		game_duration_s: 20,
+		time_pressure: false,
+		...config
+	};
+
+	await joinSquad(page, { name: 'Marco' });
+	await page.getByTestId('start-block').click();
+	// The intro card between games comes first: wait for the answers of the first trial.
+	await expect(page.locator('[data-answer]').first()).toBeVisible({ timeout: 10_000 });
+};
