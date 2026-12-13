@@ -23,27 +23,26 @@ Prefer a Tailwind utility first, then one of these classes, then a new class, an
 | `.track` (with an `i` fill)                                    | The block progress bar: lane stripes under a volt fill.                                                       |
 | `.tnum`                                                        | Tabular digits wherever numbers line up.                                                                      |
 
-Design tokens (`--bg`, `--fg`, `--accent`, ...) and their rules: [`frontend/README.md`](./frontend/README.md#design-tokens).
+The primitives read the design tokens (`--bg`, `--fg`, `--accent`, ...), which every look sets under its own `[data-look]`: [`frontend/README.md`](./frontend/README.md#design-tokens). A view styles itself through them, so the same class looks right in every look that defines them.
 
 ## Components
 
-| Component                          | Props                                                        | What it does                                                                               |
-| ---------------------------------- | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------ |
-| `ui/Brand.svelte`                  | `large?`                                                     | The Tempra mark and wordmark.                                                              |
-| `ui/Kpi.svelte`                    | `value`, `label`                                             | One `.kpi` tile.                                                                           |
-| `ui/Toast.svelte`                  | none                                                         | Renders `toastStore`; mounted once in the layout. Call `toast(...)`, never mount it again. |
-| `ui/Sparkline.svelte`              | `values`, `width?`, `height?`, `label?`                      | Small SVG line of a series (the Tempra index history).                                     |
-| `ui/InfoTip.svelte`                | `text`, `label`                                              | The "i" button that shows a detail on demand; where explanations go.                       |
-| `session/BlockRunner.svelte`       | `config`, `difficulty`, `onDone`, `onAbort`, `onGameChange?` | Runs a recovery block: rotates games, owns the clock, scores, plays haptics.               |
-| `session/BlockSummary.svelte`      | `result`, `nextDifficulty?`, `onBack`                        | The end-of-block card.                                                                     |
-| `session/TrialTimer.svelte`        | `durationMs`, `onExpire`                                     | Countdown bar for one trial under time pressure; wrap it in `{#key trialId}`.              |
-| `session/Distractors.svelte`       | none                                                         | Colour flashes and moving blobs over the stage.                                            |
-| `coach/Roster.svelte`              | `roster`, `selected`, `onSelect`                             | Live list of athletes with presence, last index and trend.                                 |
-| `coach/AthleteHistory.svelte`      | `name`, `results`, `onClose`, `onDelete`                     | One athlete's chart and table, with the delete action.                                     |
-| `coach/ConfigForm.svelte`          | `config`, `busy`, `onPublish`                                | Edits a copy of `SquadConfig` and publishes it.                                            |
-| `coach/ResultsTable.svelte`        | `results`, `onRefresh`                                       | Recent blocks of the whole squad.                                                          |
-| `games/*.svelte`                   | `GameProps`                                                  | `Stroop`, `GoNoGo`, `NBack`, `Flanker`, `Arithmetic`, `Trail`.                             |
-| `games/index.ts` `GAME_COMPONENTS` | `Record<GameKey, Component<GameProps>>`                      | The registry the runner mounts from.                                                       |
+| Component                                    | Props                                                        | What it does                                                                                      |
+| -------------------------------------------- | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------- |
+| `ui/Brand.svelte`                            | `large?`                                                     | The Tempra mark and wordmark.                                                                     |
+| `ui/Kpi.svelte`                              | `value`, `label`                                             | One `.kpi` tile; its number carries `data-kpi-value`.                                             |
+| `ui/Toast.svelte`                            | none                                                         | Renders `toastStore`; mounted once in the layout. Call `toast(...)`, never mount it again.        |
+| `ui/Sparkline.svelte`                        | `values`, `width?`, `height?`, `label?`                      | Small SVG line of a series (the Tempra index history).                                            |
+| `ui/InfoTip.svelte`                          | `text`, `label`                                              | The "i" button that shows a detail on demand; where explanations go.                              |
+| `session/BlockRunner.svelte`                 | `config`, `difficulty`, `onDone`, `onAbort`, `onGameChange?` | Runs a recovery block: rotates games, owns the clock, scores, plays haptics; draws through views. |
+| `looks/index.ts` `VIEWS`, `ACTIVE_LOOK`      | none                                                         | The registry: every view of the active look, the default look's where it has none.                |
+| `looks/base/index.ts` `BASE_LOOK`            | `LookViews`                                                  | The base look: one view per entry of `ScreenViews` and `GameViews`.                               |
+| `looks/base/*.svelte`                        | the `<View>Props` of `types/look.ts`                         | The base look's screens: header, footer, landing, privacy, terms, athlete, block, summary, coach. |
+| `looks/base/games/*.svelte`                  | `GameProps`                                                  | The base look's game views: `Stroop`, `GoNoGo`, `NBack`, `Flanker`, `Arithmetic`, `Trail`.        |
+| `looks/base/TrialTimer.svelte`               | `durationMs`, `trialId`                                      | The countdown bar of a trial, drawn from a model's `timerMs`; nothing when it is `undefined`.     |
+| `looks/base/Distractors.svelte`              | none                                                         | Colour flashes and moving blobs over the stage.                                                   |
+| `games/TrialLoop.svelte.ts` `TrialLoop`      | `TrialLoopOptions`                                           | The trial cycle of the choice games: trial, first answer or deadline, report, pause, next.        |
+| `games/<Game>.model.svelte.ts` `<Game>Model` | `GameProps`                                                  | A game's model: trials, timers, answers, `onTrial`. Every look's view of that game reads it.      |
 
 ## Utils (`src/lib/utils/`, pure, unit-tested where marked)
 
@@ -60,7 +59,7 @@ Design tokens (`--bg`, `--fg`, `--accent`, ...) and their rules: [`frontend/READ
 | `deviceId` (`device.utils`)                                                                                        | Stable per-browser id, the presence key.                                                        |
 | `randomInt`, `pick`, `shuffle` (`random.utils`)                                                                    | Random integer, element, shuffled copy.                                                         |
 | `sleep` (`random.utils`)                                                                                           | Promise that resolves after `ms`.                                                               |
-| `createTrialGate` (`trial.utils`)                                                                                  | One-shot gate a tap and a timer race to resolve.                                                |
+| `lookFromParam` (`look.utils`, tested)                                                                             | The look a query value names (the dev preview `?look=<id>`), or `undefined`.                    |
 | `formatClock`, `formatDuration`, `formatWhen` (`time.utils`)                                                       | `m:ss`, `90 s` / `2 min`, localised date and time.                                              |
 
 ## Services (`src/lib/services/`)
@@ -98,6 +97,9 @@ Design tokens (`--bg`, `--fg`, `--accent`, ...) and their rules: [`frontend/READ
 | `STORAGE_PREFIX` (`storage.constants`)                                                                                       | The `tempra.` prefix of every localStorage key.                            |
 | `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` (`supabase.constants`)                                                            | The project; public by design.                                             |
 | `LEGAL_OWNER`, `LEGAL_EMAIL`, `TERMS_SECTIONS` (`legal.constants`)                                                           | Operator and contact for the legal pages; the order of the terms sections. |
+| `PRIVACY_SECTIONS`, type `PrivacySection` (`privacy.constants`)                                                              | The sections of the privacy notice, in order, for every look.              |
+| `LOOKS`, `DEFAULT_LOOK`, `LOOK_PREVIEW_PARAM`, type `LookId` (`looks.constants`)                                             | The looks, the default one, the dev preview parameter.                     |
+| `STROOP_INKS`, type `StroopInk` (`stroop.constants`)                                                                         | The Stroop colours: the game's, never a look's.                            |
 | `it`, `en`, `ptBR` (`messages/`)                                                                                             | The catalogs; read them only through `t(...)`.                             |
 
 ## Types (`src/lib/types/`)
@@ -106,7 +108,9 @@ Design tokens (`--bg`, `--fg`, `--accent`, ...) and their rules: [`frontend/READ
 | --------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
 | `GAME_KEYS`, `GameKey`, `Difficulty`, `SquadConfig`, `Squad`, `CoachSession` (`config`) | The game keys (the one list of games), levels, the remote parameters, a squad, the coach credential. |
 | `TrialOutcome`, `GameStats`, `BlockResult`, `RemoteResult` (`result`)                   | One trial, one game slot, one block on the device, one row from `list_results`.                      |
-| `GameProps` (`game`)                                                                    | The contract every game takes.                                                                       |
+| `GameProps`, `GameModel` (`game`)                                                       | What every game view takes; what every game model offers (`start`, which returns the stop).          |
+| `LookViews`, `PartialLookViews`, `ScreenViews`, `GameViews`, `<View>Props` (`look`)     | The look contract: every view a look may draw and the data and actions each one gets.                |
+| `AthleteSummary`, `Trend` (`roster`)                                                    | One roster row, built by `buildRoster`, drawn by the roster view.                                    |
 | `SquadPresence`, `PresenceStatus`, `ResultBroadcast` (`presence`)                       | What a device announces on the channel; the result broadcast payload.                                |
 
 ## Scripts and test helpers
@@ -115,5 +119,7 @@ Design tokens (`--bg`, `--fg`, `--accent`, ...) and their rules: [`frontend/READ
 | ----------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `scripts/check-locale-catalogs.mjs`             | Fails `npm run lint` when a catalog misses a key of the Italian one or has an extra one.                                                              |
 | `scripts/og-images.ts`                          | `npm run og:images`: renders `static/og/<slug>.png` per language from the catalog tagline; rerun after changing the tagline, the mark or the colours. |
-| `scripts/test/register.mjs`, `lib-resolver.mjs` | Let `node --test` resolve `#lib/...` imports.                                                                                                         |
+| `scripts/test/register.mjs`, `lib-resolver.mjs` | Let `node --test` resolve `#lib/...` imports and compile `.svelte.ts` modules (the game models) with the Svelte compiler.                             |
+| `src/tests/game-harness.ts`                     | `fakeClock`, `fixRandom`, `gameProps`: drive a game model's timers, `performance.now` and `Math.random` from a spec.                                  |
+| `e2e/tsconfig.json`                             | Lets the e2e specs import `#lib/...` (the Stroop inks and the Italian catalog).                                                                       |
 | `e2e/supabase-mock.ts`                          | `mockSupabase(page)`, `SQUAD_CODE`, `COACH_KEY`, `defaultConfig`: the whole RPC contract, offline.                                                    |

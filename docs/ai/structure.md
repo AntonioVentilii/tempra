@@ -4,30 +4,31 @@
 
 ```
 src/
-  app.css                     design tokens (dark-first), @theme bridge to Tailwind, shared primitives
-  app.html                    font preload, manifest, favicon, apple-touch-icon, %tempra.share% for the description and link preview tags (fonts are self-hosted in static/fonts, @font-face in app.css)
-  hooks.server.ts             at prerender, fills %tempra.share% with the Italian tags from share.utils
+  app.css                     design tokens per look under [data-look='<id>'], @theme bridge to Tailwind, shared primitives
+  app.html                    font preload, manifest, favicon, apple-touch-icon, %tempra.share% for the description and link preview tags, %tempra.look% for data-look on <html> (fonts are self-hosted in static/fonts, @font-face in app.css)
+  hooks.server.ts             at prerender, fills %tempra.share% with the Italian tags from share.utils and %tempra.look% with DEFAULT_LOOK
   service-worker/             offline shell (cache-first assets, network-first pages), its own tsconfig, type-checked by `npm run check`
   routes/
-    +layout.svelte            header (brand, Athlete / Coach tabs), footer (legal links, locale picker, vibration switch, version), Toast
+    +layout.svelte            the look's header and footer, Toast, <html lang> and <html data-look>
     +layout.ts                ssr = false, prerender
-    +page.svelte              landing
+    +page.svelte              landing (the look's view)
     [slug]/+server.ts         prerendered share pages /it, /en, /pt-br: preview tags in that language, then save it and open /
-    athlete/+page.svelte      join form → home card → BlockRunner → BlockSummary
-    coach/+page.svelte        create / restore → squad card + ConfigForm + ResultsTable
-    privacy/+page.svelte      privacy notice, one section per catalog key group (privacy.*)
-    terms/+page.svelte        terms of use, one section per entry of TERMS_SECTIONS (terms.<id>.title|text)
+    athlete/+page.svelte      wiring (squad, realtime, outbox, presence, results) → join, home, BlockRunner, summary views
+    coach/+page.svelte        wiring (session, realtime, polls, publish, erasure) → start, squad card, roster, history, config, results, delete views
+    privacy/+page.svelte      title and the erase action → privacy view, one section per entry of PRIVACY_SECTIONS
+    terms/+page.svelte        title → terms view, one section per entry of TERMS_SECTIONS (terms.<id>.title|text)
   lib/
     components/
-      games/                  one component per game + index.ts (GAME_COMPONENTS)
-      session/                BlockRunner, BlockSummary, TrialTimer, Distractors
-      coach/                  Roster, AthleteHistory, ConfigForm, ResultsTable
+      games/                  one model per game (<Game>.model.svelte.ts: trials, timers, deadline, answers, onTrial) + TrialLoop.svelte.ts, the cycle the choice games share
+      looks/                  index.ts (the registry: ACTIVE_LOOK, VIEWS) + one folder per look
+        base/                 the base look: index.ts (BASE_LOOK), one view per screen, games/ (one view per game), TrialTimer, Distractors
+      session/                BlockRunner (the block clock; mounts the active look's block and game views)
       ui/                     Brand, Kpi, Toast, Sparkline, InfoTip ("i" button that shows a detail on demand)
-    constants/                config, legal, locale, site, storage, supabase, messages/{it,en,pt-BR}.ts
+    constants/                config, legal, locale, looks, privacy, site, storage, stroop, supabase, messages/{it,en,pt-BR}.ts
     services/                 supabase.service (lazy client), squad.service (RPC wrappers), realtime.service (channel: config, presence, result broadcast), haptics.service (fire-and-forget vibration)
     stores/                   locale, haptics, squad (athlete side), coach, results (local history), outbox (unsent results), toast
-    types/                    config, result, game, presence
-    utils/                    i18n, legal, nullish, random, scoring, roster, share, storage, time, trial, device
+    types/                    config, result, game, look (the look contract), presence, roster
+    utils/                    i18n, legal, look, nullish, random, scoring, roster, share, storage, time, device
   tests/                      node --test specs, `#lib/...` imports resolved by scripts/test/lib-resolver.mjs
 e2e/                          Playwright specs + supabase-mock.ts (every RPC intercepted, no network)
 supabase/migrations/          append-only SQL history of the live project
@@ -48,14 +49,14 @@ New code goes into the folder that already owns the concern. No new top-level fo
 | A fixed value, list, ladder or limit                 | `src/lib/constants/<topic>.constants.ts`                      | `UPPER_SNAKE`                |
 | A shape shared by more than one module               | `src/lib/types/<topic>.ts`                                    | `PascalCase`                 |
 | User-visible text                                    | every catalog under `src/lib/constants/messages/`             | `area.thing.detail` key      |
-| A game                                               | `src/lib/components/games/<Name>.svelte`                      | see the workflow             |
-| A piece of the athlete block                         | `src/lib/components/session/`                                 | `PascalCase.svelte`          |
-| A piece of the coach panel                           | `src/lib/components/coach/`                                   | `PascalCase.svelte`          |
+| A game                                               | a model in `src/lib/components/games/`, a view per look       | see the workflow             |
+| How a screen or a game looks                         | a view in `src/lib/components/looks/<look>/`                  | see the look workflow        |
+| The props of a view                                  | `src/lib/types/look.ts`, the look contract                    | `<View>Props`                |
 | A primitive used by both sides                       | `src/lib/components/ui/` or a class in `src/app.css`          | `PascalCase.svelte`          |
 | A page                                               | `src/routes/<path>/+page.svelte`, plus an e2e spec            |                              |
 | A database change                                    | a new `supabase/migrations/YYYYMMDDHHMMSS_<snake_case>.sql`   |                              |
 
-A route wires stores, services and components together; logic worth a test does not live in a route or a component (move it to `utils/`).
+A route wires stores, services and views together and keeps every action (what happens on a tap); its markup is the active look's views, which get only data and actions. Logic worth a test does not live in a route or a view: move it to `utils/`, or to a game model.
 
 ## Direction of dependencies
 
@@ -63,7 +64,7 @@ A module may import any layer below its own (not only the next one), and modules
 
 ```
 routes
-  → components   (session → games, ui; games → session/TrialTimer; coach → ui; ui → nothing)
+  → components   (session → looks/index; looks → games, ui; games → nothing; ui → nothing)
     → stores
       → services
         → utils
@@ -76,7 +77,9 @@ routes
 - `utils/` never imports a service, a store or a component; it may read constants (for example `legal.utils` reads `legal.constants`).
 - `services/` never import a store or a component. They may use each other (`squad.service` → `supabase.service`), and they are the only modules that talk to Supabase or Capacitor.
 - `stores/` may call a service (`outbox.store` → `squad.service`, `haptics.store` → `haptics.service`), never a component.
-- A game never imports a service or a store other than `locale.store`, and from `session/` only `TrialTimer`: it gets everything else through `GameProps` and reports through `onTrial`. Only `BlockRunner` mounts games (through `GAME_COMPONENTS`) and plays the haptics.
+- **Views depend on models, never the reverse.** A game model (`games/`) imports no component, no store and no service: it gets everything through `GameProps` and reports through `onTrial`. Its view in a look creates it and reads its state.
+- A view (`looks/<look>/`) never imports a service or `session/`: it gets data and actions through its props from `types/look.ts`. It may read stores (`locale.store` to translate; the footer also sets locale and vibration, which their stores own) and use `ui/` and its own look's files.
+- Only routes and `BlockRunner` reach views, and only through the registry (`looks/index.ts`, `VIEWS`). Only `BlockRunner` mounts game views and plays the haptics.
 - `ui/` components import no other component; they may read `locale.store` and `toast.store`.
 
-The code follows this today; keep it that way.
+The code follows this today and `eslint.config.js` enforces it; keep it that way.

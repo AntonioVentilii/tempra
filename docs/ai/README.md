@@ -15,12 +15,13 @@ Long-form documentation behind [`AGENTS.md`](../../AGENTS.md). Do not read every
 
 ## Areas
 
-- [`frontend/README.md`](./frontend/README.md): Svelte 5 specifics, the game contract, i18n, design tokens, copy, accessibility, native shells.
+- [`frontend/README.md`](./frontend/README.md): Svelte 5 specifics, looks, the game contract, i18n, design tokens, copy, accessibility, native shells.
 - [`backend/README.md`](./backend/README.md): Supabase schema, RPC surface, security model, retention, realtime, keys.
 
 ## Workflows
 
 - [`workflows/add-a-game.md`](./workflows/add-a-game.md)
+- [`workflows/add-a-look.md`](./workflows/add-a-look.md)
 - [`workflows/add-a-remote-parameter.md`](./workflows/add-a-remote-parameter.md)
 - [`workflows/change-the-schema.md`](./workflows/change-the-schema.md)
 - [`workflows/add-copy-or-a-locale.md`](./workflows/add-copy-or-a-locale.md)
