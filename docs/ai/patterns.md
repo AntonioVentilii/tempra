@@ -16,7 +16,7 @@ The patterns Tempra really uses, each with an example to copy. When the code hol
 - **Timers and async loops start in `onMount`** and are torn down in its return. A game's trial loop: `src/lib/components/games/Flanker.svelte:27`, with an `active` flag checked after every `await`.
 - **One trial, one gate.** `createTrialGate()` (`src/lib/utils/trial.utils.ts:5`) lets a tap and the time-pressure timer race; the first answer wins and later ones are ignored. Render `TrialTimer` inside `{#key trialId}` (`src/lib/components/games/Flanker.svelte:69`).
 - **`$effect` only for subscriptions that must restart** when a dependency changes: the squad channel keyed by code, with its poll, and a cleanup that leaves the channel and clears the interval (`src/routes/athlete/+page.svelte:119`, `src/routes/coach/+page.svelte:227`).
-- **Realtime first, poll as the safety net.** `joinSquadChannel` (`src/lib/services/realtime.service.ts:23`) carries config, presence and the result broadcast; sends are skipped while the socket is not live (`src/lib/services/realtime.service.ts:79`) because the poll catches up.
+- **Realtime first, poll as the safety net.** `joinSquadChannel` (`src/lib/services/realtime.service.ts:26`) carries config, presence and the result broadcast; sends are skipped while the socket is not live (`src/lib/services/realtime.service.ts:74`) because the poll catches up.
 
 ## State
 
@@ -49,7 +49,6 @@ The patterns Tempra really uses, each with an example to copy. When the code hol
 Each is a named follow-up. Do not copy it; fix it only in a PR of its own.
 
 - **The game list is written twice:** `GAME_KEYS` (`src/lib/types/config.ts:1`) and `DEFAULT_SQUAD_CONFIG.games` (`src/lib/constants/config.constants.ts:6`). New code reads `GAME_KEYS`.
-- **The config default merge is written twice:** `normaliseConfig` (`src/lib/services/squad.service.ts:7`) and inline in `src/lib/services/realtime.service.ts:49`.
 - **`mean` is written inline three times** (`src/lib/utils/roster.utils.ts:30`, `:66`, `src/lib/utils/scoring.utils.ts:32`), and the same `reduce` sum appears in `src/lib/utils/scoring.utils.ts:23`, `src/lib/services/squad.service.ts:74` and `src/routes/athlete/+page.svelte:189`.
 - **Block result assembly lives in a route:** `finish` (`src/routes/athlete/+page.svelte:178`) computes score, accuracy and index, untested. It belongs in `scoring.utils`.
 - **Route god files:** `src/routes/athlete/+page.svelte` (424 lines) and `src/routes/coach/+page.svelte` (430 lines); the coach page repeats the `busy` / `try` / toast / `finally` block five times (from `:62` to `:199`).
