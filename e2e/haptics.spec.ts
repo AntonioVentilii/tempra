@@ -1,20 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { mockSupabase, SQUAD_CODE } from './supabase-mock';
-
-const KEY = 'tempra.test.vibrations';
-
-const recordVibrations = (page: Page) =>
-	page.addInitScript((key) => {
-		navigator.vibrate = (pattern) => {
-			const calls = JSON.parse(sessionStorage.getItem(key) ?? '[]');
-			sessionStorage.setItem(key, JSON.stringify([...calls, pattern]));
-
-			return true;
-		};
-	}, KEY);
-
-const vibrations = (page: Page) =>
-	page.evaluate((key) => JSON.parse(sessionStorage.getItem(key) ?? '[]'), KEY);
+import { recordVibrations, vibrations } from './vibrations';
 
 const joinWithShortTrailBlock = async (page: Page) => {
 	const state = await mockSupabase(page);
