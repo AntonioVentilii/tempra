@@ -45,6 +45,7 @@ export const en: Record<I18nKey, string> = {
 	'athlete.config.default': 'Default parameters.',
 	'athlete.config.live': 'Parameters updated by the coach',
 	'athlete.start': 'Start recovery',
+	'athlete.ready': 'Ready?',
 	'athlete.history': 'Recent blocks',
 	'athlete.realtime.on': 'Live',
 	'athlete.realtime.off': 'Every 20 s',
@@ -70,6 +71,7 @@ export const en: Record<I18nKey, string> = {
 	'summary.saved': 'Sent to the coach',
 	'summary.save.failed': 'Saved on the phone, upload failed',
 	'summary.back': 'Ready for the next one',
+	'summary.done': 'Done',
 
 	'coach.title': 'Coach panel',
 	'coach.create.title': 'Create a squad',
