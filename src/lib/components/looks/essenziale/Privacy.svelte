@@ -5,12 +5,12 @@
 	import { localeStore } from '#lib/stores/locale.store.js';
 	import type { PrivacyProps } from '#lib/types/look.js';
 	import { t } from '#lib/utils/i18n.utils.js';
-	import { legalValues } from '#lib/utils/legal.utils.js';
+	import { privacyValues } from '#lib/utils/legal.utils.js';
 	import { nonNullish } from '#lib/utils/nullish.utils.js';
 
 	let { onEraseDevice }: PrivacyProps = $props();
 
-	const values = $derived(legalValues({ locale: $localeStore }));
+	const values = $derived(privacyValues({ locale: $localeStore }));
 </script>
 
 <LegalPage page="privacy">
