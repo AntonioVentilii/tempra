@@ -1,14 +1,20 @@
 <script lang="ts">
 	import '../app.css';
+	import { replaceState } from '$app/navigation';
 	import { page } from '$app/state';
 	import Brand from '#lib/components/ui/Brand.svelte';
 	import Toast from '#lib/components/ui/Toast.svelte';
+	import { ENTRY_PARAM } from '#lib/constants/analytics.constants.js';
 	import { LOCALE_NAME, SUPPORTED_LOCALES, type Locale } from '#lib/constants/locale.constants.js';
+	import { startAnalytics } from '#lib/services/analytics.service.js';
 	import { hapticsSupported } from '#lib/services/haptics.service.js';
+	import { analyticsConsentStore, setAnalyticsConsent } from '#lib/stores/analytics.store.js';
 	import { hapticsStore, setHaptics } from '#lib/stores/haptics.store.js';
 	import { localeStore, setLocale } from '#lib/stores/locale.store.js';
+	import { entryOf } from '#lib/utils/analytics.utils.js';
 	import { t } from '#lib/utils/i18n.utils.js';
-	import type { Snippet } from 'svelte';
+	import { isNullish } from '#lib/utils/nullish.utils.js';
+	import { onMount, tick, type Snippet } from 'svelte';
 
 	interface Props {
 		children: Snippet;
@@ -22,6 +28,24 @@
 	]);
 
 	const isActive = (href: string) => page.url.pathname.startsWith(href);
+
+	// The consent card sits on the homes of visitors, athletes and coaches, never on a legal page.
+	const CONSENT_PAGES = ['/', '/athlete', '/coach'];
+	const askConsent = $derived(
+		isNullish($analyticsConsentStore) && CONSENT_PAGES.includes(page.url.pathname)
+	);
+
+	onMount(() => {
+		const stop = startAnalytics({ entry: entryOf(page.url) });
+
+		// A share link marks its arrival (`/?from=share`); the address bar keeps the plain home.
+		// replaceState needs the router, which starts right after this first mount.
+		if (page.url.searchParams.has(ENTRY_PARAM)) {
+			void tick().then(() => replaceState(page.url.pathname, {}));
+		}
+
+		return stop;
+	});
 
 	// Screen readers and the browser's own hyphenation follow the chosen language.
 	$effect(() => {
@@ -57,6 +81,31 @@
 
 	<main class="flex flex-1 flex-col gap-3">
 		{@render children()}
+
+		{#if askConsent}
+			<section
+				class="card flex flex-col gap-2"
+				data-tid="analytics-consent"
+				aria-labelledby="analytics-consent-title"
+			>
+				<h2 id="analytics-consent-title" class="text-xl font-bold">
+					{t({ locale: $localeStore, key: 'analytics.card.title' })}
+				</h2>
+				<p class="text-fg-2 text-sm">
+					{t({ locale: $localeStore, key: 'analytics.card.text' })}
+					<a href="/privacy">{t({ locale: $localeStore, key: 'analytics.card.more' })}</a>
+				</p>
+				<p class="text-fg-2 text-xs">{t({ locale: $localeStore, key: 'analytics.card.minors' })}</p>
+				<div class="grid grid-cols-2 gap-2">
+					<button class="btn" data-tid="analytics-yes" onclick={() => setAnalyticsConsent(true)}>
+						{t({ locale: $localeStore, key: 'analytics.card.yes' })}
+					</button>
+					<button class="btn" data-tid="analytics-no" onclick={() => setAnalyticsConsent(false)}>
+						{t({ locale: $localeStore, key: 'analytics.card.no' })}
+					</button>
+				</div>
+			</section>
+		{/if}
 	</main>
 
 	<footer class="text-fg-2 flex flex-wrap items-center justify-between gap-2 text-xs">
@@ -71,6 +120,15 @@
 				{t({ locale: $localeStore, key: 'haptics.label' })}
 			</label>
 		{/if}
+		<label class="flex cursor-pointer items-center gap-1.5 py-1">
+			<input
+				type="checkbox"
+				data-tid="analytics-toggle"
+				checked={$analyticsConsentStore === 'granted'}
+				onchange={(e) => setAnalyticsConsent(e.currentTarget.checked)}
+			/>
+			{t({ locale: $localeStore, key: 'analytics.label' })}
+		</label>
 		<span class="ml-auto flex flex-wrap items-center gap-3">
 			<a href="/privacy" class="text-fg-2" data-tid="footer-privacy">
 				{t({ locale: $localeStore, key: 'footer.privacy' })}

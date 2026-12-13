@@ -9,7 +9,7 @@ src/
   hooks.server.ts             at prerender, fills %tempra.share% with the Italian tags from share.utils
   service-worker/             offline shell (cache-first assets, network-first pages), its own tsconfig, type-checked by `npm run check`
   routes/
-    +layout.svelte            header (brand, Athlete / Coach tabs), footer (legal links, locale picker, vibration switch, version), Toast
+    +layout.svelte            header (brand, Athlete / Coach tabs), usage statistics consent card, footer (legal links, locale picker, vibration and statistics switches, version), Toast, starts analytics
     +layout.ts                ssr = false, prerender
     +page.svelte              landing
     [slug]/+server.ts         prerendered share pages /it, /en, /pt-br: preview tags in that language, then save it and open /
@@ -23,11 +23,11 @@ src/
       session/                BlockRunner, BlockSummary, TrialTimer, Distractors
       coach/                  Roster, AthleteHistory, ConfigForm, ResultsTable
       ui/                     Brand, Kpi, Toast, Sparkline, InfoTip ("i" button that shows a detail on demand)
-    constants/                config, legal, locale, site, storage, supabase, messages/{it,en,pt-BR}.ts
-    services/                 supabase.service (lazy client), squad.service (RPC wrappers), realtime.service (channel: config, presence, result broadcast), haptics.service (fire-and-forget vibration)
-    stores/                   locale, haptics, squad (athlete side), coach, results (local history), outbox (unsent results), toast
-    types/                    config, result, game, presence
-    utils/                    i18n, legal, nullish, random, scoring, roster, share, storage, time, trial, device
+    constants/                analytics (event catalog), config, legal, locale, look, site, storage, supabase, messages/{it,en,pt-BR}.ts
+    services/                 supabase.service (lazy client), squad.service (RPC wrappers), realtime.service (channel: config, presence, result broadcast), haptics.service (fire-and-forget vibration), analytics.service (track, device queue, batches, erasure)
+    stores/                   locale, haptics, squad (athlete side), coach, results (local history), outbox (unsent results), toast, analytics (consent)
+    types/                    config, result, game, presence, analytics (role, platform, screen, entry), look
+    utils/                    i18n, legal, nullish, random, scoring, roster, share, storage, time, trial, device, analytics
   tests/                      node --test specs, `#lib/...` imports resolved by scripts/test/lib-resolver.mjs
 e2e/                          Playwright specs + supabase-mock.ts (every RPC intercepted, no network)
 supabase/migrations/          append-only SQL history of the live project

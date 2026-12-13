@@ -26,6 +26,8 @@ export interface MockState {
 	results: Record<string, unknown>[];
 	calls: { fn: string; body: Record<string, unknown> }[];
 	squadDeleted: boolean;
+	/** Rows `track_events` accepted, as `analytics_events` would hold them. */
+	events: Record<string, unknown>[];
 	/** While set, `list_results` answers with the rows it saw on arrival only once this resolves. */
 	holdListResults?: Promise<void>;
 }
@@ -36,7 +38,8 @@ export const mockSupabase = async (page: Page): Promise<MockState> => {
 		updated_at: '2026-10-24T09:00:00.000Z',
 		results: [],
 		calls: [],
-		squadDeleted: false
+		squadDeleted: false,
+		events: []
 	};
 
 	const json = (route: Route, body: unknown, status = 200) =>
@@ -151,6 +154,22 @@ export const mockSupabase = async (page: Page): Promise<MockState> => {
 				await json(route, null);
 
 				return;
+			case 'track_events': {
+				const fresh = (body.p_events as Record<string, unknown>[]).filter(
+					(event) => !state.events.some((row) => row.id === event.id)
+				);
+				state.events.push(...fresh);
+				await json(route, fresh.length);
+
+				return;
+			}
+			case 'forget_analytics': {
+				const before = state.events.length;
+				state.events = state.events.filter((row) => row.install_id !== body.p_install_id);
+				await json(route, before - state.events.length);
+
+				return;
+			}
 			default:
 				await json(route, { message: `unmocked rpc ${fn}` }, 404);
 		}

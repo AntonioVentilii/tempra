@@ -1,3 +1,4 @@
+import { track } from '#lib/services/analytics.service.js';
 import type { Squad } from '#lib/types/config.js';
 import { readLocal, removeLocal, writeLocal } from '#lib/utils/storage.utils.js';
 import { writable } from 'svelte/store';
@@ -14,6 +15,8 @@ export const setSquad = (squad: Squad) => {
 };
 
 export const leaveSquad = () => {
+	// Tracked first: the event carries the squad being left.
+	track('squad_left', {});
 	removeLocal(SQUAD_KEY);
 	squadStore.set(undefined);
 };

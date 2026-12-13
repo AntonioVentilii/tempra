@@ -6,6 +6,7 @@
 	import Kpi from '#lib/components/ui/Kpi.svelte';
 	import { CONFIG_POLL_MS, SQUAD_CODE_LENGTH } from '#lib/constants/config.constants.js';
 	import { LOCALE_TAG } from '#lib/constants/locale.constants.js';
+	import { track } from '#lib/services/analytics.service.js';
 	import { joinSquadChannel, type SquadChannel } from '#lib/services/realtime.service.js';
 	import { getSquad, submitResult } from '#lib/services/squad.service.js';
 	import { localeStore } from '#lib/stores/locale.store.js';
@@ -27,6 +28,7 @@
 	import type { Difficulty, GameKey } from '#lib/types/config.js';
 	import type { PresenceStatus } from '#lib/types/presence.js';
 	import type { BlockResult, GameStats } from '#lib/types/result.js';
+	import { blockSetupOf } from '#lib/utils/analytics.utils.js';
 	import { deviceId } from '#lib/utils/device.utils.js';
 	import { t } from '#lib/utils/i18n.utils.js';
 	import { isNullish, nonNullish } from '#lib/utils/nullish.utils.js';
@@ -46,6 +48,9 @@
 	let nextDifficulty = $state<Difficulty | undefined>(undefined);
 	let sessionDifficulty = $state<Difficulty>(3);
 	let channel: SquadChannel | undefined;
+	// Only for the analytics of an aborted block: when it started and which game was on.
+	let blockStartedAt = 0;
+	let currentGame: GameKey | undefined;
 
 	const squad = $derived($squadStore);
 	const myHistory = $derived(
@@ -88,6 +93,7 @@
 
 			setAthleteName(name);
 			setSquad(found);
+			track('squad_joined', {});
 		} catch {
 			joinError = t({ locale: $localeStore, key: 'join.error.offline' });
 		} finally {
@@ -173,6 +179,14 @@
 			: squad.config.difficulty;
 		view = 'session';
 		announce('block');
+		blockStartedAt = Date.now();
+		currentGame = undefined;
+		track('block_started', blockSetupOf(squad.config));
+	};
+
+	const gameChanged = (game?: GameKey) => {
+		currentGame = game;
+		announce('block', game);
 	};
 
 	const finish = async (games: GameStats[], durationMs: number) => {
@@ -205,6 +219,7 @@
 
 		view = 'summary';
 		announce('idle');
+		track('block_finished', { seconds: Math.round(durationMs / 1000) });
 
 		try {
 			await submitResult({ code: squad.code, result });
@@ -222,6 +237,10 @@
 	};
 
 	const abort = () => {
+		track('block_aborted', {
+			seconds: Math.round((Date.now() - blockStartedAt) / 1000),
+			game: currentGame
+		});
 		view = 'home';
 		announce('idle');
 		toast(t({ locale: $localeStore, key: 'session.aborted' }));
@@ -283,7 +302,7 @@
 		difficulty={sessionDifficulty}
 		onDone={(games, durationMs) => void finish(games, durationMs)}
 		onAbort={abort}
-		onGameChange={(game) => announce('block', game)}
+		onGameChange={gameChanged}
 	/>
 {:else if view === 'summary' && nonNullish(lastResult)}
 	<BlockSummary result={lastResult} {nextDifficulty} onBack={() => (view = 'home')} />

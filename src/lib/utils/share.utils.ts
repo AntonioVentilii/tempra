@@ -5,6 +5,7 @@ import {
 	SUPPORTED_LOCALES,
 	type Locale
 } from '#lib/constants/locale.constants.js';
+import { ENTRY_PARAM, SHARE_ENTRY } from '#lib/constants/analytics.constants.js';
 import { SITE_ORIGIN } from '#lib/constants/site.constants.js';
 import { STORAGE_PREFIX } from '#lib/constants/storage.constants.js';
 import { t } from '#lib/utils/i18n.utils.js';
@@ -52,7 +53,8 @@ export const defaultShareMeta = (): string => shareMeta({ locale: DEFAULT_LOCALE
 
 /**
  * The page behind a share address: the preview tags of its language, then it saves that
- * language on the device and opens the home, so the app starts in the language of the link.
+ * language on the device and opens the home, so the app starts in the language of the link
+ * (and analytics, with consent, can tell the visit came from a share link).
  */
 export const sharePage = ({ locale }: { locale: Locale }): string => `<!doctype html>
 <html lang="${locale}">
@@ -65,7 +67,7 @@ export const sharePage = ({ locale }: { locale: Locale }): string => `<!doctype 
 			try {
 				localStorage.setItem(${JSON.stringify(STORAGE_PREFIX + LOCALE_STORAGE_KEY)}, ${JSON.stringify(JSON.stringify(locale))});
 			} catch (e) {}
-			location.replace('/');
+			location.replace('/?${ENTRY_PARAM}=${SHARE_ENTRY}');
 		</script>
 	</head>
 	<body></body>
