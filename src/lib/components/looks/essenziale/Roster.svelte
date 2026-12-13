@@ -27,7 +27,7 @@
 		const status = t({ locale: $localeStore, key: 'coach.status.block' });
 
 		return {
-			tone: 'volt',
+			tone: 'live',
 			text: nonNullish(presence.game)
 				? `${status}: ${t({ locale: $localeStore, key: `game.${presence.game}.name` as I18nKey })}`
 				: status
@@ -55,7 +55,7 @@
 						aria-expanded={open}
 						onclick={() => onSelect(athlete.name)}
 					>
-						<Dot tone={status.tone} pulse={status.tone === 'volt'} />
+						<Dot tone={status.tone} />
 						<span class="min-w-0 flex-1">
 							<span
 								class="block truncate text-2xl {isNullish(athlete.presence) ? 'text-fg-2' : ''}"

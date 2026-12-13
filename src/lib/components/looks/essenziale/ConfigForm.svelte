@@ -1,8 +1,8 @@
 <script lang="ts">
 	import DurationSelect from '#lib/components/looks/essenziale/DurationSelect.svelte';
-	import Field from '#lib/components/looks/essenziale/Field.svelte';
 	import ActionBar from '#lib/components/looks/essenziale/ui/ActionBar.svelte';
 	import BigNumber from '#lib/components/looks/essenziale/ui/BigNumber.svelte';
+	import Field from '#lib/components/looks/essenziale/ui/Field.svelte';
 	import InfoTip from '#lib/components/ui/InfoTip.svelte';
 	import {
 		BLOCK_DURATIONS_S,
@@ -52,7 +52,7 @@
 <div class="flex flex-col gap-10 pt-12">
 	<div class="grid gap-10 sm:grid-cols-2">
 		<div class="flex flex-col gap-2">
-			<label class="text-fg-2 text-sm" for="c-diff">
+			<label class="label" for="c-diff">
 				{t({ locale: $localeStore, key: 'coach.difficulty' })}
 			</label>
 			<BigNumber value={draft.difficulty} size="mid" />
@@ -70,7 +70,7 @@
 		</div>
 
 		<div class="flex flex-col gap-2">
-			<label class="text-fg-2 text-sm" for="c-block">
+			<label class="label" for="c-block">
 				{t({ locale: $localeStore, key: 'coach.block' })}
 			</label>
 			<!-- The length reads big; the real select lies on top of it, so a tap opens the native picker. -->
@@ -84,7 +84,7 @@
 				/>
 			</div>
 			<span class="flex items-center gap-3 text-sm">
-				<label class="text-fg-2" for="c-game">
+				<label class="label" for="c-game">
 					{t({ locale: $localeStore, key: 'coach.game' })}
 				</label>
 				<DurationSelect
@@ -98,7 +98,7 @@
 	</div>
 
 	<fieldset class="flex flex-col gap-3">
-		<legend class="text-fg-2 mb-3 text-sm">
+		<legend class="label mb-3">
 			{t({ locale: $localeStore, key: 'coach.games' })}
 		</legend>
 		<div class="flex flex-wrap gap-x-6 gap-y-3">
@@ -133,6 +133,7 @@
 
 	<Field
 		id="c-msg"
+		kind="text"
 		label={t({ locale: $localeStore, key: 'coach.message' })}
 		maxlength={COACH_MESSAGE_MAX}
 		placeholder={t({ locale: $localeStore, key: 'coach.message.placeholder' })}

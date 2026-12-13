@@ -1,6 +1,7 @@
 <script lang="ts">
-	import Field from '#lib/components/looks/essenziale/Field.svelte';
 	import ActionBar from '#lib/components/looks/essenziale/ui/ActionBar.svelte';
+	import Field from '#lib/components/looks/essenziale/ui/Field.svelte';
+	import Headline from '#lib/components/looks/essenziale/ui/Headline.svelte';
 	import TextButton from '#lib/components/looks/essenziale/ui/TextButton.svelte';
 	import { SQUAD_CODE_LENGTH, SQUAD_NAME_MAX } from '#lib/constants/config.constants.js';
 	import { localeStore } from '#lib/stores/locale.store.js';
@@ -22,11 +23,10 @@
 		onCreate(name);
 	}}
 >
-	<h1 class="text-7xl font-extrabold normal-case not-italic">
-		{t({ locale: $localeStore, key: 'coach.create.title' })}
-	</h1>
+	<Headline as="h1" text={t({ locale: $localeStore, key: 'coach.create.title' })} />
 	<Field
 		id="squad-name"
+		kind="text"
 		label={t({ locale: $localeStore, key: 'coach.create.name' })}
 		maxlength={SQUAD_NAME_MAX}
 		placeholder={t({ locale: $localeStore, key: 'coach.create.name.placeholder' })}
@@ -42,37 +42,32 @@
 </form>
 
 <form
-	class="flex flex-col gap-4 pt-12"
+	class="flex flex-col gap-6 pt-16"
 	data-tid="restore-squad"
 	onsubmit={(e) => {
 		e.preventDefault();
 		onRestore($state.snapshot(restore));
 	}}
 >
-	<h2 class="font-body text-lg font-semibold tracking-normal normal-case not-italic">
-		{t({ locale: $localeStore, key: 'coach.restore.title' })}
-	</h2>
-	<p class="text-fg-2 text-sm">{t({ locale: $localeStore, key: 'coach.restore.text' })}</p>
-	<div class="flex flex-wrap gap-x-6 gap-y-4">
-		<div class="min-w-0 flex-1 basis-32">
-			<Field
-				id="restore-code"
-				label={t({ locale: $localeStore, key: 'join.code' })}
-				class="uppercase"
-				maxlength={SQUAD_CODE_LENGTH}
-				autocapitalize="characters"
-				bind:value={restore.code}
-			/>
-		</div>
-		<div class="min-w-0 flex-[2] basis-48">
-			<Field
-				id="restore-key"
-				label={t({ locale: $localeStore, key: 'coach.restore.key' })}
-				type="password"
-				bind:value={restore.key}
-			/>
-		</div>
+	<div class="flex flex-col gap-2">
+		<h2 class="text-3xl">{t({ locale: $localeStore, key: 'coach.restore.title' })}</h2>
+		<p class="text-fg-2 text-sm">{t({ locale: $localeStore, key: 'coach.restore.text' })}</p>
 	</div>
+	<Field
+		id="restore-code"
+		kind="code"
+		label={t({ locale: $localeStore, key: 'join.code' })}
+		maxlength={SQUAD_CODE_LENGTH}
+		autocapitalize="characters"
+		bind:value={restore.code}
+	/>
+	<Field
+		id="restore-key"
+		kind="text"
+		label={t({ locale: $localeStore, key: 'coach.restore.key' })}
+		type="password"
+		bind:value={restore.key}
+	/>
 	<TextButton class="self-start" type="submit" disabled={busy}>
 		{t({ locale: $localeStore, key: 'coach.restore.cta' })}
 	</TextButton>

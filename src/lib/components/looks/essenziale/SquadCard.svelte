@@ -50,7 +50,7 @@
 			{t({ locale: $localeStore, key: 'coach.link.copy' })}
 		</TextButton>
 		<span class="text-fg-2 flex items-center gap-2 text-sm sm:ml-auto">
-			<Dot tone={realtimeLive ? 'volt' : 'faint'} pulse={realtimeLive} />
+			<Dot tone={realtimeLive ? 'live' : 'faint'} />
 			{t({ locale: $localeStore, key: realtimeLive ? 'coach.realtime.on' : 'coach.realtime.off' })}
 			<InfoTip
 				label={t({ locale: $localeStore, key: 'coach.live' })}
