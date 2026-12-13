@@ -1,6 +1,4 @@
 import { expect, type Page, type Route, type WebSocketRoute } from '@playwright/test';
-import { LOOK_PREVIEW_PARAM, type LookId } from '#lib/constants/looks.constants.js';
-import { isNullish } from '#lib/utils/nullish.utils.js';
 
 /**
  * Intercepts every call to the Supabase project so specs run without network
@@ -260,13 +258,9 @@ export const mockSupabase = async (page: Page): Promise<MockState> => {
 	return state;
 };
 
-/**
- * Opens the athlete page with the squad code in the link and joins under `name`,
- * in `look` when given (the dev server's preview, which the specs run on).
- */
-export const joinSquad = async (page: Page, { name, look }: { name: string; look?: LookId }) => {
-	const preview = isNullish(look) ? '' : `&${LOOK_PREVIEW_PARAM}=${look}`;
-	await page.goto(`/athlete?code=${SQUAD_CODE}${preview}`);
+/** Opens the athlete page with the squad code in the link and joins under `name`. */
+export const joinSquad = async (page: Page, { name }: { name: string }) => {
+	await page.goto(`/athlete?code=${SQUAD_CODE}`);
 	await page.fill('#join-name', name);
 	await page.getByTestId('join-submit').click();
 	await expect(page.getByTestId('athlete-home')).toBeVisible();
@@ -275,7 +269,7 @@ export const joinSquad = async (page: Page, { name, look }: { name: string; look
 /** Joins with `config` over the mock's, starts a block and waits for the first trial's answers. */
 export const startBlock = async (
 	page: Page,
-	{ config, look }: { config: Partial<typeof defaultConfig>; look?: LookId }
+	{ config }: { config: Partial<typeof defaultConfig> }
 ) => {
 	const state = await mockSupabase(page);
 	state.config = {
@@ -286,7 +280,7 @@ export const startBlock = async (
 		...config
 	};
 
-	await joinSquad(page, { name: 'Marco', look });
+	await joinSquad(page, { name: 'Marco' });
 	await page.getByTestId('start-block').click();
 	// The intro card between games comes first: wait for the answers of the first trial.
 	await expect(page.locator('[data-answer]').first()).toBeVisible({ timeout: 10_000 });
