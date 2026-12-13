@@ -36,8 +36,11 @@
 		<span class="tnum">
 			{t({ locale: $localeStore, key: 'session.points', values: { n: points } })}
 		</span>
-		<span class="tnum" class:text-warn={ending}>
-			{formatClock(leftS)}{#if playing}<span class="text-fg-2/60"> · {gameLeftS}</span>{/if}
+		<span class="tnum flex gap-2">
+			<span class:text-warn={ending}>{formatClock(leftS)}</span>
+			{#if playing}
+				<span class="opacity-60">{gameLeftS}</span>
+			{/if}
 		</span>
 	</div>
 
