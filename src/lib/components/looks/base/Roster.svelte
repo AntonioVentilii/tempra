@@ -1,5 +1,6 @@
 <script lang="ts">
 	import Sparkline from '#lib/components/ui/Sparkline.svelte';
+	import { SPARKLINE_BLOCKS } from '#lib/constants/config.constants.js';
 	import { LOCALE_TAG } from '#lib/constants/locale.constants.js';
 	import { localeStore } from '#lib/stores/locale.store.js';
 	import type { RosterProps } from '#lib/types/look.js';
@@ -66,7 +67,7 @@
 						</span>
 						<span class="row-span-2 self-center">
 							<Sparkline
-								values={athlete.indices.slice(-12)}
+								values={athlete.indices.slice(-SPARKLINE_BLOCKS)}
 								label={t({ locale: $localeStore, key: 'summary.index' })}
 							/>
 						</span>

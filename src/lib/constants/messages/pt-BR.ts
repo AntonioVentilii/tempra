@@ -168,6 +168,7 @@ export const ptBR: Record<I18nKey, string> = {
 	'coach.status.block': 'Em bloco',
 	'coach.status.online': 'Online',
 	'coach.status.offline': 'Offline',
+	'coach.status.block.now': 'em bloco agora',
 	'coach.athlete.history': 'Histórico de {name}',
 	'coach.athlete.chart': 'Índice Tempra e precisão ao longo do tempo',
 	'coach.athlete.back': 'Fechar',

@@ -27,7 +27,7 @@ export default defineConfig<LookOptions>({
 		// Every other look, on a phone, through the specs written against its views.
 		{
 			name: 'essenziale',
-			testMatch: ['home.spec.ts', 'games.spec.ts', 'stroop.spec.ts'],
+			testMatch: ['home.spec.ts', 'games.spec.ts', 'stroop.spec.ts', 'coach.spec.ts'],
 			use: { ...devices['Pixel 7'], defaultBrowserType: 'chromium', look: 'essenziale' }
 		}
 	],

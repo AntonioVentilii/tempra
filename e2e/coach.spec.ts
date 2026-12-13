@@ -1,4 +1,5 @@
-import { expect, test } from '@playwright/test';
+import { expect } from '@playwright/test';
+import { test } from './look';
 import { COACH_KEY, mockSupabase, SQUAD_CODE } from './supabase-mock';
 
 test('coach creates a squad, publishes parameters and sees the roster fill', async ({ page }) => {
