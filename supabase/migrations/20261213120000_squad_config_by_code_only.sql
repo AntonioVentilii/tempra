@@ -15,7 +15,7 @@
 -- Apply it after the client that listens to the broadcast is deployed: an
 -- older client still subscribes to postgres_changes on this table, and the
 -- revoked SELECT makes Realtime refuse that subscription.
--- Applied to project znhomweyvdkkhvgcnvdc on <date> as `squad_config_by_code_only`.
+-- Applied to project znhomweyvdkkhvgcnvdc on 2026-12-13 as `squad_config_by_code_only`.
 
 create or replace function public.broadcast_squad_config()
 returns trigger
