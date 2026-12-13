@@ -6,16 +6,15 @@ import {
 	type AnalyticsEvent,
 	type AnalyticsEventProps
 } from '#lib/constants/analytics.constants.js';
-import type {
-	AnalyticsPlatform,
-	AnalyticsRole,
-	EntryPoint,
-	ScreenClass
+import {
+	ANALYTICS_PLATFORMS,
+	type AnalyticsPlatform,
+	type AnalyticsRole,
+	type EntryPoint,
+	type ScreenClass
 } from '#lib/types/analytics.js';
 import type { SquadConfig } from '#lib/types/config.js';
 import { nonNullish } from '#lib/utils/nullish.utils.js';
-
-const PLATFORMS: readonly AnalyticsPlatform[] = ['web', 'ios', 'android'];
 
 /** A fine pointer is a computer; a touch screen is a phone or a tablet by its shortest side. */
 export const screenClassOf = ({
@@ -34,7 +33,7 @@ export const screenClassOf = ({
 
 /** Capacitor names the platform with a free string; anything unknown counts as the web. */
 export const platformOf = (raw: string): AnalyticsPlatform =>
-	PLATFORMS.find((platform) => platform === raw) ?? 'web';
+	ANALYTICS_PLATFORMS.find((platform) => platform === raw) ?? 'web';
 
 const areaOf = (path: string): 'athlete' | 'coach' | 'other' => {
 	if (path.startsWith('/athlete')) {
@@ -97,6 +96,20 @@ export const changedConfigKeys = ({
 		(key) => JSON.stringify(before[key]) !== JSON.stringify(after[key])
 	);
 
+/** The props of `config_published`: what changed and the setup that matters most. */
+export const publishedConfigOf = ({
+	before,
+	after
+}: {
+	before: SquadConfig;
+	after: SquadConfig;
+}): AnalyticsEventProps['config_published'] => ({
+	changed: changedConfigKeys({ before, after }),
+	difficulty: after.difficulty,
+	block_duration_s: after.block_duration_s,
+	games: after.games.length
+});
+
 /** The props of `block_started`: the setup, never the coach's message. */
 export const blockSetupOf = (config: SquadConfig): AnalyticsEventProps['block_started'] => ({
 	difficulty: config.difficulty,
@@ -106,30 +119,6 @@ export const blockSetupOf = (config: SquadConfig): AnalyticsEventProps['block_st
 	time_pressure: config.time_pressure,
 	distractors: config.distractors
 });
-
-/** Appends an event and keeps only the newest `max`, so an offline device cannot fill storage. */
-export const enqueue = ({
-	queue,
-	event,
-	max
-}: {
-	queue: AnalyticsEvent[];
-	event: AnalyticsEvent;
-	max: number;
-}): AnalyticsEvent[] => [...queue, event].slice(-max);
-
-/** The queue without the events the server has accepted. */
-export const withoutSent = ({
-	queue,
-	sent
-}: {
-	queue: AnalyticsEvent[];
-	sent: AnalyticsEvent[];
-}): AnalyticsEvent[] => {
-	const ids = new Set(sent.map(({ id }) => id));
-
-	return queue.filter(({ id }) => !ids.has(id));
-};
 
 const isKnownEvent = (item: unknown): item is AnalyticsEvent =>
 	typeof item === 'object' &&

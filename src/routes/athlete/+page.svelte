@@ -33,7 +33,7 @@
 	import { t } from '#lib/utils/i18n.utils.js';
 	import { isNullish, nonNullish } from '#lib/utils/nullish.utils.js';
 	import { accuracyOf, adaptDifficulty, meanRtOf, tempraIndex } from '#lib/utils/scoring.utils.js';
-	import { formatDuration, formatWhen } from '#lib/utils/time.utils.js';
+	import { formatDuration, formatWhen, toSeconds } from '#lib/utils/time.utils.js';
 	import { onMount } from 'svelte';
 
 	type View = 'home' | 'session' | 'summary';
@@ -223,7 +223,7 @@
 
 		view = 'summary';
 		announce('idle');
-		track('block_finished', { seconds: Math.round(durationMs / 1000) });
+		track('block_finished', { seconds: toSeconds(durationMs) });
 
 		try {
 			await submitResult({ code: squad.code, result });
@@ -242,7 +242,7 @@
 
 	const abort = () => {
 		track('block_aborted', {
-			seconds: Math.round((Date.now() - blockStartedAt) / 1000),
+			seconds: toSeconds(Date.now() - blockStartedAt),
 			game: currentGame
 		});
 		view = 'home';

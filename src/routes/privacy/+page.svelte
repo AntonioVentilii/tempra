@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { ANALYTICS_STORAGE_KEY } from '#lib/constants/analytics.constants.js';
+	import { LOCALE_STORAGE_KEY } from '#lib/constants/locale.constants.js';
 	import { forgetAnalytics } from '#lib/services/analytics.service.js';
 	import { localeStore } from '#lib/stores/locale.store.js';
 	import { toast } from '#lib/stores/toast.store.js';
@@ -58,7 +59,7 @@
 		}
 
 		await forgetAnalytics();
-		clearLocal({ keep: ['locale', ANALYTICS_STORAGE_KEY.forget] });
+		clearLocal({ keep: [LOCALE_STORAGE_KEY, ANALYTICS_STORAGE_KEY.forget] });
 		toast(t({ locale: $localeStore, key: 'privacy.device.erased' }));
 		setTimeout(() => window.location.reload(), 800);
 	};

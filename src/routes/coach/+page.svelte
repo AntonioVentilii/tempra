@@ -28,7 +28,7 @@
 	import type { SquadConfig } from '#lib/types/config.js';
 	import type { SquadPresence } from '#lib/types/presence.js';
 	import type { RemoteResult } from '#lib/types/result.js';
-	import { changedConfigKeys } from '#lib/utils/analytics.utils.js';
+	import { publishedConfigOf } from '#lib/utils/analytics.utils.js';
 	import { deviceId } from '#lib/utils/device.utils.js';
 	import { t } from '#lib/utils/i18n.utils.js';
 	import { isNullish, nonNullish } from '#lib/utils/nullish.utils.js';
@@ -142,12 +142,7 @@
 
 		try {
 			const saved = await updateSquadConfig({ session, config: next });
-			track('config_published', {
-				changed: changedConfigKeys({ before: config, after: saved.config }),
-				difficulty: saved.config.difficulty,
-				block_duration_s: saved.config.block_duration_s,
-				games: saved.config.games.length
-			});
+			track('config_published', publishedConfigOf({ before: config, after: saved.config }));
 			config = saved.config;
 			updatedAt = saved.updated_at;
 			toast(t({ locale: $localeStore, key: 'coach.published' }));

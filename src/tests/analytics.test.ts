@@ -1,17 +1,21 @@
+import {
+	ANALYTICS_BATCH_MAX,
+	ANALYTICS_EVENTS,
+	type AnalyticsEvent
+} from '#lib/constants/analytics.constants.js';
 import { DEFAULT_SQUAD_CONFIG } from '#lib/constants/config.constants.js';
-import type { AnalyticsEvent } from '#lib/constants/analytics.constants.js';
+import { ANALYTICS_PLATFORMS, ANALYTICS_ROLES, SCREEN_CLASSES } from '#lib/types/analytics.js';
 import {
 	blockSetupOf,
-	changedConfigKeys,
-	enqueue,
 	entryOf,
 	knownEvents,
 	platformOf,
+	publishedConfigOf,
 	roleOf,
-	screenClassOf,
-	withoutSent
+	screenClassOf
 } from '#lib/utils/analytics.utils.js';
 import assert from 'node:assert/strict';
+import { readdirSync, readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 
 const event = (over: Partial<AnalyticsEvent>): AnalyticsEvent => ({
@@ -89,7 +93,7 @@ describe('roleOf', () => {
 	});
 });
 
-describe('changedConfigKeys', () => {
+describe('publishedConfigOf', () => {
 	it('lists only the parameters that changed, arrays by content', () => {
 		const after = {
 			...DEFAULT_SQUAD_CONFIG,
@@ -97,9 +101,15 @@ describe('changedConfigKeys', () => {
 			games: [...DEFAULT_SQUAD_CONFIG.games]
 		};
 
-		assert.deepEqual(changedConfigKeys({ before: DEFAULT_SQUAD_CONFIG, after }), ['difficulty']);
+		assert.deepEqual(publishedConfigOf({ before: DEFAULT_SQUAD_CONFIG, after }), {
+			changed: ['difficulty'],
+			difficulty: 4,
+			block_duration_s: DEFAULT_SQUAD_CONFIG.block_duration_s,
+			games: DEFAULT_SQUAD_CONFIG.games.length
+		});
 		assert.deepEqual(
-			changedConfigKeys({ before: DEFAULT_SQUAD_CONFIG, after: { ...after, games: ['trail'] } }),
+			publishedConfigOf({ before: DEFAULT_SQUAD_CONFIG, after: { ...after, games: ['trail'] } })
+				.changed,
 			['difficulty', 'games']
 		);
 	});
@@ -114,31 +124,7 @@ describe('blockSetupOf', () => {
 	});
 });
 
-describe('the device queue', () => {
-	it('keeps only the newest events past the cap', () => {
-		const queue = [event({ id: 'a' }), event({ id: 'b' })];
-
-		assert.deepEqual(
-			enqueue({ queue, event: event({ id: 'c' }), max: 2 }).map(({ id }) => id),
-			['b', 'c']
-		);
-	});
-
-	it('drops what the server took and keeps what came in meanwhile', () => {
-		const sent = [event({ id: 'a' }), event({ id: 'b' })];
-		const queue = [...sent, event({ id: 'c' })];
-
-		assert.deepEqual(
-			withoutSent({ queue, sent }).map(({ id }) => id),
-			['c']
-		);
-		// Sending the same batch twice changes nothing the second time.
-		assert.deepEqual(
-			withoutSent({ queue: withoutSent({ queue, sent }), sent }).map(({ id }) => id),
-			['c']
-		);
-	});
-
+describe('knownEvents', () => {
 	it('reads back only a list of events, whatever storage holds', () => {
 		assert.deepEqual(knownEvents(undefined), []);
 		assert.deepEqual(knownEvents('broken'), []);
@@ -155,6 +141,42 @@ describe('the device queue', () => {
 		assert.deepEqual(
 			knownEvents([event({ id: 'a' }), stale as AnalyticsEvent]).map(({ id }) => id),
 			['a']
+		);
+	});
+});
+
+// The database cannot import the catalog, so the migration repeats some lists: they must match.
+describe('the migration mirrors the catalog', () => {
+	const migrations = new URL('../../supabase/migrations/', import.meta.url);
+	const sql = readdirSync(migrations)
+		.sort()
+		.reverse()
+		.map((file) => readFileSync(new URL(file, migrations), 'utf8'))
+		.find((text) => text.includes('analytics_events_name_known'));
+	const listAfter = (marker: string) => {
+		const from = sql?.indexOf(marker) ?? -1;
+
+		assert.notEqual(from, -1, `no ${marker} in the migrations`);
+
+		const list = sql?.slice(from + marker.length, sql.indexOf(')', from + marker.length)) ?? '';
+
+		return [...list.matchAll(/'([^']+)'/g)].map(([, value]) => value).sort();
+	};
+
+	it('accepts exactly the events of ANALYTICS_EVENTS', () => {
+		assert.deepEqual(listAfter('check (name in ('), [...ANALYTICS_EVENTS].sort());
+	});
+
+	it('accepts exactly the roles, platforms and screen classes of the types', () => {
+		assert.deepEqual(listAfter('check (role in ('), [...ANALYTICS_ROLES].sort());
+		assert.deepEqual(listAfter('check (platform in ('), [...ANALYTICS_PLATFORMS].sort());
+		assert.deepEqual(listAfter('check (screen in ('), [...SCREEN_CLASSES].sort());
+	});
+
+	it('takes as many events per call as the client sends', () => {
+		assert.match(
+			sql ?? '',
+			new RegExp(`jsonb_array_length\\(p_events\\) > ${ANALYTICS_BATCH_MAX}\\b`)
 		);
 	});
 });

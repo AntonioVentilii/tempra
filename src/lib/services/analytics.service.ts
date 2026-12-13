@@ -11,22 +11,16 @@ import { DEFAULT_LOCALE, type Locale } from '#lib/constants/locale.constants.js'
 import { DEFAULT_LOOK } from '#lib/constants/looks.constants.js';
 import { supabase } from '#lib/services/supabase.service.js';
 import type { EntryPoint } from '#lib/types/analytics.js';
-import {
-	enqueue,
-	knownEvents,
-	platformOf,
-	roleOf,
-	screenClassOf,
-	withoutSent
-} from '#lib/utils/analytics.utils.js';
+import { knownEvents, platformOf, roleOf, screenClassOf } from '#lib/utils/analytics.utils.js';
+import { storedRandomId } from '#lib/utils/device.utils.js';
 import { nonNullish } from '#lib/utils/nullish.utils.js';
 import { randomUuid } from '#lib/utils/random.utils.js';
-import { readLocal, removeLocal, writeLocal } from '#lib/utils/storage.utils.js';
+import { readLocal, removeLocal, storedList } from '#lib/utils/storage.utils.js';
 import { Capacitor } from '@capacitor/core';
 
 // Product analytics. Screens call `track(name, props)` and nothing else: the context every
 // event carries is added here. `analytics.store` pushes in what other stores know
-// (language, squads) in, as `haptics.store` does for the vibration switch.
+// (language, squads), as `haptics.store` does for the vibration switch.
 
 interface Context {
 	locale: Locale;
@@ -37,30 +31,17 @@ interface Context {
 let context: Context = { locale: DEFAULT_LOCALE };
 // One app visit; a new one starts on every load.
 const sessionId = randomUuid();
-let queue = knownEvents(readLocal<unknown>(ANALYTICS_STORAGE_KEY.queue));
+const queue = storedList<AnalyticsEvent>({
+	key: ANALYTICS_STORAGE_KEY.queue,
+	parse: knownEvents,
+	max: ANALYTICS_QUEUE_MAX
+});
+// Erasure requests survive being offline: retried on every flush until the server confirms.
+const forgets = storedList<string>({ key: ANALYTICS_STORAGE_KEY.forget });
 let flushing: Promise<void> | undefined;
 
 export const setAnalyticsContext = (next: Partial<Context>) => {
 	context = { ...context, ...next };
-};
-
-const persist = (events: AnalyticsEvent[]) => {
-	queue = events;
-	writeLocal(ANALYTICS_STORAGE_KEY.queue, events);
-};
-
-/** Random, made on the first event, and separate from the presence `deviceId`. */
-const installId = (): string => {
-	const saved = readLocal<string>(ANALYTICS_STORAGE_KEY.install);
-
-	if (nonNullish(saved)) {
-		return saved;
-	}
-
-	const fresh = randomUuid();
-	writeLocal(ANALYTICS_STORAGE_KEY.install, fresh);
-
-	return fresh;
 };
 
 const screenClass = () =>
@@ -86,27 +67,17 @@ const forgetInstall = async (id: string) => {
 };
 
 const sendQueue = async () => {
-	while (queue.length > 0) {
-		const batch = queue.slice(0, ANALYTICS_BATCH_MAX);
+	while (queue.items().length > 0) {
+		const batch = queue.items().slice(0, ANALYTICS_BATCH_MAX);
 		await sendEvents(batch);
-		// Reread the queue: events tracked while the batch was in flight stay.
-		persist(withoutSent({ queue, sent: batch }));
+		queue.remove(batch);
 	}
 };
 
-const pendingForgets = () => readLocal<string[]>(ANALYTICS_STORAGE_KEY.forget) ?? [];
-
-/** Erasure requests survive being offline: retried on every flush until the server confirms. */
 const sendForgets = async () => {
-	for (const id of pendingForgets()) {
+	for (const id of forgets.items()) {
 		await forgetInstall(id);
-		const rest = pendingForgets().filter((pending) => pending !== id);
-
-		if (rest.length === 0) {
-			removeLocal(ANALYTICS_STORAGE_KEY.forget);
-		} else {
-			writeLocal(ANALYTICS_STORAGE_KEY.forget, rest);
-		}
+		forgets.remove([id]);
 	}
 };
 
@@ -132,7 +103,7 @@ export const track = <N extends AnalyticsEventName>(name: N, props: AnalyticsEve
 		id: randomUuid(),
 		name,
 		occurred_at: new Date().toISOString(),
-		install_id: installId(),
+		install_id: storedRandomId(ANALYTICS_STORAGE_KEY.install),
 		session_id: sessionId,
 		...roleOf({ path: window.location.pathname, coachCode, athleteCode }),
 		look: DEFAULT_LOOK,
@@ -142,9 +113,9 @@ export const track = <N extends AnalyticsEventName>(name: N, props: AnalyticsEve
 		screen: screenClass(),
 		props
 	};
-	persist(enqueue({ queue, event, max: ANALYTICS_QUEUE_MAX }));
+	queue.push(event);
 
-	if (queue.length >= ANALYTICS_BATCH_MAX) {
+	if (queue.items().length >= ANALYTICS_BATCH_MAX) {
 		void flushAnalytics();
 	}
 };
@@ -154,12 +125,12 @@ export const track = <N extends AnalyticsEventName>(name: N, props: AnalyticsEve
  * what this install sent. A batch already in flight lands first, so it is deleted too.
  */
 export const forgetAnalytics = async (): Promise<void> => {
-	persist([]);
+	queue.clear();
 	const id = readLocal<string>(ANALYTICS_STORAGE_KEY.install);
 	removeLocal(ANALYTICS_STORAGE_KEY.install);
 
 	if (nonNullish(id)) {
-		writeLocal(ANALYTICS_STORAGE_KEY.forget, [...pendingForgets(), id]);
+		forgets.push(id);
 	}
 
 	await flushing;
