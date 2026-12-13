@@ -190,7 +190,7 @@ export const en: Record<I18nKey, string> = {
 	'join.name.hint': 'A name or nickname is enough.',
 	'privacy.title': 'Privacy',
 	'privacy.lead': 'Just a name, even a nickname, and your scores. No account, email, age or ads.',
-	'privacy.updated': 'Updated 31 October 2026.',
+	'privacy.updated': 'Updated 13 December 2026.',
 	'privacy.who.title': 'Who is responsible',
 	'privacy.who.text': 'Controller: {owner}, {contact}. Role of the sports club: [TO DECIDE].',
 	'privacy.data.title': 'What data',
@@ -199,6 +199,7 @@ export const en: Record<I18nKey, string> = {
 	'privacy.data.3': 'Squad name.',
 	'privacy.data.4':
 		'A random code saved on your phone to show who is online. It never reaches the database.',
+	'privacy.data.5': 'Usage statistics without names (see below).',
 	'privacy.why.title': 'Why',
 	'privacy.why.text':
 		'To train with the coach parameters and show the coach your results. No ads, no profiling. Legal basis: [TO COMPLETE].',
@@ -211,13 +212,21 @@ export const en: Record<I18nKey, string> = {
 	'privacy.where.3': 'On your phone: squad, name and latest results.',
 	'privacy.keep.title': 'How long',
 	'privacy.keep.text':
-		'Until the coach deletes it, which you can ask for. There is no automatic expiry.',
+		'Until the coach deletes it, which you can ask for. Results have no automatic expiry.',
+	'privacy.analytics.title': 'Usage statistics',
+	'privacy.analytics.1':
+		'What: screens and features used, block parameters, language, device type and app version, with a random code of this phone and the squad code. Never names, text or scores.',
+	'privacy.analytics.2': 'Why: to understand how Tempra is used and improve it.',
+	'privacy.analytics.3': 'Legal basis: our legitimate interest in improving the app.',
+	'privacy.analytics.4':
+		'How long: {months} months, then deleted every night. Only anonymous monthly totals are kept.',
+	'privacy.analytics.5': 'To delete them: the button below also deletes what this phone sent.',
 	'privacy.minors.title': 'Under-age athletes',
 	'privacy.minors.text':
 		'Under 14, use goes through the sports club, which informs the parents. Use only a name or nickname.',
 	'privacy.device.erase': 'Delete data from this phone',
 	'privacy.device.confirm':
-		'Delete the squad, name, results and pending uploads saved on this phone?',
+		'Delete the squad, name, results and pending uploads saved on this phone, and the usage statistics it sent?',
 	'privacy.device.erased': 'Data deleted from this phone',
 	'privacy.rights.title': 'Your rights',
 	'privacy.rights.text':
