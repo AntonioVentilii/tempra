@@ -8,7 +8,7 @@ import {
 	type AnalyticsEventProps
 } from '#lib/constants/analytics.constants.js';
 import { DEFAULT_LOCALE, type Locale } from '#lib/constants/locale.constants.js';
-import { DEFAULT_LOOK } from '#lib/constants/look.constants.js';
+import { DEFAULT_LOOK } from '#lib/constants/looks.constants.js';
 import { supabase } from '#lib/services/supabase.service.js';
 import type { EntryPoint } from '#lib/types/analytics.js';
 import {

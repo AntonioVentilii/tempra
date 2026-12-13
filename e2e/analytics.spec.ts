@@ -74,7 +74,7 @@ test('after a yes, events go out in a batch with their context and no names', as
 	expect(joined).toMatchObject({
 		role: 'athlete',
 		squad_code: SQUAD_CODE,
-		look: 'classico',
+		look: 'base',
 		locale: 'it',
 		platform: 'web',
 		props: {}

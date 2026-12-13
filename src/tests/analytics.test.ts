@@ -22,7 +22,7 @@ const event = (over: Partial<AnalyticsEvent>): AnalyticsEvent => ({
 	session_id: 'session',
 	role: 'visitor',
 	squad_code: null,
-	look: 'classico',
+	look: 'base',
 	locale: 'it',
 	platform: 'web',
 	app_version: '0.1.9',

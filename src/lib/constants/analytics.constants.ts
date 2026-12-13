@@ -7,7 +7,7 @@ import type {
 	ScreenClass
 } from '#lib/types/analytics.js';
 import type { Difficulty, GameKey, SquadConfig } from '#lib/types/config.js';
-import type { LookKey } from '#lib/types/look.js';
+import type { LookId } from '#lib/constants/looks.constants.js';
 
 // The event catalog: the one place where an event is named and typed. Every property is a
 // closed value (a number, a flag, a key from a fixed list), never free text, so a name, a
@@ -46,10 +46,10 @@ export interface AnalyticsEventProps {
 	locale_changed: { from: Locale; to: Locale };
 	haptics_changed: { on: boolean };
 	// Stage 2, with the look picker: declared now so the catalog is complete.
-	look_changed: { from: LookKey; to: LookKey; source: LookChangeSource };
+	look_changed: { from: LookId; to: LookId; source: LookChangeSource };
 	look_offer_shown: NoProps;
-	look_offer_answered: { kept: boolean; to: LookKey };
-	squad_look_default_set: { to: LookKey };
+	look_offer_answered: { kept: boolean; to: LookId };
+	squad_look_default_set: { to: LookId };
 }
 
 /** Every event the app may send; `track` refuses any other name at compile time. */
@@ -85,7 +85,7 @@ export interface AnalyticsEvent {
 	session_id: string;
 	role: AnalyticsRole;
 	squad_code: string | null;
-	look: LookKey;
+	look: LookId;
 	locale: Locale;
 	platform: AnalyticsPlatform;
 	app_version: string;
