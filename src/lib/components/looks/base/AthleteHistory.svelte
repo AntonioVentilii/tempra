@@ -2,6 +2,7 @@
 	import { LOCALE_TAG } from '#lib/constants/locale.constants.js';
 	import { localeStore } from '#lib/stores/locale.store.js';
 	import type { AthleteHistoryProps } from '#lib/types/look.js';
+	import { formatPercent, formatRt } from '#lib/utils/format.utils.js';
 	import { t } from '#lib/utils/i18n.utils.js';
 	import { nonNullish } from '#lib/utils/nullish.utils.js';
 	import { indexOf } from '#lib/utils/roster.utils.js';
@@ -112,10 +113,10 @@
 							<td class="border-line border-b px-1.5 py-2">{row.difficulty}</td>
 							<td class="border-line border-b px-1.5 py-2 text-right">{row.score}</td>
 							<td class="border-line border-b px-1.5 py-2 text-right">
-								{Math.round(Number(row.accuracy) * 100)}%
+								{formatPercent(Number(row.accuracy))}
 							</td>
 							<td class="border-line border-b px-1.5 py-2 text-right">
-								{nonNullish(row.mean_rt_ms) ? `${row.mean_rt_ms} ms` : '–'}
+								{formatRt(row.mean_rt_ms)}
 							</td>
 							<td class="border-line border-b px-1.5 py-2 text-right">{indexOf(row) ?? '–'}</td>
 						</tr>

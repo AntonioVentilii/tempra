@@ -2,6 +2,7 @@
 	import Kpi from '#lib/components/ui/Kpi.svelte';
 	import { localeStore } from '#lib/stores/locale.store.js';
 	import type { SummaryProps } from '#lib/types/look.js';
+	import { formatPercent, formatRt } from '#lib/utils/format.utils.js';
 	import { t, type I18nKey } from '#lib/utils/i18n.utils.js';
 	import { nonNullish } from '#lib/utils/nullish.utils.js';
 	import { verdictOf } from '#lib/utils/scoring.utils.js';
@@ -17,11 +18,11 @@
 	<div class="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
 		<Kpi value={result.score} label={t({ locale: $localeStore, key: 'summary.score' })} />
 		<Kpi
-			value={`${Math.round(result.accuracy * 100)}%`}
+			value={`${formatPercent(result.accuracy)}`}
 			label={t({ locale: $localeStore, key: 'summary.accuracy' })}
 		/>
 		<Kpi
-			value={nonNullish(result.mean_rt_ms) ? `${result.mean_rt_ms} ms` : '–'}
+			value={formatRt(result.mean_rt_ms)}
 			label={t({ locale: $localeStore, key: 'summary.rt' })}
 		/>
 		<Kpi value={result.index} label={t({ locale: $localeStore, key: 'summary.index' })} />
