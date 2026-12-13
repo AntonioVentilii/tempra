@@ -5,6 +5,9 @@ import type { ResultBroadcast, SquadPresence } from '#lib/types/presence.js';
 import { nonNullish } from '#lib/utils/nullish.utils.js';
 
 const RESULT_EVENT = 'result';
+// The database sends it: broadcast_squad_config() in supabase/migrations/ uses
+// the same event name and the same `squad:<code>` topic as the channel below.
+const CONFIG_EVENT = 'config';
 
 export interface SquadChannel {
 	/** Announce this device's state to everyone on the squad channel (no-op until the socket is live). */
@@ -15,8 +18,8 @@ export interface SquadChannel {
 }
 
 /**
- * One Realtime channel per squad carries three things: config updates from
- * Postgres (coach → athletes), presence (who is online and what they are
+ * One Realtime channel per squad carries three things: config updates
+ * broadcast by Postgres (coach → athletes), presence (who is online and what they are
  * doing) and a `result` broadcast (athlete → coach). Callers keep a slow poll
  * as a fallback: phones suspend sockets, gyms have bad reception.
  */
@@ -40,17 +43,14 @@ export const joinSquadChannel = ({
 	});
 
 	if (nonNullish(onConfig)) {
-		channel.on(
-			'postgres_changes',
-			{ event: 'UPDATE', schema: 'public', table: 'squad_config', filter: `code=eq.${code}` },
-			(payload) => {
-				const row = payload.new as { config?: Partial<SquadConfig>; updated_at?: string };
-				onConfig({
-					config: { ...DEFAULT_SQUAD_CONFIG, ...(row.config ?? {}) },
-					updated_at: row.updated_at ?? new Date().toISOString()
-				});
-			}
-		);
+		// squad_config has no table grant: holding the code (this topic) is the access check.
+		channel.on('broadcast', { event: CONFIG_EVENT }, ({ payload }) => {
+			const row = payload as { config?: Partial<SquadConfig>; updated_at?: string };
+			onConfig({
+				config: { ...DEFAULT_SQUAD_CONFIG, ...(row.config ?? {}) },
+				updated_at: row.updated_at ?? new Date().toISOString()
+			});
+		});
 	}
 
 	if (nonNullish(onResult)) {

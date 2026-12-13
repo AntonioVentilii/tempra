@@ -4,13 +4,13 @@ Project `tempra`, ref `znhomweyvdkkhvgcnvdc`, region eu-central-2, organisation 
 
 ## Tables
 
-| Table          | Purpose                                     | RLS                                                                                                       |
-| -------------- | ------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| `squads`       | id, code (unique, 6 chars), name, coach_key | Enabled, no policies: reachable only through RPCs.                                                        |
-| `squad_config` | squad_id, code, config jsonb, updated_at    | `select` open to anon (athletes read and subscribe). No write policy. In `supabase_realtime` publication. |
-| `results`      | one row per completed block                 | Enabled, no policies: insert and read via RPCs.                                                           |
+| Table          | Purpose                                     | RLS                                                                                                        |
+| -------------- | ------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `squads`       | id, code (unique, 6 chars), name, coach_key | Enabled, no policies: reachable only through RPCs.                                                         |
+| `squad_config` | squad_id, code, config jsonb, updated_at    | Enabled, no policies, no grants: read through `get_squad`, pushed by the `squad_config_broadcast` trigger. |
+| `results`      | one row per completed block                 | Enabled, no policies: insert and read via RPCs.                                                            |
 
-The coach key never leaves Postgres except once, in the `create_squad` response.
+The coach key never leaves Postgres except once, in the `create_squad` response. No table is readable with the publishable key alone: every read takes a squad code (or the coach key) through an RPC.
 
 ## RPC surface (all `SECURITY DEFINER`, granted to `anon`)
 
@@ -34,7 +34,7 @@ Nothing expires by itself: history stays until the coach deletes it (`delete_ath
 
 One channel per squad, `squad:<code>` (`src/lib/services/realtime.service.ts`), carries three things:
 
-- `postgres_changes` on `squad_config` filtered by code (coach → athletes). Realtime applies the table's RLS, which is why `squad_config` has an open `select`.
+- A `config` broadcast (coach → athletes) sent by the database: the `squad_config_broadcast` trigger calls `broadcast_squad_config()`, which runs `realtime.send` on the public topic `squad:<code>` after every `update_squad_config`. Holding the code is what it takes to join the topic, so the table itself needs no grant. The event name and the topic mirror `CONFIG_EVENT` and the channel name in `realtime.service.ts`: change them together. Until 2026-12 this was `postgres_changes`, which needed an open `select` on the table and let anyone list every squad's config.
 - Presence: every device tracks `{ role, name, status, game, since }` under a stable per-device key (`athlete:<deviceId>` / `coach:<deviceId>`), so the coach's roster shows who is online and who is in a block, live.
 - A `result` broadcast (athlete → coach) right after `submit_result`, so the panel refreshes without waiting for the poll.
 

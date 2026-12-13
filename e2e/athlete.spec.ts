@@ -85,3 +85,25 @@ test('unknown code is rejected with a readable error', async ({ page }) => {
 	await page.getByTestId('join-submit').click();
 	await expect(page.getByTestId('join-error')).toContainText('Codice non trovato');
 });
+
+test('the coach publishes and the athlete sees it live, through the squad broadcast', async ({
+	page
+}) => {
+	const state = await mockSupabase(page);
+
+	await page.goto(`/athlete?code=${SQUAD_CODE}`);
+	await page.fill('#join-name', 'Giulia');
+	await page.getByTestId('join-submit').click();
+	await expect(page.getByTestId('athlete-home')).toBeVisible();
+	await expect.poll(() => state.joined).toContain(`realtime:squad:${SQUAD_CODE}`);
+
+	// Only the socket carries the new config: get_squad still answers the old one.
+	state.broadcastConfig({
+		config: { ...state.config, message: 'Ritmo alto oggi' },
+		updated_at: new Date().toISOString()
+	});
+
+	await expect(page.getByTestId('coach-message')).toContainText('Ritmo alto oggi');
+	await expect(page.getByText('Parametri aggiornati dal coach')).toBeVisible();
+	expect(state.calls.some((c) => c.fn === 'update_squad_config')).toBe(false);
+});
