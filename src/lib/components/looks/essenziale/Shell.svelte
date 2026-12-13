@@ -22,7 +22,7 @@
 			<img src="/favicon.svg" alt="" class="size-7" />
 			{t({ locale: $localeStore, key: 'app.name' })}
 		</a>
-		<nav class="flex" aria-label={t({ locale: $localeStore, key: 'nav.home' })}>
+		<nav class="flex">
 			{#each tabs as tab (tab.href)}
 				<a
 					href={tab.href}

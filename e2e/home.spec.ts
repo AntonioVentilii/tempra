@@ -1,4 +1,5 @@
-import { expect, test } from '@playwright/test';
+import { expect } from '@playwright/test';
+import { test } from './look';
 import { mockSupabase } from './supabase-mock';
 
 test.beforeEach(async ({ page }) => {
