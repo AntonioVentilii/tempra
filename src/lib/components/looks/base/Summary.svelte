@@ -1,19 +1,12 @@
 <script lang="ts">
 	import Kpi from '#lib/components/ui/Kpi.svelte';
 	import { localeStore } from '#lib/stores/locale.store.js';
-	import type { Difficulty } from '#lib/types/config.js';
-	import type { BlockResult } from '#lib/types/result.js';
+	import type { SummaryProps } from '#lib/types/look.js';
 	import { t, type I18nKey } from '#lib/utils/i18n.utils.js';
 	import { nonNullish } from '#lib/utils/nullish.utils.js';
 	import { ADAPT_DOWN_ACCURACY, ADAPT_UP_ACCURACY } from '#lib/utils/scoring.utils.js';
 
-	interface Props {
-		result: BlockResult;
-		nextDifficulty?: Difficulty;
-		onBack: () => void;
-	}
-
-	let { result, nextDifficulty, onBack }: Props = $props();
+	let { result, nextDifficulty, onBack }: SummaryProps = $props();
 
 	const verdictKey = $derived<I18nKey>(
 		result.accuracy >= ADAPT_UP_ACCURACY

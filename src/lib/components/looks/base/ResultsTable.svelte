@@ -1,17 +1,12 @@
 <script lang="ts">
 	import { LOCALE_TAG } from '#lib/constants/locale.constants.js';
 	import { localeStore } from '#lib/stores/locale.store.js';
-	import type { RemoteResult } from '#lib/types/result.js';
+	import type { ResultsTableProps } from '#lib/types/look.js';
 	import { t } from '#lib/utils/i18n.utils.js';
 	import { nonNullish } from '#lib/utils/nullish.utils.js';
 	import { formatWhen } from '#lib/utils/time.utils.js';
 
-	interface Props {
-		results: RemoteResult[];
-		onRefresh: () => void;
-	}
-
-	let { results, onRefresh }: Props = $props();
+	let { results, onRefresh }: ResultsTableProps = $props();
 
 	const badgeClass = (index: number | undefined) =>
 		nonNullish(index) ? (index >= 75 ? 'badge-ok' : index >= 50 ? 'badge-warn' : 'badge-bad') : '';

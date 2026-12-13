@@ -1,20 +1,13 @@
 <script lang="ts">
 	import { LOCALE_TAG } from '#lib/constants/locale.constants.js';
 	import { localeStore } from '#lib/stores/locale.store.js';
-	import type { RemoteResult } from '#lib/types/result.js';
+	import type { AthleteHistoryProps } from '#lib/types/look.js';
 	import { t } from '#lib/utils/i18n.utils.js';
 	import { nonNullish } from '#lib/utils/nullish.utils.js';
 	import { indexOf } from '#lib/utils/roster.utils.js';
 	import { formatWhen } from '#lib/utils/time.utils.js';
 
-	interface Props {
-		name: string;
-		results: RemoteResult[];
-		onClose: () => void;
-		onDelete: () => void;
-	}
-
-	let { name, results, onClose, onDelete }: Props = $props();
+	let { name, results, onClose, onDelete }: AthleteHistoryProps = $props();
 
 	const W = 320;
 	const H = 120;

@@ -1,11 +1,8 @@
 <script lang="ts">
 	import { page } from '$app/state';
+	import { VIEWS } from '#lib/components/looks/index.js';
 	import BlockRunner from '#lib/components/session/BlockRunner.svelte';
-	import BlockSummary from '#lib/components/session/BlockSummary.svelte';
-	import InfoTip from '#lib/components/ui/InfoTip.svelte';
-	import Kpi from '#lib/components/ui/Kpi.svelte';
 	import { CONFIG_POLL_MS, SQUAD_CODE_LENGTH } from '#lib/constants/config.constants.js';
-	import { LOCALE_TAG } from '#lib/constants/locale.constants.js';
 	import { joinSquadChannel, type SquadChannel } from '#lib/services/realtime.service.js';
 	import { getSquad, submitResult } from '#lib/services/squad.service.js';
 	import { localeStore } from '#lib/stores/locale.store.js';
@@ -31,14 +28,11 @@
 	import { t } from '#lib/utils/i18n.utils.js';
 	import { isNullish, nonNullish } from '#lib/utils/nullish.utils.js';
 	import { accuracyOf, adaptDifficulty, meanRtOf, tempraIndex } from '#lib/utils/scoring.utils.js';
-	import { formatDuration, formatWhen } from '#lib/utils/time.utils.js';
 	import { onMount } from 'svelte';
 
 	type View = 'home' | 'session' | 'summary';
 
 	let view = $state<View>('home');
-	let codeInput = $state(page.url.searchParams.get('code')?.toUpperCase() ?? '');
-	let nameInput = $state($athleteNameStore);
 	let joining = $state(false);
 	let joinError = $state<string | undefined>(undefined);
 	let realtimeLive = $state(false);
@@ -46,6 +40,8 @@
 	let nextDifficulty = $state<Difficulty | undefined>(undefined);
 	let sessionDifficulty = $state<Difficulty>(3);
 	let channel: SquadChannel | undefined;
+
+	const { athleteJoin: AthleteJoin, athleteHome: AthleteHome, summary: Summary } = VIEWS.screens;
 
 	const squad = $derived($squadStore);
 	const myHistory = $derived(
@@ -66,9 +62,9 @@
 		});
 	};
 
-	const join = async () => {
-		const code = codeInput.trim().toUpperCase();
-		const name = nameInput.trim();
+	const join = async ({ code: typedCode, name: typedName }: { code: string; name: string }) => {
+		const code = typedCode.trim().toUpperCase();
+		const name = typedName.trim();
 
 		if (code.length !== SQUAD_CODE_LENGTH || name.length === 0) {
 			return;
@@ -156,12 +152,17 @@
 		return () => window.removeEventListener('online', onOnline);
 	});
 
-	const start = () => {
+	const rename = (typed: string) => {
+		setAthleteName(typed.trim());
+		announce('idle');
+	};
+
+	const start = (typed: string) => {
 		if (isNullish(squad)) {
 			return;
 		}
 
-		const name = nameInput.trim();
+		const name = typed.trim();
 
 		if (name.length === 0) {
 			return;
@@ -229,54 +230,13 @@
 </script>
 
 {#if isNullish(squad)}
-	<form
-		class="card flex flex-col gap-3"
-		data-tid="join-form"
-		onsubmit={(e) => {
-			e.preventDefault();
-			void join();
-		}}
-	>
-		<h2 class="text-2xl font-bold">{t({ locale: $localeStore, key: 'join.title' })}</h2>
-		<div>
-			<label class="label" for="join-code">{t({ locale: $localeStore, key: 'join.code' })}</label>
-			<input
-				id="join-code"
-				class="input code uppercase"
-				type="text"
-				inputmode="text"
-				autocomplete="off"
-				autocapitalize="characters"
-				maxlength={SQUAD_CODE_LENGTH}
-				bind:value={codeInput}
-				required
-			/>
-		</div>
-		<div>
-			<label class="label" for="join-name">{t({ locale: $localeStore, key: 'join.name' })}</label>
-			<input
-				id="join-name"
-				class="input"
-				type="text"
-				maxlength="40"
-				autocomplete="given-name"
-				placeholder={t({ locale: $localeStore, key: 'join.name.placeholder' })}
-				aria-describedby="join-name-hint"
-				bind:value={nameInput}
-				required
-			/>
-			<p id="join-name-hint" class="text-fg-2 mt-1 text-xs">
-				{t({ locale: $localeStore, key: 'join.name.hint' })}
-				<a href="/privacy">{t({ locale: $localeStore, key: 'footer.privacy' })}</a>
-			</p>
-		</div>
-		{#if nonNullish(joinError)}
-			<p class="text-bad text-sm" role="alert" data-tid="join-error">{joinError}</p>
-		{/if}
-		<button class="btn btn-primary btn-big" type="submit" disabled={joining} data-tid="join-submit">
-			{t({ locale: $localeStore, key: 'join.cta' })}
-		</button>
-	</form>
+	<AthleteJoin
+		code={page.url.searchParams.get('code')?.toUpperCase() ?? ''}
+		name={$athleteNameStore}
+		{joining}
+		error={joinError}
+		onJoin={(typed) => void join(typed)}
+	/>
 {:else if view === 'session'}
 	<BlockRunner
 		config={squad.config}
@@ -286,139 +246,16 @@
 		onGameChange={(game) => announce('block', game)}
 	/>
 {:else if view === 'summary' && nonNullish(lastResult)}
-	<BlockSummary result={lastResult} {nextDifficulty} onBack={() => (view = 'home')} />
+	<Summary result={lastResult} {nextDifficulty} onBack={() => (view = 'home')} />
 {:else}
-	<div class="card card-accent flex flex-col gap-3" data-tid="athlete-home">
-		<div class="flex flex-wrap items-end gap-2.5">
-			<div class="min-w-0 flex-1 basis-40">
-				<label class="label" for="athlete-name">
-					{t({ locale: $localeStore, key: 'join.name' })}
-				</label>
-				<input
-					id="athlete-name"
-					class="input"
-					type="text"
-					maxlength="40"
-					bind:value={nameInput}
-					onchange={() => {
-						setAthleteName(nameInput.trim());
-						announce('idle');
-					}}
-				/>
-			</div>
-			<div>
-				<span class="label">{t({ locale: $localeStore, key: 'athlete.squad' })}</span>
-				<div class="code" data-tid="squad-code">{squad.code}</div>
-				<span class="text-fg-2 text-xs">{squad.name}</span>
-			</div>
-		</div>
-		<div class="grid grid-cols-3 gap-2.5" data-tid="athlete-kpis">
-			<Kpi
-				value={squad.config.difficulty}
-				label={t({ locale: $localeStore, key: 'athlete.difficulty' })}
-			/>
-			<Kpi
-				value={formatDuration(squad.config.block_duration_s)}
-				label={t({ locale: $localeStore, key: 'athlete.block' })}
-			/>
-			<Kpi
-				value={squad.config.games.length}
-				label={t({ locale: $localeStore, key: 'athlete.games' })}
-			/>
-		</div>
-		{#if squad.config.message.length > 0}
-			<p class="text-sm" data-tid="coach-message">
-				<span class="text-fg-2">{t({ locale: $localeStore, key: 'athlete.coach.message' })}:</span>
-				“{squad.config.message}”
-			</p>
-		{/if}
-		<p class="text-fg-2 flex flex-wrap items-center gap-2 text-xs">
-			<span class="badge {realtimeLive ? 'badge-ok' : 'badge-warn'}">
-				{t({
-					locale: $localeStore,
-					key: realtimeLive ? 'athlete.realtime.on' : 'athlete.realtime.off'
-				})}
-			</span>
-			<InfoTip
-				label={t({ locale: $localeStore, key: 'athlete.block' })}
-				text={t({
-					locale: $localeStore,
-					key: 'athlete.info',
-					values: {
-						pressure: t({
-							locale: $localeStore,
-							key: squad.config.time_pressure ? 'athlete.yes' : 'athlete.no'
-						}),
-						when: formatWhen(squad.updated_at, LOCALE_TAG[$localeStore])
-					}
-				})}
-			/>
-			{#if $outboxStore.length > 0}
-				<span class="badge badge-warn">
-					{t({ locale: $localeStore, key: 'athlete.outbox', values: { n: $outboxStore.length } })}
-				</span>
-			{/if}
-		</p>
-	</div>
-
-	<button
-		class="btn btn-primary btn-big"
-		data-tid="start-block"
-		onclick={start}
-		disabled={nameInput.trim().length === 0}
-	>
-		{t({ locale: $localeStore, key: 'athlete.start' })}
-	</button>
-
-	{#if myHistory.length > 0}
-		<details class="card" data-tid="athlete-history">
-			<summary
-				class="font-display text-fg-2 cursor-pointer text-base font-extrabold tracking-[.08em] uppercase italic"
-			>
-				{t({ locale: $localeStore, key: 'athlete.history' })}
-			</summary>
-			<div class="mt-2 overflow-x-auto">
-				<table class="tnum w-full border-collapse text-sm">
-					<thead>
-						<tr class="text-fg-2 text-left text-xs tracking-[.06em] uppercase">
-							<th class="border-line border-b px-1.5 py-2">
-								{t({ locale: $localeStore, key: 'coach.results.when' })}
-							</th>
-							<th class="border-line border-b px-1.5 py-2">
-								{t({ locale: $localeStore, key: 'coach.results.diff' })}
-							</th>
-							<th class="border-line border-b px-1.5 py-2 text-right">
-								{t({ locale: $localeStore, key: 'summary.score' })}
-							</th>
-							<th class="border-line border-b px-1.5 py-2 text-right">
-								{t({ locale: $localeStore, key: 'summary.accuracy' })}
-							</th>
-							<th class="border-line border-b px-1.5 py-2 text-right">
-								{t({ locale: $localeStore, key: 'summary.index' })}
-							</th>
-						</tr>
-					</thead>
-					<tbody>
-						{#each myHistory as row (row.at)}
-							<tr>
-								<td class="border-line border-b px-1.5 py-2">
-									{formatWhen(row.at, LOCALE_TAG[$localeStore])}
-								</td>
-								<td class="border-line border-b px-1.5 py-2">{row.difficulty}</td>
-								<td class="border-line border-b px-1.5 py-2 text-right">{row.score}</td>
-								<td class="border-line border-b px-1.5 py-2 text-right">
-									{Math.round(row.accuracy * 100)}%
-								</td>
-								<td class="border-line border-b px-1.5 py-2 text-right">{row.index}</td>
-							</tr>
-						{/each}
-					</tbody>
-				</table>
-			</div>
-		</details>
-	{/if}
-
-	<button class="btn btn-ghost self-start text-sm" data-tid="leave-squad" onclick={leaveSquad}>
-		{t({ locale: $localeStore, key: 'join.leave' })}
-	</button>
+	<AthleteHome
+		{squad}
+		name={$athleteNameStore}
+		{realtimeLive}
+		pending={$outboxStore.length}
+		history={myHistory}
+		onRename={rename}
+		onStart={start}
+		onLeave={leaveSquad}
+	/>
 {/if}

@@ -13,7 +13,9 @@ test('athlete joins with a code, sees the coach parameters and plays a block', a
 	await expect(page.getByTestId('athlete-home')).toBeVisible();
 	await expect(page.getByTestId('squad-code')).toHaveText(SQUAD_CODE);
 	await expect(page.getByTestId('coach-message')).toContainText('Precisione prima di tutto');
-	await expect(page.getByTestId('athlete-kpis').locator('.kpi b').first()).toHaveText('3');
+	await expect(page.getByTestId('athlete-kpis').locator('[data-kpi-value]').first()).toHaveText(
+		'3'
+	);
 
 	// Details stay behind the "i": open on tap, gone on the next tap anywhere.
 	await page.getByRole('button', { name: 'Dettagli: Blocco' }).click();
@@ -23,8 +25,8 @@ test('athlete joins with a code, sees the coach parameters and plays a block', a
 
 	await page.getByTestId('start-block').click();
 	// Interstitial then the first game (Stroop): four colour buttons.
-	await expect(page.locator('.answers .btn')).toHaveCount(4, { timeout: 10_000 });
-	await page.locator('.answers .btn').first().click();
+	await expect(page.locator('[data-answer]')).toHaveCount(4, { timeout: 10_000 });
+	await page.locator('[data-answer]').first().click();
 	await expect(page.locator('text=/\\d+ punti/')).toBeVisible();
 
 	await page.getByRole('button', { name: 'Interrompi' }).click();
@@ -57,10 +59,10 @@ test('a short block ends on its own, shows the summary and submits the result', 
 	await page.getByTestId('start-block').click();
 
 	// Tap the Trail grid in order while it lasts.
-	await expect(page.locator('.grid .btn').first()).toBeVisible({ timeout: 10_000 });
+	await expect(page.locator('[data-answer]').first()).toBeVisible({ timeout: 10_000 });
 	for (let n = 1; n <= 3; n++) {
 		await page
-			.locator('.grid .btn', { hasText: new RegExp(`^${n}$`) })
+			.locator('[data-answer]', { hasText: new RegExp(`^${n}$`) })
 			.click({ timeout: 3000 })
 			.catch(() => undefined);
 	}
@@ -68,7 +70,7 @@ test('a short block ends on its own, shows the summary and submits the result', 
 	await expect(page.getByRole('heading', { name: 'Blocco completato' })).toBeVisible({
 		timeout: 30_000
 	});
-	await expect(page.locator('.kpi b').first()).not.toHaveText('');
+	await expect(page.locator('[data-kpi-value]').first()).not.toHaveText('');
 	expect(state.calls.some((c) => c.fn === 'submit_result' && c.body.p_athlete === 'Marco')).toBe(
 		true
 	);

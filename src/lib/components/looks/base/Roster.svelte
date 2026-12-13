@@ -2,18 +2,13 @@
 	import Sparkline from '#lib/components/ui/Sparkline.svelte';
 	import { LOCALE_TAG } from '#lib/constants/locale.constants.js';
 	import { localeStore } from '#lib/stores/locale.store.js';
+	import type { RosterProps } from '#lib/types/look.js';
+	import type { AthleteSummary } from '#lib/types/roster.js';
 	import { t, type I18nKey } from '#lib/utils/i18n.utils.js';
 	import { nonNullish } from '#lib/utils/nullish.utils.js';
-	import type { AthleteSummary } from '#lib/utils/roster.utils.js';
 	import { formatWhen } from '#lib/utils/time.utils.js';
 
-	interface Props {
-		roster: AthleteSummary[];
-		selected: string | undefined;
-		onSelect: (name: string) => void;
-	}
-
-	let { roster, selected, onSelect }: Props = $props();
+	let { roster, selected, onSelect }: RosterProps = $props();
 
 	const statusOf = (a: AthleteSummary): { key: I18nKey; cls: string; game?: string } => {
 		if (a.presence?.status === 'block') {

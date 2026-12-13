@@ -126,14 +126,18 @@ export default ts.config(
 		)
 	},
 	{
-		files: ['src/lib/components/coach/**'],
-		rules: restrictImports(
-			componentsOf(['games', 'session'], 'Coach components use only ui/ components.')
-		)
+		files: ['src/lib/components/session/**'],
+		rules: restrictImports({
+			regex: '^#lib/components/(?!looks/index\\.js$)',
+			message: 'The runner reaches views only through the looks registry. See docs/ai/structure.md.'
+		})
 	},
 	{
-		files: ['src/lib/components/session/**'],
-		rules: restrictImports(componentsOf(['coach'], 'Session components never import coach/.'))
+		files: ['src/lib/components/looks/**'],
+		rules: restrictImports(
+			layer(['services'], 'A view gets data and actions through its props.'),
+			componentsOf(['session'], 'Views never import the runner that mounts them.')
+		)
 	},
 	{
 		// The global stylesheet lives outside src/lib; this is the one file that imports it.
@@ -146,16 +150,16 @@ export default ts.config(
 		}
 	},
 	{
+		// Game models: views depend on them, never the other way round.
 		files: ['src/lib/components/games/**'],
 		rules: restrictImports(
-			layer(['services'], 'A game gets everything through GameProps; BlockRunner plays haptics.'),
+			layer(
+				['services', 'stores'],
+				'A game model gets everything through GameProps; BlockRunner plays haptics.'
+			),
 			{
-				regex: '^#lib/stores/(?!locale\\.store\\.js$)',
-				message: 'A game reads only locale.store. See docs/ai/structure.md.'
-			},
-			{
-				regex: '^#lib/components/(?!games/|session/TrialTimer\\.svelte$)',
-				message: 'A game uses only session/TrialTimer. See docs/ai/structure.md.'
+				regex: '^#lib/components/(?!games/)',
+				message: 'A game model imports no view. See docs/ai/structure.md.'
 			}
 		)
 	},

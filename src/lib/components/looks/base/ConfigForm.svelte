@@ -4,17 +4,12 @@
 	import { localeStore } from '#lib/stores/locale.store.js';
 	import { toast } from '#lib/stores/toast.store.js';
 	import { GAME_KEYS, type Difficulty, type GameKey, type SquadConfig } from '#lib/types/config.js';
+	import type { ConfigFormProps } from '#lib/types/look.js';
 	import { t, type I18nKey } from '#lib/utils/i18n.utils.js';
 	import { formatDuration } from '#lib/utils/time.utils.js';
 	import { untrack } from 'svelte';
 
-	interface Props {
-		config: SquadConfig;
-		busy: boolean;
-		onPublish: (config: SquadConfig) => void;
-	}
-
-	let { config, busy, onPublish }: Props = $props();
+	let { config, busy, onPublish }: ConfigFormProps = $props();
 
 	// Local draft: edits stay here until the coach publishes. The parent keys this
 	// component on the server's updated_at, so a publish from any device resets it.
