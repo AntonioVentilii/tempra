@@ -1,19 +1,16 @@
 <script lang="ts">
 	import '../app.css';
-	import { replaceState } from '$app/navigation';
 	import { page } from '$app/state';
 	import Brand from '#lib/components/ui/Brand.svelte';
 	import Toast from '#lib/components/ui/Toast.svelte';
-	import { ENTRY_PARAM } from '#lib/constants/analytics.constants.js';
 	import { LOCALE_NAME, SUPPORTED_LOCALES, type Locale } from '#lib/constants/locale.constants.js';
 	import { startAnalytics } from '#lib/services/analytics.service.js';
 	import { hapticsSupported } from '#lib/services/haptics.service.js';
-	import '#lib/stores/analytics.store.js';
 	import { hapticsStore, setHaptics } from '#lib/stores/haptics.store.js';
 	import { localeStore, setLocale } from '#lib/stores/locale.store.js';
 	import { entryOf } from '#lib/utils/analytics.utils.js';
 	import { t } from '#lib/utils/i18n.utils.js';
-	import { onMount, tick, type Snippet } from 'svelte';
+	import { onMount, type Snippet } from 'svelte';
 
 	interface Props {
 		children: Snippet;
@@ -28,17 +25,7 @@
 
 	const isActive = (href: string) => page.url.pathname.startsWith(href);
 
-	onMount(() => {
-		const stop = startAnalytics({ entry: entryOf(page.url) });
-
-		// A share link marks its arrival (`/?from=share`); the address bar keeps the plain home.
-		// replaceState needs the router, which starts right after this first mount.
-		if (page.url.searchParams.has(ENTRY_PARAM)) {
-			void tick().then(() => replaceState(page.url.pathname, {}));
-		}
-
-		return stop;
-	});
+	onMount(() => startAnalytics({ entry: entryOf(page.url.pathname) }));
 
 	// Screen readers and the browser's own hyphenation follow the chosen language.
 	$effect(() => {

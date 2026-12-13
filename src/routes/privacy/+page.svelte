@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { ANALYTICS_STORAGE_KEY } from '#lib/constants/analytics.constants.js';
-	import { LOCALE_STORAGE_KEY } from '#lib/constants/locale.constants.js';
+	import { ANALYTICS_RETENTION_MONTHS } from '#lib/constants/analytics.constants.js';
+	import { ERASE_KEEP_KEYS } from '#lib/constants/storage.constants.js';
 	import { forgetAnalytics } from '#lib/services/analytics.service.js';
 	import { localeStore } from '#lib/stores/locale.store.js';
 	import { toast } from '#lib/stores/toast.store.js';
@@ -49,7 +49,10 @@
 		{ title: 'privacy.who.title', text: 'privacy.who.text' }
 	];
 
-	const values = $derived(legalValues({ locale: $localeStore }));
+	const values = $derived({
+		...legalValues({ locale: $localeStore }),
+		months: ANALYTICS_RETENTION_MONTHS
+	});
 
 	// Stores read localStorage once at load, so a reload is the simplest full reset. The usage
 	// statistics this device sent go too; an erasure the server could not take yet stays queued.
@@ -59,7 +62,7 @@
 		}
 
 		await forgetAnalytics();
-		clearLocal({ keep: [LOCALE_STORAGE_KEY, ANALYTICS_STORAGE_KEY.forget] });
+		clearLocal({ keep: ERASE_KEEP_KEYS });
 		toast(t({ locale: $localeStore, key: 'privacy.device.erased' }));
 		setTimeout(() => window.location.reload(), 800);
 	};
@@ -98,7 +101,7 @@
 				{#if nonNullish(section.items)}
 					<ul class="text-fg-2 mt-1.5 flex max-w-prose list-disc flex-col gap-1 pl-5 text-sm">
 						{#each section.items as item (item)}
-							<li>{t({ locale: $localeStore, key: item })}</li>
+							<li>{t({ locale: $localeStore, key: item, values })}</li>
 						{/each}
 					</ul>
 				{/if}

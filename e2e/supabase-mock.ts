@@ -1,4 +1,4 @@
-import type { Page, Route, WebSocketRoute } from '@playwright/test';
+import { expect, type Page, type Route, type WebSocketRoute } from '@playwright/test';
 
 /**
  * Intercepts every call to the Supabase project so specs run without network
@@ -221,4 +221,12 @@ export const mockSupabase = async (page: Page): Promise<MockState> => {
 	});
 
 	return state;
+};
+
+/** Opens the athlete page with the squad code in the link and joins under `name`. */
+export const joinSquad = async (page: Page, { name }: { name: string }) => {
+	await page.goto(`/athlete?code=${SQUAD_CODE}`);
+	await page.fill('#join-name', name);
+	await page.getByTestId('join-submit').click();
+	await expect(page.getByTestId('athlete-home')).toBeVisible();
 };

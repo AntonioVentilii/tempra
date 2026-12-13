@@ -1,4 +1,4 @@
-import { track } from '#lib/services/analytics.service.js';
+import { setAnalyticsContext, track } from '#lib/services/analytics.service.js';
 import type { Squad } from '#lib/types/config.js';
 import { readLocal, removeLocal, writeLocal } from '#lib/utils/storage.utils.js';
 import { writable } from 'svelte/store';
@@ -8,6 +8,8 @@ const NAME_KEY = 'athlete.name';
 
 /** The squad this device joined as an athlete, cached so a reload keeps working offline. */
 export const squadStore = writable<Squad | undefined>(readLocal<Squad>(SQUAD_KEY));
+
+squadStore.subscribe((squad) => setAnalyticsContext({ athleteCode: squad?.code }));
 
 export const setSquad = (squad: Squad) => {
 	writeLocal(SQUAD_KEY, squad);

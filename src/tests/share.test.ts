@@ -50,6 +50,7 @@ describe('share page', () => {
 
 		assert.match(page, /<html lang="pt-BR">/);
 		assert.match(page, /localStorage\.setItem\("tempra\.locale", "\\"pt-BR\\""\)/);
-		assert.match(page, /location\.replace\('\/\?from=share'\)/);
+		assert.match(page, /localStorage\.setItem\("tempra\.analytics\.entry", "\\"share\\""\)/);
+		assert.match(page, /location\.replace\('\/'\)/);
 	});
 });

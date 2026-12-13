@@ -3,13 +3,13 @@ import {
 	ANALYTICS_FLUSH_MS,
 	ANALYTICS_QUEUE_MAX,
 	ANALYTICS_STORAGE_KEY,
+	SHARE_ENTRY,
 	type AnalyticsEvent,
 	type AnalyticsEventName,
 	type AnalyticsEventProps
 } from '#lib/constants/analytics.constants.js';
 import { DEFAULT_LOCALE, type Locale } from '#lib/constants/locale.constants.js';
 import { DEFAULT_LOOK } from '#lib/constants/looks.constants.js';
-import { supabase } from '#lib/services/supabase.service.js';
 import type { EntryPoint } from '#lib/types/analytics.js';
 import { knownEvents, platformOf, roleOf, screenClassOf } from '#lib/utils/analytics.utils.js';
 import { storedRandomId } from '#lib/utils/device.utils.js';
@@ -19,8 +19,8 @@ import { readLocal, removeLocal, storedList } from '#lib/utils/storage.utils.js'
 import { Capacitor } from '@capacitor/core';
 
 // Product analytics. Screens call `track(name, props)` and nothing else: the context every
-// event carries is added here. `analytics.store` pushes in what other stores know
-// (language, squads), as `haptics.store` does for the vibration switch.
+// event carries is added here. The locale, squad and coach stores push in what they know, as
+// `haptics.store` does for the vibration switch, so this service imports no store.
 
 interface Context {
 	locale: Locale;
@@ -50,34 +50,28 @@ const screenClass = () =>
 		coarse: window.matchMedia('(pointer: coarse)').matches
 	});
 
-const sendEvents = async (events: AnalyticsEvent[]) => {
-	const { error } = await supabase().rpc('track_events', { p_events: events });
+// Loaded on the first send, not with the app: pages that never send keep supabase-js out.
+const rpc = async (fn: 'track_events' | 'forget_analytics', args: Record<string, unknown>) => {
+	const { supabase } = await import('#lib/services/supabase.service.js');
+	const { error } = await supabase().rpc(fn, args);
 
 	if (error) {
 		throw new Error(error.message);
 	}
 };
 
-const forgetInstall = async (id: string) => {
-	const { error } = await supabase().rpc('forget_analytics', { p_install_id: id });
-
-	if (error) {
-		throw new Error(error.message);
+const sendForgets = async () => {
+	for (const id of forgets.items()) {
+		await rpc('forget_analytics', { p_install_id: id });
+		forgets.remove([id]);
 	}
 };
 
 const sendQueue = async () => {
 	while (queue.items().length > 0) {
 		const batch = queue.items().slice(0, ANALYTICS_BATCH_MAX);
-		await sendEvents(batch);
+		await rpc('track_events', { p_events: batch });
 		queue.remove(batch);
-	}
-};
-
-const sendForgets = async () => {
-	for (const id of forgets.items()) {
-		await forgetInstall(id);
-		forgets.remove([id]);
 	}
 };
 
@@ -99,7 +93,7 @@ export const flushAnalytics = (): Promise<void> => {
 
 export const track = <N extends AnalyticsEventName>(name: N, props: AnalyticsEventProps[N]) => {
 	const { coachCode, athleteCode, locale } = context;
-	const event: AnalyticsEvent = {
+	queue.push({
 		id: randomUuid(),
 		name,
 		occurred_at: new Date().toISOString(),
@@ -112,8 +106,7 @@ export const track = <N extends AnalyticsEventName>(name: N, props: AnalyticsEve
 		app_version: __APP_VERSION__,
 		screen: screenClass(),
 		props
-	};
-	queue.push(event);
+	});
 
 	if (queue.items().length >= ANALYTICS_BATCH_MAX) {
 		void flushAnalytics();
@@ -137,10 +130,20 @@ export const forgetAnalytics = async (): Promise<void> => {
 	await flushAnalytics();
 };
 
-/** Tracks the opening and keeps the queue moving: every 30 s, when hidden, when back online. */
+/** A language share link leaves its mark on the device once, just before it opens the home. */
+const takeEntry = (fallback: EntryPoint): EntryPoint => {
+	const marked = readLocal<unknown>(ANALYTICS_STORAGE_KEY.entry);
+	removeLocal(ANALYTICS_STORAGE_KEY.entry);
+
+	return marked === SHARE_ENTRY ? SHARE_ENTRY : fallback;
+};
+
+/**
+ * Tracks the opening and keeps the queue moving: every `ANALYTICS_FLUSH_MS`, when the app goes
+ * to the background and when it comes back online.
+ */
 export const startAnalytics = ({ entry }: { entry: EntryPoint }): (() => void) => {
-	track('app_opened', { entry });
-	void flushAnalytics();
+	track('app_opened', { entry: takeEntry(entry) });
 
 	const flush = () => void flushAnalytics();
 	const onVisibility = () => {

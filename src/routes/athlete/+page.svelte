@@ -48,9 +48,6 @@
 	let nextDifficulty = $state<Difficulty | undefined>(undefined);
 	let sessionDifficulty = $state<Difficulty>(3);
 	let channel: SquadChannel | undefined;
-	// Only for the analytics of an aborted block: when it started and which game was on.
-	let blockStartedAt = 0;
-	let currentGame: GameKey | undefined;
 
 	const squad = $derived($squadStore);
 	const myHistory = $derived(
@@ -176,18 +173,7 @@
 			: squad.config.difficulty;
 		view = 'session';
 		announce('block');
-		blockStartedAt = Date.now();
-		currentGame = undefined;
 		track('block_started', blockSetupOf(squad.config));
-	};
-
-	// BlockRunner clears the game just before it aborts: keep the last one for the event.
-	const gameChanged = (game?: GameKey) => {
-		if (nonNullish(game)) {
-			currentGame = game;
-		}
-
-		announce('block', game);
 	};
 
 	const finish = async (games: GameStats[], durationMs: number) => {
@@ -237,11 +223,8 @@
 		}
 	};
 
-	const abort = () => {
-		track('block_aborted', {
-			seconds: toSeconds(Date.now() - blockStartedAt),
-			game: currentGame
-		});
+	const abort = (durationMs: number, game?: GameKey) => {
+		track('block_aborted', { seconds: toSeconds(durationMs), game });
 		view = 'home';
 		announce('idle');
 		toast(t({ locale: $localeStore, key: 'session.aborted' }));
@@ -303,7 +286,7 @@
 		difficulty={sessionDifficulty}
 		onDone={(games, durationMs) => void finish(games, durationMs)}
 		onAbort={abort}
-		onGameChange={gameChanged}
+		onGameChange={(game) => announce('block', game)}
 	/>
 {:else if view === 'summary' && nonNullish(lastResult)}
 	<BlockSummary result={lastResult} {nextDifficulty} onBack={() => (view = 'home')} />

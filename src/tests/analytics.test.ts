@@ -1,6 +1,7 @@
 import {
 	ANALYTICS_BATCH_MAX,
 	ANALYTICS_EVENTS,
+	ANALYTICS_RETENTION_MONTHS,
 	type AnalyticsEvent
 } from '#lib/constants/analytics.constants.js';
 import { DEFAULT_SQUAD_CONFIG } from '#lib/constants/config.constants.js';
@@ -35,8 +36,6 @@ const event = (over: Partial<AnalyticsEvent>): AnalyticsEvent => ({
 	...over
 });
 
-const url = (path: string) => new URL(path, 'https://tempra.training');
-
 describe('screenClassOf', () => {
 	it('calls a fine pointer a desktop, whatever its size', () => {
 		assert.equal(screenClassOf({ shortSide: 400, coarse: false }), 'desktop');
@@ -61,15 +60,10 @@ describe('platformOf', () => {
 
 describe('entryOf', () => {
 	it('names the page the app was opened on', () => {
-		assert.equal(entryOf(url('/')), 'home');
-		assert.equal(entryOf(url('/athlete?code=ABCDEF')), 'athlete');
-		assert.equal(entryOf(url('/coach')), 'coach');
-		assert.equal(entryOf(url('/privacy')), 'other');
-	});
-
-	it('tells a language share link from a plain home', () => {
-		assert.equal(entryOf(url('/?from=share')), 'share');
-		assert.equal(entryOf(url('/?from=elsewhere')), 'home');
+		assert.equal(entryOf('/'), 'home');
+		assert.equal(entryOf('/athlete'), 'athlete');
+		assert.equal(entryOf('/coach'), 'coach');
+		assert.equal(entryOf('/privacy'), 'other');
 	});
 });
 
@@ -103,9 +97,7 @@ describe('publishedConfigOf', () => {
 
 		assert.deepEqual(publishedConfigOf({ before: DEFAULT_SQUAD_CONFIG, after }), {
 			changed: ['difficulty'],
-			difficulty: 4,
-			block_duration_s: DEFAULT_SQUAD_CONFIG.block_duration_s,
-			games: DEFAULT_SQUAD_CONFIG.games.length
+			...blockSetupOf(after)
 		});
 		assert.deepEqual(
 			publishedConfigOf({ before: DEFAULT_SQUAD_CONFIG, after: { ...after, games: ['trail'] } })
@@ -171,6 +163,10 @@ describe('the migration mirrors the catalog', () => {
 		assert.deepEqual(listAfter('check (role in ('), [...ANALYTICS_ROLES].sort());
 		assert.deepEqual(listAfter('check (platform in ('), [...ANALYTICS_PLATFORMS].sort());
 		assert.deepEqual(listAfter('check (screen in ('), [...SCREEN_CLASSES].sort());
+	});
+
+	it('keeps events as long as the privacy copy says', () => {
+		assert.match(sql ?? '', new RegExp(`interval '${ANALYTICS_RETENTION_MONTHS} months'`));
 	});
 
 	it('takes as many events per call as the client sends', () => {

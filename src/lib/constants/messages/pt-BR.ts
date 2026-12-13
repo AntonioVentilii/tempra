@@ -221,7 +221,7 @@ export const ptBR: Record<I18nKey, string> = {
 	'privacy.analytics.2': 'Por quê: entender como o Tempra é usado e melhorá-lo.',
 	'privacy.analytics.3': 'Base legal: o nosso legítimo interesse em melhorar o app.',
 	'privacy.analytics.4':
-		'Por quanto tempo: 13 meses, depois apagadas toda noite. Ficam só totais mensais anônimos.',
+		'Por quanto tempo: {months} meses, depois apagadas toda noite. Ficam só totais mensais anônimos.',
 	'privacy.analytics.5':
 		'Para apagá-las: o botão aqui embaixo também apaga o que este celular enviou.',
 	'privacy.minors.title': 'Atletas menores de idade',

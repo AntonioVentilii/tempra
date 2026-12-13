@@ -1,29 +1,29 @@
 import { expect, test, type Page } from '@playwright/test';
-import { mockSupabase, SQUAD_CODE } from './supabase-mock';
+import { joinSquad, mockSupabase, SQUAD_CODE } from './supabase-mock';
 
 // The queue is sent every 30 s, when the app goes to the background and when the network
-// comes back; going to the background is the one a spec can trigger at once.
-const sendToBackground = (page: Page) =>
-	page.evaluate(() => {
+// comes back; going to the background is the one a spec can trigger at once. The footer on
+// screen means the layout has mounted, so the opening is already queued.
+const sendToBackground = async (page: Page) => {
+	await expect(page.getByTestId('locale-select')).toBeVisible();
+	await page.evaluate(() => {
 		Object.defineProperty(document, 'visibilityState', { value: 'hidden', configurable: true });
 		document.dispatchEvent(new Event('visibilitychange'));
 	});
+};
 
 test('events go out in one batch with their context, and never a name', async ({ page }) => {
 	const state = await mockSupabase(page);
-	await page.goto(`/athlete?code=${SQUAD_CODE}`);
-	await page.fill('#join-name', 'Giulia');
-	await page.getByTestId('join-submit').click();
-	await expect(page.getByTestId('athlete-home')).toBeVisible();
+	await joinSquad(page, { name: 'Giulia' });
 	await page.getByTestId('locale-select').selectOption('en');
 	await sendToBackground(page);
 
 	await expect
 		.poll(() => state.events.map((event) => event.name))
 		.toEqual(['app_opened', 'squad_joined', 'locale_changed']);
-	// The opening goes out at once; what follows waits and leaves as one batch.
+	// Nothing goes out while the app is in use: the three leave together as one batch.
 	const batches = state.calls.filter((call) => call.fn === 'track_events');
-	expect(batches.map((call) => (call.body.p_events as unknown[]).length)).toEqual([1, 2]);
+	expect(batches.map((call) => (call.body.p_events as unknown[]).length)).toEqual([3]);
 
 	const [opened, joined, changed] = state.events;
 	expect(opened).toMatchObject({ role: 'visitor', squad_code: null, props: { entry: 'athlete' } });
@@ -57,9 +57,7 @@ test('a language share link counts as its own way in', async ({ page }) => {
 test('an aborted block reports the game that was on', async ({ page }) => {
 	const state = await mockSupabase(page);
 	state.config = { ...state.config, games: ['trail'] };
-	await page.goto(`/athlete?code=${SQUAD_CODE}`);
-	await page.fill('#join-name', 'Marco');
-	await page.getByTestId('join-submit').click();
+	await joinSquad(page, { name: 'Marco' });
 	await page.getByTestId('start-block').click();
 	await expect(page.locator('.grid .btn').first()).toBeVisible({ timeout: 10_000 });
 	await page.getByRole('button', { name: 'Interrompi' }).click();

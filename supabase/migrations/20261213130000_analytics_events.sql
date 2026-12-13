@@ -67,7 +67,9 @@ create table if not exists public.analytics_events (
   check (occurred_at between received_at - interval '30 days' and received_at + interval '1 day')
 );
 
-create index if not exists analytics_events_install_id_idx on public.analytics_events (install_id);
+-- Serves forget_analytics and the latest look per install (analytics_looks_in_use).
+create index if not exists analytics_events_install_id_idx
+  on public.analytics_events (install_id, occurred_at desc);
 create index if not exists analytics_events_occurred_at_idx on public.analytics_events (occurred_at);
 
 alter table public.analytics_events enable row level security;
@@ -187,6 +189,7 @@ begin
   on conflict (month, name, role, platform, locale, screen, look) do update
     set events = excluded.events, installs = excluded.installs, squads = excluded.squads;
 
+  -- Mirrors ANALYTICS_RETENTION_MONTHS in analytics.constants.ts, shown in the privacy copy.
   delete from public.analytics_events where occurred_at < now() - interval '13 months';
 end;
 $$;

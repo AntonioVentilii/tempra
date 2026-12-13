@@ -217,7 +217,7 @@ export const en: Record<I18nKey, string> = {
 	'privacy.analytics.2': 'Why: to understand how Tempra is used and improve it.',
 	'privacy.analytics.3': 'Legal basis: our legitimate interest in improving the app.',
 	'privacy.analytics.4':
-		'How long: 13 months, then deleted every night. Only anonymous monthly totals are kept.',
+		'How long: {months} months, then deleted every night. Only anonymous monthly totals are kept.',
 	'privacy.analytics.5': 'To delete them: the button below also deletes what this phone sent.',
 	'privacy.minors.title': 'Under-age athletes',
 	'privacy.minors.text':

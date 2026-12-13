@@ -1,8 +1,6 @@
 import {
 	ANALYTICS_EVENTS,
-	ENTRY_PARAM,
 	PHONE_MAX_SHORT_SIDE,
-	SHARE_ENTRY,
 	type AnalyticsEvent,
 	type AnalyticsEventProps
 } from '#lib/constants/analytics.constants.js';
@@ -43,20 +41,8 @@ const areaOf = (path: string): 'athlete' | 'coach' | 'other' => {
 	return path.startsWith('/coach') ? 'coach' : 'other';
 };
 
-/** The page the app was opened on, or the language share link that led to the home. */
-export const entryOf = ({
-	pathname,
-	searchParams
-}: {
-	pathname: string;
-	searchParams: Pick<URLSearchParams, 'get'>;
-}): EntryPoint => {
-	if (pathname === '/') {
-		return searchParams.get(ENTRY_PARAM) === SHARE_ENTRY ? SHARE_ENTRY : 'home';
-	}
-
-	return areaOf(pathname);
-};
+/** The page the app was opened on; a language share link is told apart by `startAnalytics`. */
+export const entryOf = (path: string): EntryPoint => (path === '/' ? 'home' : areaOf(path));
 
 /**
  * One device can coach a squad and train in another: the page in use says which role an
@@ -85,7 +71,7 @@ export const roleOf = ({
 };
 
 /** The parameters a publish changed; arrays compare by content. */
-export const changedConfigKeys = ({
+const changedConfigKeys = ({
 	before,
 	after
 }: {
@@ -95,20 +81,6 @@ export const changedConfigKeys = ({
 	(Object.keys(after) as (keyof SquadConfig)[]).filter(
 		(key) => JSON.stringify(before[key]) !== JSON.stringify(after[key])
 	);
-
-/** The props of `config_published`: what changed and the setup that matters most. */
-export const publishedConfigOf = ({
-	before,
-	after
-}: {
-	before: SquadConfig;
-	after: SquadConfig;
-}): AnalyticsEventProps['config_published'] => ({
-	changed: changedConfigKeys({ before, after }),
-	difficulty: after.difficulty,
-	block_duration_s: after.block_duration_s,
-	games: after.games.length
-});
 
 /** The props of `block_started`: the setup, never the coach's message. */
 export const blockSetupOf = (config: SquadConfig): AnalyticsEventProps['block_started'] => ({
@@ -132,3 +104,15 @@ const isKnownEvent = (item: unknown): item is AnalyticsEvent =>
  */
 export const knownEvents = (stored: unknown): AnalyticsEvent[] =>
 	Array.isArray(stored) ? stored.filter(isKnownEvent) : [];
+
+/** The props of `config_published`: what changed, then the setup as `block_started` reports it. */
+export const publishedConfigOf = ({
+	before,
+	after
+}: {
+	before: SquadConfig;
+	after: SquadConfig;
+}): AnalyticsEventProps['config_published'] => ({
+	changed: changedConfigKeys({ before, after }),
+	...blockSetupOf(after)
+});

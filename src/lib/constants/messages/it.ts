@@ -218,7 +218,7 @@ export const it = {
 	'privacy.analytics.2': 'Perché: capire come si usa Tempra e migliorarla.',
 	'privacy.analytics.3': 'Base giuridica: il nostro legittimo interesse a migliorare l’app.',
 	'privacy.analytics.4':
-		'Per quanto: 13 mesi, poi cancellate ogni notte. Restano solo totali mensili anonimi.',
+		'Per quanto: {months} mesi, poi cancellate ogni notte. Restano solo totali mensili anonimi.',
 	'privacy.analytics.5':
 		'Per cancellarle: il bottone qui sotto cancella anche quelle inviate da questo telefono.',
 	'privacy.minors.title': 'Atleti minorenni',

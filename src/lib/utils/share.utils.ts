@@ -5,7 +5,7 @@ import {
 	SUPPORTED_LOCALES,
 	type Locale
 } from '#lib/constants/locale.constants.js';
-import { ENTRY_PARAM, SHARE_ENTRY } from '#lib/constants/analytics.constants.js';
+import { ANALYTICS_STORAGE_KEY, SHARE_ENTRY } from '#lib/constants/analytics.constants.js';
 import { SITE_ORIGIN } from '#lib/constants/site.constants.js';
 import { STORAGE_PREFIX } from '#lib/constants/storage.constants.js';
 import { t } from '#lib/utils/i18n.utils.js';
@@ -66,8 +66,9 @@ export const sharePage = ({ locale }: { locale: Locale }): string => `<!doctype 
 		<script>
 			try {
 				localStorage.setItem(${JSON.stringify(STORAGE_PREFIX + LOCALE_STORAGE_KEY)}, ${JSON.stringify(JSON.stringify(locale))});
+				localStorage.setItem(${JSON.stringify(STORAGE_PREFIX + ANALYTICS_STORAGE_KEY.entry)}, ${JSON.stringify(JSON.stringify(SHARE_ENTRY))});
 			} catch (e) {}
-			location.replace('/?${ENTRY_PARAM}=${SHARE_ENTRY}');
+			location.replace('/');
 		</script>
 	</head>
 	<body></body>

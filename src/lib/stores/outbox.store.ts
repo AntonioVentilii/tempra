@@ -1,7 +1,6 @@
 import { submitResult } from '#lib/services/squad.service.js';
 import type { BlockResult } from '#lib/types/result.js';
 import { storedList } from '#lib/utils/storage.utils.js';
-import { writable } from 'svelte/store';
 
 const KEY = 'outbox';
 const UNKNOWN_SQUAD = 'unknown squad';
@@ -11,12 +10,10 @@ interface QueuedResult {
 	result: BlockResult;
 }
 
-const outbox = storedList<QueuedResult>({ key: KEY, onChange: (items) => outboxStore.set(items) });
-
 /** Results that could not reach the server yet. Flushed on load and when the device comes back online. */
-export const outboxStore = writable<QueuedResult[]>(outbox.items());
+export const outboxStore = storedList<QueuedResult>({ key: KEY });
 
-export const queueResult = (item: QueuedResult) => outbox.push(item);
+export const queueResult = (item: QueuedResult) => outboxStore.push(item);
 
 let flushing = false;
 
@@ -30,8 +27,8 @@ export const flushOutbox = async (): Promise<number> => {
 	let sent = 0;
 
 	try {
-		while (outbox.items().length > 0) {
-			const [head] = outbox.items();
+		while (outboxStore.items().length > 0) {
+			const [head] = outboxStore.items();
 
 			try {
 				await submitResult(head);
@@ -44,7 +41,7 @@ export const flushOutbox = async (): Promise<number> => {
 			}
 
 			// Removed by identity: a block that ended while this one was in flight stays queued.
-			outbox.remove([head]);
+			outboxStore.remove([head]);
 		}
 	} finally {
 		flushing = false;
