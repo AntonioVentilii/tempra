@@ -24,7 +24,8 @@ The patterns Tempra really uses, each with an example to copy. When the code hol
 
 - **Component-local state is runes;** cross-route browser state is a `svelte/store` `writable`.
 - **A store is a `writable` plus named setters** that persist and set together: `src/lib/stores/coach.store.ts:8`. Readers subscribe with `$coachStore`; nobody calls `.set` from outside the store module.
-- **localStorage only through `storage.utils`** (`readLocal`, `writeLocal`, `removeLocal`, `clearLocal`, `src/lib/utils/storage.utils.ts:7`): every key gets the `tempra.` prefix and storage that throws (private mode) never breaks the page.
+- **localStorage only through `storage.utils`** (`readLocal`, `writeLocal`, `removeLocal`, `clearLocal`, `src/lib/utils/storage.utils.ts:7`): every key gets the `tempra.` prefix and storage that throws (private mode) never breaks the page. A list that must survive reloads and being offline is a `storedList` (same file), never a hand-written read, append and write: it checks what it reads back, caps its length and removes by identity.
+- **Analytics: screens track, the service adds the context.** A route or a store calls `track('block_started', blockSetupOf(squad.config))` (`src/routes/athlete/+page.svelte`) with the props the catalog types (`analytics.constants.ts`), nothing else. The locale, squad and coach stores each push their own field into the service (`setAnalyticsContext`), as `haptics.store` pushes its switch, so the service imports no store. A component that owns a fact an event needs reports it in its callback (`BlockRunner`'s `onAbort(durationMs, game)`), so routes keep no copy of it. Track before the state that names the squad goes (`leaveSquad`, `removeSquad`), so the event still carries its code.
 - **A plain flag where timing matters.** `haptics.store` pushes the switch into `setHapticsEnabled` (`src/lib/stores/haptics.store.ts:9`), so a trial never reads storage or a store on its way to the motor.
 
 ## Data access and errors
@@ -33,7 +34,7 @@ The patterns Tempra really uses, each with an example to copy. When the code hol
 - **One typed wrapper per RPC** in `squad.service.ts`, taking a single named-object argument and returning a domain type: `getSquad({ code })` (`src/lib/services/squad.service.ts:24`). A failed call throws `new Error(error.message)`; an empty result is `undefined`, not an error.
 - **Stored config is merged over the defaults** (`normaliseConfig`, `src/lib/services/squad.service.ts:7`), so rows written before a parameter existed keep working.
 - **Routes catch and tell the user.** A service error becomes a translated toast (`src/routes/coach/+page.svelte:73`); a transient poll failure is swallowed with a comment saying the poll retries (`src/routes/coach/+page.svelte:130`).
-- **Never lose a result.** A block that fails to submit goes to the outbox (`src/routes/athlete/+page.svelte:217`), flushed in order on load and on `online` (`src/lib/stores/outbox.store.ts:29`).
+- **Never lose a result.** A block that fails to submit goes to the outbox (`src/routes/athlete/+page.svelte:217`), flushed in order on load and on `online` (`src/lib/stores/outbox.store.ts`); the outbox is a `storedList`, like the analytics queue.
 - **Guard against stale loads.** A generation counter bumped on every hand-over (`src/routes/coach/+page.svelte:43`, checked at `:119`) stops an in-flight load from restoring deleted data.
 - **Fire and forget around a reaction time.** Haptics are never awaited and never throw (`src/lib/services/haptics.service.ts:30`).
 
