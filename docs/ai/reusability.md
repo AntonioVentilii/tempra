@@ -27,22 +27,23 @@ The primitives read the design tokens (`--bg`, `--fg`, `--accent`, ...), which e
 
 ## Components
 
-| Component                                    | Props                                                        | What it does                                                                                      |
-| -------------------------------------------- | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------- |
-| `ui/Brand.svelte`                            | `large?`                                                     | The Tempra mark and wordmark.                                                                     |
-| `ui/Kpi.svelte`                              | `value`, `label`                                             | One `.kpi` tile; its number carries `data-kpi-value`.                                             |
-| `ui/Toast.svelte`                            | none                                                         | Renders `toastStore`; mounted once in the layout. Call `toast(...)`, never mount it again.        |
-| `ui/Sparkline.svelte`                        | `values`, `width?`, `height?`, `label?`                      | Small SVG line of a series (the Tempra index history).                                            |
-| `ui/InfoTip.svelte`                          | `text`, `label`                                              | The "i" button that shows a detail on demand; where explanations go.                              |
-| `session/BlockRunner.svelte`                 | `config`, `difficulty`, `onDone`, `onAbort`, `onGameChange?` | Runs a recovery block: rotates games, owns the clock, scores, plays haptics; draws through views. |
-| `looks/index.ts` `VIEWS`, `ACTIVE_LOOK`      | none                                                         | The registry: every view of the active look, the default look's where it has none.                |
-| `looks/base/index.ts` `BASE_LOOK`            | `LookViews`                                                  | The base look: one view per entry of `ScreenViews` and `GameViews`.                               |
-| `looks/base/*.svelte`                        | the `<View>Props` of `types/look.ts`                         | The base look's screens: header, footer, landing, privacy, terms, athlete, block, summary, coach. |
-| `looks/base/games/*.svelte`                  | `GameProps`                                                  | The base look's game views: `Stroop`, `GoNoGo`, `NBack`, `Flanker`, `Arithmetic`, `Trail`.        |
-| `looks/base/TrialTimer.svelte`               | `durationMs`, `trialId`                                      | The countdown bar of a trial, drawn from a model's `timerMs`; nothing when it is `undefined`.     |
-| `looks/base/Distractors.svelte`              | none                                                         | Colour flashes and moving blobs over the stage.                                                   |
-| `games/TrialLoop.svelte.ts` `TrialLoop`      | `TrialLoopOptions`                                           | The trial cycle of the choice games: trial, first answer or deadline, report, pause, next.        |
-| `games/<Game>.model.svelte.ts` `<Game>Model` | `GameProps`                                                  | A game's model: trials, timers, answers, `onTrial`. Every look's view of that game reads it.      |
+| Component                                     | Props                                                        | What it does                                                                                       |
+| --------------------------------------------- | ------------------------------------------------------------ | -------------------------------------------------------------------------------------------------- |
+| `ui/Brand.svelte`                             | `large?`                                                     | The Tempra mark and wordmark.                                                                      |
+| `ui/Kpi.svelte`                               | `value`, `label`                                             | One `.kpi` tile; its number carries `data-kpi-value`.                                              |
+| `ui/Toast.svelte`                             | none                                                         | Renders `toastStore`; mounted once in the layout. Call `toast(...)`, never mount it again.         |
+| `ui/Sparkline.svelte`                         | `values`, `width?`, `height?`, `label?`                      | Small SVG line of a series (the Tempra index history).                                             |
+| `ui/InfoTip.svelte`                           | `text`, `label`                                              | The "i" button that shows a detail on demand; where explanations go.                               |
+| `session/BlockRunner.svelte`                  | `config`, `difficulty`, `onDone`, `onAbort`, `onGameChange?` | Runs a recovery block: rotates games, owns the clock, scores, plays haptics; draws through views.  |
+| `looks/index.ts` `VIEWS`, `ACTIVE_LOOK`       | none                                                         | The registry: every view of the active look, the default look's where it has none.                 |
+| `looks/base/index.ts` `BASE_LOOK`             | `LookViews`                                                  | The base look: one view per entry of `ScreenViews` and `GameViews`.                                |
+| `looks/base/*.svelte`                         | the `<View>Props` of `types/look.ts`                         | The base look's screens: header, footer, landing, privacy, terms, athlete, block, summary, coach.  |
+| `looks/base/games/*.svelte`                   | `GameProps`                                                  | The base look's game views: `Stroop`, `GoNoGo`, `NBack`, `Flanker`, `Arithmetic`, `Trail`.         |
+| `looks/base/TrialTimer.svelte`                | `durationMs`, `trialId`                                      | The countdown bar of a trial, drawn from a model's `timerMs`; nothing when it is `undefined`.      |
+| `looks/base/Distractors.svelte`               | none                                                         | Colour flashes and moving blobs over the stage.                                                    |
+| `looks/essenziale/index.ts` `ESSENZIALE_LOOK` | `PartialLookViews`                                           | Essenziale, spread from one file per part: `games/index.ts`, `athlete.ts`, `coach.ts`, `shell.ts`. |
+| `games/TrialLoop.svelte.ts` `TrialLoop`       | `TrialLoopOptions`                                           | The trial cycle of the choice games: trial, first answer or deadline, report, pause, next.         |
+| `games/<Game>.model.svelte.ts` `<Game>Model`  | `GameProps`                                                  | A game's model: trials, timers, answers, `onTrial`. Every look's view of that game reads it.       |
 
 ## Utils (`src/lib/utils/`, pure, unit-tested where marked)
 

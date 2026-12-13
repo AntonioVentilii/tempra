@@ -33,6 +33,12 @@
 	src: url('/fonts/saira-extra-condensed-800.woff2') format('woff2');
 }
 
+/* The typefaces every look shares; a look that wants others overrides them in its block. */
+:root {
+	--font-display: 'Saira Extra Condensed', 'Arial Narrow', Impact, sans-serif;
+	--font-body: 'Saira', 'Helvetica Neue', Arial, sans-serif;
+}
+
 /* Tokens per look: each look sets them under its own [data-look] (the layout keeps the
    attribute on <html>), and the @theme bridge below turns them into Tailwind utilities.
 
@@ -52,8 +58,6 @@
 	--bad: #ff4a3d;
 	--warn: #ffc234;
 	--on-accent: #0b0c0f;
-	--font-display: 'Saira Extra Condensed', 'Arial Narrow', Impact, sans-serif;
-	--font-body: 'Saira', 'Helvetica Neue', Arial, sans-serif;
 	color-scheme: dark;
 }
 
@@ -93,8 +97,6 @@
 	--bad: #e0352f;
 	--warn: #b47d00;
 	--on-accent: #f3f2ee;
-	--font-display: 'Saira Extra Condensed', 'Arial Narrow', Impact, sans-serif;
-	--font-body: 'Saira', 'Helvetica Neue', Arial, sans-serif;
 	color-scheme: light;
 }
 
