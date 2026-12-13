@@ -4,8 +4,8 @@ import { expect, type Page, type Route, type WebSocketRoute } from '@playwright/
  * Intercepts every call to the Supabase project so specs run without network
  * and never write to the live database. RPC bodies mirror what PostgREST
  * returns for the SECURITY DEFINER functions in supabase/migrations/; the
- * Realtime socket accepts every join and push, and plays back the `config`
- * signal that broadcast_squad_config() sends when the coach publishes.
+ * Realtime socket accepts every join and push, records what the page
+ * broadcasts and plays back the empty signals other devices would send.
  */
 export const SQUAD_CODE = 'TESTSQ';
 export const COACH_KEY = 'test-coach-key';
@@ -34,9 +34,41 @@ export interface MockState {
 	holdListResults?: Promise<void>;
 	/** Realtime topics joined so far, e.g. `realtime:squad:TESTSQ`. */
 	joined: string[];
-	/** Signal every open socket that the config changed, as the database trigger does after `update_squad_config`. */
-	signalConfigChanged: () => void;
+	/** Broadcasts the page sent on the squad topic, decoded. */
+	sent: { topic: string; event: string; payload: unknown }[];
+	/** Send an empty signal to every open socket: `config` as the database trigger does, `result` as an athlete does. */
+	signal: (event: 'config' | 'result') => void;
 }
+
+// Phoenix protocol, serializer 2.0.0: a text frame is [join_ref, ref, topic, event, payload].
+const frame = ({
+	joinRef = null,
+	ref = null,
+	topic,
+	event,
+	payload
+}: {
+	joinRef?: string | null;
+	ref?: string | null;
+	topic: string;
+	event: string;
+	payload: unknown;
+}): string => JSON.stringify([joinRef, ref, topic, event, payload]);
+
+// A client broadcast is a binary frame: kind, five lengths and the payload encoding
+// (one byte each), then join_ref, ref, topic, event and metadata, then the JSON payload.
+const decodeBroadcast = (data: Buffer): MockState['sent'][number] => {
+	const [, joinRefLength, refLength, topicLength, eventLength, metadataLength] = data;
+	const topicStart = 7 + joinRefLength + refLength;
+	const eventStart = topicStart + topicLength;
+	const payloadStart = eventStart + eventLength + metadataLength;
+
+	return {
+		topic: data.subarray(topicStart, eventStart).toString(),
+		event: data.subarray(eventStart, eventStart + eventLength).toString(),
+		payload: JSON.parse(data.subarray(payloadStart).toString())
+	};
+};
 
 export const mockSupabase = async (page: Page): Promise<MockState> => {
 	const sockets: WebSocketRoute[] = [];
@@ -48,27 +80,27 @@ export const mockSupabase = async (page: Page): Promise<MockState> => {
 		squadDeleted: false,
 		events: [],
 		joined: [],
-		signalConfigChanged: () => {
+		sent: [],
+		signal: (event) => {
 			for (const ws of sockets) {
 				ws.send(
-					JSON.stringify([
-						null,
-						null,
-						`realtime:squad:${SQUAD_CODE}`,
-						'broadcast',
-						{ type: 'broadcast', event: 'config', payload: { updated_at: state.updated_at } }
-					])
+					frame({
+						topic: `realtime:squad:${SQUAD_CODE}`,
+						event: 'broadcast',
+						payload: { type: 'broadcast', event, payload: {} }
+					})
 				);
 			}
 		}
 	};
 
-	// Phoenix protocol, serializer 2.0.0: text frames are [join_ref, ref, topic, event, payload].
-	// Client broadcasts travel as binary frames; no other client listens in a spec, so they get no reply.
+	// No other client listens in a spec, so a client broadcast is only recorded, with no reply.
 	await page.routeWebSocket(/\.supabase\.co\/realtime\//, (ws) => {
 		sockets.push(ws);
 		ws.onMessage((message) => {
 			if (typeof message !== 'string') {
+				state.sent.push(decodeBroadcast(message));
+
 				return;
 			}
 
@@ -83,7 +115,9 @@ export const mockSupabase = async (page: Page): Promise<MockState> => {
 				state.joined.push(topic);
 			}
 
-			ws.send(JSON.stringify([joinRef, ref, topic, 'phx_reply', { status: 'ok', response: {} }]));
+			ws.send(
+				frame({ joinRef, ref, topic, event: 'phx_reply', payload: { status: 'ok', response: {} } })
+			);
 		});
 	});
 
@@ -134,6 +168,7 @@ export const mockSupabase = async (page: Page): Promise<MockState> => {
 
 				state.config = body.p_config as Record<string, unknown>;
 				state.updated_at = new Date().toISOString();
+				state.signal('config');
 				await json(route, [{ config: state.config, updated_at: state.updated_at }]);
 
 				return;

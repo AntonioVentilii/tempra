@@ -253,7 +253,7 @@
 		}
 	});
 
-	// Presence and result broadcasts make the roster live; the poll is the safety net.
+	// Presence and the result signal make the roster live; the poll is the safety net.
 	$effect(() => {
 		if (isNullish(session)) {
 			return;
@@ -264,7 +264,7 @@
 		channel = joinSquadChannel({
 			code,
 			presenceKey: `coach:${deviceId()}`,
-			onResult: () => void load(),
+			onResultAdded: () => void load(),
 			onPresence: (list) => (presences = list),
 			onStatus: (live) => {
 				realtimeLive = live;
