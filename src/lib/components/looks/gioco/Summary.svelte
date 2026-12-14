@@ -3,6 +3,7 @@
 	import Bubble from '#lib/components/looks/gioco/ui/Bubble.svelte';
 	import LevelBar from '#lib/components/looks/gioco/ui/LevelBar.svelte';
 	import Star from '#lib/components/looks/gioco/ui/Star.svelte';
+	import Stars from '#lib/components/looks/gioco/ui/Stars.svelte';
 	import Tempo from '#lib/components/looks/gioco/ui/Tempo.svelte';
 	import { localeStore } from '#lib/stores/locale.store.js';
 	import type { SummaryProps } from '#lib/types/look.js';
@@ -13,7 +14,6 @@
 	import {
 		isPersonalBest,
 		levelAt,
-		MAX_STARS,
 		personalBest,
 		starsOf,
 		xpOf
@@ -29,7 +29,8 @@
 	const INDEX_MS = 1000;
 	const XP_MS = 1400;
 	const STEP_AT_MS = [200, 1300, 1700];
-	const STAR_STEPS = Array.from({ length: MAX_STARS }, (_, i) => i);
+	/** The last bit of confetti has fallen: it leaves the page. */
+	const CONFETTI_DONE_MS = 3400;
 	const POP = { start: 0.2, duration: motionMs(450), easing: backOut };
 
 	// A burst of volt, white and blue bits from under the stars, each its own way.
@@ -46,16 +47,19 @@
 
 	let { result, nextDifficulty, history, onBack }: SummaryProps = $props();
 
-	const index = new Tween(0, { easing: cubicOut });
+	const gained = untrack(() => xpOf([result]));
 	const xpBefore = untrack(() => xpOf(history));
+	const levelBefore = levelAt(xpBefore).level;
+	const index = new Tween(0, { easing: cubicOut });
 	const xp = new Tween(xpBefore, { easing: cubicOut });
 	let step = $state(0);
+	let confettiDone = $state(false);
 
 	const stars = $derived(starsOf(result.accuracy));
 	const record = $derived(isPersonalBest({ result, earlier: history }));
 	const best = $derived(personalBest(history));
 	const level = $derived(levelAt(xp.current));
-	const reached = $derived(level.level > levelAt(xpBefore).level);
+	const reached = $derived(level.level > levelBefore);
 	const kpis = $derived<{ key: I18nKey; value: string | number }[]>([
 		{ key: 'summary.accuracy', value: formatPercent(result.accuracy) },
 		{ key: 'summary.rt', value: formatRt(result.mean_rt_ms) },
@@ -68,22 +72,21 @@
 			setTimeout(
 				() => void index.set(result.index, { duration: motionMs(INDEX_MS) }),
 				motionMs(INDEX_AT_MS)
-			)
+			),
+			setTimeout(
+				() => void xp.set(xpBefore + gained, { duration: motionMs(XP_MS) }),
+				motionMs(STEP_AT_MS[2])
+			),
+			setTimeout(() => (confettiDone = true), motionMs(CONFETTI_DONE_MS))
 		];
 
 		return () => timers.forEach(clearTimeout);
-	});
-
-	$effect(() => {
-		if (step >= 3) {
-			void xp.set(xpBefore + result.score, { duration: motionMs(XP_MS) });
-		}
 	});
 </script>
 
 <!-- Tempo jumps for joy under the stars and says how it went; the index, the records, the XP. -->
 <div class="relative flex flex-1 flex-col items-center gap-3 pb-6">
-	{#if step >= 1 && !prefersReducedMotion.current}
+	{#if step >= 1 && !confettiDone && !prefersReducedMotion.current}
 		<div
 			class="pointer-events-none absolute inset-x-0 top-24 flex justify-center"
 			aria-hidden="true"
@@ -104,26 +107,25 @@
 		</div>
 	{/if}
 
-	<h2 class="label title">{t({ locale: $localeStore, key: 'summary.title' })}</h2>
+	<h2 class="label">{t({ locale: $localeStore, key: 'summary.title' })}</h2>
 
-	<div
-		class="flex h-20 items-end justify-center gap-2"
-		role="img"
-		aria-label={t({
-			locale: $localeStore,
-			key: 'progress.stars',
-			values: { n: stars, max: MAX_STARS }
-		})}
-	>
+	<div class="flex h-20 items-end justify-center">
 		{#if step >= 1}
-			{#each STAR_STEPS as s (s)}
-				<div
-					class={{ '-translate-y-3': s === 1 }}
-					in:scale={{ ...POP, start: 0, duration: motionMs(520), delay: motionMs(150 + s * 260) }}
-				>
-					<Star on={s < stars} size={s === 1 ? 74 : 58} />
-				</div>
-			{/each}
+			<Stars n={stars} class="items-end gap-2">
+				{#snippet star(s, on)}
+					<div
+						class={{ '-translate-y-3': s === 1 }}
+						in:scale={{
+							start: 0,
+							duration: motionMs(520),
+							delay: motionMs(150 + s * 260),
+							easing: backOut
+						}}
+					>
+						<Star {on} size={s === 1 ? 74 : 58} />
+					</div>
+				{/snippet}
+			</Stars>
 		{/if}
 	</div>
 
@@ -182,7 +184,7 @@
 				class="bg-bg-2 border-line flex flex-col-reverse items-center rounded-2xl border px-1.5 py-2.5"
 			>
 				<dt class="text-fg-2 text-xs">{t({ locale: $localeStore, key: kpi.key })}</dt>
-				<dd class="heading tnum text-2xl normal-case" data-kpi-value>{kpi.value}</dd>
+				<dd class="heading tnum text-2xl" data-kpi-value>{kpi.value}</dd>
 			</div>
 		{/each}
 	</dl>
@@ -193,7 +195,7 @@
 			<p class="text-accent text-center text-sm font-bold" in:scale={POP}>
 				{reached
 					? t({ locale: $localeStore, key: 'progress.level.up', values: { level: level.level } })
-					: t({ locale: $localeStore, key: 'progress.xp.gain', values: { n: result.score } })}
+					: t({ locale: $localeStore, key: 'progress.xp.gain', values: { n: gained } })}
 			</p>
 		{/if}
 	</div>
@@ -204,9 +206,9 @@
 </div>
 
 <style>
-	/* A small heading: the body face, which the heading rule would otherwise set to the display one. */
-	.title {
-		font-family: var(--font-body);
+	/* Set like a heading, but a unit stays as written (ms, not MS). */
+	dd {
+		text-transform: none;
 	}
 
 	.confetti {

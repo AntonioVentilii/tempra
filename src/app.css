@@ -91,6 +91,8 @@
 	--heading-style: italic;
 	--heading-case: uppercase;
 	--heading-tracking: 0;
+	/* Gioco's own: the darker step a volt action stands on and presses down into. */
+	--press: color-mix(in srgb, var(--accent) 50%, var(--bg));
 	color-scheme: dark;
 }
 
@@ -155,6 +157,8 @@ h3,
 /* Shared primitives. Keep them few; compose with Tailwind utilities. */
 .label {
 	display: block;
+	/* The body face, also on a heading that is only a small label. */
+	font-family: var(--font-body);
 	font-size: 0.72rem;
 	color: var(--fg-2);
 	font-weight: 600;

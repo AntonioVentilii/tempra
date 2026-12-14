@@ -2,7 +2,8 @@
 	import Bubble from '#lib/components/looks/gioco/ui/Bubble.svelte';
 	import Field from '#lib/components/looks/gioco/ui/Field.svelte';
 	import LevelBar from '#lib/components/looks/gioco/ui/LevelBar.svelte';
-	import Star from '#lib/components/looks/gioco/ui/Star.svelte';
+	import Chip from '#lib/components/looks/gioco/ui/Chip.svelte';
+	import Stars from '#lib/components/looks/gioco/ui/Stars.svelte';
 	import Tempo from '#lib/components/looks/gioco/ui/Tempo.svelte';
 	import InfoTip from '#lib/components/ui/InfoTip.svelte';
 	import { LOCALE_TAG } from '#lib/constants/locale.constants.js';
@@ -12,13 +13,7 @@
 	import { t } from '#lib/utils/i18n.utils.js';
 	import { motionMs } from '#lib/utils/motion.utils.js';
 	import { nonNullish } from '#lib/utils/nullish.utils.js';
-	import {
-		levelOf,
-		MAX_STARS,
-		personalBest,
-		starsOf,
-		streakDays
-	} from '#lib/utils/progress.utils.js';
+	import { levelOf, personalBest, starsOf, streakDays } from '#lib/utils/progress.utils.js';
 	import { formatDuration, formatWhen } from '#lib/utils/time.utils.js';
 	import { untrack } from 'svelte';
 	import { backOut } from 'svelte/easing';
@@ -26,8 +21,6 @@
 
 	/** The latest blocks listed under the start; level and streak count them all. */
 	const LISTED_BLOCKS = 5;
-	const STAR_STEPS = Array.from({ length: MAX_STARS }, (_, i) => i);
-	const RISE = { y: 30, duration: motionMs(500), easing: backOut };
 
 	let {
 		squad,
@@ -60,20 +53,20 @@
 <!-- Streak and live status on top, Tempo asking if you are ready, the coach's challenge, your
      level, then the big volt start; your name, latest blocks and squad below. -->
 <div class="flex flex-1 flex-col gap-5 pb-6" data-tid="athlete-home">
-	<div class="flex flex-wrap items-center justify-between gap-2 text-sm font-semibold">
+	<div class="flex flex-wrap items-center justify-between gap-2 text-sm">
 		{#if streak > 0}
-			<span class="bg-bg-2 border-line flex items-center gap-1.5 rounded-xl border px-3 py-1.5">
+			<Chip>
 				{@render flame()}
 				{t({ locale: $localeStore, key: 'progress.streak', values: { n: streak } })}
-			</span>
+			</Chip>
 		{/if}
-		<span class="bg-bg-2 border-line ml-auto flex items-center gap-2 rounded-xl border px-3 py-1.5">
+		<Chip class="ml-auto">
 			<i class={['size-2 rounded-full', realtimeLive ? 'bg-ok' : 'bg-warn']}></i>
 			{t({
 				locale: $localeStore,
 				key: realtimeLive ? 'athlete.realtime.on' : 'athlete.realtime.off'
 			})}
-		</span>
+		</Chip>
 	</div>
 
 	<div class="flex flex-col items-center gap-2">
@@ -83,7 +76,10 @@
 		<Tempo mood="idle" size={140} />
 	</div>
 
-	<section class="bg-bg-2 border-line flex flex-col gap-3 rounded-2xl border p-4" in:fly={RISE}>
+	<section
+		class="bg-bg-2 border-line flex flex-col gap-3 rounded-2xl border p-4"
+		in:fly={{ y: 30, duration: motionMs(500), easing: backOut }}
+	>
 		{#if squad.config.message.length > 0}
 			<p class="flex items-start gap-2.5" data-tid="coach-message">
 				<span
@@ -161,24 +157,11 @@
 			<h3 class="text-2xl">{t({ locale: $localeStore, key: 'athlete.history' })}</h3>
 			<ul class="flex flex-col gap-2">
 				{#each listed as row (row.at)}
-					{@const stars = starsOf(row.accuracy)}
 					<li class="bg-bg-2 flex items-center gap-3 rounded-2xl px-4 py-2.5">
 						<span class="text-fg-2 flex-1 text-sm">
 							{formatWhen(row.at, LOCALE_TAG[$localeStore])}
 						</span>
-						<span
-							class="flex"
-							role="img"
-							aria-label={t({
-								locale: $localeStore,
-								key: 'progress.stars',
-								values: { n: stars, max: MAX_STARS }
-							})}
-						>
-							{#each STAR_STEPS as step (step)}
-								<Star on={step < stars} size={18} />
-							{/each}
-						</span>
+						<Stars n={starsOf(row.accuracy)} />
 						<span class="heading tnum w-12 text-right text-2xl">{row.index}</span>
 					</li>
 				{/each}
@@ -205,25 +188,33 @@
 </div>
 
 <style>
-	/* The start breathes: a soft volt ring grows and shrinks around it, and it presses down. */
+	/* The start stands on its darker step and breathes: a soft volt ring swells around it,
+	   drawn apart and moved only by scale and opacity, so the phone does not repaint it. */
 	.start {
-		box-shadow:
-			0 6px 0 color-mix(in srgb, var(--accent) 50%, var(--bg)),
-			0 0 0 10px color-mix(in srgb, var(--accent) 8%, transparent);
-		animation: breathe 2.4s ease-in-out infinite;
+		position: relative;
+		box-shadow: 0 6px 0 var(--press);
 		transition: transform 0.1s;
+	}
+
+	.start::before {
+		content: '';
+		position: absolute;
+		inset: -10px;
+		border-radius: 50%;
+		background: color-mix(in srgb, var(--accent) 8%, transparent);
+		z-index: -1;
+		animation: breathe 2.4s ease-in-out infinite;
 	}
 
 	.start:active:enabled {
 		transform: translateY(5px);
-		animation: none;
+		box-shadow: 0 1px 0 var(--press);
 	}
 
 	@keyframes breathe {
 		50% {
-			box-shadow:
-				0 6px 0 color-mix(in srgb, var(--accent) 50%, var(--bg)),
-				0 0 0 16px color-mix(in srgb, var(--accent) 5%, transparent);
+			transform: scale(1.08);
+			opacity: 0.6;
 		}
 	}
 </style>
