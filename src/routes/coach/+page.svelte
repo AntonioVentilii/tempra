@@ -58,7 +58,7 @@
 		configForm: ConfigForm,
 		resultsTable: ResultsTable,
 		squadDelete: SquadDelete
-	} = COACH_VIEWS;
+	} = $derived(COACH_VIEWS);
 
 	const create = async (typed: string) => {
 		const name = typed.trim();

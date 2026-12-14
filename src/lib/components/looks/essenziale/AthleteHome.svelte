@@ -30,8 +30,6 @@
 	}: AthleteHomeProps = $props();
 
 	let nameInput = $state(untrack(() => name));
-
-	const recent = $derived(history.slice(0, RECENT_BLOCKS));
 </script>
 
 <div class="flex flex-1 flex-col" data-tid="athlete-home">
@@ -109,7 +107,7 @@
 							</tr>
 						</thead>
 						<tbody>
-							{#each recent as row (row.at)}
+							{#each history.slice(0, RECENT_BLOCKS) as row (row.at)}
 								<tr class="border-fg/10 border-t">
 									<td class="text-fg-2 py-3">{formatWhen(row.at, LOCALE_TAG[$localeStore])}</td>
 									<td class="px-2 py-3 text-right">{formatPercent(row.accuracy)}</td>

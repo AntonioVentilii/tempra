@@ -1,4 +1,6 @@
 <script lang="ts">
+	import Bar from '#lib/components/looks/gioco/ui/Bar.svelte';
+	import Chip from '#lib/components/looks/gioco/ui/Chip.svelte';
 	import Star from '#lib/components/looks/gioco/ui/Star.svelte';
 	import Tempo from '#lib/components/looks/gioco/ui/Tempo.svelte';
 	import Distractors from '#lib/components/ui/Distractors.svelte';
@@ -24,8 +26,6 @@
 		onAbort,
 		children
 	}: BlockProps = $props();
-
-	const CHIP = 'bg-bg-2 border-line tnum flex items-center gap-1.5 rounded-xl border px-3 py-1.5';
 </script>
 
 <!-- The frame of a block: stop, the block draining as a volt bar, the clock; points under it.
@@ -46,50 +46,45 @@
 				/>
 			</svg>
 		</button>
-		<div
-			class="bg-bg-3 h-3 flex-1 overflow-hidden rounded-full"
-			role="progressbar"
-			aria-label={t({ locale: $localeStore, key: 'athlete.block' })}
-			aria-valuemin={0}
-			aria-valuemax={100}
-			aria-valuenow={Math.round(progress * 100)}
-		>
-			<i class="bg-accent block h-full rounded-full" style:width="{(1 - progress) * 100}%"></i>
+		<div class="flex-1">
+			<Bar share={1 - progress} label={t({ locale: $localeStore, key: 'athlete.block' })} />
 		</div>
-		<span class={[CHIP, 'font-semibold', { 'text-warn': ending }]}>{formatClock(leftS)}</span>
+		<Chip class={['tnum', { 'text-warn': ending }]}>{formatClock(leftS)}</Chip>
 	</div>
 
 	<div class="flex items-center justify-between text-sm font-semibold">
-		<span class={CHIP}>
+		<Chip class="tnum">
 			<Star on size={18} />
 			{t({ locale: $localeStore, key: 'session.points', values: { n: points } })}
-		</span>
+		</Chip>
 		{#if playing}
 			<span class="text-fg-2 tnum">{gameLeftS}</span>
 		{/if}
 	</div>
 
-	{#if nonNullish(game) && playing}
-		<p class="text-fg-2 text-center text-sm font-semibold">{hint}</p>
-		<div class="relative flex flex-1 flex-col items-center justify-center gap-6 py-2">
-			{@render children()}
-			{#if distractors}
-				<Distractors />
-			{/if}
-		</div>
-	{:else if nonNullish(game)}
-		<div class="flex flex-1 flex-col items-center justify-center gap-4 px-2 text-center">
-			<p class="label">{t({ locale: $localeStore, key: 'session.next' })}</p>
-			{#key game}
-				<h2
-					class="text-accent text-6xl leading-none"
-					in:scale={{ start: 0.5, duration: motionMs(500), easing: backOut }}
-				>
-					{t({ locale: $localeStore, key: `game.${game}.name` as I18nKey })}
-				</h2>
-			{/key}
-			<p class="max-w-xs text-xl font-semibold">{hint}</p>
-			<Tempo mood="run" size={110} />
-		</div>
+	{#if nonNullish(game)}
+		{#if playing}
+			<p class="text-fg-2 text-center text-sm font-semibold">{hint}</p>
+			<div class="relative flex flex-1 flex-col items-center justify-center gap-6 py-2">
+				{@render children()}
+				{#if distractors}
+					<Distractors />
+				{/if}
+			</div>
+		{:else}
+			<div class="flex flex-1 flex-col items-center justify-center gap-4 px-2 text-center">
+				<p class="label">{t({ locale: $localeStore, key: 'session.next' })}</p>
+				{#key game}
+					<h2
+						class="text-accent text-6xl leading-none"
+						in:scale={{ start: 0.5, duration: motionMs(500), easing: backOut }}
+					>
+						{t({ locale: $localeStore, key: `game.${game}.name` as I18nKey })}
+					</h2>
+				{/key}
+				<p class="max-w-xs text-xl font-semibold">{hint}</p>
+				<Tempo mood="run" size={110} />
+			</div>
+		{/if}
 	{/if}
 </div>

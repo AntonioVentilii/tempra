@@ -45,7 +45,7 @@
 
 <div class="flex flex-1 flex-col">
 	<div class="flex flex-1 flex-col justify-center gap-3 py-10">
-		<h2 class="label title">{t({ locale: $localeStore, key: 'summary.title' })}</h2>
+		<h2 class="label">{t({ locale: $localeStore, key: 'summary.title' })}</h2>
 		<div>
 			<p class="label">{t({ locale: $localeStore, key: 'summary.index' })}</p>
 			<BigNumber size="huge" value={Math.round(index.current)} data-kpi-value />
@@ -105,10 +105,3 @@
 		</div>
 	{/if}
 </div>
-
-<style>
-	/* A small heading: the body face, which the heading rule would otherwise set to the display one. */
-	.title {
-		font-family: var(--font-body);
-	}
-</style>
