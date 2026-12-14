@@ -1,5 +1,5 @@
 import type { CoachSession, Difficulty, GameKey, Squad, SquadConfig } from '#lib/types/config.js';
-import type { GameProps } from '#lib/types/game.js';
+import type { GameProps, TrialFeedback } from '#lib/types/game.js';
 import type { BlockResult, RemoteResult } from '#lib/types/result.js';
 import type { AthleteSummary } from '#lib/types/roster.js';
 import type { Component, Snippet } from 'svelte';
@@ -200,3 +200,26 @@ export interface CoachViews {
 
 /** One view per game: it builds the game's model with `mountGame` and draws it. */
 export type GameViews = Record<GameKey, Component<GameProps>>;
+
+/**
+ * The props of a look's game stage, the layout its six game views share: the stimulus, the
+ * per-trial line of a trial loop, the right/wrong mark of the last answer, the answers.
+ */
+export interface GameStageProps {
+	feedback: TrialFeedback | undefined;
+	/** A trial loop's per-trial time, drawn as the line under the stimulus. */
+	timer?: { timerMs: number | undefined; trialId: number };
+	stimulus: Snippet;
+	/** Two or four answers, two per row. */
+	answers?: Snippet;
+}
+
+/** The props of one answer of a look's game: a real button that carries `data-answer`. */
+export interface GameAnswerProps {
+	/** The accessible name, when the content alone does not say it. */
+	label?: string;
+	/** A Stroop ink to paint the answer with; the look's own ground otherwise. */
+	ink?: string;
+	onclick: () => void;
+	children: Snippet;
+}

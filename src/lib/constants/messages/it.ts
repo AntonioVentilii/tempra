@@ -66,6 +66,7 @@ export const it = {
 	'session.abort': 'Interrompi',
 	'session.aborted': 'Blocco interrotto',
 	'session.grid.done': 'Griglia completata',
+	'session.run': 'Serie ×{n}',
 
 	'summary.title': 'Blocco completato',
 	'summary.score': 'Punti',

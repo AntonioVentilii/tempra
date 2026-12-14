@@ -1,10 +1,10 @@
 <script lang="ts">
-	import type { TrialFeedback } from '#lib/components/looks/essenziale/games/feedback.svelte.js';
 	import Dot from '#lib/components/looks/essenziale/ui/Dot.svelte';
 	import TrialTimer from '#lib/components/ui/TrialTimer.svelte';
 	import { motionMs } from '#lib/utils/motion.utils.js';
+	import type { TrialFeedback } from '#lib/types/game.js';
+	import type { GameStageProps } from '#lib/types/look.js';
 	import { nonNullish } from '#lib/utils/nullish.utils.js';
-	import type { Snippet } from 'svelte';
 	import type { Attachment } from 'svelte/attachments';
 
 	/*
@@ -12,16 +12,7 @@
 	 * huge, the per-trial line under it under time pressure, a dot for right or
 	 * wrong, a shake on an error, the answers as full-bleed zones under the thumb.
 	 */
-	interface Props {
-		feedback: TrialFeedback | undefined;
-		/** A trial loop's per-trial time, drawn as the line under the stimulus. */
-		timer?: { timerMs: number | undefined; trialId: number };
-		stimulus: Snippet;
-		/** Two or four `Zone`s, two per row. */
-		answers?: Snippet;
-	}
-
-	let { feedback, timer, stimulus, answers }: Props = $props();
+	let { feedback, timer, stimulus, answers }: GameStageProps = $props();
 
 	const SHAKE: Keyframe[] = [
 		{ transform: 'translateX(0)' },
@@ -70,8 +61,7 @@
 			{@render stimulus()}
 		</div>
 		{#if nonNullish(timer)}
-			<!-- Ink black, not the blue of --cool (TrialTimer's fill), which would read as a Stroop colour. -->
-			<div class="flex w-44 [--cool:var(--fg)]">
+			<div class="flex w-44">
 				<TrialTimer durationMs={timer.timerMs} trialId={timer.trialId} />
 			</div>
 		{/if}

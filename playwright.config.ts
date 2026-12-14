@@ -29,7 +29,14 @@ export default defineConfig<LookOptions>({
 		// Gioco, in preview, on a phone, through the specs of the surfaces it redraws.
 		{
 			name: 'gioco',
-			testMatch: ['home.spec.ts', 'athlete.spec.ts', 'outbox.spec.ts', 'coach.spec.ts'],
+			testMatch: [
+				'home.spec.ts',
+				'athlete.spec.ts',
+				'outbox.spec.ts',
+				'coach.spec.ts',
+				'games.spec.ts',
+				'stroop.spec.ts'
+			],
 			use: { ...PHONE, look: 'gioco' }
 		}
 	],

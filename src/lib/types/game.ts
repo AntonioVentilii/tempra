@@ -16,3 +16,11 @@ export interface GameProps {
 export interface GameModel {
 	start: () => () => void;
 }
+
+/** The last answer a game reported, for a look's right/wrong mark; `id` tells two answers in a row apart. */
+export interface TrialFeedback {
+	id: number;
+	correct: boolean;
+	/** Right answers in a row up to this one, in this game: 0 after a wrong one. */
+	run: number;
+}

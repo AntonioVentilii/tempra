@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { ArithmeticModel } from '#lib/components/games/Arithmetic.model.svelte.js';
-	import { mountWithFeedback } from '#lib/components/looks/essenziale/games/feedback.svelte.js';
+	import { mountWithFeedback } from '#lib/components/games/feedback.svelte.js';
 	import Stage from '#lib/components/looks/essenziale/games/Stage.svelte';
 	import Zone from '#lib/components/looks/essenziale/games/Zone.svelte';
 	import type { GameProps } from '#lib/types/game.js';
