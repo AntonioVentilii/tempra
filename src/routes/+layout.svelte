@@ -1,12 +1,12 @@
 <script lang="ts">
 	import '../app.css';
 	import { page } from '$app/state';
-	import { ACTIVE_LOOK } from '#lib/components/looks/index.js';
 	import { SHELL_VIEWS } from '#lib/components/looks/shell.js';
 	import Toast from '#lib/components/ui/Toast.svelte';
 	import { startAnalytics } from '#lib/services/analytics.service.js';
 	import { hapticsSupported } from '#lib/services/haptics.service.js';
 	import { localeStore } from '#lib/stores/locale.store.js';
+	import { lookStore } from '#lib/stores/look.store.js';
 	import { entryOf } from '#lib/utils/analytics.utils.js';
 	import { t, type I18nKey } from '#lib/utils/i18n.utils.js';
 	import { onMount, type Snippet } from 'svelte';
@@ -17,7 +17,7 @@
 
 	let { children }: Props = $props();
 
-	const Shell = SHELL_VIEWS.shell;
+	const Shell = $derived(SHELL_VIEWS.shell);
 
 	const NAV: { href: string; label: I18nKey }[] = [
 		{ href: '/athlete', label: 'nav.athlete' },
@@ -41,7 +41,7 @@
 
 	// The look's tokens hang off this attribute (src/app.css). app.html already carries the default.
 	$effect(() => {
-		document.documentElement.dataset.look = ACTIVE_LOOK;
+		document.documentElement.dataset.look = $lookStore;
 	});
 </script>
 

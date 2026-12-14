@@ -140,7 +140,9 @@ export default ts.config(
 		})
 	},
 	{
+		// The views and the surface registries. index.ts is not a view: it reads the look store.
 		files: ['src/lib/components/looks/**'],
+		ignores: ['src/lib/components/looks/index.ts'],
 		rules: restrictImports(
 			layer(['services'], 'A view gets data and actions through its props.'),
 			componentsOf(['session'], 'Views never import the runner that mounts them.'),
