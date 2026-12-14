@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { NBackModel } from '#lib/components/games/NBack.model.svelte.js';
-	import { mountWithFeedback } from '#lib/components/looks/essenziale/games/feedback.svelte.js';
+	import { mountWithFeedback } from '#lib/components/games/feedback.svelte.js';
 	import Stage from '#lib/components/looks/essenziale/games/Stage.svelte';
 	import Zone from '#lib/components/looks/essenziale/games/Zone.svelte';
 	import { localeStore } from '#lib/stores/locale.store.js';

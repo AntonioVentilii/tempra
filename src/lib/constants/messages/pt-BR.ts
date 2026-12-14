@@ -69,6 +69,7 @@ export const ptBR: Record<I18nKey, string> = {
 	'session.abort': 'Parar',
 	'session.aborted': 'Bloco interrompido',
 	'session.grid.done': 'Grade completa',
+	'session.run': 'Sequência ×{n}',
 
 	'summary.title': 'Bloco concluído',
 	'summary.score': 'Pontos',

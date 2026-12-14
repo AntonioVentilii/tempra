@@ -34,7 +34,9 @@ export default defineConfig<LookOptions>({
 				'athlete.spec.ts',
 				'outbox.spec.ts',
 				'coach.spec.ts',
-				'haptics.spec.ts'
+				'haptics.spec.ts',
+				'games.spec.ts',
+				'stroop.spec.ts'
 			],
 			use: { ...PHONE, look: 'gioco' }
 		}

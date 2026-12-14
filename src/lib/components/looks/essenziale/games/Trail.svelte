@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { TrailModel } from '#lib/components/games/Trail.model.svelte.js';
-	import { mountWithFeedback } from '#lib/components/looks/essenziale/games/feedback.svelte.js';
+	import { mountWithFeedback } from '#lib/components/games/feedback.svelte.js';
 	import Stage from '#lib/components/looks/essenziale/games/Stage.svelte';
 	import { localeStore } from '#lib/stores/locale.store.js';
 	import type { GameProps } from '#lib/types/game.js';
