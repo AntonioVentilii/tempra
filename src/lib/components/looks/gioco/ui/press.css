@@ -1,0 +1,16 @@
+/* Gioco's press-down: a surface standing on a solid step of its own colour, darker, that sinks into
+   it when pressed. Set `--press` to the surface's colour (the look's volt when left out) and
+   `--press-depth` to how high it stands. Under reduced motion the global rule drops the
+   transition, so it still sinks, at once. */
+.press {
+	--press-step: color-mix(in srgb, var(--press, var(--accent)) 50%, var(--bg));
+	box-shadow: 0 var(--press-depth, 5px) 0 var(--press-step);
+	transition:
+		transform 0.08s,
+		box-shadow 0.08s;
+}
+
+.press:active:not(:disabled) {
+	transform: translateY(var(--press-depth, 5px));
+	box-shadow: 0 0 0 var(--press-step);
+}

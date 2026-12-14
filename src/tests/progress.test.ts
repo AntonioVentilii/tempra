@@ -5,11 +5,13 @@ import {
 	MAX_STARS,
 	XP_PER_LEVEL,
 	isPersonalBest,
+	levelAt,
 	levelOf,
 	personalBest,
 	runAfter,
 	starsOf,
-	streakDays
+	streakDays,
+	xpOf
 } from '#lib/utils/progress.utils.js';
 
 // Local calendar times, so the days are the same in every time zone the tests run in.
@@ -39,6 +41,19 @@ describe('levelOf', () => {
 		});
 		assert.deepEqual(levelOf([block({ score: XP_PER_LEVEL })]), { level: 2, xp: 0 });
 		assert.deepEqual(levelOf([block({ score: 2 * XP_PER_LEVEL + 30 })]), { level: 3, xp: 30 });
+	});
+});
+
+describe('xpOf and levelAt', () => {
+	it('earn each block its score', () => {
+		assert.equal(xpOf([]), 0);
+		assert.equal(xpOf([block({ score: 120 }), block({ score: 80 })]), 200);
+	});
+
+	it('read the level at any total, so an XP bar can fill step by step', () => {
+		assert.deepEqual(levelAt(0), { level: 1, xp: 0 });
+		assert.deepEqual(levelAt(XP_PER_LEVEL - 1), { level: 1, xp: XP_PER_LEVEL - 1 });
+		assert.deepEqual(levelAt(XP_PER_LEVEL + 10.5), { level: 2, xp: 10.5 });
 	});
 });
 

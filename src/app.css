@@ -155,6 +155,8 @@ h3,
 /* Shared primitives. Keep them few; compose with Tailwind utilities. */
 .label {
 	display: block;
+	/* The body face, also on a heading that is only a small label. */
+	font-family: var(--font-body);
 	font-size: 0.72rem;
 	color: var(--fg-2);
 	font-weight: 600;

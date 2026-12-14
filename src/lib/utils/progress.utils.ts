@@ -21,12 +21,18 @@ export interface Level {
 	xp: number;
 }
 
-/** The level the blocks add up to. */
-export const levelOf = (blocks: readonly BlockResult[]): Level => {
-	const total = blocks.reduce((sum, { score }) => sum + score, 0);
+/** All the XP the blocks earned: each block its score. */
+export const xpOf = (blocks: readonly BlockResult[]): number =>
+	blocks.reduce((sum, { score }) => sum + score, 0);
 
-	return { level: 1 + Math.floor(total / XP_PER_LEVEL), xp: total % XP_PER_LEVEL };
-};
+/** The level a total of XP reaches; a look that fills the XP bar step by step reads it at each step. */
+export const levelAt = (total: number): Level => ({
+	level: 1 + Math.floor(total / XP_PER_LEVEL),
+	xp: total % XP_PER_LEVEL
+});
+
+/** The level the blocks add up to. */
+export const levelOf = (blocks: readonly BlockResult[]): Level => levelAt(xpOf(blocks));
 
 /** The day of an instant on the device's calendar, since a streak counts the athlete's days. */
 const dayOf = (date: Date): string => date.toDateString();

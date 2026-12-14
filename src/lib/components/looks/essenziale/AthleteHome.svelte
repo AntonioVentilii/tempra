@@ -5,6 +5,7 @@
 	import Field from '#lib/components/looks/essenziale/ui/Field.svelte';
 	import Headline from '#lib/components/looks/essenziale/ui/Headline.svelte';
 	import MetaLine from '#lib/components/looks/essenziale/ui/MetaLine.svelte';
+	import { RECENT_BLOCKS } from '#lib/components/looks/essenziale/ui/recent.js';
 	import TextButton from '#lib/components/looks/essenziale/ui/TextButton.svelte';
 	import InfoTip from '#lib/components/ui/InfoTip.svelte';
 	import { ATHLETE_NAME_MAX } from '#lib/constants/config.constants.js';
@@ -106,7 +107,7 @@
 							</tr>
 						</thead>
 						<tbody>
-							{#each history as row (row.at)}
+							{#each history.slice(0, RECENT_BLOCKS) as row (row.at)}
 								<tr class="border-fg/10 border-t">
 									<td class="text-fg-2 py-3">{formatWhen(row.at, LOCALE_TAG[$localeStore])}</td>
 									<td class="px-2 py-3 text-right">{formatPercent(row.accuracy)}</td>

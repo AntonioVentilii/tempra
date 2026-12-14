@@ -1,4 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
+import { test } from './look';
 import { mockSupabase, SQUAD_CODE } from './supabase-mock';
 
 const queued = (athlete: string) => ({
