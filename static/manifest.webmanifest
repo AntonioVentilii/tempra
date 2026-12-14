@@ -4,7 +4,7 @@
 	"description": "Testa lucida sotto fatica",
 	"start_url": "/athlete",
 	"display": "standalone",
-	"background_color": "#0b0c0f",
-	"theme_color": "#0b0c0f",
+	"background_color": "#f3f2ee",
+	"theme_color": "#f3f2ee",
 	"icons": [{ "src": "/icon-512.svg", "sizes": "any", "type": "image/svg+xml" }]
 }

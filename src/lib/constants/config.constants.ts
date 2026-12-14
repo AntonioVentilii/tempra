@@ -31,6 +31,8 @@ export const SQUAD_NAME_MAX = 60;
 export const COACH_MESSAGE_MAX = 120;
 /** Seconds left in a block from which the clock warns. */
 export const BLOCK_ENDING_S = 10;
+/** Latest blocks a roster sparkline draws. */
+export const SPARKLINE_BLOCKS = 12;
 
 /** Fallback polling interval when realtime is unavailable. */
 export const CONFIG_POLL_MS = 20_000;

@@ -167,6 +167,7 @@ export const en: Record<I18nKey, string> = {
 	'coach.status.block': 'In a block',
 	'coach.status.online': 'Online',
 	'coach.status.offline': 'Offline',
+	'coach.status.block.now': 'in a block now',
 	'coach.athlete.history': 'History of {name}',
 	'coach.athlete.chart': 'Tempra index and accuracy over time',
 	'coach.athlete.back': 'Close',

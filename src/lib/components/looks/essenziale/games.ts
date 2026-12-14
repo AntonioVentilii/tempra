@@ -7,7 +7,7 @@ import Trail from '#lib/components/looks/essenziale/games/Trail.svelte';
 import type { GameViews } from '#lib/types/look.js';
 
 /** Essenziale's views of the six games: all of them, so it needs none of the default look's. */
-export const ESSENZIALE_GAME_VIEWS: Partial<GameViews> = {
+export const ESSENZIALE_GAME_VIEWS: GameViews = {
 	stroop: Stroop,
 	gonogo: GoNoGo,
 	nback: NBack,

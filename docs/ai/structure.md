@@ -21,9 +21,9 @@ src/
     components/
       games/                  one model per game (<Game>.model.svelte.ts: trials, timers, deadline, answers, onTrial), TrialLoop.svelte.ts (the cycle the choice games share), mountGame.ts
       looks/                  index.ts (ACTIVE_LOOK, viewsOf) + one registry per surface (shell, pages, athlete, coach, games .ts) + one folder per look
-        base/                 the base look: one file per surface listing its views (shell.ts ... games.ts), one view per screen, games/ (one view per game)
+        essenziale/           the default look: one file per surface listing its views (shell.ts ... games.ts), one view per screen, games/ (one view per game), ui/ (pieces several of its views share)
       session/                BlockRunner (the block clock; mounts the active look's block and game views)
-      ui/                     Brand, Kpi, Toast, Sparkline, InfoTip ("i" button that shows a detail on demand), TrialTimer, Distractors: pieces with no look of their own, drawn from the tokens
+      ui/                     Toast, Sparkline, InfoTip ("i" button that shows a detail on demand), TrialTimer, Distractors: pieces with no look of their own, drawn from the tokens
     constants/                analytics (event catalog), config, legal, locale, looks, privacy, site, storage, stroop, supabase, messages/{it,en,pt-BR}.ts
     services/                 supabase.service (lazy client), squad.service (RPC wrappers), realtime.service (channel: config and result signals, presence), haptics.service (fire-and-forget vibration), analytics.service (track, device queue, batches, erasure)
     stores/                   locale, haptics, squad (athlete side), coach, results (local history), outbox (unsent results), toast
