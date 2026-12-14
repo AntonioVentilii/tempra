@@ -40,7 +40,10 @@ export interface PrivacyProps {
 	onEraseDevice: () => void;
 }
 
-/** The athlete's latest blocks on this device, newest first. */
+/**
+ * Every block the athlete played on this device, newest first: what level and streak add up.
+ * How many of them a list or a trend shows is the look's choice.
+ */
 export type AthleteBlocks = BlockResult[];
 
 export interface AthleteJoinProps {
@@ -91,7 +94,7 @@ export interface SummaryProps {
 	result: BlockResult;
 	/** The level the next block starts at, when auto-adapt changes it. */
 	nextDifficulty?: Difficulty;
-	/** The blocks before `result`, for the change since the last one and the trend. */
+	/** The blocks before `result`, for the change since the last one, the trend and the records. */
 	history: AthleteBlocks;
 	onBack: () => void;
 }
