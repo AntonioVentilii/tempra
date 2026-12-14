@@ -73,7 +73,7 @@ A service worker caches the app shell and assets at install, so the app opens wi
 
 ## Look
 
-Essenziale, since 2026-12-13: one thing on screen at a time, a chalk ground with black ink, huge upright condensed type and numbers, one black action bar at the bottom of a screen, volt only as a small mark (the dot before the coach's message, the pulse of an athlete in a block). The games show the stimulus alone and the answers as full colour zones under the thumb. The site, the apps' splash and status bar follow the chalk; the app icons and the link previews keep the brand's asphalt and volt. Looks are swappable (`docs/ai/frontend/README.md` § Looks): Essenziale replaced the first, track-and-field look, and other looks can be added without touching what the app does. See `docs/ai/frontend/README.md` § Design tokens.
+Essenziale, since 2026-12-13: one thing on screen at a time, a chalk ground with black ink, huge upright condensed type and numbers, one black action bar at the bottom of a screen, volt only as a small mark (the dot before the coach's message, the pulse of an athlete in a block). The games show the stimulus alone and the answers as full colour zones under the thumb. The site, the apps' splash and status bar follow the chalk; the app icons and the link previews keep the brand's asphalt and volt. Looks are swappable (`docs/ai/frontend/README.md` § Looks): Essenziale replaced the first, track-and-field look, and other looks can be added without touching what the app does. A second look, Gioco (a night ground, volt, Tempo the running mascot, level and streak drawn from the device's own blocks), is in the works and shows only on the dev server. See `docs/ai/frontend/README.md` § Design tokens.
 
 ## Privacy
 

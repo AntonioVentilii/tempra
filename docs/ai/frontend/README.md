@@ -53,6 +53,14 @@ Essenziale is the default look (the only one since 2026-12-13; it replaced the f
 - The mark (`static/logo.svg`, `favicon.svg`, `icon-512.svg`, `apple-touch-icon.png`; `og/<slug>.png` are the 1200×630 link previews with the mark, the name and the tagline of each language, from `npm run og:images`): a slanted T whose stem is a pulse spike, from the Tempra Brand canvas (https://claude.ai/artifact/6JbvJwk8r5RqrwRJybdYn2). The app icons and the link previews keep the asphalt and volt of the brand.
 - The app shell follows the ground: `theme-color` in `src/app.html`, `static/manifest.webmanifest`, and the web view, splash and status bar in `capacitor.config.ts` (`GROUND`) are the chalk.
 
+Gioco is the second look, in the works: on the dev server only, with `?look=gioco`, until it draws every view and the device's choice lets an athlete pick it. Its tokens are under `[data-look='gioco']`:
+
+- Ground: night `--bg` #0F1219, `--bg-2` #181C26, `--bg-3` #222735, ink `--fg` #F5F6F2, `--fg-2` #9AA0AC, `--line` #2C3242. Dark only: the night is the look.
+- Action: volt (`--accent` #CCFF00, `--on-accent` #0E1118), also the headline colour; amber `--accent-2` #FFB547 for records. `--cool` #8AB4FF, `--ok` #5EE0A0, `--warn` #FFD25E, `--bad` #FF7A6B. Contrast on the ground: `--fg` 17.3, `--accent` 15.9, `--warn` 13.1, `--ok` 11.3, `--accent-2` 10.7, `--cool` 9.0, `--bad` 7.4, `--fg-2` 7.1; ink on volt 16.1.
+- Type: the shared typefaces, headings italic, uppercase, no tracking (`--heading-style`, `--heading-case`, `--heading-tracking`).
+- Shapes: rounded cards on `--bg-2`, a volt action that presses down.
+- Tempo (`looks/gioco/ui/Tempo.svelte`): the mascot, a pictogram runner in volt that runs while you play, sprints on a right answer, stumbles on a wrong one and jumps at the end of a block. The level, XP, streak, stars and records around it come from `progress.utils`, derived from the device's blocks.
+
 ## Copy
 
 Athletes read between sets, out of breath: every visible line is short, one idea, no explanation. Anything that explains goes behind an `InfoTip` (tap "i") or into a closed `<details>`; the visible screen keeps only what you act on. Coach hints follow the same rule.

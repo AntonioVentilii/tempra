@@ -19,8 +19,26 @@
 		size?: number;
 	}
 
+	type Side = 'back' | 'front';
+
 	let { color = 'var(--accent)', mood = 'idle', size = 96 }: Props = $props();
 </script>
+
+<!-- The far limbs (back) are drawn first and darker, the near ones (front) over the body. -->
+{#snippet leg(side: Side)}
+	<g class="leg {side}">
+		<g class="thigh">
+			<path d="M56 80V102" />
+			<g class="shin"><path d="M56 102V124" /><path d="M54 124.5H65.6" class="shoe" /></g>
+		</g>
+	</g>
+{/snippet}
+
+{#snippet arm(side: Side)}
+	<g class="arm {side}">
+		<g class="up"><path d="M60 52V66" /><g class="fore"><path d="M60 66V79" /></g></g>
+	</g>
+{/snippet}
 
 <svg
 	viewBox="-6 -12 140 140"
@@ -35,32 +53,18 @@
 		<g class="lines"><path d="M12 48H30" /><path d="M4 66H24" /><path d="M14 86H32" /></g>
 	{/if}
 	<g class="fig">
-		<g class="leg back">
-			<g class="thigh">
-				<path d="M56 80V102" />
-				<g class="shin"><path d="M56 102V124" /><path d="M54 124.5H65.6" class="shoe" /></g>
-			</g>
-		</g>
+		{@render leg('back')}
 		<g class="lean">
-			<g class="arm back">
-				<g class="up"><path d="M60 52V66" /><g class="fore"><path d="M60 66V79" /></g></g>
-			</g>
+			{@render arm('back')}
 			<path d="M56 80L61 52" class="torso" />
 			<circle cx="64" cy="32" r="11" class="head" />
 			<g class="bolt"><polyline points="63,21 57,9 69,12 64,-1" /></g>
 			{#if mood === 'oops'}
 				<g class="puff"><path d="M78 12l5-5" /><path d="M82 20l7-1" /><path d="M71 8l1-7" /></g>
 			{/if}
-			<g class="arm front">
-				<g class="up"><path d="M60 52V66" /><g class="fore"><path d="M60 66V79" /></g></g>
-			</g>
+			{@render arm('front')}
 		</g>
-		<g class="leg front">
-			<g class="thigh">
-				<path d="M56 80V102" />
-				<g class="shin"><path d="M56 102V124" /><path d="M54 124.5H65.6" class="shoe" /></g>
-			</g>
-		</g>
+		{@render leg('front')}
 	</g>
 	{#if mood === 'party'}
 		<g class="spark">
