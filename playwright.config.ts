@@ -27,7 +27,11 @@ export default defineConfig<LookOptions>({
 		{ name: 'chromium', use: devices['Desktop Chrome'] },
 		{ name: 'phone', use: PHONE },
 		// Gioco, in preview, on a phone, through the specs of the surfaces it redraws.
-		{ name: 'gioco', testMatch: ['home.spec.ts'], use: { ...PHONE, look: 'gioco' } }
+		{
+			name: 'gioco',
+			testMatch: ['home.spec.ts', 'athlete.spec.ts', 'outbox.spec.ts'],
+			use: { ...PHONE, look: 'gioco' }
+		}
 	],
 	webServer: {
 		command: 'npm run dev -- --port 5173 --strictPort',

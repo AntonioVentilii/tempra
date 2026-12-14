@@ -1,6 +1,7 @@
 <script lang="ts">
 	import ActionBar from '#lib/components/looks/essenziale/ui/ActionBar.svelte';
 	import BigNumber from '#lib/components/looks/essenziale/ui/BigNumber.svelte';
+	import { RECENT_BLOCKS } from '#lib/components/looks/essenziale/ui/recent.js';
 	import Sparkline from '#lib/components/ui/Sparkline.svelte';
 	import { localeStore } from '#lib/stores/locale.store.js';
 	import type { SummaryProps } from '#lib/types/look.js';
@@ -25,7 +26,14 @@
 	let step = $state(0);
 
 	const previous = $derived(history.at(0));
-	const trend = $derived([...history.map((b) => b.index).reverse(), result.index]);
+	// The trend ends with `result`, so it takes one block fewer from before it.
+	const trend = $derived([
+		...history
+			.slice(0, RECENT_BLOCKS - 1)
+			.map((b) => b.index)
+			.reverse(),
+		result.index
+	]);
 
 	onMount(() => {
 		void index.set(result.index, { duration: motionMs(COUNT_MS) });
