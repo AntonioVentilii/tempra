@@ -1,5 +1,10 @@
-import { test as base } from '@playwright/test';
-import { DEFAULT_LOOK, LOOK_PREVIEW_PARAM, type LookId } from '#lib/constants/looks.constants.js';
+import { test as base, type Page } from '@playwright/test';
+import {
+	DEFAULT_LOOK,
+	LOOK_PREVIEW_PARAM,
+	LOOK_STORAGE_KEY
+} from '#lib/constants/looks.constants.js';
+import type { LookId } from '#lib/types/look.js';
 
 export interface LookOptions {
 	/** The look the specs see: any other than the default opens through the dev preview (`?look=`). */
@@ -27,3 +32,10 @@ export const test = base.extend<LookOptions>({
 		await use(page);
 	}
 });
+
+/** Marks "Ti piace così?" as already asked on every load, so its modal stays out of the way. */
+export const skipLookOffer = (page: Page) =>
+	page.addInitScript(
+		(key) => localStorage.setItem(key, 'true'),
+		`tempra.${LOOK_STORAGE_KEY.offered}`
+	);

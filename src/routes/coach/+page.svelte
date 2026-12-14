@@ -19,6 +19,7 @@
 	} from '#lib/services/squad.service.js';
 	import { clearCoachSession, coachStore, setCoachSession } from '#lib/stores/coach.store.js';
 	import { localeStore } from '#lib/stores/locale.store.js';
+	import { offerLooks } from '#lib/stores/look.store.js';
 	import { toast } from '#lib/stores/toast.store.js';
 	import type { SquadConfig } from '#lib/types/config.js';
 	import type { SquadPresence } from '#lib/types/presence.js';
@@ -154,6 +155,10 @@
 				config: { ...draft, message: draft.message.trim() }
 			});
 			track('config_published', publishedConfigOf({ before: config, after: saved.config }));
+
+			if (saved.config.look !== config.look) {
+				track('squad_look_default_set', { to: saved.config.look });
+			}
 			config = saved.config;
 			updatedAt = saved.updated_at;
 			toast(t({ locale: $localeStore, key: 'coach.published' }));
@@ -250,6 +255,13 @@
 
 		if (nonNullish(code) && nonNullish(key) && isNullish(session)) {
 			void restore({ code, key });
+		}
+	});
+
+	// The first visit with a squad is the coach's first use: the moment to offer the looks.
+	$effect(() => {
+		if (nonNullish(session)) {
+			offerLooks();
 		}
 	});
 

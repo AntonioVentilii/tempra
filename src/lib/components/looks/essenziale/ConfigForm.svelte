@@ -4,6 +4,7 @@
 	import BigNumber from '#lib/components/looks/essenziale/ui/BigNumber.svelte';
 	import Field from '#lib/components/looks/essenziale/ui/Field.svelte';
 	import InfoTip from '#lib/components/ui/InfoTip.svelte';
+	import LookSelect from '#lib/components/ui/LookSelect.svelte';
 	import {
 		BLOCK_DURATIONS_S,
 		COACH_MESSAGE_MAX,
@@ -116,6 +117,21 @@
 				<input {id} type="checkbox" bind:checked={draft[field]} />
 			</div>
 		{/each}
+	</div>
+
+	<div class="flex flex-col gap-2">
+		<span class="flex items-center gap-2">
+			<label class="label" for="c-look">{t({ locale: $localeStore, key: 'coach.look' })}</label>
+			<InfoTip
+				label={t({ locale: $localeStore, key: 'coach.look' })}
+				text={t({ locale: $localeStore, key: 'coach.look.hint' })}
+			/>
+		</span>
+		<LookSelect
+			id="c-look"
+			class="border-line self-start border-b bg-transparent py-1 text-lg"
+			bind:value={draft.look}
+		/>
 	</div>
 
 	<Field

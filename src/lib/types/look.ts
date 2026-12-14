@@ -4,6 +4,15 @@ import type { BlockResult, RemoteResult } from '#lib/types/result.js';
 import type { AthleteSummary } from '#lib/types/roster.js';
 import type { Component, Snippet } from 'svelte';
 
+/**
+ * The looks Tempra can wear. A look is a folder of views under
+ * `src/lib/components/looks/<id>/` plus its tokens under `[data-look='<id>']` in
+ * `src/app.css`. Essenziale replaced the first look, `base`, on 2026-12-13.
+ */
+export const LOOKS = ['essenziale', 'gioco'] as const;
+
+export type LookId = (typeof LOOKS)[number];
+
 /*
  * The contract of a look: every view it may draw, grouped by the surface that
  * shows it, and the props each one takes.
@@ -28,8 +37,18 @@ export interface ShellProps {
 	tabs: HeaderTab[];
 	hapticsSupported: boolean;
 	version: string;
+	/** The look on screen, and this device's choice of another (the footer's picker). */
+	look: LookId;
+	onLook: (to: LookId) => void;
 	/** The page. */
 	children: Snippet;
+}
+
+/** "Ti piace così?": asked once, after a first use, over every look in `LOOKS` (names and taglines: the catalog's `look.<id>.*`). */
+export interface LookOfferProps {
+	/** The look on screen: answering with it keeps it. */
+	current: LookId;
+	onAnswer: (to: LookId) => void;
 }
 
 export interface PrivacyProps {
@@ -149,6 +168,7 @@ export interface SquadDeleteProps {
 
 export interface ShellViews {
 	shell: Component<ShellProps>;
+	lookOffer: Component<LookOfferProps>;
 }
 
 export interface PageViews {

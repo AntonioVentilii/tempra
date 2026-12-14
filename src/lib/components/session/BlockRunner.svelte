@@ -11,6 +11,7 @@
 	} from '#lib/constants/config.constants.js';
 	import { hapticBlockEnd, hapticTap, hapticTrial } from '#lib/services/haptics.service.js';
 	import { localeStore } from '#lib/stores/locale.store.js';
+	import { holdLook } from '#lib/stores/look.store.js';
 	import type { Difficulty, GameKey, SquadConfig } from '#lib/types/config.js';
 	import type { GameStats, TrialOutcome } from '#lib/types/result.js';
 	import { t, type I18nKey } from '#lib/utils/i18n.utils.js';
@@ -72,6 +73,9 @@
 		hapticTap();
 		aborted = true;
 	};
+
+	// The look holds still until the block ends: a change meanwhile waits for it.
+	onMount(holdLook);
 
 	onMount(() => {
 		const startedAt = Date.now();

@@ -1,19 +1,21 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { DEFAULT_LOOK, LOOKS } from '#lib/constants/looks.constants.js';
-import { followingViews, lookFromParam } from '#lib/utils/look.utils.js';
+import { DEFAULT_LOOK } from '#lib/constants/looks.constants.js';
+import { LOOKS } from '#lib/types/look.js';
+import { followingViews, knownLook } from '#lib/utils/look.utils.js';
 
-describe('lookFromParam', () => {
+describe('knownLook', () => {
 	it('names every registered look', () => {
 		for (const id of LOOKS) {
-			assert.equal(lookFromParam(id), id);
+			assert.equal(knownLook(id), id);
 		}
 	});
 
 	it('names no look for an unknown or missing value', () => {
-		assert.equal(lookFromParam('neon'), undefined);
-		assert.equal(lookFromParam(''), undefined);
-		assert.equal(lookFromParam(null), undefined);
+		assert.equal(knownLook('neon'), undefined);
+		assert.equal(knownLook(''), undefined);
+		assert.equal(knownLook(null), undefined);
+		assert.equal(knownLook(7), undefined);
 	});
 
 	it('has a default among the looks', () => {

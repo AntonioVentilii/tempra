@@ -1,4 +1,5 @@
 import { expect, type Page, type Route, type WebSocketRoute } from '@playwright/test';
+import { skipLookOffer } from './look';
 
 /**
  * Intercepts every call to the Supabase project so specs run without network
@@ -70,7 +71,15 @@ const decodeBroadcast = (data: Buffer): MockState['sent'][number] => {
 	};
 };
 
-export const mockSupabase = async (page: Page): Promise<MockState> => {
+export const mockSupabase = async (
+	page: Page,
+	{ lookOffer = false }: { lookOffer?: boolean } = {}
+): Promise<MockState> => {
+	// "Ti piace così?" opens a modal after a first use: specs about something else see it as already asked.
+	if (!lookOffer) {
+		await skipLookOffer(page);
+	}
+
 	const sockets: WebSocketRoute[] = [];
 	const state: MockState = {
 		config: { ...defaultConfig },

@@ -6,7 +6,7 @@
 	import { startAnalytics } from '#lib/services/analytics.service.js';
 	import { hapticsSupported } from '#lib/services/haptics.service.js';
 	import { localeStore } from '#lib/stores/locale.store.js';
-	import { lookStore } from '#lib/stores/look.store.js';
+	import { answerLookOffer, lookOfferStore, lookStore, setLook } from '#lib/stores/look.store.js';
 	import { entryOf } from '#lib/utils/analytics.utils.js';
 	import { t, type I18nKey } from '#lib/utils/i18n.utils.js';
 	import { onMount, type Snippet } from 'svelte';
@@ -17,7 +17,7 @@
 
 	let { children }: Props = $props();
 
-	const Shell = $derived(SHELL_VIEWS.shell);
+	const { shell: Shell, lookOffer: LookOffer } = $derived(SHELL_VIEWS);
 
 	const NAV: { href: string; label: I18nKey }[] = [
 		{ href: '/athlete', label: 'nav.athlete' },
@@ -49,8 +49,18 @@
 	<title>{t({ locale: $localeStore, key: 'app.name' })}</title>
 </svelte:head>
 
-<Shell {tabs} hapticsSupported={hapticsSupported()} version={__APP_VERSION__}>
+<Shell
+	{tabs}
+	hapticsSupported={hapticsSupported()}
+	version={__APP_VERSION__}
+	look={$lookStore}
+	onLook={(to) => setLook({ to, source: 'settings' })}
+>
 	{@render children()}
 </Shell>
+
+{#if $lookOfferStore}
+	<LookOffer current={$lookStore} onAnswer={answerLookOffer} />
+{/if}
 
 <Toast />

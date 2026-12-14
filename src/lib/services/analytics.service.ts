@@ -9,7 +9,8 @@ import {
 	type AnalyticsEventProps
 } from '#lib/constants/analytics.constants.js';
 import { DEFAULT_LOCALE, type Locale } from '#lib/constants/locale.constants.js';
-import { DEFAULT_LOOK, type LookId } from '#lib/constants/looks.constants.js';
+import { DEFAULT_LOOK } from '#lib/constants/looks.constants.js';
+import type { LookId } from '#lib/types/look.js';
 import type { EntryPoint } from '#lib/types/analytics.js';
 import { knownEvents, platformOf, roleOf, screenClassOf } from '#lib/utils/analytics.utils.js';
 import { storedRandomId } from '#lib/utils/device.utils.js';

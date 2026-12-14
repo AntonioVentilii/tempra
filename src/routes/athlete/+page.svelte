@@ -7,6 +7,7 @@
 	import { joinSquadChannel, type SquadChannel } from '#lib/services/realtime.service.js';
 	import { getSquad, submitResult } from '#lib/services/squad.service.js';
 	import { localeStore } from '#lib/stores/locale.store.js';
+	import { offerLooks } from '#lib/stores/look.store.js';
 	import { flushOutbox, outboxStore, queueResult } from '#lib/stores/outbox.store.js';
 	import {
 		addResult,
@@ -213,6 +214,7 @@
 
 		view = 'summary';
 		announce('idle');
+		offerLooks();
 		track('block_finished', { seconds: toSeconds(durationMs) });
 
 		try {

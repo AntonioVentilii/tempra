@@ -1,6 +1,11 @@
+import { DEFAULT_LOOK } from '#lib/constants/looks.constants.js';
 import type { Difficulty, SquadConfig } from '#lib/types/config.js';
 
-/** Mirrors `public.default_squad_config()` in the Supabase migration. */
+/**
+ * Mirrors `public.default_squad_config()` in the Supabase migration, except `look`: the database
+ * leaves it out, so a squad starts from whatever look is the app's default until its coach first
+ * publishes; from then on it keeps the look published.
+ */
 export const DEFAULT_SQUAD_CONFIG: SquadConfig = {
 	difficulty: 3,
 	games: ['stroop', 'gonogo', 'nback', 'flanker', 'math', 'trail'],
@@ -10,7 +15,8 @@ export const DEFAULT_SQUAD_CONFIG: SquadConfig = {
 	distractors: false,
 	penalty_on_error: true,
 	auto_adapt: false,
-	message: ''
+	message: '',
+	look: DEFAULT_LOOK
 };
 
 export const BLOCK_DURATIONS_S = [60, 90, 120, 180, 240] as const;

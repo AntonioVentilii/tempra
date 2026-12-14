@@ -1,3 +1,5 @@
+import type { LookId } from '#lib/types/look.js';
+
 export const GAME_KEYS = ['stroop', 'gonogo', 'nback', 'flanker', 'math', 'trail'] as const;
 
 export type GameKey = (typeof GAME_KEYS)[number];
@@ -18,6 +20,8 @@ export interface SquadConfig {
 	penalty_on_error: boolean;
 	auto_adapt: boolean;
 	message: string;
+	/** The look the squad's athletes start from until they pick their own. */
+	look: LookId;
 }
 
 /** The on/off parameters: every boolean field of the config. */
