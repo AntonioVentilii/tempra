@@ -1,5 +1,46 @@
 # Changelog
 
+## [0.1.10](https://github.com/AntonioVentilii/tempra/compare/v0.1.9...v0.1.10) (2026-12-14)
+
+
+### Features
+
+* **analytics:** usage statistics ([#83](https://github.com/AntonioVentilii/tempra/issues/83)) ([6d6038c](https://github.com/AntonioVentilii/tempra/commit/6d6038c8fce862fefb7905dab3514b15b9e9ca72))
+* **legal:** set privacy@tempra.training as the legal contact ([#80](https://github.com/AntonioVentilii/tempra/issues/80)) ([262d60c](https://github.com/AntonioVentilii/tempra/commit/262d60caa880d21bd01cec36bdb5f05611198428))
+* **looks:** Essenziale athlete screens ([#91](https://github.com/AntonioVentilii/tempra/issues/91)) ([3e94c67](https://github.com/AntonioVentilii/tempra/commit/3e94c67b23ff3aff0245873b5baba01a03a6159e))
+* **looks:** Essenziale coach screens ([#94](https://github.com/AntonioVentilii/tempra/issues/94)) ([ff87b46](https://github.com/AntonioVentilii/tempra/commit/ff87b4627a5199c1645bb1bdbde2513291b976e1))
+* **looks:** Essenziale games ([#92](https://github.com/AntonioVentilii/tempra/issues/92)) ([25a1ba8](https://github.com/AntonioVentilii/tempra/commit/25a1ba8538ba7e1406af549886e282e4aa31eb5f))
+* **looks:** Essenziale is the default ([#95](https://github.com/AntonioVentilii/tempra/issues/95)) ([79ac5a5](https://github.com/AntonioVentilii/tempra/commit/79ac5a5b58a2c3859a9db017949afdfd6724dada))
+* **looks:** Essenziale scaffold ([#86](https://github.com/AntonioVentilii/tempra/issues/86)) ([be3d20e](https://github.com/AntonioVentilii/tempra/commit/be3d20e81041b1d6db14b08aa104985169ebc467))
+* **looks:** Essenziale shell and pages ([#89](https://github.com/AntonioVentilii/tempra/issues/89)) ([3a45c76](https://github.com/AntonioVentilii/tempra/commit/3a45c760575ae9150466e0b29c53909879488370))
+
+
+### Bug Fixes
+
+* **realtime:** send the result signal empty, like the config one ([#88](https://github.com/AntonioVentilii/tempra/issues/88)) ([ea64e74](https://github.com/AntonioVentilii/tempra/commit/ea64e74e3fe7ec262220484fb1b5f4c84f818efa))
+* **site:** drop the footer credit ([#79](https://github.com/AntonioVentilii/tempra/issues/79)) ([9c63b9f](https://github.com/AntonioVentilii/tempra/commit/9c63b9f7de31d3200f44a047ae7711574591e7e7))
+* **supabase:** read squad_config only with the squad code ([#84](https://github.com/AntonioVentilii/tempra/issues/84)) ([ab0c5ce](https://github.com/AntonioVentilii/tempra/commit/ab0c5ce011654021a3b4d90d854c89dca539364b))
+
+
+### Documentation
+
+* **supabase:** record the analytics migration as applied ([#93](https://github.com/AntonioVentilii/tempra/issues/93)) ([d13d10b](https://github.com/AntonioVentilii/tempra/commit/d13d10b6b5ce8980cdfc15078f965a2b4fab34f0))
+
+
+### Miscellaneous Chores
+
+* **supabase:** record squad_config_by_code_only as applied ([#90](https://github.com/AntonioVentilii/tempra/issues/90)) ([524fcf8](https://github.com/AntonioVentilii/tempra/commit/524fcf821b97d03b984c054689bdb1bc0eee955e))
+
+
+### Code Refactoring
+
+* **looks:** split views from logic ([#85](https://github.com/AntonioVentilii/tempra/issues/85)) ([13e194b](https://github.com/AntonioVentilii/tempra/commit/13e194b39c47eb147a6e65912f5968f219cfb73d))
+
+
+### Build System
+
+* **mobile:** sync the capacitor-swift-pm pin to @capacitor/ios 8.6.3 ([#96](https://github.com/AntonioVentilii/tempra/issues/96)) ([4cc08de](https://github.com/AntonioVentilii/tempra/commit/4cc08deabecc48a9054ac1423407c2a26abbe1b1))
+
 ## [0.1.9](https://github.com/AntonioVentilii/tempra/compare/v0.1.8...v0.1.9) (2026-12-11)
 
 
