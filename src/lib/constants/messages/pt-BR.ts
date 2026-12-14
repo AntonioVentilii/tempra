@@ -29,6 +29,8 @@ export const ptBR: Record<I18nKey, string> = {
 	'account.error.handle.invalid':
 		'Esse apelido não serve: de 3 a 20 letras minúsculas, números, pontos ou sublinhados.',
 	'account.error.handle.taken': 'Esse apelido já está em uso.',
+	'account.error.provider':
+		'O acesso com a Apple ou o Google não deu certo. Tente de novo ou use o e-mail.',
 	'account.error.generic': 'Algo deu errado. Tente de novo.',
 	'nav.home': 'Início',
 	'lang.label': 'Idioma',

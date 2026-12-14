@@ -16,7 +16,7 @@ Project `tempra`, ref `znhomweyvdkkhvgcnvdc`, region eu-central-2, organisation 
 
 The coach key never leaves Postgres except once, in the `create_squad` response. No table is readable with the publishable key alone: every read takes a squad code (or the coach key) through an RPC.
 
-## RPC surface (all `SECURITY DEFINER`, granted to `anon`)
+## RPC surface (all `SECURITY DEFINER`; who may call each is in its row: `anon` unless it says `authenticated`)
 
 | Function                                                                                                                       | Who                              | Does                                                                                                                                                                                                                                                                                                                                                  |
 | ------------------------------------------------------------------------------------------------------------------------------ | -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

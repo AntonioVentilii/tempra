@@ -36,3 +36,12 @@ test('signs in with an e-mail code, chooses a handle and signs out', async ({ pa
 	await page.getByRole('button', { name: 'Esci' }).click();
 	await expect(page.locator('#account-email')).toBeVisible();
 });
+
+test('a refused or cancelled provider sign-in says so and leaves the address clean', async ({
+	page
+}) => {
+	await mockSupabase(page);
+	await page.goto('/account?error=access_denied&error_description=cancelled');
+	await expect(page.getByTestId('account-error')).toContainText('Apple o Google');
+	await expect(page).toHaveURL(/\/account$/);
+});

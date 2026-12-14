@@ -26,6 +26,8 @@ export const it = {
 	'account.error.handle.invalid':
 		'Il soprannome non va bene: da 3 a 20 lettere minuscole, cifre, punti o trattini bassi.',
 	'account.error.handle.taken': 'Questo soprannome è già preso.',
+	'account.error.provider':
+		'L’accesso con Apple o Google non è andato a buon fine. Riprova o usa l’email.',
 	'account.error.generic': 'Qualcosa non ha funzionato. Riprova.',
 	'nav.home': 'Home',
 	'lang.label': 'Lingua',

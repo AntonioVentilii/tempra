@@ -7,17 +7,13 @@
 	import { localeStore } from '#lib/stores/locale.store.js';
 	import type { ProfileProps } from '#lib/types/look.js';
 	import { t } from '#lib/utils/i18n.utils.js';
+	import { untrack } from 'svelte';
 
 	let { email, profile, busy, error, onSave, onSignOut }: ProfileProps = $props();
 
-	let handle = $state('');
-	let displayName = $state('');
-
-	// The fields take the profile when it arrives and after each save.
-	$effect(() => {
-		handle = profile?.handle ?? '';
-		displayName = profile?.displayName ?? '';
-	});
+	// Drawn once the profile is loaded: the fields start from it and are the person's from then on.
+	let handle = $state(untrack(() => profile?.handle ?? ''));
+	let displayName = $state(untrack(() => profile?.displayName ?? ''));
 </script>
 
 <AccountFrame {error}>
@@ -53,5 +49,9 @@
 			disabled={busy}
 		/>
 	</form>
-	<TextButton label={t({ locale: $localeStore, key: 'account.signout' })} onclick={onSignOut} />
+	<TextButton
+		label={t({ locale: $localeStore, key: 'account.signout' })}
+		disabled={busy}
+		onclick={onSignOut}
+	/>
 </AccountFrame>

@@ -28,6 +28,8 @@ export const en: Record<I18nKey, string> = {
 	'account.error.handle.invalid':
 		'That handle won’t do: 3 to 20 lowercase letters, digits, dots or underscores.',
 	'account.error.handle.taken': 'That handle is taken.',
+	'account.error.provider':
+		'Signing in with Apple or Google did not work. Try again or use your email.',
 	'account.error.generic': 'Something went wrong. Try again.',
 	'nav.home': 'Home',
 	'lang.label': 'Language',

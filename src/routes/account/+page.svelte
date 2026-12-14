@@ -28,7 +28,10 @@
 
 	// The address a code was sent to, until the person signs in or starts again.
 	let codeSentTo = $state<string | undefined>(undefined);
+	// Who is signed in, and their profile once it is loaded: a late answer for someone else is dropped.
+	let userId = $state<string | undefined>(undefined);
 	let profile = $state<Profile | undefined>(undefined);
+	let profileLoaded = $state(false);
 	let busy = $state(false);
 	let error = $state<string | undefined>(undefined);
 
@@ -55,23 +58,40 @@
 
 	// A new person signed in: their profile; nobody: none.
 	$effect(() => {
-		const signedIn = $signInStore.status === 'signed-in';
+		const id = $signInStore.status === 'signed-in' ? $signInStore.userId : undefined;
+		userId = id;
 		profile = undefined;
+		profileLoaded = false;
 
-		if (signedIn) {
+		if (nonNullish(id)) {
 			codeSentTo = undefined;
 			void run(async () => {
-				profile = await getMyProfile();
+				try {
+					const loaded = await getMyProfile();
+
+					if (id === userId) {
+						profile = loaded;
+					}
+				} finally {
+					profileLoaded = id === userId;
+				}
 			}, 'account.error.generic');
 		}
 	});
 
-	// Back from a provider with `?code=…`: trade it for the session, then take it out of the address.
+	// Back from a provider: `?code=…` is traded for the session, `?error=…` (refused, cancelled)
+	// is said; either then leaves the address.
 	onMount(() => {
-		const code = page.url.searchParams.get('code');
+		const params = page.url.searchParams;
+		const code = params.get('code');
 
-		if (nonNullish(code)) {
-			void run(() => completeProviderReturn({ code }), 'account.error.generic');
+		if (params.has('error')) {
+			error = t({ locale: $localeStore, key: 'account.error.provider' });
+		} else if (nonNullish(code)) {
+			void run(() => completeProviderReturn({ code }), 'account.error.provider');
+		}
+
+		if (params.has('error') || nonNullish(code)) {
 			void tick().then(() => replaceState(page.url.pathname, {}));
 		}
 	});
@@ -91,7 +111,7 @@
 		);
 
 	const provider = (name: SignInProvider) =>
-		void run(() => signInWith({ provider: name }), 'account.error.generic');
+		void run(() => signInWith({ provider: name }), 'account.error.provider');
 
 	const save = (edits: ProfileEdits) => {
 		const saved: Profile = {
@@ -108,7 +128,14 @@
 
 		void run(
 			async () => {
+				const id = userId;
 				await saveProfile(saved);
+
+				// Signed out, or someone else, before the answer: nothing to show them.
+				if (id !== userId) {
+					return;
+				}
+
 				profile = saved;
 				toast(t({ locale: $localeStore, key: 'account.saved' }));
 			},
@@ -127,7 +154,7 @@
 	</title>
 </svelte:head>
 
-{#if $signInStore.status === 'signed-in'}
+{#if $signInStore.status === 'signed-in' && profileLoaded}
 	<ProfileView
 		email={$signInStore.email}
 		{profile}
