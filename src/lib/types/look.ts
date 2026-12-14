@@ -12,9 +12,9 @@ import type { Component, Snippet } from 'svelte';
  * changes how Tempra looks and never what it does.
  *
  * Every look exposes the same hooks, for tests and assistive technology:
- * `data-tid` where the base look has one, `data-stim` on a game's stimulus,
+ * `data-tid` where the default look has one, `data-stim` on a game's stimulus,
  * `data-answer` on every answer a game takes, `data-kpi-value` on a KPI's number,
- * real buttons, links and labelled inputs, and the accessible names the base look gives.
+ * real buttons, links and labelled inputs, and the accessible names the default look gives.
  */
 
 export interface HeaderTab {
