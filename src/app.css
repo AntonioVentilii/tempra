@@ -88,6 +88,13 @@
 	--bad: #ff7a6b;
 	--warn: #ffd25e;
 	--on-accent: #0e1118;
+	/* The athletes on the coach's roster, one each (looks/gioco/athletes.ts): none is a colour above. */
+	--athlete-1: #6fe0b8;
+	--athlete-2: #b9a6ff;
+	--athlete-3: #ff8f7a;
+	--athlete-4: #ff9ed8;
+	--athlete-5: #6fd3ff;
+	--athlete-6: #f2c879;
 	--heading-style: italic;
 	--heading-case: uppercase;
 	--heading-tracking: 0;

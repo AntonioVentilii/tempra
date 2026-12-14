@@ -1,6 +1,12 @@
 import type { SquadPresence } from '#lib/types/presence.js';
 import type { RemoteResult } from '#lib/types/result.js';
-import { buildRoster, trendOf } from '#lib/utils/roster.utils.js';
+import {
+	athleteSlotOf,
+	buildRoster,
+	inBlockCount,
+	statusTextOf,
+	trendOf
+} from '#lib/utils/roster.utils.js';
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
@@ -74,6 +80,12 @@ describe('buildRoster', () => {
 		assert.ok(Math.abs(giulia.meanAccuracy - 0.8) < 1e-9);
 	});
 
+	it("adds up each athlete's scores as XP", () => {
+		const rows = [row({ score: 140 }), row({ score: 90 })];
+		assert.equal(buildRoster({ results: rows, presences: [] })[0].xp, 230);
+		assert.equal(buildRoster({ results: [], presences: [presence({})] })[0].xp, 0);
+	});
+
 	it('lists a present athlete with no blocks yet and puts a block, then online, then away first', () => {
 		const presences = [
 			presence({ name: 'Sara', status: 'block', game: 'stroop' }),
@@ -92,5 +104,33 @@ describe('buildRoster', () => {
 		assert.equal(roster[0].blocks, 0);
 		assert.equal(roster[0].presence?.game, 'stroop');
 		assert.ok(!roster.some((a) => a.name === 'Coach'));
+		assert.equal(inBlockCount(roster), 1);
+	});
+
+	it('says where an athlete is, and which game a block is on', () => {
+		const [sara, marco, giulia] = buildRoster({
+			results,
+			presences: [
+				presence({ name: 'Sara', status: 'block', game: 'stroop' }),
+				presence({ name: 'Marco' })
+			]
+		});
+		assert.equal(statusTextOf({ athlete: sara, locale: 'it' }), 'In blocco: Stroop');
+		assert.equal(statusTextOf({ athlete: marco, locale: 'en' }), 'Online');
+		assert.equal(statusTextOf({ athlete: giulia, locale: 'it' }), 'Offline');
+	});
+});
+
+describe('athleteSlotOf', () => {
+	const names = ['Giulia', 'Marco', 'Sara', 'Luca', 'Anna', 'Paolo', 'Elena', 'Davide', 'Zoë'];
+	const slotOf = (name: string) => athleteSlotOf({ name, slots: 6 });
+
+	it('picks one of the slots and tells names apart', () => {
+		assert.ok(names.map(slotOf).every((slot) => Number.isInteger(slot) && slot >= 0 && slot < 6));
+		assert.ok(new Set(names.map(slotOf)).size > 1);
+	});
+
+	it('gives a name the same slot on every device', () => {
+		assert.equal(slotOf('Giulia'), 4);
 	});
 });

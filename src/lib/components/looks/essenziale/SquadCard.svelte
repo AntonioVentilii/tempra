@@ -3,12 +3,10 @@
 	import MetaLine from '#lib/components/looks/essenziale/ui/MetaLine.svelte';
 	import TextButton from '#lib/components/looks/essenziale/ui/TextButton.svelte';
 	import InfoTip from '#lib/components/ui/InfoTip.svelte';
-	import { LOCALE_TAG } from '#lib/constants/locale.constants.js';
 	import { localeStore } from '#lib/stores/locale.store.js';
 	import type { SquadCardProps } from '#lib/types/look.js';
+	import { lastPublishedText } from '#lib/utils/config.utils.js';
 	import { t } from '#lib/utils/i18n.utils.js';
-	import { nonNullish } from '#lib/utils/nullish.utils.js';
-	import { formatWhen } from '#lib/utils/time.utils.js';
 
 	let {
 		session,
@@ -21,16 +19,7 @@
 </script>
 
 <section class="flex flex-col gap-6 pt-2" data-tid="squad-card">
-	<MetaLine
-		start={session.name}
-		end={nonNullish(updatedAt)
-			? t({
-					locale: $localeStore,
-					key: 'coach.publish.last',
-					values: { when: formatWhen(updatedAt, LOCALE_TAG[$localeStore]) }
-				})
-			: undefined}
-	/>
+	<MetaLine start={session.name} end={lastPublishedText({ at: updatedAt, locale: $localeStore })} />
 
 	<div>
 		<p class="text-fg-2 text-sm">{t({ locale: $localeStore, key: 'coach.code.share' })}</p>

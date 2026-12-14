@@ -15,6 +15,8 @@ export interface AthleteSummary {
 	/** Indices in chronological order, for the sparkline. */
 	indices: number[];
 	trend: Trend;
+	/** Sum of the athlete's block scores: the XP a look turns into a level. */
+	xp: number;
 	presence: SquadPresence | undefined;
 	status: AthleteStatus;
 }

@@ -1,7 +1,10 @@
+import type { Locale } from '#lib/constants/locale.constants.js';
 import type { SquadPresence } from '#lib/types/presence.js';
 import type { AthleteStatus, AthleteSummary, Trend } from '#lib/types/roster.js';
 import type { RemoteResult } from '#lib/types/result.js';
+import { t, type I18nKey } from '#lib/utils/i18n.utils.js';
 import { isNullish, nonNullish } from '#lib/utils/nullish.utils.js';
+import { xpOf } from '#lib/utils/progress.utils.js';
 
 const TREND_WINDOW = 3;
 const TREND_MIN_DELTA = 3;
@@ -10,6 +13,43 @@ const athleteStatus = (presence: SquadPresence | undefined): AthleteStatus =>
 	isNullish(presence) ? 'offline' : presence.status === 'block' ? 'block' : 'online';
 
 const STATUS_RANK: Record<AthleteStatus, number> = { block: 2, online: 1, offline: 0 };
+
+// FNV-1a, 32 bits: a small, stable hash, so a name maps to the same slot on every device.
+const FNV_OFFSET = 0x811c9dc5;
+const FNV_PRIME = 0x01000193;
+
+/** One of `slots` for an athlete (a colour, a lane), from the name alone: the same on every device and every visit. */
+export const athleteSlotOf = ({ name, slots }: { name: string; slots: number }): number => {
+	let hash = FNV_OFFSET;
+
+	for (let i = 0; i < name.length; i++) {
+		hash = Math.imul(hash ^ name.charCodeAt(i), FNV_PRIME);
+	}
+
+	return (hash >>> 0) % slots;
+};
+
+/** How many athletes are playing a block right now. */
+export const inBlockCount = (roster: readonly AthleteSummary[]): number =>
+	roster.filter(({ status }) => status === 'block').length;
+
+/** Where an athlete is, in words: in a block names the game being played. */
+export const statusTextOf = ({
+	athlete: { status, presence },
+	locale
+}: {
+	athlete: AthleteSummary;
+	locale: Locale;
+}): string => {
+	const text = t({ locale, key: `coach.status.${status}` });
+	const game = presence?.game;
+
+	if (status !== 'block' || isNullish(game)) {
+		return text;
+	}
+
+	return `${text}: ${t({ locale, key: `game.${game}.name` as I18nKey })}`;
+};
 
 export const indexOf = (row: RemoteResult): number | undefined => row.params?.index;
 
@@ -66,6 +106,7 @@ export const buildRoster = ({
 			meanIndex: Math.round(mean(indices)),
 			indices,
 			trend: trendOf(indices),
+			xp: xpOf(rows),
 			presence,
 			status: athleteStatus(presence)
 		};

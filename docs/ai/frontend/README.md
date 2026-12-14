@@ -60,6 +60,7 @@ Gioco is the second look, in the works: on the dev server only, with `?look=gioc
 - Type: the shared typefaces, headings italic, uppercase, no tracking (`--heading-style`, `--heading-case`, `--heading-tracking`).
 - Shapes: rounded cards on `--bg-2`, a volt action that presses down (`ui/ActionButton`), Tempo's light speech bubble (`ui/Bubble`), boxed inputs that light up in volt (`ui/Field`).
 - Tempo (`looks/gioco/ui/Tempo.svelte`): the mascot, a pictogram runner in volt that runs while you play, sprints on a right answer, stumbles on a wrong one and jumps at the end of a block. The level, XP, streak, stars and records around it come from `progress.utils`, derived from the device's blocks: the athlete views get every block of the athlete on the device as `history`, and each look decides how many of them it lists (Essenziale its latest 8, `essenziale/ui/recent.ts`).
+- The coach's squad (`looks/gioco/Roster.svelte`): one small Tempo per athlete, in the athlete's colour (`athleteColorOf` in `looks/gioco/athletes.ts`, one of the tokens `--athlete-1..6`), with level and last index; it runs in a block, waits online, rests dim offline. The squad card shows the code as a big volt badge.
 
 ## Copy
 
