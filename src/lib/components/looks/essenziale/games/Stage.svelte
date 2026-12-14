@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { TrialFeedback } from '#lib/components/looks/essenziale/games/feedback.svelte.js';
+	import type { TrialFeedback } from '#lib/components/games/feedback.svelte.js';
 	import Dot from '#lib/components/looks/essenziale/ui/Dot.svelte';
 	import TrialTimer from '#lib/components/ui/TrialTimer.svelte';
 	import { motionMs } from '#lib/utils/motion.utils.js';

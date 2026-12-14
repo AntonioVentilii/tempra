@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { StroopModel } from '#lib/components/games/Stroop.model.svelte.js';
-	import { mountWithFeedback } from '#lib/components/looks/essenziale/games/feedback.svelte.js';
+	import { mountWithFeedback } from '#lib/components/games/feedback.svelte.js';
 	import Stage from '#lib/components/looks/essenziale/games/Stage.svelte';
 	import Zone from '#lib/components/looks/essenziale/games/Zone.svelte';
 	import { STROOP_LABEL_HEX } from '#lib/constants/stroop.constants.js';
