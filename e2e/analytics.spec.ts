@@ -30,7 +30,7 @@ test('events go out in one batch with their context, and never a name', async ({
 	expect(joined).toMatchObject({
 		role: 'athlete',
 		squad_code: SQUAD_CODE,
-		look: 'base',
+		look: 'essenziale',
 		locale: 'it',
 		platform: 'web',
 		props: {}

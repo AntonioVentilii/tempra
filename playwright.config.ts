@@ -23,13 +23,7 @@ export default defineConfig<LookOptions>({
 	},
 	projects: [
 		{ name: 'chromium', use: devices['Desktop Chrome'] },
-		{ name: 'phone', use: { ...devices['Pixel 7'], defaultBrowserType: 'chromium' } },
-		// Every other look, on a phone, through the specs written against its views.
-		{
-			name: 'essenziale',
-			testMatch: ['home.spec.ts', 'games.spec.ts', 'stroop.spec.ts', 'coach.spec.ts'],
-			use: { ...devices['Pixel 7'], defaultBrowserType: 'chromium', look: 'essenziale' }
-		}
+		{ name: 'phone', use: { ...devices['Pixel 7'], defaultBrowserType: 'chromium' } }
 	],
 	webServer: {
 		command: 'npm run dev -- --port 5173 --strictPort',

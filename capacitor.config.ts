@@ -2,11 +2,16 @@ import type { CapacitorConfig } from '@capacitor/cli';
 
 // Same static export as the website, wrapped for Android and iOS. The app id
 // can still change until the first store submission; after that it is fixed.
+
+// The default look's ground (`--bg` of Essenziale in src/app.css), behind the web view, the
+// splash and the status bar, so the app opens on the same chalk it then draws.
+const GROUND = '#f3f2ee';
+
 const config: CapacitorConfig = {
 	appId: 'dev.ventilii.tempra',
 	appName: 'Tempra',
 	webDir: 'build',
-	backgroundColor: '#0b0c0f',
+	backgroundColor: GROUND,
 	android: {
 		allowMixedContent: false
 	},
@@ -16,11 +21,12 @@ const config: CapacitorConfig = {
 	plugins: {
 		SplashScreen: {
 			launchShowDuration: 0,
-			backgroundColor: '#0b0c0f'
+			backgroundColor: GROUND
 		},
 		StatusBar: {
-			style: 'DARK',
-			backgroundColor: '#0b0c0f'
+			// LIGHT is dark text, for a light ground.
+			style: 'LIGHT',
+			backgroundColor: GROUND
 		}
 	}
 };
