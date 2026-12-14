@@ -96,4 +96,4 @@ Italian (default), English and Brazilian Portuguese (pt-BR, also served to any o
 
 ## Not in the product (yet)
 
-Accounts (Google or e-mail sign-in), payments, per-athlete assignments, audio distractors, export of results, push notifications, signed store builds.
+Accounts are being built (stage 3, plan: https://claude.ai/artifact/13grGUmu6VGzGEA4pDCjEB): every person signs in (Apple, Google, an e-mail code, passkeys), coaches invite athletes up to their plan, coaches pay through the stores or the web. So far `/account` signs in and keeps a profile (a unique handle, a name); it is reached only by its address until the privacy page covers accounts and PR H adds it to the menu. Not yet: payments, per-athlete assignments, audio distractors, export of results, push notifications, signed store builds.

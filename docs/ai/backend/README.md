@@ -4,29 +4,32 @@ Project `tempra`, ref `znhomweyvdkkhvgcnvdc`, region eu-central-2, organisation 
 
 ## Tables
 
-| Table               | Purpose                                                    | RLS                                                                                                        |
-| ------------------- | ---------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| `squads`            | id, code (unique, 6 chars), name, coach_key                | Enabled, no policies: reachable only through RPCs.                                                         |
-| `squad_config`      | squad_id, code, config jsonb, updated_at                   | Enabled, no policies, no grants: read through `get_squad`, pushed by the `squad_config_broadcast` trigger. |
-| `results`           | one row per completed block                                | Enabled, no policies: insert and read via RPCs.                                                            |
-| `analytics_events`  | one product analytics event (see [Analytics](#analytics))  | Enabled, no policies, no grants: written via `track_events`, read only from the SQL editor.                |
-| `analytics_monthly` | anonymous monthly totals of the events, without install id | Enabled, no policies, no grants: written by the nightly job.                                               |
+| Table               | Purpose                                                                              | RLS                                                                                                        |
+| ------------------- | ------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------- |
+| `squads`            | id, code (unique, 6 chars), name, coach_key                                          | Enabled, no policies: reachable only through RPCs.                                                         |
+| `squad_config`      | squad_id, code, config jsonb, updated_at                                             | Enabled, no policies, no grants: read through `get_squad`, pushed by the `squad_config_broadcast` trigger. |
+| `results`           | one row per completed block                                                          | Enabled, no policies: insert and read via RPCs.                                                            |
+| `profiles`          | user_id (Supabase Auth), handle (unique, `HANDLE_PATTERN`), display_name, birth_year | Enabled, no policies: read and written via `my_profile` / `save_profile`, for the signed-in user only.     |
+| `analytics_events`  | one product analytics event (see [Analytics](#analytics))                            | Enabled, no policies, no grants: written via `track_events`, read only from the SQL editor.                |
+| `analytics_monthly` | anonymous monthly totals of the events, without install id                           | Enabled, no policies, no grants: written by the nightly job.                                               |
 
 The coach key never leaves Postgres except once, in the `create_squad` response. No table is readable with the publishable key alone: every read takes a squad code (or the coach key) through an RPC.
 
 ## RPC surface (all `SECURITY DEFINER`, granted to `anon`)
 
-| Function                                                                                                                       | Who     | Does                                                                                                                                      |
-| ------------------------------------------------------------------------------------------------------------------------------ | ------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| `create_squad(p_name)`                                                                                                         | coach   | New code (unambiguous alphabet, no 0/O/1/I), random key (`extensions.gen_random_bytes`), default config. Returns code, coach_key, config. |
-| `get_squad(p_code)`                                                                                                            | anyone  | code, name, config, updated_at. No key.                                                                                                   |
-| `update_squad_config(p_code, p_coach_key, p_config)`                                                                           | coach   | Rejects a non-object config, verifies the key, replaces the config, bumps `updated_at`.                                                   |
-| `submit_result(p_code, p_athlete, p_game, p_difficulty, p_score, p_accuracy, p_mean_rt_ms, p_trials, p_duration_ms, p_params)` | athlete | Inserts a result for an existing squad. `p_game` is `'block'` for a whole block; `p_params` carries `index`, `games`, `per_game`.         |
-| `list_results(p_code, p_coach_key, p_limit)`                                                                                   | coach   | Verifies the key, newest first, max 1000.                                                                                                 |
-| `delete_athlete_results(p_code, p_coach_key, p_athlete)`                                                                       | coach   | Verifies the key, deletes every result of that athlete name in the squad, returns how many.                                               |
-| `delete_squad(p_code, p_coach_key)`                                                                                            | coach   | Verifies the key and deletes the squad; `squad_config` and `results` go with it (`on delete cascade`).                                    |
-| `track_events(p_events)`                                                                                                       | anyone  | Inserts up to 50 analytics events per call, `on conflict (id) do nothing`; a malformed event is skipped alone. Returns how many landed.   |
-| `forget_analytics(p_install_id)`                                                                                               | anyone  | Deletes every event of that install id (the device erased from `/privacy`). Returns how many.                                             |
+| Function                                                                                                                       | Who                              | Does                                                                                                                                      |
+| ------------------------------------------------------------------------------------------------------------------------------ | -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `create_squad(p_name)`                                                                                                         | coach                            | New code (unambiguous alphabet, no 0/O/1/I), random key (`extensions.gen_random_bytes`), default config. Returns code, coach_key, config. |
+| `get_squad(p_code)`                                                                                                            | anyone                           | code, name, config, updated_at. No key.                                                                                                   |
+| `update_squad_config(p_code, p_coach_key, p_config)`                                                                           | coach                            | Rejects a non-object config, verifies the key, replaces the config, bumps `updated_at`.                                                   |
+| `submit_result(p_code, p_athlete, p_game, p_difficulty, p_score, p_accuracy, p_mean_rt_ms, p_trials, p_duration_ms, p_params)` | athlete                          | Inserts a result for an existing squad. `p_game` is `'block'` for a whole block; `p_params` carries `index`, `games`, `per_game`.         |
+| `list_results(p_code, p_coach_key, p_limit)`                                                                                   | coach                            | Verifies the key, newest first, max 1000.                                                                                                 |
+| `my_profile()`                                                                                                                 | signed in (`authenticated` only) | The caller's profile, or no row before they choose a handle.                                                                              |
+| `save_profile(p_handle, p_display_name, p_birth_year)`                                                                         | signed in (`authenticated` only) | Creates or updates the caller's profile; refuses a handle of the wrong shape (`invalid handle`) or another user's (`handle taken`).       |
+| `delete_athlete_results(p_code, p_coach_key, p_athlete)`                                                                       | coach                            | Verifies the key, deletes every result of that athlete name in the squad, returns how many.                                               |
+| `delete_squad(p_code, p_coach_key)`                                                                                            | coach                            | Verifies the key and deletes the squad; `squad_config` and `results` go with it (`on delete cascade`).                                    |
+| `track_events(p_events)`                                                                                                       | anyone                           | Inserts up to 50 analytics events per call, `on conflict (id) do nothing`; a malformed event is skipped alone. Returns how many landed.   |
+| `forget_analytics(p_install_id)`                                                                                               | anyone                           | Deletes every event of that install id (the device erased from `/privacy`). Returns how many.                                             |
 
 Validation lives in the functions (name lengths, unknown squad, unauthorized). The client surfaces failures as toasts and never retries blindly. The one exception is `unknown squad` in `flushOutbox`: the coach deleted the squad, so the queued result is dropped instead of retried forever.
 
@@ -69,6 +72,10 @@ Fallbacks: athletes poll `get_squad` every 20 s, the coach polls `get_squad` + `
 ## Changing the schema
 
 Step by step, including a new RPC and a new `SquadConfig` field: [`../workflows/change-the-schema.md`](../workflows/change-the-schema.md) and [`../workflows/add-a-remote-parameter.md`](../workflows/add-a-remote-parameter.md). `normaliseConfig` in `squad.service.ts` merges defaults over stored JSON, so older rows keep working.
+
+## Accounts
+
+Supabase Auth signs people in (stage 3; plan in `docs/ai/PRODUCT.md` § Not in the product). The app keeps the session on the device and refreshes it (`supabase.service`, PKCE for providers). Today: the e-mail code and the Apple and Google providers, configured in the Supabase dashboard (e-mail template with `{{ .Token }}`, redirect URLs, provider keys, SMTP); a profile per user. Squads, results and progress still go by code and name until PRs B to E move them to the user.
 
 ## Keys
 

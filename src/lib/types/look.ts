@@ -2,6 +2,7 @@ import type { CoachSession, Difficulty, GameKey, Squad, SquadConfig } from '#lib
 import type { GameProps, TrialFeedback } from '#lib/types/game.js';
 import type { BlockResult, RemoteResult } from '#lib/types/result.js';
 import type { AthleteSummary } from '#lib/types/roster.js';
+import type { Profile, ProfileEdits, SignInProvider } from '#lib/types/account.js';
 import type { Component, Snippet } from 'svelte';
 
 /**
@@ -52,6 +53,34 @@ export interface LookOfferProps {
 	/** The look on screen: answering with it keeps it. */
 	current: LookId;
 	onAnswer: (to: LookId) => void;
+}
+
+/** What every account view gets beside its own: an action running, and the last failure. */
+interface AccountFormProps {
+	busy: boolean;
+	error: string | undefined;
+}
+
+/** Signed out: a provider, or an e-mail address for a code. */
+export interface SignInProps extends AccountFormProps {
+	onSendCode: (email: string) => void;
+	onProvider: (provider: SignInProvider) => void;
+}
+
+/** The code sent to `email`, typed back. */
+export interface EmailCodeProps extends AccountFormProps {
+	email: string;
+	onVerifyCode: (code: string) => void;
+	/** Back to the e-mail field. */
+	onRestart: () => void;
+}
+
+/** Signed in: the profile, which is `undefined` until the person chooses a handle. */
+export interface ProfileProps extends AccountFormProps {
+	email: string | undefined;
+	profile: Profile | undefined;
+	onSave: (edits: ProfileEdits) => void;
+	onSignOut: () => void;
 }
 
 export interface PrivacyProps {
@@ -182,6 +211,12 @@ export interface PageViews {
 	landing: Component;
 	privacy: Component<PrivacyProps>;
 	terms: Component;
+}
+
+export interface AccountViews {
+	signIn: Component<SignInProps>;
+	emailCode: Component<EmailCodeProps>;
+	profile: Component<ProfileProps>;
 }
 
 export interface AthleteViews {

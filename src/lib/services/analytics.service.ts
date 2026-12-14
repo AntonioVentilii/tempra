@@ -54,12 +54,10 @@ const screenClass = () =>
 
 // Loaded on the first send, not with the app: pages that never send keep supabase-js out.
 const rpc = async (fn: 'track_events' | 'forget_analytics', args: Record<string, unknown>) => {
-	const { supabase } = await import('#lib/services/supabase.service.js');
+	const { supabase, throwIfError } = await import('#lib/services/supabase.service.js');
 	const { error } = await supabase().rpc(fn, args);
 
-	if (error) {
-		throw new Error(error.message);
-	}
+	throwIfError(error);
 };
 
 const sendForgets = async () => {

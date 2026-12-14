@@ -1,0 +1,152 @@
+<script lang="ts">
+	import { replaceState } from '$app/navigation';
+	import { page } from '$app/state';
+	import { ACCOUNT_VIEWS } from '#lib/components/looks/account.js';
+	import {
+		completeProviderReturn,
+		getMyProfile,
+		saveProfile,
+		sendEmailCode,
+		signInWith,
+		signOut,
+		verifyEmailCode
+	} from '#lib/services/account.service.js';
+	import { signInStore } from '#lib/stores/account.store.js';
+	import { localeStore } from '#lib/stores/locale.store.js';
+	import { toast } from '#lib/stores/toast.store.js';
+	import type { Profile, ProfileEdits, SignInProvider } from '#lib/types/account.js';
+	import { isValidHandle, normaliseHandle } from '#lib/utils/account.utils.js';
+	import { t, type I18nKey } from '#lib/utils/i18n.utils.js';
+	import { nonNullish } from '#lib/utils/nullish.utils.js';
+	import { onMount, tick } from 'svelte';
+
+	const {
+		signIn: SignInView,
+		emailCode: EmailCodeView,
+		profile: ProfileView
+	} = $derived(ACCOUNT_VIEWS);
+
+	// The address a code was sent to, until the person signs in or starts again.
+	let codeSentTo = $state<string | undefined>(undefined);
+	let profile = $state<Profile | undefined>(undefined);
+	let busy = $state(false);
+	let error = $state<string | undefined>(undefined);
+
+	// One action at a time; a failure shows the message of its kind.
+	const run = async (
+		action: () => Promise<void>,
+		failure: I18nKey | ((message: string) => I18nKey)
+	) => {
+		busy = true;
+		error = undefined;
+
+		try {
+			await action();
+		} catch (e) {
+			const message = e instanceof Error ? e.message : '';
+			error = t({
+				locale: $localeStore,
+				key: typeof failure === 'function' ? failure(message) : failure
+			});
+		} finally {
+			busy = false;
+		}
+	};
+
+	// A new person signed in: their profile; nobody: none.
+	$effect(() => {
+		const signedIn = $signInStore.status === 'signed-in';
+		profile = undefined;
+
+		if (signedIn) {
+			codeSentTo = undefined;
+			void run(async () => {
+				profile = await getMyProfile();
+			}, 'account.error.generic');
+		}
+	});
+
+	// Back from a provider with `?code=…`: trade it for the session, then take it out of the address.
+	onMount(() => {
+		const code = page.url.searchParams.get('code');
+
+		if (nonNullish(code)) {
+			void run(() => completeProviderReturn({ code }), 'account.error.generic');
+			void tick().then(() => replaceState(page.url.pathname, {}));
+		}
+	});
+
+	const sendCode = (typed: string) => {
+		const email = typed.trim();
+		void run(async () => {
+			await sendEmailCode({ email });
+			codeSentTo = email;
+		}, 'account.error.send');
+	};
+
+	const verifyCode = (code: string) =>
+		void run(
+			() => verifyEmailCode({ email: codeSentTo ?? '', code: code.trim() }),
+			'account.error.code'
+		);
+
+	const provider = (name: SignInProvider) =>
+		void run(() => signInWith({ provider: name }), 'account.error.generic');
+
+	const save = (edits: ProfileEdits) => {
+		const saved: Profile = {
+			handle: normaliseHandle(edits.handle),
+			displayName: edits.displayName.trim() || undefined,
+			birthYear: profile?.birthYear
+		};
+
+		if (!isValidHandle(saved.handle)) {
+			error = t({ locale: $localeStore, key: 'account.error.handle.invalid' });
+
+			return;
+		}
+
+		void run(
+			async () => {
+				await saveProfile(saved);
+				profile = saved;
+				toast(t({ locale: $localeStore, key: 'account.saved' }));
+			},
+			(message) =>
+				message.includes('handle taken') ? 'account.error.handle.taken' : 'account.error.generic'
+		);
+	};
+</script>
+
+<svelte:head>
+	<title>
+		{t({ locale: $localeStore, key: 'account.title' })} · {t({
+			locale: $localeStore,
+			key: 'app.name'
+		})}
+	</title>
+</svelte:head>
+
+{#if $signInStore.status === 'signed-in'}
+	<ProfileView
+		email={$signInStore.email}
+		{profile}
+		{busy}
+		{error}
+		onSave={save}
+		onSignOut={() => void run(signOut, 'account.error.generic')}
+	/>
+{:else if $signInStore.status === 'signed-out' && nonNullish(codeSentTo)}
+	<EmailCodeView
+		email={codeSentTo}
+		{busy}
+		{error}
+		onVerifyCode={verifyCode}
+		onRestart={() => {
+			codeSentTo = undefined;
+			error = undefined;
+		}}
+	/>
+{:else if $signInStore.status === 'signed-out'}
+	<SignInView {busy} {error} onSendCode={sendCode} onProvider={provider} />
+{/if}

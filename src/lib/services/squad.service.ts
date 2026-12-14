@@ -1,5 +1,5 @@
 import { DEFAULT_SQUAD_CONFIG } from '#lib/constants/config.constants.js';
-import { supabase } from '#lib/services/supabase.service.js';
+import { supabase, throwIfError } from '#lib/services/supabase.service.js';
 import type { CoachSession, Squad, SquadConfig } from '#lib/types/config.js';
 import type { BlockResult, RemoteResult } from '#lib/types/result.js';
 import { knownLook } from '#lib/utils/look.utils.js';
@@ -32,9 +32,7 @@ export const createSquad = async ({ name }: { name: string }): Promise<CoachSess
 export const getSquad = async ({ code }: { code: string }): Promise<Squad | undefined> => {
 	const { data, error } = await supabase().rpc('get_squad', { p_code: code });
 
-	if (error) {
-		throw new Error(error.message);
-	}
+	throwIfError(error);
 
 	if (isNullish(data) || data.length === 0) {
 		return;
@@ -102,9 +100,7 @@ export const submitResult = async ({
 		}
 	});
 
-	if (error) {
-		throw new Error(error.message);
-	}
+	throwIfError(error);
 };
 
 export const deleteAthleteResults = async ({
@@ -120,9 +116,7 @@ export const deleteAthleteResults = async ({
 		p_athlete: athlete
 	});
 
-	if (error) {
-		throw new Error(error.message);
-	}
+	throwIfError(error);
 
 	return (data ?? 0) as number;
 };
@@ -133,9 +127,7 @@ export const deleteSquad = async ({ session }: { session: CoachSession }): Promi
 		p_coach_key: session.coach_key
 	});
 
-	if (error) {
-		throw new Error(error.message);
-	}
+	throwIfError(error);
 };
 
 export const listResults = async ({
@@ -151,9 +143,7 @@ export const listResults = async ({
 		p_limit: limit
 	});
 
-	if (error) {
-		throw new Error(error.message);
-	}
+	throwIfError(error);
 
 	return (data ?? []) as RemoteResult[];
 };
