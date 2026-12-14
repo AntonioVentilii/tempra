@@ -11,7 +11,6 @@ export const mountWithFeedback = <M extends GameModel>(
 	props: () => GameProps
 ): { game: M; feedback: { last: TrialFeedback | undefined } } => {
 	const feedback = $state<{ last: TrialFeedback | undefined }>({ last: undefined });
-	let answers = 0;
 
 	const game = mountGame(Model, () => {
 		const { onTrial, ...rest } = props();
@@ -19,9 +18,8 @@ export const mountWithFeedback = <M extends GameModel>(
 		return {
 			...rest,
 			onTrial: (outcome) => {
-				answers++;
 				feedback.last = {
-					id: answers,
+					id: (feedback.last?.id ?? 0) + 1,
 					correct: outcome.correct,
 					run: runAfter({ run: feedback.last?.run ?? 0, correct: outcome.correct })
 				};

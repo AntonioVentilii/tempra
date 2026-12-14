@@ -61,8 +61,7 @@
 			{@render stimulus()}
 		</div>
 		{#if nonNullish(timer)}
-			<!-- Ink black, not the blue of --cool (TrialTimer's fill), which would read as a Stroop colour. -->
-			<div class="flex w-44 [--cool:var(--fg)]">
+			<div class="flex w-44">
 				<TrialTimer durationMs={timer.timerMs} trialId={timer.trialId} />
 			</div>
 		{/if}

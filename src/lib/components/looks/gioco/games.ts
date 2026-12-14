@@ -6,7 +6,7 @@ import Stroop from '#lib/components/looks/gioco/games/Stroop.svelte';
 import Trail from '#lib/components/looks/gioco/games/Trail.svelte';
 import type { GameViews } from '#lib/types/look.js';
 
-/** Gioco's views of the six games: all of them, Tempo running over each. */
+/** Gioco's views of the games, Tempo running over each. */
 export const GIOCO_GAME_VIEWS: GameViews = {
 	stroop: Stroop,
 	gonogo: GoNoGo,

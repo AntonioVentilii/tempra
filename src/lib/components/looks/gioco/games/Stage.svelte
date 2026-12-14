@@ -22,14 +22,12 @@
 
 <div class="flex w-full flex-1 flex-col gap-3">
 	<div class="relative h-20">
-		<!-- The ground scrolls under Tempo and stops when he stumbles; reduced motion stills both. -->
-		<div class={['track', mood]} aria-hidden="true">
-			<div class="absolute bottom-[-6px] left-2">
-				<!-- A new Tempo per answer, so each one restarts his move. -->
-				{#key feedback?.id}
-					<Tempo {mood} size={76} />
-				{/key}
-			</div>
+		<div class={['track', mood]} aria-hidden="true"></div>
+		<div class="absolute bottom-[-6px] left-2">
+			<!-- A new Tempo per answer, so each one restarts his move. -->
+			{#key feedback?.id}
+				<Tempo {mood} size={76} />
+			{/key}
 		</div>
 		{#if nonNullish(feedback) && feedback.run >= RUN_SHOWN_FROM}
 			{#key feedback.run}
@@ -49,8 +47,7 @@
 			{@render stimulus()}
 		</div>
 		{#if nonNullish(timer)}
-			<!-- Volt, not the blue of --cool (TrialTimer's fill), which would read as a Stroop colour. -->
-			<div class="flex w-48 [--cool:var(--accent)]">
+			<div class="flex w-48">
 				<TrialTimer durationMs={timer.timerMs} trialId={timer.trialId} />
 			</div>
 		{/if}
@@ -64,23 +61,40 @@
 </div>
 
 <style>
-	/* Stopped under reduced motion by the global rule in app.css, like Tempo. */
+	/* The ground scrolls under Tempo and stops when he stumbles; the global reduced-motion rule of
+	   app.css stills it, like Tempo. The dashes slide on the compositor: one dash wider than the
+	   track, moved by one dash, so no frame repaints. */
 	.track {
+		--dash: 38px;
 		position: absolute;
 		inset: 0;
+		overflow: hidden;
 		border-bottom: 2px solid var(--line);
-		background: repeating-linear-gradient(90deg, transparent 0 34px, var(--line) 34px 38px) bottom /
-			100% 8px repeat-x;
+	}
+
+	.track::before {
+		content: '';
+		position: absolute;
+		bottom: 0;
+		left: 0;
+		right: calc(-1 * var(--dash));
+		height: 8px;
+		background: repeating-linear-gradient(
+			90deg,
+			transparent 0 calc(var(--dash) - 4px),
+			var(--line) calc(var(--dash) - 4px) var(--dash)
+		);
+		will-change: transform;
 		animation: track 0.5s linear infinite;
 	}
 
-	.track.oops {
+	.track.oops::before {
 		animation-play-state: paused;
 	}
 
 	@keyframes track {
 		to {
-			background-position-x: -38px;
+			transform: translateX(calc(-1 * var(--dash)));
 		}
 	}
 
