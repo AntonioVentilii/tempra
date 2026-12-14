@@ -1,8 +1,9 @@
 import type { BlockResult } from '#lib/types/result.js';
 import { verdictOf, type Verdict } from '#lib/utils/scoring.utils.js';
 
-// A look's rewards (level, streak, stars, records), derived from the blocks the device already
-// keeps: never stored, never sent. Every function takes one athlete's blocks.
+// A look's rewards (level, streak, stars, records, the run of right answers), derived from the
+// blocks the device already keeps and the answers of the game on screen: never stored, never
+// sent. The functions on blocks take one athlete's blocks.
 
 /** XP to climb one level; a block earns its score in XP, so a level is a few good blocks. */
 export const XP_PER_LEVEL = 500;
@@ -72,3 +73,7 @@ export const isPersonalBest = ({
 	result: BlockResult;
 	earlier: readonly BlockResult[];
 }): boolean => earlier.every(({ index }) => result.index > index);
+
+/** The run of right answers after one more answer: one longer on a right one, broken by a wrong one. */
+export const runAfter = ({ run, correct }: { run: number; correct: boolean }): number =>
+	correct ? run + 1 : 0;

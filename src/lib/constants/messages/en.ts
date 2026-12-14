@@ -58,6 +58,7 @@ export const en: Record<I18nKey, string> = {
 	'session.abort': 'Stop',
 	'session.aborted': 'Block stopped',
 	'session.grid.done': 'Grid complete',
+	'session.run': 'Run ×{n}',
 
 	'summary.title': 'Block complete',
 	'summary.score': 'Points',

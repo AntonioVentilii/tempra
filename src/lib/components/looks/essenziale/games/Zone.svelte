@@ -1,17 +1,8 @@
 <script lang="ts">
-	import type { Snippet } from 'svelte';
+	import type { GameAnswerProps } from '#lib/types/look.js';
 
-	/** One answer of a game: a full-bleed zone under the thumb. */
-	interface Props {
-		/** The accessible name, when the content alone does not say it. */
-		label?: string;
-		/** A Stroop ink to paint the zone with; chalk grey otherwise. */
-		ink?: string;
-		onclick: () => void;
-		children: Snippet;
-	}
-
-	let { label, ink, onclick, children }: Props = $props();
+	// One answer of a game: a full-bleed zone under the thumb.
+	let { label, ink, onclick, children }: GameAnswerProps = $props();
 </script>
 
 <button

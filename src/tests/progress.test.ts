@@ -7,6 +7,7 @@ import {
 	isPersonalBest,
 	levelOf,
 	personalBest,
+	runAfter,
 	starsOf,
 	streakDays
 } from '#lib/utils/progress.utils.js';
@@ -100,5 +101,17 @@ describe('personalBest / isPersonalBest', () => {
 
 	it('makes the first block the first record', () => {
 		assert.equal(isPersonalBest({ result: block(), earlier: [] }), true);
+	});
+});
+
+describe('runAfter', () => {
+	it('grows by one on every right answer', () => {
+		assert.equal(runAfter({ run: 0, correct: true }), 1);
+		assert.equal(runAfter({ run: 4, correct: true }), 5);
+	});
+
+	it('breaks on a wrong answer', () => {
+		assert.equal(runAfter({ run: 4, correct: false }), 0);
+		assert.equal(runAfter({ run: 0, correct: false }), 0);
 	});
 });
