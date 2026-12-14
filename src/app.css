@@ -70,6 +70,30 @@
 	color-scheme: light;
 }
 
+/* Gioco. Training as a game, for adults: night ground, volt as the one action colour,
+   italic heavy uppercase headings, Tempo the runner reacting to every answer. Amber
+   (`--accent-2`) is for records. Every colour used as text reads at 4.5:1 or more on the
+   night ground, and the ink on volt (`--on-accent`) too. Dark only: the night is the look. */
+[data-look='gioco'] {
+	--bg: #0f1219;
+	--bg-2: #181c26;
+	--bg-3: #222735;
+	--fg: #f5f6f2;
+	--fg-2: #9aa0ac;
+	--line: #2c3242;
+	--accent: #ccff00;
+	--accent-2: #ffb547;
+	--cool: #8ab4ff;
+	--ok: #5ee0a0;
+	--bad: #ff7a6b;
+	--warn: #ffd25e;
+	--on-accent: #0e1118;
+	--heading-style: italic;
+	--heading-case: uppercase;
+	--heading-tracking: 0;
+	color-scheme: dark;
+}
+
 @theme inline {
 	--color-bg: var(--bg);
 	--color-bg-2: var(--bg-2);
@@ -108,10 +132,12 @@ body {
 }
 
 /* One heading rule for every look; the look decides slant, case and tracking through its
-   tokens. Unlayered, so these win over Tailwind utilities: change them in the look's block. */
+   tokens. Unlayered, so these win over Tailwind utilities: change them in the look's block.
+   `.heading` sets a word that is not a heading the same way (a call to action, a game's name). */
 h1,
 h2,
-h3 {
+h3,
+.heading {
 	font-family: var(--font-display);
 	font-style: var(--heading-style);
 	font-weight: 800;

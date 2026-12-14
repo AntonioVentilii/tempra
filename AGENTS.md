@@ -40,7 +40,7 @@ All five gates (`quality`, `check`, `test`, `e2e`, `build`) pass before a PR. De
 
 Every change follows the code standard: **[`docs/ai/code-standard.md`](./docs/ai/code-standard.md)** (its numbered rules and the truth hierarchy). What follows are only Tempra's additions to it.
 
-1. **Reuse first.** Check [`docs/ai/reusability.md`](./docs/ai/reusability.md) before writing anything. Primitives live in `src/app.css` (`.label`, `.info-tip`, `.toggle-row`, `.tnum`), `src/lib/components/ui/` and, for the default look, `src/lib/components/looks/essenziale/ui/`. Add a Tailwind utility before a new class, a new class before a new component.
+1. **Reuse first.** Check [`docs/ai/reusability.md`](./docs/ai/reusability.md) before writing anything. Primitives live in `src/app.css` (`.heading`, `.label`, `.info-tip`, `.toggle-row`, `.tnum`), `src/lib/components/ui/` and, for the default look, `src/lib/components/looks/essenziale/ui/`. Add a Tailwind utility before a new class, a new class before a new component.
 2. **Svelte 5 runes only.** `$props()` with a named `interface Props`, `$state`, `$derived`, `$effect`. No `export let`, no `$:`. Values derived from props are `$derived`, never plain `const` (svelte-check flags the capture as `state_referenced_locally`, and CI treats the repo as warning-free).
 3. **Game models run from `onMount`**, not `$effect`, so writes to `$state` inside the model cannot retrigger it. A game view does it with `mountGame(<Game>Model, () => props)`, which starts the model on mount and stops it (every timer) on unmount.
 4. **Nullish checks** use `isNullish` / `nonNullish` from `#lib/utils/nullish.utils.js`; eslint rejects direct `null` / `undefined` comparisons.
