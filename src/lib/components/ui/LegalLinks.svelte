@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { REPORT_SECTION } from '#lib/constants/legal.constants.js';
 	import { localeStore } from '#lib/stores/locale.store.js';
 	import { t, type I18nKey } from '#lib/utils/i18n.utils.js';
 	import type { ClassValue } from 'svelte/elements';
@@ -13,7 +14,7 @@
 	const LINKS: { href: string; tid: string; label: I18nKey }[] = [
 		{ href: '/privacy', tid: 'footer-privacy', label: 'footer.privacy' },
 		{ href: '/terms', tid: 'footer-terms', label: 'footer.terms' },
-		{ href: '/terms#report', tid: 'footer-report', label: 'footer.report' }
+		{ href: `/terms#${REPORT_SECTION}`, tid: 'footer-report', label: 'footer.report' }
 	];
 </script>
 

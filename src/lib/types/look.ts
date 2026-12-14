@@ -32,7 +32,10 @@ export interface HeaderTab {
 	active: boolean;
 }
 
-/** The frame of every page. Locale and vibration are read and set through their stores, which own them. */
+/**
+ * The frame of every page. Locale and vibration are read and set through their stores, which own them.
+ * It sets `--shell-header`, its header's height, so a page can fill the first screen under it.
+ */
 export interface ShellProps {
 	tabs: HeaderTab[];
 	hapticsSupported: boolean;
