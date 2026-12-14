@@ -12,6 +12,7 @@
 	import {
 		addResult,
 		readAdaptedDifficulty,
+		progressStore,
 		resultsStore,
 		writeAdaptedDifficulty
 	} from '#lib/stores/results.store.js';
@@ -25,7 +26,8 @@
 	import { toast } from '#lib/stores/toast.store.js';
 	import type { Difficulty, GameKey } from '#lib/types/config.js';
 	import type { PresenceStatus } from '#lib/types/presence.js';
-	import type { BlockResult, GameStats } from '#lib/types/result.js';
+	import type { AthleteProgress, BlockResult, GameStats } from '#lib/types/result.js';
+	import { NO_PROGRESS } from '#lib/utils/progress.utils.js';
 	import { blockSetupOf } from '#lib/utils/analytics.utils.js';
 	import { deviceId } from '#lib/utils/device.utils.js';
 	import { t } from '#lib/utils/i18n.utils.js';
@@ -54,6 +56,9 @@
 	const squad = $derived($squadStore);
 	const myHistory = $derived($resultsStore.filter((r) => r.athlete === $athleteNameStore));
 	const earlierBlocks = $derived(myHistory.filter((r) => r.at !== lastResult?.at));
+	const myProgress = $derived($progressStore[$athleteNameStore] ?? NO_PROGRESS);
+	// The progress the summary adds the last block to, taken just before it counts.
+	let progressBefore = $state<AthleteProgress>(NO_PROGRESS);
 
 	const announce = (status: PresenceStatus, game?: GameKey) => {
 		if (isNullish(channel) || $athleteNameStore.length === 0) {
@@ -201,6 +206,7 @@
 			games
 		};
 		lastResult = result;
+		progressBefore = myProgress;
 		addResult(result);
 
 		if (squad.config.auto_adapt) {
@@ -254,6 +260,7 @@
 		result={lastResult}
 		{nextDifficulty}
 		history={earlierBlocks}
+		progress={progressBefore}
 		onBack={() => (view = 'home')}
 	/>
 {:else}
@@ -263,6 +270,7 @@
 		{realtimeLive}
 		pending={$outboxStore.length}
 		history={myHistory}
+		progress={myProgress}
 		onRename={rename}
 		onStart={start}
 		onLeave={leaveSquad}

@@ -1,10 +1,10 @@
 import type { Locale } from '#lib/constants/locale.constants.js';
 import type { SquadPresence } from '#lib/types/presence.js';
 import type { AthleteStatus, AthleteSummary, Trend } from '#lib/types/roster.js';
-import type { RemoteResult } from '#lib/types/result.js';
+import type { AthleteTotals, RemoteResult } from '#lib/types/result.js';
 import { t, type I18nKey } from '#lib/utils/i18n.utils.js';
 import { isNullish, nonNullish } from '#lib/utils/nullish.utils.js';
-import { xpOf } from '#lib/utils/progress.utils.js';
+import { NO_PROGRESS } from '#lib/utils/progress.utils.js';
 
 const TREND_WINDOW = 3;
 const TREND_MIN_DELTA = 3;
@@ -69,16 +69,21 @@ export const trendOf = (indices: number[]): Trend => {
 /**
  * One row per athlete: everyone who ever submitted a block, plus anyone
  * currently present on the channel even with no block yet. Results arrive
- * newest first from `list_results`.
+ * newest first from `list_results`, which caps them: the means and the trend
+ * read that window, while XP and the block count come from `totals`, over
+ * every result.
  */
 export const buildRoster = ({
 	results,
-	presences
+	presences,
+	totals
 }: {
 	results: RemoteResult[];
 	presences: SquadPresence[];
+	totals: AthleteTotals[];
 }): AthleteSummary[] => {
-	const byName = new Map<string, RemoteResult[]>();
+	const totalsByName = new Map(totals.map((row) => [row.athlete, row]));
+	const byName = new Map<string, RemoteResult[]>(totals.map(({ athlete }) => [athlete, []]));
 
 	for (const row of results) {
 		byName.set(row.athlete, [...(byName.get(row.athlete) ?? []), row]);
@@ -97,16 +102,18 @@ export const buildRoster = ({
 		const accuracies = chronological.map((r) => Number(r.accuracy));
 		const mean = (xs: number[]) => (xs.length > 0 ? xs.reduce((a, b) => a + b, 0) / xs.length : 0);
 
+		const progress = totalsByName.get(name) ?? NO_PROGRESS;
+
 		return {
 			name,
-			blocks: rows.length,
+			blocks: progress.blocks,
 			lastAt: rows[0]?.created_at,
 			lastIndex: indices.at(-1),
 			meanAccuracy: mean(accuracies),
 			meanIndex: Math.round(mean(indices)),
 			indices,
 			trend: trendOf(indices),
-			xp: xpOf(rows),
+			xp: progress.xp,
 			presence,
 			status: athleteStatus(presence)
 		};

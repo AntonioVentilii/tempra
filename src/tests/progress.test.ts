@@ -3,15 +3,15 @@ import { describe, it } from 'node:test';
 import type { BlockResult } from '#lib/types/result.js';
 import {
 	MAX_STARS,
+	NO_PROGRESS,
 	XP_PER_LEVEL,
-	isPersonalBest,
+	isNewBest,
 	levelAt,
-	levelOf,
-	personalBest,
 	runAfter,
 	starsOf,
 	streakDays,
-	xpOf
+	withAthleteBlock,
+	withBlock
 } from '#lib/utils/progress.utils.js';
 
 // Local calendar times, so the days are the same in every time zone the tests run in.
@@ -29,29 +29,51 @@ const block = ({ score = 100, index = 60, day = 13, hour = 10 } = {}): BlockResu
 	games: []
 });
 
-describe('levelOf', () => {
-	it('starts at level 1 with no XP', () => {
-		assert.deepEqual(levelOf([]), { level: 1, xp: 0 });
+describe('withBlock', () => {
+	it('starts from nothing: no XP, no record, no block', () => {
+		assert.deepEqual(NO_PROGRESS, { xp: 0, best: undefined, blocks: 0 });
 	});
 
-	it('adds up the scores and climbs a level every XP_PER_LEVEL', () => {
-		assert.deepEqual(levelOf([block({ score: 200 }), block({ score: 250 })]), {
-			level: 1,
-			xp: 450
+	it('adds each block its score in XP, keeps the best index and counts it', () => {
+		const first = withBlock(NO_PROGRESS, block({ score: 120, index: 61 }));
+		assert.deepEqual(first, { xp: 120, best: 61, blocks: 1 });
+		assert.deepEqual(withBlock(first, block({ score: 80, index: 74 })), {
+			xp: 200,
+			best: 74,
+			blocks: 2
 		});
-		assert.deepEqual(levelOf([block({ score: XP_PER_LEVEL })]), { level: 2, xp: 0 });
-		assert.deepEqual(levelOf([block({ score: 2 * XP_PER_LEVEL + 30 })]), { level: 3, xp: 30 });
+	});
+
+	it('never falls: a weaker block still adds XP and leaves the record', () => {
+		const progress = { xp: 900, best: 80, blocks: 9 };
+		assert.deepEqual(withBlock(progress, block({ score: 10, index: 40 })), {
+			xp: 910,
+			best: 80,
+			blocks: 10
+		});
 	});
 });
 
-describe('xpOf and levelAt', () => {
-	it('earn each block its score', () => {
-		assert.equal(xpOf([]), 0);
-		assert.equal(xpOf([block({ score: 120 }), block({ score: 80 })]), 200);
+describe('withAthleteBlock', () => {
+	it('counts each block for its own athlete', () => {
+		const giulia = { ...block({ score: 100, index: 60 }), athlete: 'Giulia' };
+		const marco = { ...block({ score: 70, index: 50 }), athlete: 'Marco' };
+		assert.deepEqual([giulia, marco, giulia].reduce(withAthleteBlock, {}), {
+			Giulia: { xp: 200, best: 60, blocks: 2 },
+			Marco: { xp: 70, best: 50, blocks: 1 }
+		});
+	});
+});
+
+describe('levelAt', () => {
+	it('climbs a level every XP_PER_LEVEL, from level 1', () => {
+		assert.deepEqual(levelAt(0), { level: 1, xp: 0 });
+		assert.deepEqual(levelAt(450), { level: 1, xp: 450 });
+		assert.deepEqual(levelAt(XP_PER_LEVEL), { level: 2, xp: 0 });
+		assert.deepEqual(levelAt(2 * XP_PER_LEVEL + 30), { level: 3, xp: 30 });
 	});
 
-	it('read the level at any total, so an XP bar can fill step by step', () => {
-		assert.deepEqual(levelAt(0), { level: 1, xp: 0 });
+	it('reads the level at any total, so an XP bar can fill step by step', () => {
 		assert.deepEqual(levelAt(XP_PER_LEVEL - 1), { level: 1, xp: XP_PER_LEVEL - 1 });
 		assert.deepEqual(levelAt(XP_PER_LEVEL + 10.5), { level: 2, xp: 10.5 });
 	});
@@ -100,22 +122,15 @@ describe('starsOf', () => {
 	});
 });
 
-describe('personalBest / isPersonalBest', () => {
-	const earlier = [block({ index: 61 }), block({ index: 74 }), block({ index: 58 })];
-
-	it('is the highest index, none before the first block', () => {
-		assert.equal(personalBest(earlier), 74);
-		assert.equal(personalBest([]), undefined);
-	});
-
-	it('is a record only when the block beats every earlier one', () => {
-		assert.equal(isPersonalBest({ result: block({ index: 75 }), earlier }), true);
-		assert.equal(isPersonalBest({ result: block({ index: 74 }), earlier }), false);
-		assert.equal(isPersonalBest({ result: block({ index: 40 }), earlier }), false);
+describe('isNewBest', () => {
+	it('is a record only when the block beats the best so far', () => {
+		assert.equal(isNewBest({ index: 75, best: 74 }), true);
+		assert.equal(isNewBest({ index: 74, best: 74 }), false);
+		assert.equal(isNewBest({ index: 40, best: 74 }), false);
 	});
 
 	it('makes the first block the first record', () => {
-		assert.equal(isPersonalBest({ result: block(), earlier: [] }), true);
+		assert.equal(isNewBest({ index: 60, best: undefined }), true);
 	});
 });
 

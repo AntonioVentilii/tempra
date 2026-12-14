@@ -1,9 +1,10 @@
-import type { BlockResult } from '#lib/types/result.js';
+import type { AthleteProgress, BlockResult } from '#lib/types/result.js';
+import { isNullish } from '#lib/utils/nullish.utils.js';
 import { verdictOf, type Verdict } from '#lib/utils/scoring.utils.js';
 
-// A look's rewards (level, streak, stars, records, the run of right answers), derived from the
-// blocks the device already keeps and the answers of the game on screen: never stored, never
-// sent. The functions on blocks take one athlete's blocks.
+// A look's rewards (level, streak, stars, records, the run of right answers). Level and record
+// come from the athlete's progress, which counts every block and never falls; the streak from
+// the blocks the device keeps; stars and the run from a block and the game on screen.
 
 /** XP to climb one level; a block earns its score in XP, so a level is a few good blocks. */
 export const XP_PER_LEVEL = 500;
@@ -21,18 +22,33 @@ export interface Level {
 	xp: number;
 }
 
-/** All the XP the blocks earned: each block its score. */
-export const xpOf = (blocks: readonly Pick<BlockResult, 'score'>[]): number =>
-	blocks.reduce((sum, { score }) => sum + score, 0);
+/** Before the first block. */
+export const NO_PROGRESS: AthleteProgress = { xp: 0, best: undefined, blocks: 0 };
+
+/** The progress one more block adds: its score in XP, maybe a new best, one block more. */
+export const withBlock = (
+	progress: AthleteProgress,
+	{ score, index }: Pick<BlockResult, 'score' | 'index'>
+): AthleteProgress => ({
+	xp: progress.xp + score,
+	best: Math.max(progress.best ?? index, index),
+	blocks: progress.blocks + 1
+});
+
+/** Progress by athlete name, one more block counted for its athlete. */
+export const withAthleteBlock = (
+	byAthlete: Readonly<Record<string, AthleteProgress>>,
+	block: BlockResult
+): Record<string, AthleteProgress> => ({
+	...byAthlete,
+	[block.athlete]: withBlock(byAthlete[block.athlete] ?? NO_PROGRESS, block)
+});
 
 /** The level a total of XP reaches; a look that fills the XP bar step by step reads it at each step. */
 export const levelAt = (total: number): Level => ({
 	level: 1 + Math.floor(total / XP_PER_LEVEL),
 	xp: total % XP_PER_LEVEL
 });
-
-/** The level the blocks add up to. */
-export const levelOf = (blocks: readonly BlockResult[]): Level => levelAt(xpOf(blocks));
 
 /** The day of an instant on the device's calendar, since a streak counts the athlete's days. */
 const dayOf = (date: Date): string => date.toDateString();
@@ -67,18 +83,9 @@ export const streakDays = ({
 /** Stars for a block's accuracy, from 1 to `MAX_STARS`. */
 export const starsOf = (accuracy: number): number => STARS[verdictOf(accuracy)];
 
-/** The best Tempra index among the blocks; `undefined` before the first. */
-export const personalBest = (blocks: readonly BlockResult[]): number | undefined =>
-	blocks.length > 0 ? Math.max(...blocks.map(({ index }) => index)) : undefined;
-
-/** Whether a block beats every earlier one; the first block sets the first record. */
-export const isPersonalBest = ({
-	result,
-	earlier
-}: {
-	result: BlockResult;
-	earlier: readonly BlockResult[];
-}): boolean => earlier.every(({ index }) => result.index > index);
+/** Whether a block beats the best so far; the first block sets the first record. */
+export const isNewBest = ({ index, best }: { index: number; best: number | undefined }): boolean =>
+	isNullish(best) || index > best;
 
 /** The run of right answers after one more answer: one longer on a right one, broken by a wrong one. */
 export const runAfter = ({ run, correct }: { run: number; correct: boolean }): number =>

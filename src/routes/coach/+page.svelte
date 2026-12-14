@@ -14,6 +14,7 @@
 		deleteAthleteResults,
 		deleteSquad,
 		getSquad,
+		listAthleteTotals,
 		listResults,
 		updateSquadConfig
 	} from '#lib/services/squad.service.js';
@@ -23,7 +24,7 @@
 	import { toast } from '#lib/stores/toast.store.js';
 	import type { SquadConfig } from '#lib/types/config.js';
 	import type { SquadPresence } from '#lib/types/presence.js';
-	import type { RemoteResult } from '#lib/types/result.js';
+	import type { AthleteTotals, RemoteResult } from '#lib/types/result.js';
 	import { publishedConfigOf } from '#lib/utils/analytics.utils.js';
 	import { deviceId } from '#lib/utils/device.utils.js';
 	import { t, type I18nKey } from '#lib/utils/i18n.utils.js';
@@ -38,6 +39,7 @@
 	let config = $state<SquadConfig>(DEFAULT_SQUAD_CONFIG);
 	let updatedAt = $state<string | undefined>(undefined);
 	let results = $state<RemoteResult[]>([]);
+	let totals = $state<AthleteTotals[]>([]);
 	let presences = $state<SquadPresence[]>([]);
 	let realtimeLive = $state(false);
 	let selected = $state<string | undefined>(undefined);
@@ -46,7 +48,7 @@
 	let loadGeneration = 0;
 
 	const session = $derived($coachStore);
-	const roster = $derived(buildRoster({ results, presences }));
+	const roster = $derived(buildRoster({ results, presences, totals }));
 	const selectedResults = $derived(
 		nonNullish(selected) ? results.filter((r) => r.athlete === selected) : []
 	);
@@ -120,6 +122,9 @@
 				getSquad({ code: session.code }),
 				listResults({ session, limit: HISTORY_LIMIT })
 			]);
+			// The totals read every result the squad ever had: asked again only when a result came or went.
+			const changed = rows[0]?.id !== results[0]?.id || rows.length !== results.length;
+			const sums = changed ? await listAthleteTotals({ session }) : totals;
 
 			if (generation !== loadGeneration) {
 				return;
@@ -131,6 +136,7 @@
 			}
 
 			results = rows;
+			totals = sums;
 		} catch {
 			// Transient network error: the poll retries.
 		}
@@ -187,6 +193,7 @@
 			track('athlete_results_deleted', {});
 			loadGeneration += 1;
 			results = results.filter((r) => r.athlete !== athlete);
+			totals = totals.filter((row) => row.athlete !== athlete);
 			selected = undefined;
 			toast(t({ locale: $localeStore, key: 'coach.athlete.deleted', values: { name: athlete } }));
 		} catch {
@@ -213,6 +220,7 @@
 			loadGeneration += 1;
 			clearCoachSession();
 			results = [];
+			totals = [];
 			selected = undefined;
 			toast(t({ locale: $localeStore, key: 'coach.squad.deleted' }));
 		} catch {

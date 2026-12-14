@@ -14,7 +14,7 @@
 	import { t } from '#lib/utils/i18n.utils.js';
 	import { motionMs } from '#lib/utils/motion.utils.js';
 	import { nonNullish } from '#lib/utils/nullish.utils.js';
-	import { levelOf, personalBest, starsOf, streakDays } from '#lib/utils/progress.utils.js';
+	import { levelAt, starsOf, streakDays } from '#lib/utils/progress.utils.js';
 	import { formatDuration, formatWhen } from '#lib/utils/time.utils.js';
 	import { untrack } from 'svelte';
 	import { backOut } from 'svelte/easing';
@@ -29,6 +29,7 @@
 		realtimeLive,
 		pending,
 		history,
+		progress,
 		onRename,
 		onStart,
 		onLeave
@@ -36,9 +37,8 @@
 
 	let nameInput = $state(untrack(() => name));
 
-	const level = $derived(levelOf(history));
+	const level = $derived(levelAt(progress.xp));
 	const streak = $derived(streakDays({ blocks: history, now: new Date() }));
-	const best = $derived(personalBest(history));
 	const listed = $derived(history.slice(0, LISTED_BLOCKS));
 </script>
 
@@ -132,10 +132,10 @@
 				{t({ locale: $localeStore, key: 'athlete.start' })}
 			</span>
 		</button>
-		{#if nonNullish(best)}
+		{#if nonNullish(progress.best)}
 			<p class="text-fg-2 text-sm font-semibold">
 				{t({ locale: $localeStore, key: 'progress.best' })}:
-				<b class="tnum text-fg">{best}</b>
+				<b class="tnum text-fg">{progress.best}</b>
 			</p>
 		{/if}
 		{#if pending > 0}

@@ -11,13 +11,7 @@
 	import { t, type I18nKey } from '#lib/utils/i18n.utils.js';
 	import { motionMs } from '#lib/utils/motion.utils.js';
 	import { nonNullish } from '#lib/utils/nullish.utils.js';
-	import {
-		isPersonalBest,
-		levelAt,
-		personalBest,
-		starsOf,
-		xpOf
-	} from '#lib/utils/progress.utils.js';
+	import { isNewBest, levelAt, starsOf } from '#lib/utils/progress.utils.js';
 	import { verdictOf } from '#lib/utils/scoring.utils.js';
 	import { onMount, untrack } from 'svelte';
 	import { backOut, cubicOut } from 'svelte/easing';
@@ -45,10 +39,9 @@
 		round: i % 3 === 0
 	}));
 
-	let { result, nextDifficulty, history, onBack }: SummaryProps = $props();
+	let { result, nextDifficulty, progress, onBack }: SummaryProps = $props();
 
-	const gained = untrack(() => xpOf([result]));
-	const xpBefore = untrack(() => xpOf(history));
+	const xpBefore = untrack(() => progress.xp);
 	const levelBefore = levelAt(xpBefore).level;
 	const index = new Tween(0, { easing: cubicOut });
 	const xp = new Tween(xpBefore, { easing: cubicOut });
@@ -56,8 +49,7 @@
 	let confettiDone = $state(false);
 
 	const stars = $derived(starsOf(result.accuracy));
-	const record = $derived(isPersonalBest({ result, earlier: history }));
-	const best = $derived(personalBest(history));
+	const record = $derived(isNewBest({ index: result.index, best: progress.best }));
 	const level = $derived(levelAt(xp.current));
 	const reached = $derived(level.level > levelBefore);
 	const kpis = $derived<{ key: I18nKey; value: string | number }[]>([
@@ -74,7 +66,7 @@
 				motionMs(INDEX_AT_MS)
 			),
 			setTimeout(
-				() => void xp.set(xpBefore + gained, { duration: motionMs(XP_MS) }),
+				() => void xp.set(xpBefore + result.score, { duration: motionMs(XP_MS) }),
 				motionMs(STEP_AT_MS[2])
 			),
 			setTimeout(() => (confettiDone = true), motionMs(CONFETTI_DONE_MS))
@@ -157,11 +149,11 @@
 				<span class="bg-accent-2 text-on-accent rounded-lg px-3 py-1" in:scale={POP}>
 					{#if record}
 						{t({ locale: $localeStore, key: 'progress.record.new' })}
-					{:else if nonNullish(best)}
+					{:else if nonNullish(progress.best)}
 						{t({
 							locale: $localeStore,
 							key: 'progress.record.gap',
-							values: { n: best - result.index }
+							values: { n: progress.best - result.index }
 						})}
 					{/if}
 				</span>
@@ -195,7 +187,7 @@
 			<p class="text-accent text-center text-sm font-bold" in:scale={POP}>
 				{reached
 					? t({ locale: $localeStore, key: 'progress.level.up', values: { level: level.level } })
-					: t({ locale: $localeStore, key: 'progress.xp.gain', values: { n: gained } })}
+					: t({ locale: $localeStore, key: 'progress.xp.gain', values: { n: result.score } })}
 			</p>
 		{/if}
 	</div>
