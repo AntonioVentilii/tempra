@@ -2,38 +2,22 @@
 	import Section from '#lib/components/looks/essenziale/ui/Section.svelte';
 	import BigNumber from '#lib/components/looks/essenziale/ui/BigNumber.svelte';
 	import Dot, { type DotTone } from '#lib/components/looks/essenziale/ui/Dot.svelte';
+	import AthleteStats from '#lib/components/ui/AthleteStats.svelte';
 	import Sparkline from '#lib/components/ui/Sparkline.svelte';
 	import { SPARKLINE_BLOCKS } from '#lib/constants/config.constants.js';
-	import { LOCALE_TAG } from '#lib/constants/locale.constants.js';
 	import { localeStore } from '#lib/stores/locale.store.js';
 	import type { RosterProps } from '#lib/types/look.js';
-	import type { AthleteStatus, AthleteSummary } from '#lib/types/roster.js';
-	import { formatPercent } from '#lib/utils/format.utils.js';
-	import { t, type I18nKey } from '#lib/utils/i18n.utils.js';
+	import type { AthleteStatus } from '#lib/types/roster.js';
+	import { t } from '#lib/utils/i18n.utils.js';
 	import { nonNullish } from '#lib/utils/nullish.utils.js';
-	import { formatWhen } from '#lib/utils/time.utils.js';
+	import { inBlockCount, statusTextOf } from '#lib/utils/roster.utils.js';
 
 	let { roster, selected, onSelect }: RosterProps = $props();
-
-	const inBlock = $derived(roster.filter((a) => a.status === 'block').length);
 
 	const STATUS_TONE: Record<AthleteStatus, DotTone> = {
 		block: 'live',
 		online: 'ink',
 		offline: 'faint'
-	};
-
-	const statusOf = ({ status, presence }: AthleteSummary): { tone: DotTone; text: string } => {
-		const text = t({ locale: $localeStore, key: `coach.status.${status}` });
-		const game = presence?.game;
-
-		return {
-			tone: STATUS_TONE[status],
-			text:
-				status === 'block' && nonNullish(game)
-					? `${text}: ${t({ locale: $localeStore, key: `game.${game}.name` as I18nKey })}`
-					: text
-		};
 	};
 </script>
 
@@ -42,14 +26,14 @@
 		<p class="text-fg-2">{t({ locale: $localeStore, key: 'coach.roster.empty' })}</p>
 	{:else}
 		<p class="flex flex-col">
-			<BigNumber value={inBlock} size="huge" />
+			<BigNumber value={inBlockCount(roster)} size="huge" />
 			<span class="text-fg-2 text-lg">
 				{t({ locale: $localeStore, key: 'coach.status.block.now' })}
 			</span>
 		</p>
 		<ul class="mt-4">
 			{#each roster as athlete, i (athlete.name)}
-				{@const status = statusOf(athlete)}
+				{@const tone = STATUS_TONE[athlete.status]}
 				{@const open = selected === athlete.name}
 				<li class="row border-line border-t" style="--i: {i}">
 					<button
@@ -57,13 +41,13 @@
 						aria-pressed={open}
 						onclick={() => onSelect(athlete.name)}
 					>
-						<Dot tone={status.tone} />
+						<Dot {tone} />
 						<span class="min-w-0 flex-1">
-							<span class="block truncate text-2xl {status.tone === 'faint' ? 'text-fg-2' : ''}">
+							<span class="block truncate text-2xl {tone === 'faint' ? 'text-fg-2' : ''}">
 								{athlete.name}
 							</span>
 							<span class="text-fg-2 block text-sm">
-								{status.text} · {t({
+								{statusTextOf({ athlete, locale: $localeStore })} · {t({
 									locale: $localeStore,
 									key: 'coach.roster.blocks',
 									values: { n: athlete.blocks }
@@ -80,15 +64,7 @@
 								values={athlete.indices.slice(-SPARKLINE_BLOCKS)}
 								label={t({ locale: $localeStore, key: 'summary.index' })}
 							/>
-							<span class="text-fg-2 tnum text-sm">
-								{t({ locale: $localeStore, key: 'summary.accuracy' })}
-								{formatPercent(athlete.meanAccuracy)}
-							</span>
-							{#if nonNullish(athlete.lastAt)}
-								<span class="text-fg-2 tnum text-sm">
-									{formatWhen(athlete.lastAt, LOCALE_TAG[$localeStore])}
-								</span>
-							{/if}
+							<AthleteStats {athlete} />
 						</div>
 					{/if}
 				</li>

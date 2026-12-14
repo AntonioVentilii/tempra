@@ -33,6 +33,7 @@ export default defineConfig<LookOptions>({
 				'home.spec.ts',
 				'athlete.spec.ts',
 				'outbox.spec.ts',
+				'coach.spec.ts',
 				'games.spec.ts',
 				'stroop.spec.ts'
 			],

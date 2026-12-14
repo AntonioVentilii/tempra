@@ -2,12 +2,20 @@ import { DEFAULT_SQUAD_CONFIG } from '#lib/constants/config.constants.js';
 import { supabase } from '#lib/services/supabase.service.js';
 import type { CoachSession, Squad, SquadConfig } from '#lib/types/config.js';
 import type { BlockResult, RemoteResult } from '#lib/types/result.js';
+import { knownLook } from '#lib/utils/look.utils.js';
 import { isNullish } from '#lib/utils/nullish.utils.js';
 
-const normaliseConfig = (raw: unknown): SquadConfig => ({
-	...DEFAULT_SQUAD_CONFIG,
-	...(typeof raw === 'object' && raw !== null ? (raw as Partial<SquadConfig>) : {}) // eslint-disable-line no-restricted-syntax
-});
+const normaliseConfig = (raw: unknown): SquadConfig => {
+	const config: SquadConfig = {
+		...DEFAULT_SQUAD_CONFIG,
+		...(typeof raw === 'object' && raw !== null ? (raw as Partial<SquadConfig>) : {}) // eslint-disable-line no-restricted-syntax
+	};
+
+	// A look this version does not know (retired, or newer than the app) starts from the default.
+	config.look = knownLook(config.look) ?? DEFAULT_SQUAD_CONFIG.look;
+
+	return config;
+};
 
 export const createSquad = async ({ name }: { name: string }): Promise<CoachSession> => {
 	const { data, error } = await supabase().rpc('create_squad', { p_name: name });

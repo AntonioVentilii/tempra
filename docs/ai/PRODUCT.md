@@ -19,17 +19,18 @@ No accounts, passwords or payments for now: anyone with the code can play, anyon
 
 ## Remote parameters (`SquadConfig`)
 
-| Parameter          | Values                      | Effect                                                                                        |
-| ------------------ | --------------------------- | --------------------------------------------------------------------------------------------- |
-| `difficulty`       | 1 to 5                      | Selects a value from each game's five-entry ladder (stimulus windows, interference, N, grid). |
-| `games`            | subset of the six game keys | Rotation order inside a block; at least one.                                                  |
-| `block_duration_s` | 60, 90, 120, 180, 240       | Length of one recovery block.                                                                 |
-| `game_duration_s`  | 20, 30, 45, 60              | Slot per game inside the block (last slot shrinks to fit, never below 8 s).                   |
-| `time_pressure`    | boolean                     | Each trial gets a countdown bar; expiry counts as an error.                                   |
-| `distractors`      | boolean                     | Random colour flashes and moving blobs over the stage while a game runs.                      |
-| `penalty_on_error` | boolean                     | Errors subtract 5 points (otherwise they only add nothing).                                   |
-| `auto_adapt`       | boolean                     | Per athlete and device: accuracy ≥ 90% raises the next block's level, < 60% lowers it.        |
-| `message`          | text, up to 120 chars       | Shown on the athlete's home card.                                                             |
+| Parameter          | Values                      | Effect                                                                                                                                                                                                      |
+| ------------------ | --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `difficulty`       | 1 to 5                      | Selects a value from each game's five-entry ladder (stimulus windows, interference, N, grid).                                                                                                               |
+| `games`            | subset of the six game keys | Rotation order inside a block; at least one.                                                                                                                                                                |
+| `block_duration_s` | 60, 90, 120, 180, 240       | Length of one recovery block.                                                                                                                                                                               |
+| `game_duration_s`  | 20, 30, 45, 60              | Slot per game inside the block (last slot shrinks to fit, never below 8 s).                                                                                                                                 |
+| `time_pressure`    | boolean                     | Each trial gets a countdown bar; expiry counts as an error.                                                                                                                                                 |
+| `distractors`      | boolean                     | Random colour flashes and moving blobs over the stage while a game runs.                                                                                                                                    |
+| `penalty_on_error` | boolean                     | Errors subtract 5 points (otherwise they only add nothing).                                                                                                                                                 |
+| `auto_adapt`       | boolean                     | Per athlete and device: accuracy ≥ 90% raises the next block's level, < 60% lowers it.                                                                                                                      |
+| `message`          | text, up to 120 chars       | Shown on the athlete's home card.                                                                                                                                                                           |
+| `look`             | `essenziale`, `gioco`       | The look the squad's athletes start from until they pick their own. Kept out of the database default: a new squad starts from the app's default look; the coach's first publish keeps the look then chosen. |
 
 Defaults: difficulty 3, all six games, 90 s block, 30 s per game, time pressure on, distractors off, penalty on, auto-adapt off.
 
@@ -73,7 +74,9 @@ A service worker caches the app shell and assets at install, so the app opens wi
 
 ## Look
 
-Essenziale, since 2026-12-13: one thing on screen at a time, a chalk ground with black ink, huge upright condensed type and numbers, one black action bar at the bottom of a screen, volt only as a small mark (the dot before the coach's message, the pulse of an athlete in a block). The games show the stimulus alone and the answers as full colour zones under the thumb. The site, the apps' splash and status bar follow the chalk; the app icons and the link previews keep the brand's asphalt and volt. Looks are swappable (`docs/ai/frontend/README.md` § Looks): Essenziale replaced the first, track-and-field look, and other looks can be added without touching what the app does. See `docs/ai/frontend/README.md` § Design tokens.
+Essenziale, since 2026-12-13: one thing on screen at a time, a chalk ground with black ink, huge upright condensed type and numbers, one black action bar at the bottom of a screen, volt only as a small mark (the dot before the coach's message, the pulse of an athlete in a block). The games show the stimulus alone and the answers as full colour zones under the thumb. The site, the apps' splash and status bar follow the chalk; the app icons and the link previews keep the brand's asphalt and volt. Looks are swappable (`docs/ai/frontend/README.md` § Looks): Essenziale replaced the first, track-and-field look, and other looks can be added without touching what the app does.
+
+Each device wears one look. Nobody chooses up front: everyone starts from the default, an athlete from the look their coach set for the squad (`look` in the parameters). After a first use (an athlete's first block, a coach's first visit with a squad) the app asks once, "Ti piace così?", listing every look with a line about it; keeping it saves nothing, so the device still follows the squad's look. The footer's picker changes it any time and the device remembers it. A change never lands in the middle of a block: it waits for the block's end. Only the surface changes: games, scores and the index are the same in every look, and the coach sees the same numbers. See `docs/ai/frontend/README.md` § Design tokens.
 
 ## Privacy
 

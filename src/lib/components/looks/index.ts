@@ -1,4 +1,5 @@
-import { DEFAULT_LOOK, type LookId } from '#lib/constants/looks.constants.js';
+import { DEFAULT_LOOK } from '#lib/constants/looks.constants.js';
+import type { LookId } from '#lib/types/look.js';
 import { lookStore } from '#lib/stores/look.store.js';
 import { followingViews } from '#lib/utils/look.utils.js';
 import { fromStore } from 'svelte/store';
