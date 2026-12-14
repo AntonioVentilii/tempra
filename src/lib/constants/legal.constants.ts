@@ -18,3 +18,6 @@ export const TERMS_SECTIONS = [
 	'code',
 	'law'
 ] as const;
+
+/** The terms section the footer's report link lands on. */
+export const REPORT_SECTION: (typeof TERMS_SECTIONS)[number] = 'report';

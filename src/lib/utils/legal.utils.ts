@@ -1,6 +1,12 @@
 import { ANALYTICS_RETENTION_MONTHS } from '#lib/constants/analytics.constants.js';
-import { LEGAL_EMAIL, LEGAL_OWNER } from '#lib/constants/legal.constants.js';
+import {
+	LEGAL_EMAIL,
+	LEGAL_OWNER,
+	REPORT_SECTION,
+	TERMS_SECTIONS
+} from '#lib/constants/legal.constants.js';
 import type { Locale } from '#lib/constants/locale.constants.js';
+import { PRIVACY_SECTIONS } from '#lib/constants/privacy.constants.js';
 import { t } from '#lib/utils/i18n.utils.js';
 import { isNullish } from '#lib/utils/nullish.utils.js';
 
@@ -25,8 +31,65 @@ export const legalValues = ({
 	contact: email ?? t({ locale, key: 'legal.contact.pending' })
 });
 
-/** Every placeholder of the privacy copy: the legal contact and how long statistics are kept. */
-export const privacyValues = ({ locale }: { locale: Locale }) => ({
-	...legalValues({ locale }),
-	months: ANALYTICS_RETENTION_MONTHS
+/** One folded section of a legal page, its copy resolved. */
+export interface LegalSection {
+	title: string;
+	/** The anchor a link lands on. */
+	id?: string;
+	open: boolean;
+	text?: string;
+	items?: string[];
+}
+
+/** A legal page's copy in the reader's language, the same for every look: only how it is drawn changes. */
+export interface LegalPageCopy {
+	title: string;
+	lead: string;
+	updated: string;
+	/** The note that operator and contact are not set yet; absent once they are. */
+	draft?: string;
+	sections: LegalSection[];
+}
+
+// The privacy copy also says how long statistics are kept.
+const privacySections = (locale: Locale): LegalSection[] => {
+	const values = { ...legalValues({ locale }), months: ANALYTICS_RETENTION_MONTHS };
+
+	return PRIVACY_SECTIONS.map(({ title, text, items }) => ({
+		title: t({ locale, key: title }),
+		open: false,
+		text: isNullish(text) ? undefined : t({ locale, key: text, values }),
+		items: items?.map((key) => t({ locale, key, values }))
+	}));
+};
+
+// The section the footer's report link lands on stays open: a closed one would hide the answer.
+const termsSections = (locale: Locale): LegalSection[] => {
+	const values = legalValues({ locale });
+
+	return TERMS_SECTIONS.map((id) => ({
+		id,
+		title: t({ locale, key: `terms.${id}.title` }),
+		open: id === REPORT_SECTION,
+		text: t({ locale, key: `terms.${id}.text`, values })
+	}));
+};
+
+const SECTIONS = { privacy: privacySections, terms: termsSections };
+
+/** The legal pages; each names its copy (`<page>.title`, `.lead`, `.updated`) and its `data-tid`. */
+export type LegalPageId = keyof typeof SECTIONS;
+
+export const legalPage = ({
+	page,
+	locale
+}: {
+	page: LegalPageId;
+	locale: Locale;
+}): LegalPageCopy => ({
+	title: t({ locale, key: `${page}.title` }),
+	lead: t({ locale, key: `${page}.lead` }),
+	updated: t({ locale, key: `${page}.updated` }),
+	draft: isLegalDraft() ? t({ locale, key: 'legal.draft' }) : undefined,
+	sections: SECTIONS[page](locale)
 });
