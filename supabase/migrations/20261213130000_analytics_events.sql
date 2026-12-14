@@ -7,8 +7,7 @@
 -- Events expire after 13 months, deleted every night by pg_cron; anonymous monthly totals
 -- without the install id are kept. Antonio approved this automatic deletion for analytics
 -- events only on 2026-12-13; results keep their no-expiry rule.
--- Not applied yet: Antonio applies it after review.
--- Applied to project znhomweyvdkkhvgcnvdc on <date> as `analytics_events`.
+-- Applied to project znhomweyvdkkhvgcnvdc on 2026-12-13 as `analytics_events`.
 
 -- Props carry closed values only, as the client catalog types them: numbers, flags, short keys
 -- and lists of short keys. A string with a space, punctuation or more than 24 characters is
