@@ -1,0 +1,79 @@
+import type { BlockResult } from '#lib/types/result.js';
+import { isNullish } from '#lib/utils/nullish.utils.js';
+import { verdictOf, type Verdict } from '#lib/utils/scoring.utils.js';
+
+// A look's rewards (level, streak, stars, records), derived from the blocks the device already
+// keeps: never stored, never sent. Every function takes one athlete's blocks.
+
+/** XP to climb one level; a block earns its score in XP, so a level is a few good blocks. */
+export const XP_PER_LEVEL = 500;
+
+/** Stars for a block, on the verdict, so they follow the thresholds auto-adapt uses. */
+const STARS: Record<Verdict, number> = { high: 3, mid: 2, low: 1 };
+
+/** The most stars a block can earn. */
+export const MAX_STARS = STARS.high;
+
+export interface Level {
+	/** From 1, one more every `XP_PER_LEVEL`. */
+	level: number;
+	/** XP earned inside this level, from 0 to `XP_PER_LEVEL` excluded. */
+	xp: number;
+}
+
+/** The level the blocks add up to. */
+export const levelOf = (blocks: readonly BlockResult[]): Level => {
+	const total = blocks.reduce((sum, { score }) => sum + score, 0);
+
+	return { level: 1 + Math.floor(total / XP_PER_LEVEL), xp: total % XP_PER_LEVEL };
+};
+
+/** The day of an instant on the device's calendar, since a streak counts the athlete's days. */
+const dayOf = (date: Date): string => date.toDateString();
+
+/**
+ * Days in a row with at least one block, up to `now`. A day with no block yet keeps the
+ * streak of the day before: it breaks only once a whole day goes by without one.
+ */
+export const streakDays = ({
+	blocks,
+	now
+}: {
+	blocks: readonly BlockResult[];
+	now: Date;
+}): number => {
+	const played = new Set(blocks.map(({ at }) => dayOf(new Date(at))));
+	const day = new Date(now);
+
+	if (!played.has(dayOf(day))) {
+		day.setDate(day.getDate() - 1);
+	}
+
+	let streak = 0;
+	while (played.has(dayOf(day))) {
+		streak++;
+		day.setDate(day.getDate() - 1);
+	}
+
+	return streak;
+};
+
+/** Stars for a block's accuracy, from 1 to `MAX_STARS`. */
+export const starsOf = (accuracy: number): number => STARS[verdictOf(accuracy)];
+
+/** The best Tempra index among the blocks; `undefined` before the first. */
+export const personalBest = (blocks: readonly BlockResult[]): number | undefined =>
+	blocks.length > 0 ? Math.max(...blocks.map(({ index }) => index)) : undefined;
+
+/** Whether a block beats every earlier one; the first block sets the first record. */
+export const isPersonalBest = ({
+	result,
+	earlier
+}: {
+	result: BlockResult;
+	earlier: readonly BlockResult[];
+}): boolean => {
+	const best = personalBest(earlier);
+
+	return isNullish(best) || result.index > best;
+};

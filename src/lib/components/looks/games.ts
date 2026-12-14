@@ -1,8 +1,10 @@
 import { ESSENZIALE_GAME_VIEWS } from '#lib/components/looks/essenziale/games.js';
+import { GIOCO_GAME_VIEWS } from '#lib/components/looks/gioco/games.js';
 import { viewsOf } from '#lib/components/looks/index.js';
 import type { GameViews } from '#lib/types/look.js';
 
 /** The registry of the games views: one line per look that draws them. */
 export const GAME_VIEWS = viewsOf<GameViews>({
-	essenziale: ESSENZIALE_GAME_VIEWS
+	essenziale: ESSENZIALE_GAME_VIEWS,
+	gioco: GIOCO_GAME_VIEWS
 });
