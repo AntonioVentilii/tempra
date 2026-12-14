@@ -1,4 +1,5 @@
 <script lang="ts">
+	import '#lib/components/looks/gioco/ui/press.css';
 	import Bubble from '#lib/components/looks/gioco/ui/Bubble.svelte';
 	import Field from '#lib/components/looks/gioco/ui/Field.svelte';
 	import LevelBar from '#lib/components/looks/gioco/ui/LevelBar.svelte';
@@ -112,7 +113,7 @@
 
 	<div class="flex flex-col items-center gap-3 py-2">
 		<button
-			class="start bg-accent text-on-accent flex size-36 cursor-pointer flex-col items-center justify-center gap-1 rounded-full disabled:cursor-default disabled:opacity-50"
+			class="start press bg-accent text-on-accent flex size-36 cursor-pointer flex-col items-center justify-center gap-1 rounded-full disabled:cursor-default disabled:opacity-50"
 			data-tid="start-block"
 			onclick={() => onStart(nameInput)}
 			disabled={nameInput.trim().length === 0}
@@ -188,12 +189,11 @@
 </div>
 
 <style>
-	/* The start stands on its darker step and breathes: a soft volt ring swells around it,
+	/* The start presses down (`press.css`) and breathes: a soft volt ring swells around it,
 	   drawn apart and moved only by scale and opacity, so the phone does not repaint it. */
 	.start {
+		--press-depth: 6px;
 		position: relative;
-		box-shadow: 0 6px 0 var(--press);
-		transition: transform 0.1s;
 	}
 
 	.start::before {
@@ -204,11 +204,6 @@
 		background: color-mix(in srgb, var(--accent) 8%, transparent);
 		z-index: -1;
 		animation: breathe 2.4s ease-in-out infinite;
-	}
-
-	.start:active:enabled {
-		transform: translateY(5px);
-		box-shadow: 0 1px 0 var(--press);
 	}
 
 	@keyframes breathe {
