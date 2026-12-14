@@ -1,5 +1,4 @@
 import type { BlockResult } from '#lib/types/result.js';
-import { isNullish } from '#lib/utils/nullish.utils.js';
 import { verdictOf, type Verdict } from '#lib/utils/scoring.utils.js';
 
 // A look's rewards (level, streak, stars, records), derived from the blocks the device already
@@ -72,8 +71,4 @@ export const isPersonalBest = ({
 }: {
 	result: BlockResult;
 	earlier: readonly BlockResult[];
-}): boolean => {
-	const best = personalBest(earlier);
-
-	return isNullish(best) || result.index > best;
-};
+}): boolean => earlier.every(({ index }) => result.index > index);

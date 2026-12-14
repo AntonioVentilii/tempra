@@ -5,6 +5,11 @@
 .tempo {
 	--t: 1s;
 	--far: color-mix(in srgb, var(--c) 55%, var(--bg));
+	/* Every line of the figure; only the head and the shadow are filled. */
+	fill: none;
+	stroke: var(--c);
+	stroke-linecap: round;
+	stroke-linejoin: round;
 }
 
 .tempo g,
@@ -21,14 +26,6 @@
 .tempo .leg.back *,
 .tempo .arm.front * {
 	animation-delay: calc(var(--t) * -0.5);
-}
-
-.tempo .leg path,
-.tempo .arm path,
-.tempo .torso {
-	fill: none;
-	stroke: var(--c);
-	stroke-linecap: round;
 }
 
 .tempo .leg path {
@@ -53,23 +50,22 @@
 
 .tempo .head {
 	fill: var(--c);
+	stroke: none;
 }
 
 .tempo .bolt polyline {
-	fill: none;
-	stroke: var(--c);
 	stroke-width: 4.5;
-	stroke-linecap: round;
-	stroke-linejoin: round;
 }
 
 .tempo .shadow {
 	fill: #000;
+	stroke: none;
 	opacity: 0.35;
 	transform-origin: 58px 127px;
 }
 
-.tempo .thigh {
+.tempo .thigh,
+.tempo .lean {
 	transform-origin: 56px 80px;
 }
 
@@ -85,31 +81,27 @@
 	transform-origin: 60px 66px;
 }
 
-.tempo .lean {
-	transform-origin: 56px 80px;
-}
-
 .tempo .bolt {
 	transform-origin: 63px 21px;
 }
 
 .tempo .lines path {
-	stroke: var(--c);
 	stroke-width: 2.4;
-	stroke-linecap: round;
 }
 
+/* The puff and the sparks flash while they move, and stay lit in a still pose. */
 .tempo .puff path,
 .tempo .spark path {
-	fill: none;
-	stroke: var(--fg);
 	stroke-width: 2.2;
-	stroke-linecap: round;
-	opacity: 0;
 }
 
+.tempo .puff path {
+	stroke: var(--fg);
+}
+
+/* Hidden until a flash starts, so a delayed one does not show lit for its delay. */
 .tempo .spark path {
-	stroke: var(--c);
+	animation-fill-mode: backwards;
 }
 
 /* Ready: on the toes, a small bounce, the tuft swaying. */
@@ -195,8 +187,7 @@
 	--t: 0.36s;
 }
 
-.tempo.m-run .fig,
-.tempo.m-happy .fig {
+.tempo.stride .fig {
 	animation-name: tempo-step;
 	animation-timing-function: linear;
 }
@@ -209,25 +200,21 @@
 	transform: rotate(16deg);
 }
 
-.tempo.m-run .thigh,
-.tempo.m-happy .thigh {
+.tempo.stride .thigh {
 	animation-name: tempo-thigh;
 	animation-timing-function: linear;
 }
 
-.tempo.m-run .shin,
-.tempo.m-happy .shin {
+.tempo.stride .shin {
 	animation-name: tempo-shin;
 	animation-timing-function: linear;
 }
 
-.tempo.m-run .up,
-.tempo.m-happy .up {
+.tempo.stride .up {
 	animation-name: tempo-swing;
 }
 
-.tempo.m-run .fore,
-.tempo.m-happy .fore {
+.tempo.stride .fore {
 	animation-name: tempo-forearm;
 }
 
@@ -235,8 +222,7 @@
 	opacity: 0.3;
 }
 
-.tempo.m-run .lines path,
-.tempo.m-happy .lines path {
+.tempo .lines path {
 	animation-name: tempo-streak;
 	animation-timing-function: linear;
 }
@@ -341,10 +327,6 @@
 	--t: 1.4s;
 }
 
-.tempo.m-oops * {
-	animation-delay: 0s;
-}
-
 .tempo.m-oops .fig {
 	animation-name: tempo-jolt;
 }
@@ -385,7 +367,7 @@
 	animation-name: tempo-droop;
 }
 
-.tempo.m-oops .puff path {
+.tempo .puff path {
 	animation-name: tempo-flash;
 }
 
@@ -540,10 +522,6 @@
 	--t: 1.1s;
 }
 
-.tempo.m-party * {
-	animation-delay: 0s;
-}
-
 .tempo.m-party .fig {
 	animation-name: tempo-jump;
 }
@@ -581,7 +559,7 @@
 	filter: drop-shadow(0 0 4px var(--c));
 }
 
-.tempo.m-party .spark path {
+.tempo .spark path {
 	animation-name: tempo-flash;
 	animation-delay: calc(var(--t) * 0.22);
 }
@@ -701,56 +679,45 @@
 .tempo.m-sleep .bolt {
 	transform: rotate(-38deg) scale(0.85);
 }
-/* Reduced motion: no animation runs, so the moods that live in motion hold one frame of it. */
-@media (prefers-reduced-motion: reduce) {
-	.tempo.m-run .leg.front .thigh,
-	.tempo.m-happy .leg.front .thigh {
-		transform: rotate(-40deg);
-	}
 
-	.tempo.m-run .leg.back .thigh,
-	.tempo.m-happy .leg.back .thigh {
-		transform: rotate(30deg);
-	}
+/* Still poses: the base transform of the moods that live in motion, held when the global
+   reduced-motion rule stops every animation; a running animation draws over them. */
+.tempo.stride .leg.front .thigh {
+	transform: rotate(-40deg);
+}
 
-	.tempo.m-run .leg.back .shin,
-	.tempo.m-happy .leg.back .shin {
-		transform: rotate(80deg);
-	}
+.tempo.stride .leg.back .thigh {
+	transform: rotate(30deg);
+}
 
-	.tempo.m-run .arm.front .up,
-	.tempo.m-happy .arm.front .up {
-		transform: rotate(-40deg);
-	}
+.tempo.stride .leg.back .shin {
+	transform: rotate(80deg);
+}
 
-	.tempo.m-run .arm.back .up,
-	.tempo.m-happy .arm.back .up {
-		transform: rotate(40deg);
-	}
+.tempo.stride .arm.front .up {
+	transform: rotate(-40deg);
+}
 
-	.tempo.m-run .fore,
-	.tempo.m-happy .fore {
-		transform: rotate(-80deg);
-	}
+.tempo.stride .arm.back .up {
+	transform: rotate(40deg);
+}
 
-	.tempo.m-oops .lean {
-		transform: rotate(-12deg);
-	}
+.tempo.stride .fore {
+	transform: rotate(-80deg);
+}
 
-	.tempo.m-oops .bolt {
-		transform: rotate(-50deg) scale(0.85);
-	}
+.tempo.m-oops .lean {
+	transform: rotate(-12deg);
+}
 
-	.tempo.m-oops .puff path,
-	.tempo.m-party .spark path {
-		opacity: 1;
-	}
+.tempo.m-oops .bolt {
+	transform: rotate(-50deg) scale(0.85);
+}
 
-	.tempo.m-party .arm.front .up {
-		transform: rotate(-135deg);
-	}
+.tempo.m-party .arm.front .up {
+	transform: rotate(-135deg);
+}
 
-	.tempo.m-party .arm.back .up {
-		transform: rotate(135deg);
-	}
+.tempo.m-party .arm.back .up {
+	transform: rotate(135deg);
 }

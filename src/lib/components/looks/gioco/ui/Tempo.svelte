@@ -22,6 +22,9 @@
 	type Side = 'back' | 'front';
 
 	let { color = 'var(--accent)', mood = 'idle', size = 96 }: Props = $props();
+
+	// Run and sprint share one stride; the sprint is only faster and leans in more.
+	const stride = $derived(mood === 'run' || mood === 'happy');
 </script>
 
 <!-- The far limbs (back) are drawn first and darker, the near ones (front) over the body. -->
@@ -45,11 +48,11 @@
 	width={size}
 	height={size}
 	aria-hidden="true"
-	class="tempo m-{mood} block overflow-visible"
+	class={['tempo', `m-${mood}`, { stride }, 'block overflow-visible']}
 	style="--c: {color}"
 >
 	<ellipse cx="58" cy="127" rx="24" ry="3.6" class="shadow" />
-	{#if mood === 'run' || mood === 'happy'}
+	{#if stride}
 		<g class="lines"><path d="M12 48H30" /><path d="M4 66H24" /><path d="M14 86H32" /></g>
 	{/if}
 	<g class="fig">

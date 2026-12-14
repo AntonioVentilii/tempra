@@ -6,12 +6,13 @@ Everything shared that already exists. Search here and in the code before writin
 
 Prefer a Tailwind utility first, then one of these classes, then a new class, and only then a new component.
 
-| Class         | What it is                               |
-| ------------- | ---------------------------------------- |
-| `.label`      | Small uppercase field label.             |
-| `.info-tip`   | The note `InfoTip.svelte` opens.         |
-| `.toggle-row` | A label plus switch row in a form.       |
-| `.tnum`       | Tabular digits wherever numbers line up. |
+| Class         | What it is                                                                                                    |
+| ------------- | ------------------------------------------------------------------------------------------------------------- |
+| `.heading`    | A word set like a heading (face, slant, case from the look) that is not one: a call to action, a game's name. |
+| `.label`      | Small uppercase field label.                                                                                  |
+| `.info-tip`   | The note `InfoTip.svelte` opens.                                                                              |
+| `.toggle-row` | A label plus switch row in a form.                                                                            |
+| `.tnum`       | Tabular digits wherever numbers line up.                                                                      |
 
 The primitives read the design tokens (`--bg`, `--fg`, `--accent`, ...), which every look sets under its own `[data-look]`: [`frontend/README.md`](./frontend/README.md#design-tokens). A view styles itself through them, so the same class looks right in every look that defines them.
 

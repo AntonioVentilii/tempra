@@ -132,10 +132,12 @@ body {
 }
 
 /* One heading rule for every look; the look decides slant, case and tracking through its
-   tokens. Unlayered, so these win over Tailwind utilities: change them in the look's block. */
+   tokens. Unlayered, so these win over Tailwind utilities: change them in the look's block.
+   `.heading` sets a word that is not a heading the same way (a call to action, a game's name). */
 h1,
 h2,
-h3 {
+h3,
+.heading {
 	font-family: var(--font-display);
 	font-style: var(--heading-style);
 	font-weight: 800;

@@ -5,6 +5,8 @@ const isCI = process.env.CI === 'true';
 
 const BASE_URL = 'http://localhost:5173';
 
+const PHONE = { ...devices['Pixel 7'], defaultBrowserType: 'chromium' } as const;
+
 export default defineConfig<LookOptions>({
 	testDir: 'e2e',
 	testMatch: ['**/*.spec.ts'],
@@ -23,13 +25,9 @@ export default defineConfig<LookOptions>({
 	},
 	projects: [
 		{ name: 'chromium', use: devices['Desktop Chrome'] },
-		{ name: 'phone', use: { ...devices['Pixel 7'], defaultBrowserType: 'chromium' } },
-		// Every other look, on a phone, through the specs of the surfaces it redraws.
-		{
-			name: 'gioco',
-			testMatch: ['home.spec.ts'],
-			use: { ...devices['Pixel 7'], defaultBrowserType: 'chromium', look: 'gioco' }
-		}
+		{ name: 'phone', use: PHONE },
+		// Gioco, in preview, on a phone, through the specs of the surfaces it redraws.
+		{ name: 'gioco', testMatch: ['home.spec.ts'], use: { ...PHONE, look: 'gioco' } }
 	],
 	webServer: {
 		command: 'npm run dev -- --port 5173 --strictPort',
