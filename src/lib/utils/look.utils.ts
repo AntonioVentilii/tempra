@@ -1,8 +1,7 @@
-import { LOOKS, type LookId } from '#lib/constants/looks.constants.js';
+import { LOOKS, type LookId } from '#lib/types/look.js';
 
-/** The look a query value names, or `undefined` when it names none. */
-export const lookFromParam = (value: string | null): LookId | undefined =>
-	LOOKS.find((id) => id === value);
+/** The look a value names (a query parameter, a saved choice, a squad's config), or `undefined`. */
+export const knownLook = (value: unknown): LookId | undefined => LOOKS.find((id) => id === value);
 
 /**
  * A registry of views that asks `current()` on every read: that look's view, or the fallback's

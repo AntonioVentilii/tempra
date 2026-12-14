@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
-import { LOOKS } from '#lib/constants/looks.constants.js';
+import { LOOKS } from '#lib/types/look.js';
 
 // Every colour a view uses as text must read at 4.5:1 or more on its look's ground (WCAG AA).
 // The tokens live in CSS, so this reads them from app.css; `--mark` only decorates and is left out.

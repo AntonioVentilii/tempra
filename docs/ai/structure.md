@@ -76,7 +76,7 @@ routes
 - `constants/` imports only types (and other constants).
 - `utils/` never imports a service, a store or a component; it may read constants (for example `legal.utils` reads `legal.constants`).
 - `services/` never import a store or a component. They may use each other (`squad.service` → `supabase.service`), and they are the only modules that talk to Supabase or Capacitor.
-- `stores/` may call a service (`outbox.store` → `squad.service`, `haptics.store` → `haptics.service`), never a component.
+- `stores/` may call a service (`outbox.store` → `squad.service`, `haptics.store` → `haptics.service`) and read another store (`look.store` → `squad.store`, for the squad's look), never a component.
 - **Views depend on models, never the reverse.** A game model (`games/`) imports no component, no store and no service: it gets everything through `GameProps` and reports through `onTrial`. Its view in a look creates it and reads its state.
 - A view (`looks/<look>/`) never imports a service or `session/`: it gets data and actions through its props from `types/look.ts`. Of the stores it reads only `locale.store`, and the footer `haptics.store` (it sets locale and vibration, which their stores own). It uses `ui/`, the game models and its own look's files, never another look's.
 - `looks/index.ts` is not a view: it reads `look.store`, so every surface registry built with its `viewsOf` follows the look on screen.
