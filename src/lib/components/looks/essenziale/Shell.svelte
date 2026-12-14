@@ -2,11 +2,16 @@
 	import HapticsToggle from '#lib/components/ui/HapticsToggle.svelte';
 	import LegalLinks from '#lib/components/ui/LegalLinks.svelte';
 	import LocaleSelect from '#lib/components/ui/LocaleSelect.svelte';
+	import LookSelect from '#lib/components/ui/LookSelect.svelte';
 	import { localeStore } from '#lib/stores/locale.store.js';
 	import type { ShellProps } from '#lib/types/look.js';
 	import { t } from '#lib/utils/i18n.utils.js';
 
-	let { tabs, hapticsSupported, version, children }: ShellProps = $props();
+	let { tabs, hapticsSupported, version, look, onLook, children }: ShellProps = $props();
+
+	// The footer's pickers: small underlined words that open the native list.
+	const PICKER =
+		'field-sizing-content cursor-pointer appearance-none bg-transparent py-3 underline underline-offset-4';
 </script>
 
 <!-- Almost no chrome: the screen's one thing fills the page, header and footer stay quiet.
@@ -43,8 +48,12 @@
 
 	<!-- Small grey type after the page: it never competes with the screen's one action. -->
 	<footer class="text-fg-2 flex flex-wrap items-center gap-x-4 text-xs">
-		<LocaleSelect
-			class="field-sizing-content cursor-pointer appearance-none bg-transparent py-3 underline underline-offset-4"
+		<LocaleSelect class={PICKER} />
+		<LookSelect
+			class={PICKER}
+			aria-label={t({ locale: $localeStore, key: 'look.label' })}
+			data-tid="look-select"
+			bind:value={() => look, onLook}
 		/>
 		{#if hapticsSupported}
 			<HapticsToggle class="accent-fg flex cursor-pointer items-center gap-1.5 py-3" />
