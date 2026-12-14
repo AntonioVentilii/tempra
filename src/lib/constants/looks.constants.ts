@@ -3,7 +3,7 @@
  * `src/lib/components/looks/<id>/` plus its tokens under `[data-look='<id>']` in
  * `src/app.css`. Essenziale replaced the first look, `base`, on 2026-12-13.
  */
-export const LOOKS = ['essenziale'] as const;
+export const LOOKS = ['essenziale', 'gioco'] as const;
 
 export type LookId = (typeof LOOKS)[number];
 

@@ -1,10 +1,15 @@
 import type { SquadPresence } from '#lib/types/presence.js';
-import type { AthleteSummary, Trend } from '#lib/types/roster.js';
+import type { AthleteStatus, AthleteSummary, Trend } from '#lib/types/roster.js';
 import type { RemoteResult } from '#lib/types/result.js';
-import { nonNullish } from '#lib/utils/nullish.utils.js';
+import { isNullish, nonNullish } from '#lib/utils/nullish.utils.js';
 
 const TREND_WINDOW = 3;
 const TREND_MIN_DELTA = 3;
+
+const athleteStatus = (presence: SquadPresence | undefined): AthleteStatus =>
+	isNullish(presence) ? 'offline' : presence.status === 'block' ? 'block' : 'online';
+
+const STATUS_RANK: Record<AthleteStatus, number> = { block: 2, online: 1, offline: 0 };
 
 export const indexOf = (row: RemoteResult): number | undefined => row.params?.index;
 
@@ -46,6 +51,7 @@ export const buildRoster = ({
 	}
 
 	const roster = [...byName.entries()].map(([name, rows]): AthleteSummary => {
+		const presence = presences.find((p) => p.role === 'athlete' && p.name === name);
 		const chronological = rows.slice().reverse();
 		const indices = chronological.map(indexOf).filter(nonNullish);
 		const accuracies = chronological.map((r) => Number(r.accuracy));
@@ -60,17 +66,17 @@ export const buildRoster = ({
 			meanIndex: Math.round(mean(indices)),
 			indices,
 			trend: trendOf(indices),
-			presence: presences.find((p) => p.role === 'athlete' && p.name === name)
+			presence,
+			status: athleteStatus(presence)
 		};
 	});
 
-	// Live first, then by most recent block.
+	// In a block first, then online, then away; then by most recent block.
 	return roster.sort((a, b) => {
-		const liveA = a.presence?.status === 'block' ? 2 : nonNullish(a.presence) ? 1 : 0;
-		const liveB = b.presence?.status === 'block' ? 2 : nonNullish(b.presence) ? 1 : 0;
+		const rank = STATUS_RANK[b.status] - STATUS_RANK[a.status];
 
-		if (liveA !== liveB) {
-			return liveB - liveA;
+		if (rank !== 0) {
+			return rank;
 		}
 
 		return (b.lastAt ?? '').localeCompare(a.lastAt ?? '');

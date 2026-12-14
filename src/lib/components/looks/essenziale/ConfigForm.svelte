@@ -10,7 +10,7 @@
 		GAME_DURATIONS_S
 	} from '#lib/constants/config.constants.js';
 	import { localeStore } from '#lib/stores/locale.store.js';
-	import { GAME_KEYS, type SquadConfig } from '#lib/types/config.js';
+	import { GAME_KEYS, type ConfigSwitch, type SquadConfig } from '#lib/types/config.js';
 	import type { ConfigFormProps } from '#lib/types/look.js';
 	import { toggleGame } from '#lib/utils/config.utils.js';
 	import { t, type I18nKey } from '#lib/utils/i18n.utils.js';
@@ -23,30 +23,15 @@
 	// whenever the published config changes, so a publish from any device resets it.
 	let draft = $state<SquadConfig>(untrack(() => ({ ...config, games: [...config.games] })));
 
-	type Switch = 'time_pressure' | 'distractors' | 'penalty_on_error' | 'auto_adapt';
-
-	// The on/off parameters, in the order the form lists them.
-	const SWITCHES: { field: Switch; id: string; label: I18nKey; hint: I18nKey }[] = [
-		{
-			field: 'time_pressure',
-			id: 'c-pressure',
-			label: 'coach.pressure',
-			hint: 'coach.pressure.hint'
-		},
-		{
-			field: 'distractors',
-			id: 'c-distract',
-			label: 'coach.distractors',
-			hint: 'coach.distractors.hint'
-		},
-		{
-			field: 'penalty_on_error',
-			id: 'c-penalty',
-			label: 'coach.penalty',
-			hint: 'coach.penalty.hint'
-		},
-		{ field: 'auto_adapt', id: 'c-adapt', label: 'coach.adapt', hint: 'coach.adapt.hint' }
-	];
+	// The on/off parameters; the form lists them in this key order. A new switch in the
+	// config does not compile until it has its row here.
+	const SWITCHES: Record<ConfigSwitch, { label: I18nKey; hint: I18nKey }> = {
+		time_pressure: { label: 'coach.pressure', hint: 'coach.pressure.hint' },
+		distractors: { label: 'coach.distractors', hint: 'coach.distractors.hint' },
+		penalty_on_error: { label: 'coach.penalty', hint: 'coach.penalty.hint' },
+		auto_adapt: { label: 'coach.adapt', hint: 'coach.adapt.hint' }
+	};
+	const SWITCH_FIELDS = Object.keys(SWITCHES) as ConfigSwitch[];
 </script>
 
 <div class="flex flex-col gap-10 pt-12">
@@ -117,7 +102,9 @@
 	</fieldset>
 
 	<div>
-		{#each SWITCHES as { field, id, label, hint } (field)}
+		{#each SWITCH_FIELDS as field (field)}
+			{@const { label, hint } = SWITCHES[field]}
+			{@const id = `c-${field}`}
 			<div class="toggle-row">
 				<span class="flex items-center gap-2">
 					<label for={id}>{t({ locale: $localeStore, key: label })}</label>

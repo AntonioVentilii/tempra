@@ -20,6 +20,11 @@ export interface SquadConfig {
 	message: string;
 }
 
+/** The on/off parameters: every boolean field of the config. */
+export type ConfigSwitch = {
+	[K in keyof SquadConfig]: SquadConfig[K] extends boolean ? K : never;
+}[keyof SquadConfig];
+
 export interface Squad {
 	code: string;
 	name: string;
