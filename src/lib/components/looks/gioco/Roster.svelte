@@ -1,4 +1,5 @@
 <script lang="ts">
+	import '#lib/components/looks/gioco/ui/press.css';
 	import { athleteColorOf } from '#lib/components/looks/gioco/athletes.js';
 	import LevelBadge from '#lib/components/looks/gioco/ui/LevelBadge.svelte';
 	import Tempo, { type Mood } from '#lib/components/looks/gioco/ui/Tempo.svelte';
@@ -43,7 +44,7 @@
 				{@const away = athlete.status === 'offline'}
 				<li
 					class={[
-						'buddy bg-bg-2 rounded-2xl border-2 transition-colors',
+						'buddy press bg-bg-2 rounded-2xl border-2 [--press-depth:4px] [--press:var(--line)]',
 						open ? 'border-accent col-span-full pb-4' : 'border-transparent'
 					]}
 					style="--i: {i}"
@@ -97,7 +98,7 @@
 <style>
 	/* The runners pop in one after the other; the details unfold from the card. */
 	.buddy {
-		animation: pop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+		animation: pop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
 		animation-delay: calc(var(--i) * 80ms);
 	}
 

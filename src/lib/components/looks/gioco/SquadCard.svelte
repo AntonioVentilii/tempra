@@ -1,4 +1,5 @@
 <script lang="ts">
+	import '#lib/components/looks/gioco/ui/press.css';
 	import ActionButton from '#lib/components/looks/gioco/ui/ActionButton.svelte';
 	import InfoTip from '#lib/components/ui/InfoTip.svelte';
 	import { localeStore } from '#lib/stores/locale.store.js';
@@ -57,7 +58,7 @@
 			onclick={onCopyAthleteLink}
 		/>
 		<button
-			class="border-line heading cursor-pointer rounded-2xl border-2 px-6 py-3 text-xl"
+			class="press border-line bg-bg-2 heading cursor-pointer rounded-2xl border-2 px-6 py-3 text-xl [--press:var(--line)]"
 			onclick={onCopyCoachLink}
 		>
 			{t({ locale: $localeStore, key: 'coach.link.copy' })}
