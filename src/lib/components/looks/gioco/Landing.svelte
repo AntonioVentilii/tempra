@@ -1,4 +1,5 @@
 <script lang="ts">
+	import '#lib/components/looks/gioco/ui/press.css';
 	import ActionButton from '#lib/components/looks/gioco/ui/ActionButton.svelte';
 	import Tempo from '#lib/components/looks/gioco/ui/Tempo.svelte';
 	import { HOW_IT_WORKS } from '#lib/constants/home.constants.js';
@@ -27,7 +28,7 @@
 		</div>
 		<a
 			href="/coach"
-			class="bg-bg-2 border-line flex flex-col gap-1 rounded-2xl border-2 px-6 py-4 transition-transform active:translate-y-1"
+			class="bg-bg-2 border-line press flex flex-col gap-1 rounded-2xl border-2 px-6 py-4 [--press:var(--line)]"
 		>
 			<span class="heading text-2xl">
 				{t({ locale: $localeStore, key: 'home.coach.cta' })}

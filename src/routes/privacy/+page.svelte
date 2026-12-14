@@ -7,8 +7,6 @@
 	import { clearLocal } from '#lib/utils/storage.utils.js';
 	import { t } from '#lib/utils/i18n.utils.js';
 
-	const Privacy = PAGE_VIEWS.privacy;
-
 	// Stores read localStorage once at load, so a reload is the simplest full reset. The usage
 	// statistics this device sent go too; an erasure the server could not take yet stays queued.
 	const eraseDevice = async () => {
@@ -32,4 +30,4 @@
 	</title>
 </svelte:head>
 
-<Privacy onEraseDevice={() => void eraseDevice()} />
+<PAGE_VIEWS.privacy onEraseDevice={() => void eraseDevice()} />

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import '#lib/components/looks/gioco/ui/press.css';
 	import Tempo from '#lib/components/looks/gioco/ui/Tempo.svelte';
 	import HapticsToggle from '#lib/components/ui/HapticsToggle.svelte';
 	import LegalLinks from '#lib/components/ui/LegalLinks.svelte';
@@ -32,9 +33,9 @@
 			{#each tabs as tab (tab.href)}
 				<a
 					href={tab.href}
-					class="heading rounded-xl border-2 px-4 py-2.5 text-lg leading-none transition-transform active:translate-y-0.5 {tab.active
+					class="heading press rounded-xl border-2 px-4 py-2.5 text-lg leading-none [--press-depth:3px] {tab.active
 						? 'bg-accent border-accent text-on-accent'
-						: 'border-line text-fg-2'}"
+						: 'border-line text-fg-2 [--press:var(--line)]'}"
 					aria-current={tab.active ? 'page' : undefined}
 				>
 					{tab.label}

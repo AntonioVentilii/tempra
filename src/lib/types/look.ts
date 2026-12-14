@@ -41,7 +41,8 @@ export interface PrivacyProps {
 }
 
 /**
- * Every block the athlete played on this device, newest first: what level and streak add up.
+ * Every block of the athlete the device keeps, newest first: what level and streak add up.
+ * The device keeps its latest blocks of all athletes up to a cap (`results.store`).
  * How many of them a list or a trend shows is the look's choice.
  */
 export type AthleteBlocks = BlockResult[];

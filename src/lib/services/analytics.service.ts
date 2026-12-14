@@ -9,7 +9,7 @@ import {
 	type AnalyticsEventProps
 } from '#lib/constants/analytics.constants.js';
 import { DEFAULT_LOCALE, type Locale } from '#lib/constants/locale.constants.js';
-import { DEFAULT_LOOK } from '#lib/constants/looks.constants.js';
+import { DEFAULT_LOOK, type LookId } from '#lib/constants/looks.constants.js';
 import type { EntryPoint } from '#lib/types/analytics.js';
 import { knownEvents, platformOf, roleOf, screenClassOf } from '#lib/utils/analytics.utils.js';
 import { storedRandomId } from '#lib/utils/device.utils.js';
@@ -24,11 +24,12 @@ import { Capacitor } from '@capacitor/core';
 
 interface Context {
 	locale: Locale;
+	look: LookId;
 	coachCode?: string;
 	athleteCode?: string;
 }
 
-let context: Context = { locale: DEFAULT_LOCALE };
+let context: Context = { locale: DEFAULT_LOCALE, look: DEFAULT_LOOK };
 // One app visit; a new one starts on every load.
 const sessionId = randomUuid();
 const queue = storedList<AnalyticsEvent>({
@@ -92,7 +93,7 @@ export const flushAnalytics = (): Promise<void> => {
 };
 
 export const track = <N extends AnalyticsEventName>(name: N, props: AnalyticsEventProps[N]) => {
-	const { coachCode, athleteCode, locale } = context;
+	const { coachCode, athleteCode, locale, look } = context;
 	queue.push({
 		id: randomUuid(),
 		name,
@@ -100,7 +101,7 @@ export const track = <N extends AnalyticsEventName>(name: N, props: AnalyticsEve
 		install_id: storedRandomId(ANALYTICS_STORAGE_KEY.install),
 		session_id: sessionId,
 		...roleOf({ path: window.location.pathname, coachCode, athleteCode }),
-		look: DEFAULT_LOOK,
+		look,
 		locale,
 		platform: platformOf(Capacitor.getPlatform()),
 		app_version: __APP_VERSION__,
