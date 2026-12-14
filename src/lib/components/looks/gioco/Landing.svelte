@@ -1,4 +1,5 @@
 <script lang="ts">
+	import ActionButton from '#lib/components/looks/gioco/ui/ActionButton.svelte';
 	import Tempo from '#lib/components/looks/gioco/ui/Tempo.svelte';
 	import { HOW_IT_WORKS } from '#lib/constants/home.constants.js';
 	import { localeStore } from '#lib/stores/locale.store.js';
@@ -7,7 +8,7 @@
 </script>
 
 <!-- The first screen: Tempo runs above the line in volt, then the two ways in at
-     thumb height, the athlete's a volt key that presses down, the coach's quieter. -->
+     thumb height, the athlete's the volt action, the coach's quieter. -->
 <section class="flex min-h-[calc(100dvh-var(--shell-header))] flex-col gap-5">
 	<div class="flex flex-1 flex-col items-center justify-center gap-4 text-center">
 		<Tempo mood="run" size={150} />
@@ -18,28 +19,12 @@
 	</div>
 
 	<div class="flex flex-col gap-3 pb-2">
-		<a
-			href="/athlete"
-			class="bg-accent text-on-accent flex items-center justify-between gap-4 rounded-2xl px-6 py-5 shadow-[0_6px_0_color-mix(in_srgb,var(--accent)_55%,var(--bg))] transition-[translate,box-shadow] active:translate-y-1.5 active:shadow-none"
-		>
-			<span class="flex flex-col gap-1">
-				<span class="heading text-4xl">
-					{t({ locale: $localeStore, key: 'home.athlete.cta' })}
-				</span>
-				<small class="text-sm font-semibold">
-					{t({ locale: $localeStore, key: 'home.athlete.text' })}
-				</small>
-			</span>
-			<svg viewBox="0 0 40 40" class="size-10 shrink-0" aria-hidden="true">
-				<path
-					d="M13 8 L33 20 L13 32 Z"
-					fill="currentColor"
-					stroke="currentColor"
-					stroke-width="5"
-					stroke-linejoin="round"
-				/>
-			</svg>
-		</a>
+		<div class="flex flex-col gap-2">
+			<ActionButton href="/athlete" label={t({ locale: $localeStore, key: 'home.athlete.cta' })} />
+			<p class="text-fg-2 text-center text-sm font-semibold">
+				{t({ locale: $localeStore, key: 'home.athlete.text' })}
+			</p>
+		</div>
 		<a
 			href="/coach"
 			class="bg-bg-2 border-line flex flex-col gap-1 rounded-2xl border-2 px-6 py-4 transition-transform active:translate-y-1"
