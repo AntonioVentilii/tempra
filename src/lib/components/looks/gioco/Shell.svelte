@@ -12,7 +12,7 @@
 	let { tabs, hapticsSupported, version, look, onLook, children }: ShellProps = $props();
 
 	// Both of the device's pickers are the same chip.
-	const PICKER = 'bg-bg-3 cursor-pointer rounded-xl px-3 py-2.5 font-semibold';
+	const PICKER = 'bg-bg-3 field-sizing-content cursor-pointer rounded-xl px-3 py-2.5 font-semibold';
 </script>
 
 <!-- A night arena: a cool glow from above, Tempo as the mark, the tabs as chips that press.
