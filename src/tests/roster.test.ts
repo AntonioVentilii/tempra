@@ -20,6 +20,14 @@ const row = (over: Partial<RemoteResult>): RemoteResult => ({
 	...over
 });
 
+const presence = (over: Partial<SquadPresence>): SquadPresence => ({
+	role: 'athlete',
+	name: 'Giulia',
+	status: 'idle',
+	since: '2026-10-24T11:00:00Z',
+	...over
+});
+
 describe('trendOf', () => {
 	it('needs six points before calling a trend', () => {
 		assert.equal(trendOf([50, 60, 70, 80, 90]), 'flat');
@@ -66,21 +74,20 @@ describe('buildRoster', () => {
 		assert.ok(Math.abs(giulia.meanAccuracy - 0.8) < 1e-9);
 	});
 
-	it('lists a present athlete with no blocks yet and puts live athletes first', () => {
-		const presences: SquadPresence[] = [
-			{
-				role: 'athlete',
-				name: 'Sara',
-				status: 'block',
-				game: 'stroop',
-				since: '2026-10-24T11:00:00Z'
-			},
-			{ role: 'coach', name: 'Coach', status: 'idle', since: '2026-10-24T11:00:00Z' }
+	it('lists a present athlete with no blocks yet and puts a block, then online, then away first', () => {
+		const presences = [
+			presence({ name: 'Sara', status: 'block', game: 'stroop' }),
+			presence({ name: 'Marco' }),
+			presence({ role: 'coach', name: 'Coach' })
 		];
 		const roster = buildRoster({ results, presences });
 		assert.deepEqual(
-			roster.map((a) => a.name),
-			['Sara', 'Giulia', 'Marco']
+			roster.map((a) => [a.name, a.status]),
+			[
+				['Sara', 'block'],
+				['Marco', 'online'],
+				['Giulia', 'offline']
+			]
 		);
 		assert.equal(roster[0].blocks, 0);
 		assert.equal(roster[0].presence?.game, 'stroop');

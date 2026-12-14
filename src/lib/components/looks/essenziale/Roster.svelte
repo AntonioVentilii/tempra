@@ -1,41 +1,38 @@
 <script lang="ts">
 	import Section from '#lib/components/looks/essenziale/ui/Section.svelte';
 	import BigNumber from '#lib/components/looks/essenziale/ui/BigNumber.svelte';
-	import Dot from '#lib/components/looks/essenziale/ui/Dot.svelte';
+	import Dot, { type DotTone } from '#lib/components/looks/essenziale/ui/Dot.svelte';
 	import Sparkline from '#lib/components/ui/Sparkline.svelte';
 	import { SPARKLINE_BLOCKS } from '#lib/constants/config.constants.js';
 	import { LOCALE_TAG } from '#lib/constants/locale.constants.js';
 	import { localeStore } from '#lib/stores/locale.store.js';
 	import type { RosterProps } from '#lib/types/look.js';
-	import type { AthleteSummary } from '#lib/types/roster.js';
-	import type { ComponentProps } from 'svelte';
+	import type { AthleteStatus, AthleteSummary } from '#lib/types/roster.js';
 	import { formatPercent } from '#lib/utils/format.utils.js';
 	import { t, type I18nKey } from '#lib/utils/i18n.utils.js';
-	import { isNullish, nonNullish } from '#lib/utils/nullish.utils.js';
+	import { nonNullish } from '#lib/utils/nullish.utils.js';
 	import { formatWhen } from '#lib/utils/time.utils.js';
 
 	let { roster, selected, onSelect }: RosterProps = $props();
 
-	const inBlock = $derived(roster.filter((a) => a.presence?.status === 'block').length);
+	const inBlock = $derived(roster.filter((a) => a.status === 'block').length);
 
-	type Tone = ComponentProps<typeof Dot>['tone'];
+	const STATUS_TONE: Record<AthleteStatus, DotTone> = {
+		block: 'live',
+		online: 'ink',
+		offline: 'faint'
+	};
 
-	const statusOf = ({ presence }: AthleteSummary): { tone: Tone; text: string } => {
-		if (isNullish(presence)) {
-			return { tone: 'faint', text: t({ locale: $localeStore, key: 'coach.status.offline' }) };
-		}
-
-		if (presence.status !== 'block') {
-			return { tone: 'ink', text: t({ locale: $localeStore, key: 'coach.status.online' }) };
-		}
-
-		const status = t({ locale: $localeStore, key: 'coach.status.block' });
+	const statusOf = ({ status, presence }: AthleteSummary): { tone: DotTone; text: string } => {
+		const text = t({ locale: $localeStore, key: `coach.status.${status}` });
+		const game = presence?.game;
 
 		return {
-			tone: 'live',
-			text: nonNullish(presence.game)
-				? `${status}: ${t({ locale: $localeStore, key: `game.${presence.game}.name` as I18nKey })}`
-				: status
+			tone: STATUS_TONE[status],
+			text:
+				status === 'block' && nonNullish(game)
+					? `${text}: ${t({ locale: $localeStore, key: `game.${game}.name` as I18nKey })}`
+					: text
 		};
 	};
 </script>
