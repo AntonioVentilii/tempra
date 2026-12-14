@@ -59,6 +59,7 @@ Gioco is the second look, in the works: on the dev server only, with `?look=gioc
 - Action: volt (`--accent` #CCFF00, `--on-accent` #0E1118), also the headline colour; amber `--accent-2` #FFB547 for records. `--cool` #8AB4FF, `--ok` #5EE0A0, `--warn` #FFD25E, `--bad` #FF7A6B. Contrast on the ground: `--fg` 17.3, `--accent` 15.9, `--warn` 13.1, `--ok` 11.3, `--accent-2` 10.7, `--cool` 9.0, `--bad` 7.4, `--fg-2` 7.1; ink on volt 16.1.
 - Type: the shared typefaces, headings italic, uppercase, no tracking (`--heading-style`, `--heading-case`, `--heading-tracking`).
 - Shapes: rounded cards on `--bg-2`, a volt action that presses down.
+- Shell: a cool glow from the top of the night, Tempo standing next to the name as the mark, the tabs as chips (volt when active), and a footer card whose first row holds the device's settings as chips (language, vibration; the look picker joins them). Privacy and terms draw `legalPage(...)` as folded cards with a volt key (`ui/LegalPage`).
 - Tempo (`looks/gioco/ui/Tempo.svelte`): the mascot, a pictogram runner in volt that runs while you play, sprints on a right answer, stumbles on a wrong one and jumps at the end of a block. The level, XP, streak, stars and records around it come from `progress.utils`, derived from the device's blocks.
 
 ## Copy

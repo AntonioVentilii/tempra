@@ -1,4 +1,5 @@
+import Shell from '#lib/components/looks/gioco/Shell.svelte';
 import type { ShellViews } from '#lib/types/look.js';
 
-/** Gioco's views of the shell (header, footer): none yet, so Essenziale draws them. */
-export const GIOCO_SHELL_VIEWS: Partial<ShellViews> = {};
+/** Gioco's view of the shell (header, page frame, footer). */
+export const GIOCO_SHELL_VIEWS: Partial<ShellViews> = { shell: Shell };
