@@ -1,3 +1,4 @@
+-- Applied to project znhomweyvdkkhvgcnvdc on 2026-12-14 as `athlete_totals`.
 -- Every athlete's totals in a squad, for the coach, over all their results: the XP their blocks
 -- earned (each block its score) and how many blocks. `list_results`
 -- returns at most the latest 1000 rows; these count every one, so a level or a record never
