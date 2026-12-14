@@ -44,7 +44,11 @@
 	let sessionDifficulty = $state<Difficulty>(3);
 	let channel: SquadChannel | undefined;
 
-	const { athleteJoin: AthleteJoin, athleteHome: AthleteHome, summary: Summary } = ATHLETE_VIEWS;
+	const {
+		athleteJoin: AthleteJoin,
+		athleteHome: AthleteHome,
+		summary: Summary
+	} = $derived(ATHLETE_VIEWS);
 
 	const squad = $derived($squadStore);
 	const myHistory = $derived($resultsStore.filter((r) => r.athlete === $athleteNameStore));

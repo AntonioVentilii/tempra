@@ -57,7 +57,7 @@
 				})
 			: ''
 	);
-	const Block = ATHLETE_VIEWS.block;
+	const Block = $derived(ATHLETE_VIEWS.block);
 
 	const onTrial = ({ correct, rt_ms }: TrialOutcome) => {
 		hapticTrial({ correct, rt_ms });
