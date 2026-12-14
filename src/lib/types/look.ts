@@ -1,6 +1,6 @@
 import type { CoachSession, Difficulty, GameKey, Squad, SquadConfig } from '#lib/types/config.js';
 import type { GameProps, TrialFeedback } from '#lib/types/game.js';
-import type { BlockResult, RemoteResult } from '#lib/types/result.js';
+import type { AthleteProgress, BlockResult, RemoteResult } from '#lib/types/result.js';
 import type { AthleteSummary } from '#lib/types/roster.js';
 import type { Profile, ProfileEdits, SignInProvider } from '#lib/types/account.js';
 import type { Component, Snippet } from 'svelte';
@@ -89,9 +89,10 @@ export interface PrivacyProps {
 }
 
 /**
- * Every block of the athlete the device keeps, newest first: what level and streak add up.
- * The device keeps its latest blocks of all athletes up to a cap (`results.store`).
- * How many of them a list or a trend shows is the look's choice.
+ * Every block of the athlete the device keeps, newest first: lists, trend and streak read it.
+ * The device keeps its latest blocks of all athletes up to a cap (`results.store`), so what
+ * counts every block (level, record) comes from `AthleteProgress`. How many a list or a trend
+ * shows is the look's choice.
  */
 export type AthleteBlocks = BlockResult[];
 
@@ -112,6 +113,7 @@ export interface AthleteHomeProps {
 	/** Results waiting to be sent. */
 	pending: number;
 	history: AthleteBlocks;
+	progress: AthleteProgress;
 	/** The name field changed: save it and tell the coach. */
 	onRename: (name: string) => void;
 	onStart: (name: string) => void;
@@ -143,8 +145,10 @@ export interface SummaryProps {
 	result: BlockResult;
 	/** The level the next block starts at, when auto-adapt changes it. */
 	nextDifficulty?: Difficulty;
-	/** The blocks before `result`, for the change since the last one, the trend and the records. */
+	/** The blocks before `result`, for the change since the last one and the trend. */
 	history: AthleteBlocks;
+	/** The progress before `result`: the XP it adds to and the record it may beat. */
+	progress: AthleteProgress;
 	onBack: () => void;
 }
 
