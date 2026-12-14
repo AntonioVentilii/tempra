@@ -12,7 +12,10 @@ const previewLook = (): LookId | undefined =>
 
 /**
  * The look on screen: the default, or on the dev server the one `?look=<id>` named at load.
- * The view registries, `<html data-look>` and every analytics event follow it.
+ * The view registries, `<html data-look>` and every analytics event follow it, so a change
+ * redraws the whole screen, the layout's shell included. It cannot change today; whatever
+ * comes to change it must hold the change while a block runs and apply it after, so a swap
+ * never remounts a game in the middle of a block.
  */
 export const lookStore = readable<LookId>(previewLook() ?? DEFAULT_LOOK);
 
