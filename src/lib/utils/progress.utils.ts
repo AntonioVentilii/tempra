@@ -21,7 +21,7 @@ export interface Level {
 }
 
 /** All the XP the blocks earned: each block its score. */
-export const xpOf = (blocks: readonly BlockResult[]): number =>
+export const xpOf = (blocks: readonly Pick<BlockResult, 'score'>[]): number =>
 	blocks.reduce((sum, { score }) => sum + score, 0);
 
 /** The level a total of XP reaches; a look that fills the XP bar step by step reads it at each step. */

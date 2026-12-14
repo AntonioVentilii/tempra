@@ -7,7 +7,7 @@ import type {
 	ScreenClass
 } from '#lib/types/analytics.js';
 import type { GameKey, SquadConfig } from '#lib/types/config.js';
-import type { LookId } from '#lib/constants/looks.constants.js';
+import type { LookId } from '#lib/types/look.js';
 
 // The event catalog: the one place where an event is named and typed. Every property is a
 // closed value (a number, a flag, a key from a fixed list), never free text, so a name, a
