@@ -1,17 +1,11 @@
-<script lang="ts">
+<script module lang="ts">
 	/**
 	 * `volt` marks the coach's voice; `live` someone in a block (it pulses); `ok`, `warn`, `bad` a
 	 * status or an answer; `ink` someone present; `faint` someone away.
 	 */
-	type Tone = 'volt' | 'live' | 'ok' | 'warn' | 'bad' | 'ink' | 'faint';
+	export type DotTone = 'volt' | 'live' | 'ok' | 'warn' | 'bad' | 'ink' | 'faint';
 
-	interface Props {
-		tone: Tone;
-	}
-
-	let { tone }: Props = $props();
-
-	const TONE_CLASS: Record<Tone, string> = {
+	const TONE_CLASS: Record<DotTone, string> = {
 		volt: 'bg-mark',
 		live: 'bg-mark',
 		ok: 'bg-ok',
@@ -20,6 +14,14 @@
 		ink: 'bg-fg',
 		faint: 'bg-fg/15'
 	};
+</script>
+
+<script lang="ts">
+	interface Props {
+		tone: DotTone;
+	}
+
+	let { tone }: Props = $props();
 </script>
 
 <span
