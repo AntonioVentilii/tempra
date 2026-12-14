@@ -17,13 +17,26 @@
 	// One right answer is a trial, two in a row start a run worth showing.
 	const RUN_SHOWN_FROM = 2;
 
-	const mood = $derived<Mood>(isNullish(feedback) ? 'run' : feedback.correct ? 'happy' : 'oops');
+	// The answer whose stumble is over: a stumble is one move, then Tempo runs on. Its length is
+	// tempo.css's, read from the end of the first cycle, so under reduced motion he holds the pose.
+	let recovered = $state<number | undefined>();
+
+	const mood = $derived<Mood>(
+		isNullish(feedback) || recovered === feedback.id ? 'run' : feedback.correct ? 'happy' : 'oops'
+	);
 </script>
 
 <div class="flex w-full flex-1 flex-col gap-3">
 	<div class="relative h-20">
 		<div class={['track', mood]} aria-hidden="true"></div>
-		<div class="absolute bottom-[-6px] left-2">
+		<div
+			class="absolute bottom-[-6px] left-2"
+			onanimationiteration={() => {
+				if (mood === 'oops') {
+					recovered = feedback?.id;
+				}
+			}}
+		>
 			<!-- A new Tempo per answer, so each one restarts his move. -->
 			{#key feedback?.id}
 				<Tempo {mood} size={76} />
