@@ -5,8 +5,10 @@ import {
 	buildRoster,
 	inBlockCount,
 	statusTextOf,
+	totalsDue,
 	trendOf
 } from '#lib/utils/roster.utils.js';
+import { TOTALS_REFRESH_MS } from '#lib/constants/config.constants.js';
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
@@ -143,5 +145,26 @@ describe('athleteSlotOf', () => {
 
 	it('gives a name the same slot on every device', () => {
 		assert.equal(slotOf('Giulia'), 4);
+	});
+});
+
+describe('totalsDue', () => {
+	const a = { id: 'a' };
+	const b = { id: 'b' };
+
+	it('asks again when the latest results changed', () => {
+		assert.equal(totalsDue({ latest: [b, a], shown: [a], totalsAt: 0, now: 1 }), true);
+		assert.equal(totalsDue({ latest: [a], shown: [a, b], totalsAt: 0, now: 1 }), true);
+	});
+
+	it('keeps the totals while nothing changed, until they are a refresh old', () => {
+		assert.equal(
+			totalsDue({ latest: [a], shown: [a], totalsAt: 0, now: TOTALS_REFRESH_MS }),
+			false
+		);
+		assert.equal(
+			totalsDue({ latest: [a], shown: [a], totalsAt: 0, now: TOTALS_REFRESH_MS + 1 }),
+			true
+		);
 	});
 });

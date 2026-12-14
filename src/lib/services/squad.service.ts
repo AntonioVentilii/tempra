@@ -91,6 +91,8 @@ export const submitResult = async ({
 		p_trials: trials,
 		p_duration_ms: result.duration_ms,
 		p_params: {
+			// The device's time of the block: a second send of the same result is stored once.
+			at: result.at,
 			index: result.index,
 			games: result.games.map((g) => g.game),
 			per_game: result.games.map(({ game, correct, wrong, score }) => ({

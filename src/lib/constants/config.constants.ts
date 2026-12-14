@@ -43,6 +43,11 @@ export const SPARKLINE_BLOCKS = 12;
 /** Fallback polling interval when realtime is unavailable. */
 export const CONFIG_POLL_MS = 20_000;
 export const RESULTS_POLL_MS = 10_000;
+/**
+ * Longest the coach's athlete totals go unread: a change outside the latest results the page
+ * loads (another device deleting an athlete's old blocks) shows within it.
+ */
+export const TOTALS_REFRESH_MS = 60_000;
 
 /** Pick the value for a difficulty level out of a 5-entry ladder. */
 export const ladder = <T>(values: readonly [T, T, T, T, T], difficulty: Difficulty): T =>

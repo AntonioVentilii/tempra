@@ -35,14 +35,14 @@ export const withBlock = (
 	blocks: progress.blocks + 1
 });
 
-/** Progress by athlete name, one more block counted for its athlete. */
-export const withAthleteBlock = (
-	byAthlete: Readonly<Record<string, AthleteProgress>>,
-	block: BlockResult
-): Record<string, AthleteProgress> => ({
-	...byAthlete,
-	[block.athlete]: withBlock(byAthlete[block.athlete] ?? NO_PROGRESS, block)
-});
+/** The progress a list of blocks adds up to. */
+export const progressOf = (
+	blocks: readonly Pick<BlockResult, 'score' | 'index'>[]
+): AthleteProgress => blocks.reduce(withBlock, NO_PROGRESS);
+
+/** Where a device keeps an athlete's progress: a name within a squad, as the server knows them. */
+export const progressKeyOf = ({ code, athlete }: { code: string; athlete: string }): string =>
+	`${code}:${athlete}`;
 
 /** The level a total of XP reaches; a look that fills the XP bar step by step reads it at each step. */
 export const levelAt = (total: number): Level => ({

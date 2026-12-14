@@ -10,7 +10,8 @@ import {
 	runAfter,
 	starsOf,
 	streakDays,
-	withAthleteBlock,
+	progressKeyOf,
+	progressOf,
 	withBlock
 } from '#lib/utils/progress.utils.js';
 
@@ -54,14 +55,24 @@ describe('withBlock', () => {
 	});
 });
 
-describe('withAthleteBlock', () => {
-	it('counts each block for its own athlete', () => {
-		const giulia = { ...block({ score: 100, index: 60 }), athlete: 'Giulia' };
-		const marco = { ...block({ score: 70, index: 50 }), athlete: 'Marco' };
-		assert.deepEqual([giulia, marco, giulia].reduce(withAthleteBlock, {}), {
-			Giulia: { xp: 200, best: 60, blocks: 2 },
-			Marco: { xp: 70, best: 50, blocks: 1 }
-		});
+describe('progressOf / progressKeyOf', () => {
+	it('adds up a list of blocks like one block after another', () => {
+		assert.deepEqual(progressOf([]), NO_PROGRESS);
+		assert.deepEqual(
+			progressOf([block({ score: 100, index: 60 }), block({ score: 70, index: 75 })]),
+			{
+				xp: 170,
+				best: 75,
+				blocks: 2
+			}
+		);
+	});
+
+	it('keeps the same name in two squads apart', () => {
+		assert.notEqual(
+			progressKeyOf({ code: 'ABC123', athlete: 'Giulia' }),
+			progressKeyOf({ code: 'XYZ789', athlete: 'Giulia' })
+		);
 	});
 });
 

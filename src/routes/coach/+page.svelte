@@ -29,7 +29,7 @@
 	import { deviceId } from '#lib/utils/device.utils.js';
 	import { t, type I18nKey } from '#lib/utils/i18n.utils.js';
 	import { isNullish, nonNullish } from '#lib/utils/nullish.utils.js';
-	import { buildRoster } from '#lib/utils/roster.utils.js';
+	import { buildRoster, totalsDue } from '#lib/utils/roster.utils.js';
 	import { onMount, tick } from 'svelte';
 
 	const HISTORY_LIMIT = 1000;
@@ -40,6 +40,7 @@
 	let updatedAt = $state<string | undefined>(undefined);
 	let results = $state<RemoteResult[]>([]);
 	let totals = $state<AthleteTotals[]>([]);
+	let totalsAt = 0;
 	let presences = $state<SquadPresence[]>([]);
 	let realtimeLive = $state(false);
 	let selected = $state<string | undefined>(undefined);
@@ -122,9 +123,9 @@
 				getSquad({ code: session.code }),
 				listResults({ session, limit: HISTORY_LIMIT })
 			]);
-			// The totals read every result the squad ever had: asked again only when a result came or went.
-			const changed = rows[0]?.id !== results[0]?.id || rows.length !== results.length;
-			const sums = changed ? await listAthleteTotals({ session }) : totals;
+			const due = totalsDue({ latest: rows, shown: results, totalsAt, now: Date.now() });
+			totalsAt = due ? Date.now() : totalsAt;
+			const sums = due ? await listAthleteTotals({ session }) : totals;
 
 			if (generation !== loadGeneration) {
 				return;

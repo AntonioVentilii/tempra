@@ -27,7 +27,7 @@
 	import type { Difficulty, GameKey } from '#lib/types/config.js';
 	import type { PresenceStatus } from '#lib/types/presence.js';
 	import type { AthleteProgress, BlockResult, GameStats } from '#lib/types/result.js';
-	import { NO_PROGRESS } from '#lib/utils/progress.utils.js';
+	import { NO_PROGRESS, progressKeyOf, progressOf } from '#lib/utils/progress.utils.js';
 	import { blockSetupOf } from '#lib/utils/analytics.utils.js';
 	import { deviceId } from '#lib/utils/device.utils.js';
 	import { t } from '#lib/utils/i18n.utils.js';
@@ -56,7 +56,10 @@
 	const squad = $derived($squadStore);
 	const myHistory = $derived($resultsStore.filter((r) => r.athlete === $athleteNameStore));
 	const earlierBlocks = $derived(myHistory.filter((r) => r.at !== lastResult?.at));
-	const myProgress = $derived($progressStore[$athleteNameStore] ?? NO_PROGRESS);
+	const myProgress = $derived(
+		$progressStore[progressKeyOf({ code: squad?.code ?? '', athlete: $athleteNameStore })] ??
+			progressOf(myHistory)
+	);
 	// The progress the summary adds the last block to, taken just before it counts.
 	let progressBefore = $state<AthleteProgress>(NO_PROGRESS);
 
@@ -207,7 +210,7 @@
 		};
 		lastResult = result;
 		progressBefore = myProgress;
-		addResult(result);
+		addResult({ result, code: squad.code });
 
 		if (squad.config.auto_adapt) {
 			nextDifficulty = adaptDifficulty({ current: sessionDifficulty, accuracy });

@@ -51,6 +51,6 @@ export interface RemoteResult {
 	mean_rt_ms: number | null;
 	trials: number;
 	duration_ms: number;
-	params: { index?: number; games?: GameKey[] };
+	params: { at?: string; index?: number; games?: GameKey[] };
 	created_at: string;
 }

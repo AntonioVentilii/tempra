@@ -188,6 +188,19 @@ export const mockSupabase = async (
 					return;
 				}
 
+				// Stored once per athlete and device time, like the unique index on results.
+				if (
+					state.results.some(
+						(row) =>
+							row.athlete === body.p_athlete &&
+							(row.params as { at?: string }).at === (body.p_params as { at?: string }).at
+					)
+				) {
+					await json(route, 'd3b07384-d9a0-4c2e-9f3a-000000000001');
+
+					return;
+				}
+
 				state.results.unshift({
 					id: `r${state.results.length + 1}`,
 					code: SQUAD_CODE,

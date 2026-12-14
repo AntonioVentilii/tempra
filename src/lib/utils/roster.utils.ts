@@ -1,3 +1,4 @@
+import { TOTALS_REFRESH_MS } from '#lib/constants/config.constants.js';
 import type { Locale } from '#lib/constants/locale.constants.js';
 import type { SquadPresence } from '#lib/types/presence.js';
 import type { AthleteStatus, AthleteSummary, Trend } from '#lib/types/roster.js';
@@ -130,3 +131,24 @@ export const buildRoster = ({
 		return (b.lastAt ?? '').localeCompare(a.lastAt ?? '');
 	});
 };
+
+/**
+ * Whether the coach page asks for the athlete totals again: they read every result the squad
+ * ever had, so only when the latest results changed, and at least every `TOTALS_REFRESH_MS`
+ * for changes outside them (another device deleting an athlete's old blocks).
+ */
+export const totalsDue = ({
+	latest,
+	shown,
+	totalsAt,
+	now
+}: {
+	latest: readonly Pick<RemoteResult, 'id'>[];
+	shown: readonly Pick<RemoteResult, 'id'>[];
+	/** When the totals on screen were read. */
+	totalsAt: number;
+	now: number;
+}): boolean =>
+	latest[0]?.id !== shown[0]?.id ||
+	latest.length !== shown.length ||
+	now - totalsAt > TOTALS_REFRESH_MS;
