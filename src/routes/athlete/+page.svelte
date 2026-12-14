@@ -52,9 +52,7 @@
 	} = $derived(ATHLETE_VIEWS);
 
 	const squad = $derived($squadStore);
-	const myHistory = $derived(
-		$resultsStore.filter((r) => r.athlete === $athleteNameStore).slice(0, 8)
-	);
+	const myHistory = $derived($resultsStore.filter((r) => r.athlete === $athleteNameStore));
 	const earlierBlocks = $derived(myHistory.filter((r) => r.at !== lastResult?.at));
 
 	const announce = (status: PresenceStatus, game?: GameKey) => {
