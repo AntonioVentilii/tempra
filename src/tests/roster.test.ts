@@ -5,8 +5,10 @@ import {
 	buildRoster,
 	inBlockCount,
 	statusTextOf,
+	totalsDue,
 	trendOf
 } from '#lib/utils/roster.utils.js';
+import { TOTALS_REFRESH_MS } from '#lib/constants/config.constants.js';
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
@@ -69,10 +71,9 @@ describe('buildRoster', () => {
 	];
 
 	it('groups newest-first results per athlete and keeps indices chronological', () => {
-		const roster = buildRoster({ results, presences: [] });
+		const roster = buildRoster({ results, presences: [], totals: [] });
 		const giulia = roster.find((a) => a.name === 'Giulia');
 		assert.ok(giulia);
-		assert.equal(giulia.blocks, 2);
 		assert.deepEqual(giulia.indices, [60, 80]);
 		assert.equal(giulia.lastIndex, 80);
 		assert.equal(giulia.meanIndex, 70);
@@ -80,10 +81,21 @@ describe('buildRoster', () => {
 		assert.ok(Math.abs(giulia.meanAccuracy - 0.8) < 1e-9);
 	});
 
-	it("adds up each athlete's scores as XP", () => {
-		const rows = [row({ score: 140 }), row({ score: 90 })];
-		assert.equal(buildRoster({ results: rows, presences: [] })[0].xp, 230);
-		assert.equal(buildRoster({ results: [], presences: [presence({})] })[0].xp, 0);
+	it('takes XP and the block count from the totals over every result, not the window', () => {
+		// The window holds 2 of Giulia's blocks; the server counted 40 over every result.
+		const totals = [{ athlete: 'Giulia', xp: 9_000, blocks: 40 }];
+		const [giulia] = buildRoster({ results, presences: [], totals });
+		assert.equal(giulia.xp, 9_000);
+		assert.equal(giulia.blocks, 40);
+		assert.equal(buildRoster({ results: [], presences: [presence({})], totals: [] })[0].xp, 0);
+	});
+
+	it('lists an athlete whose results all fall before the window', () => {
+		const totals = [{ athlete: 'Anna', xp: 3_000, blocks: 12 }];
+		const anna = buildRoster({ results: [], presences: [], totals }).find((a) => a.name === 'Anna');
+		assert.ok(anna);
+		assert.equal(anna.blocks, 12);
+		assert.equal(anna.lastIndex, undefined);
 	});
 
 	it('lists a present athlete with no blocks yet and puts a block, then online, then away first', () => {
@@ -92,7 +104,7 @@ describe('buildRoster', () => {
 			presence({ name: 'Marco' }),
 			presence({ role: 'coach', name: 'Coach' })
 		];
-		const roster = buildRoster({ results, presences });
+		const roster = buildRoster({ results, presences, totals: [] });
 		assert.deepEqual(
 			roster.map((a) => [a.name, a.status]),
 			[
@@ -110,6 +122,7 @@ describe('buildRoster', () => {
 	it('says where an athlete is, and which game a block is on', () => {
 		const [sara, marco, giulia] = buildRoster({
 			results,
+			totals: [],
 			presences: [
 				presence({ name: 'Sara', status: 'block', game: 'stroop' }),
 				presence({ name: 'Marco' })
@@ -132,5 +145,26 @@ describe('athleteSlotOf', () => {
 
 	it('gives a name the same slot on every device', () => {
 		assert.equal(slotOf('Giulia'), 4);
+	});
+});
+
+describe('totalsDue', () => {
+	const a = { id: 'a' };
+	const b = { id: 'b' };
+
+	it('asks again when the latest results changed', () => {
+		assert.equal(totalsDue({ latest: [b, a], shown: [a], totalsAt: 0, now: 1 }), true);
+		assert.equal(totalsDue({ latest: [a], shown: [a, b], totalsAt: 0, now: 1 }), true);
+	});
+
+	it('keeps the totals while nothing changed, until they are a refresh old', () => {
+		assert.equal(
+			totalsDue({ latest: [a], shown: [a], totalsAt: 0, now: TOTALS_REFRESH_MS }),
+			false
+		);
+		assert.equal(
+			totalsDue({ latest: [a], shown: [a], totalsAt: 0, now: TOTALS_REFRESH_MS + 1 }),
+			true
+		);
 	});
 });

@@ -188,6 +188,19 @@ export const mockSupabase = async (
 					return;
 				}
 
+				// Stored once per athlete and device time, like the unique index on results.
+				if (
+					state.results.some(
+						(row) =>
+							row.athlete === body.p_athlete &&
+							(row.params as { at?: string }).at === (body.p_params as { at?: string }).at
+					)
+				) {
+					await json(route, 'd3b07384-d9a0-4c2e-9f3a-000000000001');
+
+					return;
+				}
+
 				state.results.unshift({
 					id: `r${state.results.length + 1}`,
 					code: SQUAD_CODE,
@@ -205,6 +218,29 @@ export const mockSupabase = async (
 				await json(route, 'd3b07384-d9a0-4c2e-9f3a-000000000001');
 
 				return;
+			case 'athlete_totals': {
+				if (body.p_coach_key !== COACH_KEY) {
+					await json(route, { message: 'unauthorized' }, 400);
+
+					return;
+				}
+
+				// One row per athlete over every result, as the SQL function groups them.
+				const byAthlete = new Map<string, { xp: number; blocks: number }>();
+				for (const row of state.results) {
+					const sum = byAthlete.get(String(row.athlete)) ?? { xp: 0, blocks: 0 };
+					byAthlete.set(String(row.athlete), {
+						xp: sum.xp + Number(row.score),
+						blocks: sum.blocks + 1
+					});
+				}
+				await json(
+					route,
+					[...byAthlete.entries()].map(([athlete, sum]) => ({ athlete, ...sum }))
+				);
+
+				return;
+			}
 			case 'list_results': {
 				if (body.p_coach_key !== COACH_KEY) {
 					await json(route, { message: 'unauthorized' }, 400);

@@ -1,7 +1,7 @@
 import { DEFAULT_SQUAD_CONFIG } from '#lib/constants/config.constants.js';
 import { supabase } from '#lib/services/supabase.service.js';
 import type { CoachSession, Squad, SquadConfig } from '#lib/types/config.js';
-import type { BlockResult, RemoteResult } from '#lib/types/result.js';
+import type { AthleteTotals, BlockResult, RemoteResult } from '#lib/types/result.js';
 import { knownLook } from '#lib/utils/look.utils.js';
 import { isNullish } from '#lib/utils/nullish.utils.js';
 
@@ -91,6 +91,8 @@ export const submitResult = async ({
 		p_trials: trials,
 		p_duration_ms: result.duration_ms,
 		p_params: {
+			// The device's time of the block: a second send of the same result is stored once.
+			at: result.at,
 			index: result.index,
 			games: result.games.map((g) => g.game),
 			per_game: result.games.map(({ game, correct, wrong, score }) => ({
@@ -156,4 +158,22 @@ export const listResults = async ({
 	}
 
 	return (data ?? []) as RemoteResult[];
+};
+
+/** Every athlete's progress over all the squad's results, not only the latest `list_results` rows. */
+export const listAthleteTotals = async ({
+	session
+}: {
+	session: CoachSession;
+}): Promise<AthleteTotals[]> => {
+	const { data, error } = await supabase().rpc('athlete_totals', {
+		p_code: session.code,
+		p_coach_key: session.coach_key
+	});
+
+	if (error) {
+		throw new Error(error.message);
+	}
+
+	return (data ?? []) as AthleteTotals[];
 };
