@@ -9,7 +9,7 @@ test('signs in with an e-mail code, chooses a handle and signs out', async ({ pa
 	await page.getByRole('button', { name: 'Mandami il codice' }).click();
 	await expect(page.getByTestId('account-code-sent')).toContainText(TEST_EMAIL);
 
-	await page.fill('#account-code', '000000');
+	await page.fill('#account-code', '00000000');
 	await page.getByRole('button', { name: 'Entra' }).click();
 	await expect(page.getByTestId('account-error')).toContainText('Codice sbagliato');
 
