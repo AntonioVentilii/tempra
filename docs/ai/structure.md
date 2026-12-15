@@ -15,12 +15,13 @@ src/
     [slug]/+server.ts         prerendered share pages /it, /en, /pt-br: preview tags in that language, then save it and open /
     athlete/+page.svelte      wiring (squad, realtime, outbox, presence, results) → join, home, BlockRunner, summary views
     coach/+page.svelte        wiring (session, realtime, polls, publish, erasure) → start, squad card, roster, history, config, results, delete views
+    account/+page.svelte      wiring (sign-in by e-mail code or provider, a provider's return, profile) → sign-in, code, profile views; reached by its address only until PR H adds it to the menu
     privacy/+page.svelte      title and the erase action → privacy view, one section per entry of PRIVACY_SECTIONS
     terms/+page.svelte        title → terms view, one section per entry of TERMS_SECTIONS (terms.<id>.title|text)
   lib/
     components/
       games/                  one model per game (<Game>.model.svelte.ts: trials, timers, deadline, answers, onTrial), TrialLoop.svelte.ts (the cycle the choice games share), mountGame.ts
-      looks/                  index.ts (viewsOf, which follows look.store) + one registry per surface (shell, pages, athlete, coach, games .ts) + one folder per look
+      looks/                  index.ts (viewsOf, which follows look.store) + one registry per surface (shell, pages, account, athlete, coach, games .ts) + one folder per look
         essenziale/           the default look: one file per surface listing its views (shell.ts ... games.ts), one view per screen, games/ (one view per game), ui/ (pieces several of its views share)
       session/                BlockRunner (the block clock; mounts the active look's block and game views)
       ui/                     Toast, Sparkline, InfoTip ("i" button that shows a detail on demand), TrialTimer, Distractors: pieces with no look of their own, drawn from the tokens

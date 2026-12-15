@@ -1,4 +1,6 @@
 import { expect, type Page, type Route, type WebSocketRoute } from '@playwright/test';
+import type { ProfileRow } from '#lib/types/account.js';
+import { nonNullish } from '#lib/utils/nullish.utils.js';
 import { skipLookOffer } from './look';
 
 /**
@@ -33,6 +35,8 @@ export interface MockState {
 	events: Record<string, unknown>[];
 	/** While set, `list_results` answers with the rows it saw on arrival only once this resolves. */
 	holdListResults?: Promise<void>;
+	/** The profile `save_profile` stored for the signed-in person, as `my_profile` answers it. */
+	profile?: ProfileRow;
 	/** Realtime topics joined so far, e.g. `realtime:squad:TESTSQ`. */
 	joined: string[];
 	/** Broadcasts the page sent on the squad topic, decoded. */
@@ -69,6 +73,76 @@ const decodeBroadcast = (data: Buffer): MockState['sent'][number] => {
 		event: data.subarray(eventStart, eventStart + eventLength).toString(),
 		payload: JSON.parse(data.subarray(payloadStart).toString())
 	};
+};
+
+/** The address and code the auth mock signs in with; any other code is refused. */
+export const TEST_EMAIL = 'giulia@example.com';
+export const TEST_CODE = '123456';
+
+// A token shaped like Supabase's (header.payload.signature), valid for an hour from now.
+const fakeJwt = () => {
+	const part = (value: object) => Buffer.from(JSON.stringify(value)).toString('base64url');
+
+	return [
+		part({ alg: 'HS256', typ: 'JWT' }),
+		part({
+			sub: 'user-1',
+			email: TEST_EMAIL,
+			role: 'authenticated',
+			exp: Math.floor(Date.now() / 1000) + 3600
+		}),
+		'signature'
+	].join('.');
+};
+
+/** Supabase Auth for the e-mail code: send, verify, sign out. */
+const mockAuth = async (route: Route, url: URL) => {
+	const reply = (body: unknown, status = 200) =>
+		route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body) });
+	const body = (route.request().postDataJSON() ?? {}) as Record<string, unknown>;
+
+	switch (url.pathname) {
+		case '/auth/v1/otp':
+			await reply({});
+
+			return;
+		case '/auth/v1/verify': {
+			if (body.token !== TEST_CODE) {
+				await reply(
+					{ code: 403, error_code: 'otp_expired', msg: 'Token has expired or is invalid' },
+					403
+				);
+
+				return;
+			}
+
+			const now = Math.floor(Date.now() / 1000);
+			await reply({
+				access_token: fakeJwt(),
+				token_type: 'bearer',
+				expires_in: 3600,
+				expires_at: now + 3600,
+				refresh_token: 'refresh-1',
+				user: {
+					id: 'user-1',
+					aud: 'authenticated',
+					role: 'authenticated',
+					email: TEST_EMAIL,
+					app_metadata: {},
+					user_metadata: {},
+					created_at: new Date().toISOString()
+				}
+			});
+
+			return;
+		}
+		case '/auth/v1/logout':
+			await route.fulfill({ status: 204 });
+
+			return;
+		default:
+			await reply({ msg: 'not mocked' }, 404);
+	}
 };
 
 export const mockSupabase = async (
@@ -135,6 +209,13 @@ export const mockSupabase = async (
 
 	await page.route('**/*.supabase.co/**', async (route) => {
 		const url = new URL(route.request().url());
+
+		if (url.pathname.startsWith('/auth/v1/')) {
+			await mockAuth(route, url);
+
+			return;
+		}
+
 		const fn = url.pathname.split('/rest/v1/rpc/')[1];
 
 		if (!fn) {
@@ -216,6 +297,19 @@ export const mockSupabase = async (
 					created_at: new Date().toISOString()
 				});
 				await json(route, 'd3b07384-d9a0-4c2e-9f3a-000000000001');
+
+				return;
+			case 'my_profile':
+				await json(route, nonNullish(state.profile) ? [state.profile] : []);
+
+				return;
+			case 'save_profile':
+				state.profile = {
+					handle: String(body.p_handle),
+					display_name: (body.p_display_name as string | null) ?? null,
+					birth_year: (body.p_birth_year as number | null) ?? null
+				};
+				await json(route, null);
 
 				return;
 			case 'athlete_totals': {
