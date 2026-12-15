@@ -77,7 +77,7 @@ const decodeBroadcast = (data: Buffer): MockState['sent'][number] => {
 
 /** The address and code the auth mock signs in with; any other code is refused. */
 export const TEST_EMAIL = 'giulia@example.com';
-export const TEST_CODE = '123456';
+export const TEST_CODE = '12345678';
 
 // A token shaped like Supabase's (header.payload.signature), valid for an hour from now.
 const fakeJwt = () => {
