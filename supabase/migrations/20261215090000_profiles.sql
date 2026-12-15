@@ -1,3 +1,4 @@
+-- Applied to project znhomweyvdkkhvgcnvdc on 2026-12-14 as `profiles`.
 -- One profile per user of Supabase Auth: the handle squads will show, the name they go by and the
 -- year of birth (to know a minor). Like the other tables it has no policy: it is read and written
 -- only through the functions below, for the user who is signed in. The handle's shape mirrors
