@@ -8,7 +8,7 @@
 -- results gain their user and per-user progress (D); today's squads and names move to accounts
 -- by proving the key (E). Until E, a squad has either an owner or a key.
 -- The roles mirror SquadRole in src/lib/types/config.ts.
--- Applied to project znhomweyvdkkhvgcnvdc on <date> as `squad_members`.
+-- Applied to project znhomweyvdkkhvgcnvdc on 2026-12-15 as `squad_members`.
 
 -- An owner's squad goes with the owner's account, as delete_squad takes it with its results.
 alter table public.squads add column if not exists owner_id uuid references auth.users (id) on delete cascade;
@@ -190,7 +190,8 @@ begin
 end;
 $$;
 
-revoke all on function public.create_my_squad(text) from public;
-revoke all on function public.my_squads() from public;
+-- Supabase grants every new function to anon too, which `from public` does not undo.
+revoke all on function public.create_my_squad(text) from public, anon;
+revoke all on function public.my_squads() from public, anon;
 grant execute on function public.create_my_squad(text) to authenticated;
 grant execute on function public.my_squads() to authenticated;
