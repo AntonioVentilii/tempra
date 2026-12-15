@@ -1,5 +1,25 @@
 # Changelog
 
+## [0.1.11](https://github.com/AntonioVentilii/tempra/compare/v0.1.10...v0.1.11) (2026-12-15)
+
+
+### Features
+
+* **accounts:** sign in with an e-mail code, Apple or Google, and keep a profile ([#108](https://github.com/AntonioVentilii/tempra/issues/108)) ([dd5d700](https://github.com/AntonioVentilii/tempra/commit/dd5d700e60ae43fe2a7a4b50a0fbb420d41c5399))
+* **looks:** each device picks its look, the coach sets the squad's ([#103](https://github.com/AntonioVentilii/tempra/issues/103)) ([bd9c3f0](https://github.com/AntonioVentilii/tempra/commit/bd9c3f0ac833408fb2e5cdbb71f6b58b2e429104))
+* **looks:** Gioco athlete screens ([#106](https://github.com/AntonioVentilii/tempra/issues/106)) ([3008e29](https://github.com/AntonioVentilii/tempra/commit/3008e295fb840b1b996bb5c45e5409ea068dea20))
+* **looks:** Gioco coach screens ([#105](https://github.com/AntonioVentilii/tempra/issues/105)) ([1f30eb4](https://github.com/AntonioVentilii/tempra/commit/1f30eb403365b88e84a1c6c1f570ae5a7759e6ff))
+* **looks:** Gioco games ([#104](https://github.com/AntonioVentilii/tempra/issues/104)) ([ad61316](https://github.com/AntonioVentilii/tempra/commit/ad613160639970e9d13bc36519a8b05040d052b7))
+* **looks:** Gioco scaffold ([#101](https://github.com/AntonioVentilii/tempra/issues/101)) ([0803773](https://github.com/AntonioVentilii/tempra/commit/080377324878843a819df0b0f21afdafe4476b9a))
+* **looks:** Gioco shell and pages ([#102](https://github.com/AntonioVentilii/tempra/issues/102)) ([7268334](https://github.com/AntonioVentilii/tempra/commit/72683348edb029361e25d6107404c7a49e5ab68e))
+* **progress:** Gioco's level and record count every block and never fall ([#107](https://github.com/AntonioVentilii/tempra/issues/107)) ([49fde2d](https://github.com/AntonioVentilii/tempra/commit/49fde2d836e7ade14ed203a0bcdedd185be41ab2))
+
+
+### Code Refactoring
+
+* **looks:** decide an athlete's status once and derive the config switches ([#98](https://github.com/AntonioVentilii/tempra/issues/98)) ([e01f228](https://github.com/AntonioVentilii/tempra/commit/e01f22875bc43a55e5423dc1cdb182cf413aad38))
+* **looks:** the look on screen is a store the views follow ([#100](https://github.com/AntonioVentilii/tempra/issues/100)) ([5efb575](https://github.com/AntonioVentilii/tempra/commit/5efb5757bb5d8e058a254dc6cc6b4c61d04b154e))
+
 ## [0.1.10](https://github.com/AntonioVentilii/tempra/compare/v0.1.9...v0.1.10) (2026-12-14)
 
 
