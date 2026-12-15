@@ -52,10 +52,11 @@ const screenClass = () =>
 		coarse: window.matchMedia('(pointer: coarse)').matches
 	});
 
-// Loaded on the first send, not with the app: pages that never send keep supabase-js out.
+// Loaded on the first send, not with the app: pages that never send keep supabase-js out. Sent
+// without the session, so statistics never carry the account of whoever is signed in.
 const rpc = async (fn: 'track_events' | 'forget_analytics', args: Record<string, unknown>) => {
-	const { supabase, throwIfError } = await import('#lib/services/supabase.service.js');
-	const { error } = await supabase().rpc(fn, args);
+	const { anonymousSupabase, throwIfError } = await import('#lib/services/supabase.service.js');
+	const { error } = await anonymousSupabase().rpc(fn, args);
 
 	throwIfError(error);
 };

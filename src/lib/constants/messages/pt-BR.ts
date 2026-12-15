@@ -7,6 +7,7 @@ export const ptBR: Record<I18nKey, string> = {
 	'app.version': 'Versão',
 	'nav.athlete': 'Atleta',
 	'nav.coach': 'Treinador',
+	'nav.account': 'Conta',
 	'account.title': 'Conta',
 	'account.lead': 'Entre para encontrar sua equipe e seu progresso em qualquer celular.',
 	'account.apple': 'Entrar com a Apple',
@@ -24,6 +25,13 @@ export const ptBR: Record<I18nKey, string> = {
 	'account.save': 'Salvar',
 	'account.saved': 'Perfil salvo',
 	'account.signout': 'Sair',
+	'account.delete.title': 'Excluir a conta',
+	'account.delete.text':
+		'Somem para sempre o acesso, o perfil e a sua participação nas equipes. As equipes que você treina também somem, com os parâmetros e todos os resultados. Os resultados enviados a outras equipes ficam até o treinador delas apagá-los.',
+	'account.delete': 'Excluir minha conta',
+	'account.delete.confirm':
+		'Excluir a sua conta para sempre? As equipes que você treina e os resultados delas também somem. Não será possível recuperar.',
+	'account.deleted': 'Conta excluída',
 	'account.error.send': 'Não conseguimos enviar o código. Confira o e-mail e tente de novo.',
 	'account.error.code': 'Código errado ou expirado.',
 	'account.error.handle.invalid':
@@ -243,8 +251,8 @@ export const ptBR: Record<I18nKey, string> = {
 	'join.name.hint': 'Basta um nome ou apelido.',
 	'privacy.title': 'Privacidade',
 	'privacy.lead':
-		'Só um nome, mesmo um apelido, e as suas pontuações. Sem conta, e-mail, idade ou anúncios.',
-	'privacy.updated': 'Atualizada em 13 de dezembro de 2026.',
+		'Um nome, mesmo um apelido, e as suas pontuações. Com uma conta, também o e-mail. Sem anúncios.',
+	'privacy.updated': 'Atualizada em 15 de dezembro de 2026.',
 	'privacy.who.title': 'Quem é responsável',
 	'privacy.who.text': 'Controlador: {owner}, {contact}. Papel do clube esportivo: [A DECIDIR].',
 	'privacy.data.title': 'Quais dados',
@@ -254,6 +262,22 @@ export const ptBR: Record<I18nKey, string> = {
 	'privacy.data.4':
 		'Um código aleatório salvo no celular para mostrar quem está online. Não vai para o banco de dados.',
 	'privacy.data.5': 'Estatísticas de uso sem nomes (veja abaixo).',
+	'privacy.data.6': 'Se você entrar com uma conta: a conta (veja abaixo).',
+	'privacy.account.title': 'Conta',
+	'privacy.account.1':
+		'O quê: o seu e-mail, ou o código que a Apple ou o Google nos dá (com a Apple você pode ocultar o e-mail); o nome de usuário; o nome, se você o incluir; as equipes de que você faz parte.',
+	'privacy.account.2':
+		'Ano de nascimento: por enquanto não pedimos. Vai servir para saber se um responsável precisa concordar. [A CONFIRMAR: a partir de que idade e como]',
+	'privacy.account.3':
+		'Por quê: para você entrar e recuperar equipe e progresso em qualquer celular. Base legal: o serviço que você pede. [A CONFIRMAR]',
+	'privacy.account.4':
+		'Quem vê: os treinadores das suas equipes veem o nome de usuário e o nome, nunca o e-mail.',
+	'privacy.account.5':
+		'Por quanto tempo: enquanto você mantiver a conta. [A CONFIRMAR: contas sem uso]',
+	'privacy.account.6':
+		'Para excluí-la: na página Conta, quando quiser. Acesso, perfil e participação nas equipes somem na hora, junto com as equipes que você treina e os resultados delas. Só ficaria o que a lei exige sobre pagamentos, pelo tempo que exige; hoje não há pagamentos.',
+	'privacy.account.7':
+		'A Apple e o Google, se você entrar com eles, sabem que você usa o Tempra, segundo as regras de privacidade deles.',
 	'privacy.why.title': 'Por quê',
 	'privacy.why.text':
 		'Para você treinar com os parâmetros do treinador e mostrar a ele os seus resultados. Sem anúncios nem criação de perfis. Base legal: [A COMPLETAR].',
@@ -269,7 +293,7 @@ export const ptBR: Record<I18nKey, string> = {
 		'Até o treinador apagar, o que você pode pedir a ele. Os resultados não têm prazo automático.',
 	'privacy.analytics.title': 'Estatísticas de uso',
 	'privacy.analytics.1':
-		'O quê: telas e funções usadas, parâmetros dos blocos, idioma, tipo de aparelho e versão do app, com um código aleatório deste celular e o código da equipe. Nunca nomes, textos ou pontuações.',
+		'O quê: telas e funções usadas, parâmetros dos blocos, idioma, tipo de aparelho e versão do app, com um código aleatório deste celular e o código da equipe. Nunca nomes, textos, pontuações ou a sua conta.',
 	'privacy.analytics.2': 'Por quê: entender como o Tempra é usado e melhorá-lo.',
 	'privacy.analytics.3': 'Base legal: o nosso legítimo interesse em melhorar o app.',
 	'privacy.analytics.4':
@@ -285,7 +309,7 @@ export const ptBR: Record<I18nKey, string> = {
 	'privacy.device.erased': 'Dados apagados deste celular',
 	'privacy.rights.title': 'Seus direitos',
 	'privacy.rights.text':
-		'Ver, corrigir ou apagar seus dados: fale com o treinador ou escreva para {contact}. Reclamações: garanteprivacy.it (autoridade italiana).',
+		'Ver, corrigir ou apagar seus dados: fale com o treinador ou escreva para {contact}. Você mesmo pode alterar ou excluir a sua conta na página Conta. Reclamações: garanteprivacy.it (autoridade italiana).',
 	'footer.terms': 'Termos',
 	'footer.report': 'Denunciar',
 	'legal.draft':

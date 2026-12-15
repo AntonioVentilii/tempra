@@ -1,16 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
-import { joinSquad, mockSupabase, SQUAD_CODE } from './supabase-mock';
-
-// The queue is sent every 30 s, when the app goes to the background and when the network
-// comes back; going to the background is the one a spec can trigger at once. The footer on
-// screen means the layout has mounted, so the opening is already queued.
-const sendToBackground = async (page: Page) => {
-	await expect(page.getByTestId('locale-select')).toBeVisible();
-	await page.evaluate(() => {
-		Object.defineProperty(document, 'visibilityState', { value: 'hidden', configurable: true });
-		document.dispatchEvent(new Event('visibilitychange'));
-	});
-};
+import { expect, test } from '@playwright/test';
+import { joinSquad, mockSupabase, sendToBackground, SQUAD_CODE } from './supabase-mock';
 
 test('events go out in one batch with their context, and never a name', async ({ page }) => {
 	const state = await mockSupabase(page);

@@ -1,5 +1,6 @@
 import { ANALYTICS_RETENTION_MONTHS } from '#lib/constants/analytics.constants.js';
 import {
+	ACCOUNTS_LEGAL,
 	LEGAL_EMAIL,
 	LEGAL_OWNER,
 	REPORT_SECTION,
@@ -8,7 +9,7 @@ import {
 import type { Locale } from '#lib/constants/locale.constants.js';
 import { PRIVACY_SECTIONS } from '#lib/constants/privacy.constants.js';
 import { t } from '#lib/utils/i18n.utils.js';
-import { isNullish } from '#lib/utils/nullish.utils.js';
+import { isNullish, nonNullish } from '#lib/utils/nullish.utils.js';
 
 interface LegalContact {
 	owner?: string;
@@ -30,6 +31,21 @@ export const legalValues = ({
 	owner: owner ?? t({ locale, key: 'legal.owner.pending' }),
 	contact: email ?? t({ locale, key: 'legal.contact.pending' })
 });
+
+/**
+ * Whether a person born in `birthYear` needs a guardian's agreement in `year`. With only the year
+ * of birth known, someone who may still be under the age counts as under it. No age is set until
+ * the lawyer decides (`ACCOUNTS_LEGAL.guardianUnderAge`), so today nobody does.
+ */
+export const needsGuardian = ({
+	birthYear,
+	year,
+	underAge = ACCOUNTS_LEGAL.guardianUnderAge
+}: {
+	birthYear: number;
+	year: number;
+	underAge?: number;
+}): boolean => nonNullish(underAge) && year - birthYear <= underAge;
 
 /** One folded section of a legal page, its copy resolved. */
 export interface LegalSection {

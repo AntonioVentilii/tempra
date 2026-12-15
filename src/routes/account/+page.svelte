@@ -4,6 +4,7 @@
 	import { ACCOUNT_VIEWS } from '#lib/components/looks/account.js';
 	import {
 		completeProviderReturn,
+		deleteMyAccount,
 		getMyProfile,
 		saveProfile,
 		sendEmailCode,
@@ -143,6 +144,18 @@
 				message.includes('handle taken') ? 'account.error.handle.taken' : 'account.error.generic'
 		);
 	};
+
+	// For good, so the browser's own confirm guards it, as for a squad. Signed out once it is done.
+	const deleteAccount = () => {
+		if (!window.confirm(t({ locale: $localeStore, key: 'account.delete.confirm' }))) {
+			return;
+		}
+
+		void run(async () => {
+			await deleteMyAccount();
+			toast(t({ locale: $localeStore, key: 'account.deleted' }));
+		}, 'account.error.generic');
+	};
 </script>
 
 <svelte:head>
@@ -162,6 +175,7 @@
 		{error}
 		onSave={save}
 		onSignOut={() => void run(signOut, 'account.error.generic')}
+		onDelete={deleteAccount}
 	/>
 {:else if $signInStore.status === 'signed-out' && nonNullish(codeSentTo)}
 	<EmailCodeView

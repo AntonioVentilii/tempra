@@ -4,6 +4,7 @@ export const it = {
 	'app.version': 'Versione',
 	'nav.athlete': 'Atleta',
 	'nav.coach': 'Coach',
+	'nav.account': 'Account',
 	'account.title': 'Account',
 	'account.lead': 'Entra per ritrovare la tua squadra e i tuoi progressi su ogni telefono.',
 	'account.apple': 'Accedi con Apple',
@@ -21,6 +22,13 @@ export const it = {
 	'account.save': 'Salva',
 	'account.saved': 'Profilo salvato',
 	'account.signout': 'Esci',
+	'account.delete.title': 'Elimina l’account',
+	'account.delete.text':
+		'Se ne vanno per sempre l’accesso, il profilo e le iscrizioni alle squadre. Anche le squadre che alleni se ne vanno, con i parametri e tutti i risultati. I risultati inviati ad altre squadre restano finché il loro coach non li cancella.',
+	'account.delete': 'Elimina il mio account',
+	'account.delete.confirm':
+		'Eliminare il tuo account per sempre? Se ne vanno anche le squadre che alleni e i loro risultati. Non si può recuperare.',
+	'account.deleted': 'Account eliminato',
 	'account.error.send': 'Non riusciamo a mandare il codice. Controlla l’email e riprova.',
 	'account.error.code': 'Codice sbagliato o scaduto.',
 	'account.error.handle.invalid':
@@ -240,8 +248,8 @@ export const it = {
 	'join.name.hint': 'Basta nome o soprannome.',
 	'privacy.title': 'Privacy',
 	'privacy.lead':
-		'Solo un nome, anche un soprannome, e i punteggi. Niente account, email, età o pubblicità.',
-	'privacy.updated': 'Aggiornata il 13 dicembre 2026.',
+		'Un nome, anche un soprannome, e i punteggi. Con un account, anche l’email. Niente pubblicità.',
+	'privacy.updated': 'Aggiornata il 15 dicembre 2026.',
 	'privacy.who.title': 'Chi è responsabile',
 	'privacy.who.text': 'Titolare: {owner}, {contact}. Ruolo della società sportiva: [DA DECIDERE].',
 	'privacy.data.title': 'Quali dati',
@@ -251,6 +259,21 @@ export const it = {
 	'privacy.data.4':
 		'Un codice casuale salvato sul telefono, per mostrare chi è online. Non finisce nel database.',
 	'privacy.data.5': 'Statistiche d’uso senza nome (vedi sotto).',
+	'privacy.data.6': 'Se entri con un account: l’account (vedi sotto).',
+	'privacy.account.title': 'Account',
+	'privacy.account.1':
+		'Cosa: la tua email, oppure il codice che ci dà Apple o Google (con Apple puoi nascondere l’email); il soprannome; il nome se lo aggiungi; le squadre di cui fai parte.',
+	'privacy.account.2':
+		'Anno di nascita: per ora non lo chiediamo. Servirà a sapere se deve acconsentire un genitore. [DA CONFERMARE: da che età e come]',
+	'privacy.account.3':
+		'Perché: farti entrare e ridarti squadra e progressi su ogni telefono. Base giuridica: il servizio che chiedi. [DA CONFERMARE]',
+	'privacy.account.4':
+		'Chi lo vede: i coach delle tue squadre vedono soprannome e nome, mai l’email.',
+	'privacy.account.5': 'Per quanto: finché tieni l’account. [DA CONFERMARE: account inutilizzati]',
+	'privacy.account.6':
+		'Per cancellarlo: dalla pagina Account, quando vuoi. Accesso, profilo e iscrizioni alle squadre se ne vanno subito, e con loro le squadre che alleni e i loro risultati. Resterebbe solo ciò che la legge impone per i pagamenti, per il tempo che impone; oggi non ci sono pagamenti.',
+	'privacy.account.7':
+		'Apple e Google, se entri con loro, sanno che usi Tempra, secondo le loro regole sulla privacy.',
 	'privacy.why.title': 'Perché',
 	'privacy.why.text':
 		'Per allenarti con i parametri del coach e mostrargli i risultati. Niente pubblicità né profilazione. Base giuridica: [DA COMPLETARE].',
@@ -266,7 +289,7 @@ export const it = {
 		'Finché il coach non li cancella: puoi chiederglielo tu. Per i risultati non c’è una scadenza automatica.',
 	'privacy.analytics.title': 'Statistiche d’uso',
 	'privacy.analytics.1':
-		'Cosa: schermate e funzioni usate, parametri dei blocchi, lingua, tipo di dispositivo e versione dell’app, con un codice casuale di questo telefono e il codice squadra. Mai nomi, testi o punteggi.',
+		'Cosa: schermate e funzioni usate, parametri dei blocchi, lingua, tipo di dispositivo e versione dell’app, con un codice casuale di questo telefono e il codice squadra. Mai nomi, testi, punteggi o il tuo account.',
 	'privacy.analytics.2': 'Perché: capire come si usa Tempra e migliorarla.',
 	'privacy.analytics.3': 'Base giuridica: il nostro legittimo interesse a migliorare l’app.',
 	'privacy.analytics.4':
@@ -282,7 +305,7 @@ export const it = {
 	'privacy.device.erased': 'Dati cancellati da questo telefono',
 	'privacy.rights.title': 'I tuoi diritti',
 	'privacy.rights.text':
-		'Vedere, correggere o cancellare i tuoi dati: chiedi al coach o scrivi a {contact}. Reclami: garanteprivacy.it.',
+		'Vedere, correggere o cancellare i tuoi dati: chiedi al coach o scrivi a {contact}. L’account lo modifichi o lo elimini tu, dalla pagina Account. Reclami: garanteprivacy.it.',
 	'footer.terms': 'Termini',
 	'footer.report': 'Segnala',
 	'legal.draft': 'Bozza: gestore e contatti saranno indicati prima dell’arrivo sugli store.',

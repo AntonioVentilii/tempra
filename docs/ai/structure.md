@@ -15,7 +15,7 @@ src/
     [slug]/+server.ts         prerendered share pages /it, /en, /pt-br: preview tags in that language, then save it and open /
     athlete/+page.svelte      wiring (squad, realtime, outbox, presence, results) → join, home, BlockRunner, summary views
     coach/+page.svelte        wiring (session, the signed-in person's squads, realtime, polls, publish, erasure) → my squads, start, squad card, roster, history, config, results, delete views
-    account/+page.svelte      wiring (sign-in by e-mail code or provider, a provider's return, profile) → sign-in, code, profile views; reached by its address only until PR H adds it to the menu
+    account/+page.svelte      wiring (sign-in by e-mail code or provider, a provider's return, profile, deleting the account) → sign-in, code, profile views; in the menu once `ACCOUNTS_LEGAL.inMenu` is on
     privacy/+page.svelte      title and the erase action → privacy view, one section per entry of PRIVACY_SECTIONS
     terms/+page.svelte        title → terms view, one section per entry of TERMS_SECTIONS (terms.<id>.title|text)
   lib/

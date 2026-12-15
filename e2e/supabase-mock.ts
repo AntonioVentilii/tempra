@@ -30,7 +30,8 @@ export interface MockState {
 	config: Record<string, unknown>;
 	updated_at: string;
 	results: Record<string, unknown>[];
-	calls: { fn: string; body: Record<string, unknown> }[];
+	/** Every function called; `signedIn` when the request carried the signed-in person's token. */
+	calls: { fn: string; body: Record<string, unknown>; signedIn: boolean }[];
 	squadDeleted: boolean;
 	/** Rows `track_events` accepted, as `analytics_events` would hold them. */
 	events: Record<string, unknown>[];
@@ -40,6 +41,8 @@ export interface MockState {
 	profile?: ProfileRow;
 	/** The signed-in person's squads, as `my_squads` answers them; `create_my_squad` adds one. */
 	mine: MySquad[];
+	/** Set by `delete_my_account`. */
+	accountDeleted: boolean;
 	/** Realtime topics joined so far, e.g. `realtime:squad:TESTSQ`. */
 	joined: string[];
 	/** Broadcasts the page sent on the squad topic, decoded. */
@@ -81,6 +84,18 @@ const decodeBroadcast = (data: Buffer): MockState['sent'][number] => {
 /** The address and code the auth mock signs in with; any other code is refused. */
 export const TEST_EMAIL = 'giulia@example.com';
 export const TEST_CODE = '12345678';
+const TEST_USER_ID = 'user-1';
+
+// Whether a request carries the token `fakeJwt` signs the test person in with.
+const signedInRequest = (route: Route) => {
+	const payload = route.request().headers().authorization?.split('.')[1];
+
+	return (
+		nonNullish(payload) &&
+		(JSON.parse(Buffer.from(payload, 'base64url').toString()) as { sub?: string }).sub ===
+			TEST_USER_ID
+	);
+};
 
 // A token shaped like Supabase's (header.payload.signature), valid for an hour from now.
 const fakeJwt = () => {
@@ -89,7 +104,7 @@ const fakeJwt = () => {
 	return [
 		part({ alg: 'HS256', typ: 'JWT' }),
 		part({
-			sub: 'user-1',
+			sub: TEST_USER_ID,
 			email: TEST_EMAIL,
 			role: 'authenticated',
 			exp: Math.floor(Date.now() / 1000) + 3600
@@ -127,7 +142,7 @@ const mockAuth = async (route: Route, url: URL) => {
 				expires_at: now + 3600,
 				refresh_token: 'refresh-1',
 				user: {
-					id: 'user-1',
+					id: TEST_USER_ID,
 					aud: 'authenticated',
 					role: 'authenticated',
 					email: TEST_EMAIL,
@@ -164,6 +179,7 @@ export const mockSupabase = async (
 		results: [],
 		calls: [],
 		squadDeleted: false,
+		accountDeleted: false,
 		events: [],
 		mine: [],
 		joined: [],
@@ -246,7 +262,8 @@ export const mockSupabase = async (
 		}
 
 		const body = (route.request().postDataJSON() ?? {}) as Record<string, unknown>;
-		state.calls.push({ fn, body });
+		const signedIn = signedInRequest(route);
+		state.calls.push({ fn, body, signedIn });
 
 		switch (fn) {
 			case 'get_squad':
@@ -340,6 +357,20 @@ export const mockSupabase = async (
 				await json(route, null);
 
 				return;
+			case 'delete_my_account':
+				if (!signedIn) {
+					await json(route, { message: 'not signed in' }, 400);
+
+					return;
+				}
+
+				// The account's squads go with it, as the foreign keys do.
+				state.profile = undefined;
+				state.mine = [];
+				state.accountDeleted = true;
+				await json(route, null);
+
+				return;
 			case 'athlete_totals': {
 				if (await coachRefused(route, body)) {
 					return;
@@ -415,6 +446,17 @@ export const mockSupabase = async (
 	});
 
 	return state;
+};
+
+// The analytics queue is sent every 30 s, when the app goes to the background and when the
+// network comes back; going to the background is the one a spec can trigger at once. The footer
+// on screen means the layout has mounted, so the opening is already queued.
+export const sendToBackground = async (page: Page) => {
+	await expect(page.getByTestId('locale-select')).toBeVisible();
+	await page.evaluate(() => {
+		Object.defineProperty(document, 'visibilityState', { value: 'hidden', configurable: true });
+		document.dispatchEvent(new Event('visibilitychange'));
+	});
 };
 
 /** Opens the athlete page with the squad code in the link and joins under `name`. */
