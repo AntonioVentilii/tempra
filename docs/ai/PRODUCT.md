@@ -12,7 +12,7 @@ The same SvelteKit static build ships three ways: the website at https://tempra.
 
 ## Actors
 
-- **Coach**: creates a squad at `/coach`, gets a six-character code and a coach link (`/coach?code=…&key=…`). Publishes parameters; follows the roster live; reads each athlete's history. The coach key is the only credential; losing the link means creating a new squad.
+- **Coach**: creates a squad at `/coach`, gets a six-character code and a coach link (`/coach?code=…&key=…`). Publishes parameters; follows the roster live; reads each athlete's history. The coach key is the only credential; losing the link means creating a new squad. Signed in, a coach creates a squad of their own instead: no coach link, the account opens it on any device, and `/coach` lists their squads.
 - **Athlete**: joins at `/athlete` with the squad code and a display name (no account). The device remembers squad and name. Starts recovery blocks; sees own history on the device.
 
 No accounts, passwords or payments for now: anyone with the code can play, anyone with the coach link can coach. Everything is cached on the device (squad, config, own results, pending uploads), so a reload or a signal gap does not lose work.
@@ -98,4 +98,4 @@ Italian (default), English and Brazilian Portuguese (pt-BR, also served to any o
 
 ## Not in the product (yet)
 
-Accounts are being built (stage 3, plan: https://claude.ai/artifact/13grGUmu6VGzGEA4pDCjEB): every person signs in (Apple, Google, an e-mail code, passkeys), coaches invite athletes up to their plan, coaches pay through the stores or the web. So far `/account` signs in and keeps a profile (a unique handle, a name); it is reached only by its address until the privacy page covers accounts and PR H adds it to the menu. Not yet: payments, per-athlete assignments, audio distractors, export of results, push notifications, signed store builds.
+Accounts are being built (stage 3, plan: https://claude.ai/artifact/13grGUmu6VGzGEA4pDCjEB): every person signs in (Apple, Google, an e-mail code, passkeys), coaches invite athletes up to their plan, coaches pay through the stores or the web. So far `/account` signs in and keeps a profile (a unique handle, a name); it is reached only by its address until the privacy page covers accounts and PR H adds it to the menu. A signed-in coach owns the squads they create and finds them at `/coach`; invites (athletes and other coaches), per-person progress and moving today's squads to accounts come next. Not yet: payments, per-athlete assignments, audio distractors, export of results, push notifications, signed store builds.

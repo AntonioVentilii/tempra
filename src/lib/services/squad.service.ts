@@ -1,6 +1,6 @@
 import { DEFAULT_SQUAD_CONFIG } from '#lib/constants/config.constants.js';
-import { supabase, throwIfError } from '#lib/services/supabase.service.js';
-import type { CoachSession, Squad, SquadConfig } from '#lib/types/config.js';
+import { rpcRow, supabase, throwIfError } from '#lib/services/supabase.service.js';
+import type { CoachSession, MySquad, Squad, SquadConfig } from '#lib/types/config.js';
 import type { AthleteTotals, BlockResult, RemoteResult } from '#lib/types/result.js';
 import { knownLook } from '#lib/utils/look.utils.js';
 import { isNullish } from '#lib/utils/nullish.utils.js';
@@ -17,16 +17,35 @@ const normaliseConfig = (raw: unknown): SquadConfig => {
 	return config;
 };
 
+// Who acts on the squad: its key, or none for a squad the signed-in coach owns (the database asks
+// the account then). A missing key goes as null, so the call keeps its signature.
+const coachArgs = (session: CoachSession) => ({
+	p_code: session.code,
+	p_coach_key: session.coach_key ?? null
+});
+
 export const createSquad = async ({ name }: { name: string }): Promise<CoachSession> => {
-	const { data, error } = await supabase().rpc('create_squad', { p_name: name });
+	const { code, coach_key } = await rpcRow<{ code: string; coach_key: string }>('create_squad', {
+		p_name: name
+	});
 
-	if (error || isNullish(data) || data.length === 0) {
-		throw new Error(error?.message ?? 'create_squad returned no row');
-	}
+	return { code, coach_key, name };
+};
 
-	const row = data[0] as { code: string; coach_key: string };
+/** A squad owned by the signed-in coach: no key to keep, the account opens it. */
+export const createMySquad = async ({ name }: { name: string }): Promise<CoachSession> => {
+	const { code } = await rpcRow<{ code: string }>('create_my_squad', { p_name: name });
 
-	return { code: row.code, coach_key: row.coach_key, name };
+	return { code, name };
+};
+
+/** Every squad the signed-in person belongs to, with their role, the latest joined first. */
+export const listMySquads = async (): Promise<MySquad[]> => {
+	const { data, error } = await supabase().rpc('my_squads');
+
+	throwIfError(error);
+
+	return (data ?? []) as MySquad[];
 };
 
 export const getSquad = async ({ code }: { code: string }): Promise<Squad | undefined> => {
@@ -55,17 +74,10 @@ export const updateSquadConfig = async ({
 	session: CoachSession;
 	config: SquadConfig;
 }): Promise<{ config: SquadConfig; updated_at: string }> => {
-	const { data, error } = await supabase().rpc('update_squad_config', {
-		p_code: session.code,
-		p_coach_key: session.coach_key,
+	const row = await rpcRow<{ config: unknown; updated_at: string }>('update_squad_config', {
+		...coachArgs(session),
 		p_config: config
 	});
-
-	if (error || isNullish(data) || data.length === 0) {
-		throw new Error(error?.message ?? 'update_squad_config returned no row');
-	}
-
-	const row = data[0] as { config: unknown; updated_at: string };
 
 	return { config: normaliseConfig(row.config), updated_at: row.updated_at };
 };
@@ -113,8 +125,7 @@ export const deleteAthleteResults = async ({
 	athlete: string;
 }): Promise<number> => {
 	const { data, error } = await supabase().rpc('delete_athlete_results', {
-		p_code: session.code,
-		p_coach_key: session.coach_key,
+		...coachArgs(session),
 		p_athlete: athlete
 	});
 
@@ -124,10 +135,7 @@ export const deleteAthleteResults = async ({
 };
 
 export const deleteSquad = async ({ session }: { session: CoachSession }): Promise<void> => {
-	const { error } = await supabase().rpc('delete_squad', {
-		p_code: session.code,
-		p_coach_key: session.coach_key
-	});
+	const { error } = await supabase().rpc('delete_squad', coachArgs(session));
 
 	throwIfError(error);
 };
@@ -140,8 +148,7 @@ export const listResults = async ({
 	limit?: number;
 }): Promise<RemoteResult[]> => {
 	const { data, error } = await supabase().rpc('list_results', {
-		p_code: session.code,
-		p_coach_key: session.coach_key,
+		...coachArgs(session),
 		p_limit: limit
 	});
 
@@ -156,10 +163,7 @@ export const listAthleteTotals = async ({
 }: {
 	session: CoachSession;
 }): Promise<AthleteTotals[]> => {
-	const { data, error } = await supabase().rpc('athlete_totals', {
-		p_code: session.code,
-		p_coach_key: session.coach_key
-	});
+	const { data, error } = await supabase().rpc('athlete_totals', coachArgs(session));
 
 	throwIfError(error);
 

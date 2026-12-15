@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { replaceState } from '$app/navigation';
+	import { goto, replaceState } from '$app/navigation';
 	import { page } from '$app/state';
 	import { COACH_VIEWS } from '#lib/components/looks/coach.js';
 	import {
@@ -10,6 +10,7 @@
 	import { track } from '#lib/services/analytics.service.js';
 	import { joinSquadChannel, type SquadChannel } from '#lib/services/realtime.service.js';
 	import {
+		createMySquad,
 		createSquad,
 		deleteAthleteResults,
 		deleteSquad,
@@ -18,15 +19,22 @@
 		listResults,
 		updateSquadConfig
 	} from '#lib/services/squad.service.js';
-	import { clearCoachSession, coachStore, setCoachSession } from '#lib/stores/coach.store.js';
+	import { signInStore } from '#lib/stores/account.store.js';
+	import {
+		clearCoachSession,
+		mySquadsStore,
+		openCoachSessionStore,
+		setCoachSession
+	} from '#lib/stores/coach.store.js';
 	import { localeStore } from '#lib/stores/locale.store.js';
 	import { offerLooks } from '#lib/stores/look.store.js';
 	import { toast } from '#lib/stores/toast.store.js';
-	import type { SquadConfig } from '#lib/types/config.js';
+	import type { CoachSession, MySquad, SquadConfig } from '#lib/types/config.js';
 	import type { SquadPresence } from '#lib/types/presence.js';
 	import type { AthleteTotals, RemoteResult } from '#lib/types/result.js';
 	import { publishedConfigOf } from '#lib/utils/analytics.utils.js';
 	import { deviceId } from '#lib/utils/device.utils.js';
+	import { signedInUserId } from '#lib/utils/account.utils.js';
 	import { t, type I18nKey } from '#lib/utils/i18n.utils.js';
 	import { isNullish, nonNullish } from '#lib/utils/nullish.utils.js';
 	import { buildRoster, totalsDue } from '#lib/utils/roster.utils.js';
@@ -48,7 +56,9 @@
 	// Bumped whenever the data on screen changes hands, so a load already in flight cannot restore it.
 	let loadGeneration = 0;
 
-	const session = $derived($coachStore);
+	const session = $derived($openCoachSessionStore);
+	// Signed in, a new squad is the coach's own and the account opens it; signed out, it has a key.
+	const account = $derived(signedInUserId($signInStore));
 	const roster = $derived(buildRoster({ results, presences, totals }));
 	const selectedResults = $derived(
 		nonNullish(selected) ? results.filter((r) => r.athlete === selected) : []
@@ -56,6 +66,7 @@
 
 	const {
 		coachStart: CoachStart,
+		mySquads: MySquads,
 		squadCard: SquadCard,
 		roster: Roster,
 		athleteHistory: AthleteHistory,
@@ -64,6 +75,15 @@
 		squadDelete: SquadDelete
 	} = $derived(COACH_VIEWS);
 
+	// One action at a time; a failure is said with its toast.
+	const run = (action: () => Promise<void>, failure: I18nKey) => {
+		busy = true;
+
+		return action()
+			.catch(() => toast(t({ locale: $localeStore, key: failure })))
+			.finally(() => (busy = false));
+	};
+
 	const create = async (typed: string) => {
 		const name = typed.trim();
 
@@ -71,16 +91,14 @@
 			return;
 		}
 
-		busy = true;
-
-		try {
-			setCoachSession(await createSquad({ name }));
+		await run(async () => {
+			setCoachSession(
+				isNullish(account)
+					? await createSquad({ name })
+					: { ...(await createMySquad({ name })), account }
+			);
 			track('squad_created', {});
-		} catch {
-			toast(t({ locale: $localeStore, key: 'coach.create.error' }));
-		} finally {
-			busy = false;
-		}
+		}, 'coach.create.error');
 	};
 
 	const restore = async ({ code: typedCode, key: typedKey }: { code: string; key: string }) => {
@@ -91,9 +109,7 @@
 			return;
 		}
 
-		busy = true;
-
-		try {
+		await run(async () => {
 			const squad = await getSquad({ code });
 
 			if (isNullish(squad)) {
@@ -104,12 +120,14 @@
 
 			setCoachSession({ code: squad.code, name: squad.name, coach_key: key });
 			track('squad_restored', {});
-		} catch {
-			toast(t({ locale: $localeStore, key: 'join.error.offline' }));
-		} finally {
-			busy = false;
-		}
+		}, 'join.error.offline');
 	};
+
+	// A squad the person coaches opens here; one they train in, on the athlete page.
+	const openSquad = ({ code, name, role }: MySquad) =>
+		role === 'coach'
+			? setCoachSession({ code, name, account })
+			: void goto(`/athlete?code=${code}`);
 
 	const load = async () => {
 		if (isNullish(session)) {
@@ -154,9 +172,7 @@
 			return;
 		}
 
-		busy = true;
-
-		try {
+		await run(async () => {
 			const saved = await updateSquadConfig({
 				session,
 				config: { ...draft, message: draft.message.trim() }
@@ -169,67 +185,41 @@
 			config = saved.config;
 			updatedAt = saved.updated_at;
 			toast(t({ locale: $localeStore, key: 'coach.published' }));
-		} catch {
-			toast(t({ locale: $localeStore, key: 'coach.publish.error' }));
-		} finally {
-			busy = false;
-		}
+		}, 'coach.publish.error');
 	};
 
 	// Erasure on request: irreversible, so the browser's own confirm guards both.
-	const removeAthlete = async (athlete: string) => {
-		if (
-			isNullish(session) ||
-			!window.confirm(
-				t({ locale: $localeStore, key: 'coach.athlete.delete.confirm', values: { name: athlete } })
-			)
-		) {
+	const erase = async (question: string, action: (current: CoachSession) => Promise<void>) => {
+		if (isNullish(session) || !window.confirm(question)) {
 			return;
 		}
 
-		busy = true;
-
-		try {
-			await deleteAthleteResults({ session, athlete });
-			track('athlete_results_deleted', {});
-			loadGeneration += 1;
-			results = results.filter((r) => r.athlete !== athlete);
-			totals = totals.filter((row) => row.athlete !== athlete);
-			selected = undefined;
-			toast(t({ locale: $localeStore, key: 'coach.athlete.deleted', values: { name: athlete } }));
-		} catch {
-			toast(t({ locale: $localeStore, key: 'coach.delete.error' }));
-		} finally {
-			busy = false;
-		}
+		const current = session;
+		await run(() => action(current), 'coach.delete.error');
 	};
 
-	const removeSquad = async () => {
-		if (
-			isNullish(session) ||
-			!window.confirm(t({ locale: $localeStore, key: 'coach.squad.delete.confirm' }))
-		) {
-			return;
-		}
+	const removeAthlete = (athlete: string) =>
+		erase(
+			t({ locale: $localeStore, key: 'coach.athlete.delete.confirm', values: { name: athlete } }),
+			async (current) => {
+				await deleteAthleteResults({ session: current, athlete });
+				track('athlete_results_deleted', {});
+				loadGeneration += 1;
+				results = results.filter((r) => r.athlete !== athlete);
+				totals = totals.filter((row) => row.athlete !== athlete);
+				selected = undefined;
+				toast(t({ locale: $localeStore, key: 'coach.athlete.deleted', values: { name: athlete } }));
+			}
+		);
 
-		busy = true;
-
-		try {
-			await deleteSquad({ session });
+	const removeSquad = () =>
+		erase(t({ locale: $localeStore, key: 'coach.squad.delete.confirm' }), async (current) => {
+			await deleteSquad({ session: current });
 			// Tracked before the session goes: the event carries the squad code.
 			track('squad_deleted', {});
-			loadGeneration += 1;
 			clearCoachSession();
-			results = [];
-			totals = [];
-			selected = undefined;
 			toast(t({ locale: $localeStore, key: 'coach.squad.deleted' }));
-		} catch {
-			toast(t({ locale: $localeStore, key: 'coach.delete.error' }));
-		} finally {
-			busy = false;
-		}
-	};
+		});
 
 	const selectAthlete = (name: string) => {
 		selected = selected === name ? undefined : name;
@@ -308,13 +298,25 @@
 			clearInterval(poll);
 			presences = [];
 			realtimeLive = false;
+			// The squad changes hands (left, deleted, another opened, its account gone): nothing of
+			// it stays on screen, and a load already in flight can no longer restore it.
+			loadGeneration += 1;
+			results = [];
+			totals = [];
+			selected = undefined;
+			config = DEFAULT_SQUAD_CONFIG;
+			updatedAt = undefined;
 		};
 	});
 </script>
 
 {#if isNullish(session)}
+	{#if nonNullish(account)}
+		<MySquads squads={$mySquadsStore} onOpen={openSquad} />
+	{/if}
+	<!-- While the sign-in is still read, whose a new squad would be is not known: it waits. -->
 	<CoachStart
-		{busy}
+		busy={busy || $signInStore.status === 'unknown'}
 		onCreate={(name) => void create(name)}
 		onRestore={(typed) => void restore(typed)}
 	/>
@@ -328,11 +330,13 @@
 				path: `/athlete?code=${session.code}`,
 				done: 'coach.link.athletes.copied'
 			})}
-		onCopyCoachLink={() =>
-			void copyLink({
-				path: `/coach?code=${session.code}&key=${session.coach_key}`,
-				done: 'coach.link.copied'
-			})}
+		onCopyCoachLink={isNullish(session.coach_key)
+			? undefined
+			: () =>
+					void copyLink({
+						path: `/coach?code=${session.code}&key=${session.coach_key}`,
+						done: 'coach.link.copied'
+					})}
 		onLeave={clearCoachSession}
 	/>
 

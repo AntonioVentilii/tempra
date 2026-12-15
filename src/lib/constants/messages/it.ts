@@ -126,6 +126,8 @@ export const it = {
 	'coach.restore.text': 'Apri il link coach o incolla codice e chiave.',
 	'coach.restore.key': 'Chiave coach',
 	'coach.restore.cta': 'Riprendi',
+	'coach.mine.title': 'Le tue squadre',
+	'coach.mine.text': 'Le squadre che crei restano nel tuo account: nessun link da conservare.',
 	'coach.squad': 'Squadra',
 	'coach.code.share': 'Codice per gli atleti',
 	'coach.link.copy': 'Copia link coach',

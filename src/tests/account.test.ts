@@ -1,6 +1,12 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { isValidHandle, normaliseHandle } from '#lib/utils/account.utils.js';
+import type { SignIn } from '#lib/types/account.js';
+import {
+	isValidHandle,
+	normaliseHandle,
+	reachableCoachSession,
+	signedInUserId
+} from '#lib/utils/account.utils.js';
 
 describe('normaliseHandle / isValidHandle', () => {
 	it('stores a handle trimmed and in lower case', () => {
@@ -17,5 +23,41 @@ describe('normaliseHandle / isValidHandle', () => {
 		for (const handle of ['ab', 'a'.repeat(21), 'giu lia', 'Giulia', 'giulia!', 'gìulia', '']) {
 			assert.equal(isValidHandle(handle), false, handle);
 		}
+	});
+});
+
+describe('signedInUserId', () => {
+	it('is the user id while someone is signed in, and nothing otherwise', () => {
+		assert.equal(
+			signedInUserId({ status: 'signed-in', userId: 'user-1', email: undefined }),
+			'user-1'
+		);
+		assert.equal(signedInUserId({ status: 'signed-out' }), undefined);
+		assert.equal(signedInUserId({ status: 'unknown' }), undefined);
+	});
+});
+
+describe('reachableCoachSession', () => {
+	const keyed = { code: 'ABCDEF', name: 'Velocisti', coach_key: 'key' };
+	const owned = { code: 'ABCDEF', name: 'Velocisti', account: 'user-1' };
+	const signedIn = (userId: string): SignIn => ({ status: 'signed-in', userId, email: undefined });
+
+	it('keeps a squad reached with its key, whoever is signed in', () => {
+		for (const signIn of [{ status: 'signed-out' } as const, signedIn('user-2')]) {
+			assert.equal(reachableCoachSession({ session: keyed, signIn }), keyed);
+		}
+	});
+
+	it('shows a squad of an account while that account is in, or still being read', () => {
+		assert.equal(reachableCoachSession({ session: owned, signIn: signedIn('user-1') }), owned);
+		assert.equal(reachableCoachSession({ session: owned, signIn: { status: 'unknown' } }), owned);
+	});
+
+	it('hides it signed out or with another account', () => {
+		assert.equal(
+			reachableCoachSession({ session: owned, signIn: { status: 'signed-out' } }),
+			undefined
+		);
+		assert.equal(reachableCoachSession({ session: owned, signIn: signedIn('user-2') }), undefined);
 	});
 });
