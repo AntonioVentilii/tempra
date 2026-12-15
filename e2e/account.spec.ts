@@ -118,6 +118,16 @@ test('offers only the providers that are on, and ties and unties one in Connecti
 	expect(state.identities.map((one) => one.provider)).toEqual(['email']);
 });
 
+test('a provider is never said to be untied while the settings are unknown', async ({ page }) => {
+	await mockSupabase(page);
+	// The settings never answer: the e-mail code still works, the providers say nothing yet.
+	await page.route('**/auth/v1/settings', () => undefined);
+	await sendCode(page);
+	await enterCode(page, TEST_CODE);
+	await expect(page.getByTestId('connection-google')).toHaveText('Google');
+	await expect(page.getByTestId('link-google')).toHaveCount(0);
+});
+
 test('a provider already tied to another account says so', async ({ page }) => {
 	await mockSupabase(page);
 	await page.goto('/account?error=server_error&error_code=identity_already_exists');

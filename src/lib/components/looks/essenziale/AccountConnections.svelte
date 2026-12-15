@@ -7,6 +7,7 @@
 	import type { ProfileProps } from '#lib/types/look.js';
 	import { providerState } from '#lib/utils/account.utils.js';
 	import { t } from '#lib/utils/i18n.utils.js';
+	import { nonNullish } from '#lib/utils/nullish.utils.js';
 
 	type Props = Pick<
 		ProfileProps,
@@ -29,6 +30,8 @@
 		{#each SIGN_IN_PROVIDERS as provider (provider)}
 			{@const linked = connections?.linked.find((one) => one.provider === provider)}
 			{@const state = providerState({ providers, provider })}
+			<!-- Tie-able only once both the account's providers and the project's are known. -->
+			{@const tieable = !linked && nonNullish(connections) && state === 'on'}
 			<li class="flex items-center justify-between gap-3 py-3" data-tid="connection-{provider}">
 				<div class="flex flex-col">
 					<span>{PROVIDER_NAMES[provider]}</span>
@@ -37,7 +40,7 @@
 							{linked.email}
 						{:else if state === 'soon'}
 							{t({ locale: $localeStore, key: 'account.provider.soon' })}
-						{:else}
+						{:else if tieable}
 							{t({ locale: $localeStore, key: 'account.connections.none' })}
 						{/if}
 					</span>
@@ -51,7 +54,7 @@
 							onclick={() => onUnlink(linked)}
 						/>
 					{/if}
-				{:else if connections && state === 'on'}
+				{:else if tieable}
 					<TextButton
 						label={t({ locale: $localeStore, key: 'account.connections.link' })}
 						data-tid="link-{provider}"
