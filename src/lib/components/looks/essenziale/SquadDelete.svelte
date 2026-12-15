@@ -1,6 +1,5 @@
 <script lang="ts">
-	import Section from '#lib/components/looks/essenziale/ui/Section.svelte';
-	import TextButton from '#lib/components/looks/essenziale/ui/TextButton.svelte';
+	import DeleteSection from '#lib/components/looks/essenziale/ui/DeleteSection.svelte';
 	import { localeStore } from '#lib/stores/locale.store.js';
 	import type { SquadDeleteProps } from '#lib/types/look.js';
 	import { t } from '#lib/utils/i18n.utils.js';
@@ -8,19 +7,11 @@
 	let { busy, onDelete }: SquadDeleteProps = $props();
 </script>
 
-<!-- The end of the page, set apart by a rule and more air: nothing else sits near it. -->
-<Section
+<DeleteSection
 	title={t({ locale: $localeStore, key: 'coach.squad.delete.title' })}
-	class="border-line mt-16 border-t"
-	data-tid="squad-delete-card"
->
-	<p class="text-fg-2 max-w-prose text-sm">
-		{t({ locale: $localeStore, key: 'coach.squad.delete.text' })}
-	</p>
-	<TextButton
-		label={t({ locale: $localeStore, key: 'coach.squad.delete' })}
-		data-tid="squad-delete"
-		disabled={busy}
-		onclick={onDelete}
-	/>
-</Section>
+	text={t({ locale: $localeStore, key: 'coach.squad.delete.text' })}
+	label={t({ locale: $localeStore, key: 'coach.squad.delete' })}
+	tid="squad-delete"
+	{busy}
+	{onDelete}
+/>

@@ -3,6 +3,7 @@
 	import { page } from '$app/state';
 	import { SHELL_VIEWS } from '#lib/components/looks/shell.js';
 	import Toast from '#lib/components/ui/Toast.svelte';
+	import { ACCOUNTS_LEGAL } from '#lib/constants/legal.constants.js';
 	import { startAnalytics } from '#lib/services/analytics.service.js';
 	import { hapticsSupported } from '#lib/services/haptics.service.js';
 	import { localeStore } from '#lib/stores/locale.store.js';
@@ -21,7 +22,8 @@
 
 	const NAV: { href: string; label: I18nKey }[] = [
 		{ href: '/athlete', label: 'nav.athlete' },
-		{ href: '/coach', label: 'nav.coach' }
+		{ href: '/coach', label: 'nav.coach' },
+		...(ACCOUNTS_LEGAL.inMenu ? [{ href: '/account', label: 'nav.account' } as const] : [])
 	];
 
 	const tabs = $derived(

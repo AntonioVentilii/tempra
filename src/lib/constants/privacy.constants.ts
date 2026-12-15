@@ -15,7 +15,20 @@ export const PRIVACY_SECTIONS: readonly PrivacySection[] = [
 			'privacy.data.2',
 			'privacy.data.3',
 			'privacy.data.4',
-			'privacy.data.5'
+			'privacy.data.5',
+			'privacy.data.6'
+		]
+	},
+	{
+		title: 'privacy.account.title',
+		items: [
+			'privacy.account.1',
+			'privacy.account.2',
+			'privacy.account.3',
+			'privacy.account.4',
+			'privacy.account.5',
+			'privacy.account.6',
+			'privacy.account.7'
 		]
 	},
 	{ title: 'privacy.see.title', text: 'privacy.see.text' },

@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { LEGAL_EMAIL, TERMS_SECTIONS } from '#lib/constants/legal.constants.js';
+import { ACCOUNTS_LEGAL, LEGAL_EMAIL, TERMS_SECTIONS } from '#lib/constants/legal.constants.js';
 import { SUPPORTED_LOCALES } from '#lib/constants/locale.constants.js';
 import { PRIVACY_SECTIONS } from '#lib/constants/privacy.constants.js';
 import { t } from '#lib/utils/i18n.utils.js';
-import { isLegalDraft, legalPage, legalValues } from '#lib/utils/legal.utils.js';
+import { isLegalDraft, legalPage, legalValues, needsGuardian } from '#lib/utils/legal.utils.js';
 
 const owner = 'Tempra Srl';
 const email = 'ciao@example.com';
@@ -70,5 +70,18 @@ describe('legal page copy', () => {
 			legalPage({ page: 'terms', locale: 'en' }).draft,
 			t({ locale: 'en', key: 'legal.draft' })
 		);
+	});
+});
+
+describe('accounts waiting on the lawyer', () => {
+	it('keeps the account out of the menu and asks no guardian, until the lawyer decides', () => {
+		assert.deepEqual(ACCOUNTS_LEGAL, { inMenu: false, guardianUnderAge: undefined });
+		assert.equal(needsGuardian({ birthYear: 2020, year: 2026 }), false);
+	});
+
+	it('counts someone who may still be under the age as under it, once an age is set', () => {
+		// Born in 2012: 13 or 14 during 2026, so possibly under 14.
+		assert.equal(needsGuardian({ birthYear: 2012, year: 2026, underAge: 14 }), true);
+		assert.equal(needsGuardian({ birthYear: 2011, year: 2026, underAge: 14 }), false);
 	});
 });

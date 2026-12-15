@@ -21,3 +21,16 @@ export const TERMS_SECTIONS = [
 
 /** The terms section the footer's report link lands on. */
 export const REPORT_SECTION: (typeof TERMS_SECTIONS)[number] = 'report';
+
+/** What accounts wait for from the lawyer, in one place: Antonio switches them after the OK. */
+interface AccountsLegal {
+	/** `/account` in the menu, once the privacy copy for accounts is approved. Until then it opens only by its address. */
+	inMenu: boolean;
+	/**
+	 * Below which age a guardian must agree to an account. Pending (decision 7 of the account plan):
+	 * while it is unset nobody is asked, and the year of birth is not asked either.
+	 */
+	guardianUnderAge: number | undefined;
+}
+
+export const ACCOUNTS_LEGAL: AccountsLegal = { inMenu: false, guardianUnderAge: undefined };

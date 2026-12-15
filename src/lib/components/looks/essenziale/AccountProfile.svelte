@@ -1,5 +1,6 @@
 <script lang="ts">
 	import AccountFrame from '#lib/components/looks/essenziale/AccountFrame.svelte';
+	import DeleteSection from '#lib/components/looks/essenziale/ui/DeleteSection.svelte';
 	import ActionBar from '#lib/components/looks/essenziale/ui/ActionBar.svelte';
 	import Field from '#lib/components/looks/essenziale/ui/Field.svelte';
 	import TextButton from '#lib/components/looks/essenziale/ui/TextButton.svelte';
@@ -9,7 +10,7 @@
 	import { t } from '#lib/utils/i18n.utils.js';
 	import { untrack } from 'svelte';
 
-	let { email, profile, busy, error, onSave, onSignOut }: ProfileProps = $props();
+	let { email, profile, busy, error, onSave, onSignOut, onDelete }: ProfileProps = $props();
 
 	// Drawn once the profile is loaded: the fields start from it and are the person's from then on.
 	let handle = $state(untrack(() => profile?.handle ?? ''));
@@ -53,5 +54,13 @@
 		label={t({ locale: $localeStore, key: 'account.signout' })}
 		disabled={busy}
 		onclick={onSignOut}
+	/>
+	<DeleteSection
+		title={t({ locale: $localeStore, key: 'account.delete.title' })}
+		text={t({ locale: $localeStore, key: 'account.delete.text' })}
+		label={t({ locale: $localeStore, key: 'account.delete' })}
+		tid="account-delete"
+		{busy}
+		{onDelete}
 	/>
 </AccountFrame>

@@ -6,6 +6,7 @@ export const en: Record<I18nKey, string> = {
 	'app.version': 'Version',
 	'nav.athlete': 'Athlete',
 	'nav.coach': 'Coach',
+	'nav.account': 'Account',
 	'account.title': 'Account',
 	'account.lead': 'Sign in to find your squad and your progress on any phone.',
 	'account.apple': 'Sign in with Apple',
@@ -23,6 +24,12 @@ export const en: Record<I18nKey, string> = {
 	'account.save': 'Save',
 	'account.saved': 'Profile saved',
 	'account.signout': 'Sign out',
+	'account.delete.title': 'Delete account',
+	'account.delete.text':
+		'Your login, your profile and the squads you joined go for good. Results already sent stay with their squad until the coach deletes them.',
+	'account.delete': 'Delete my account',
+	'account.delete.confirm': 'Delete your account for good? It cannot be recovered.',
+	'account.deleted': 'Account deleted',
 	'account.error.send': 'We could not send the code. Check the email and try again.',
 	'account.error.code': 'Wrong or expired code.',
 	'account.error.handle.invalid':
@@ -237,8 +244,9 @@ export const en: Record<I18nKey, string> = {
 	'footer.privacy': 'Privacy',
 	'join.name.hint': 'A name or nickname is enough.',
 	'privacy.title': 'Privacy',
-	'privacy.lead': 'Just a name, even a nickname, and your scores. No account, email, age or ads.',
-	'privacy.updated': 'Updated 13 December 2026.',
+	'privacy.lead':
+		'A name, even a nickname, and your scores. With an account, also your email. No ads.',
+	'privacy.updated': 'Updated 15 December 2026.',
 	'privacy.who.title': 'Who is responsible',
 	'privacy.who.text': 'Controller: {owner}, {contact}. Role of the sports club: [TO DECIDE].',
 	'privacy.data.title': 'What data',
@@ -248,6 +256,22 @@ export const en: Record<I18nKey, string> = {
 	'privacy.data.4':
 		'A random code saved on your phone to show who is online. It never reaches the database.',
 	'privacy.data.5': 'Usage statistics without names (see below).',
+	'privacy.data.6': 'If you sign in: your account (see below).',
+	'privacy.account.title': 'Account',
+	'privacy.account.1':
+		'What: your email, or the code Apple or Google gives us (Apple lets you hide your email); your handle; your name if you add it; the squads you belong to.',
+	'privacy.account.2':
+		'Year of birth: not asked for now. It will tell whether a parent must agree. [TO CONFIRM: from what age and how]',
+	'privacy.account.3':
+		'Why: to sign you in and give you back your squad and progress on any phone. Legal basis: the service you ask for. [TO CONFIRM]',
+	'privacy.account.4':
+		'Who sees it: the coaches of your squads see your handle and name, never your email.',
+	'privacy.account.5':
+		'How long: as long as you keep the account. [TO CONFIRM: accounts left unused]',
+	'privacy.account.6':
+		'To delete it: on the Account page, whenever you like. Login, profile and squads go at once. Only what the law requires for payments would stay, for the time it requires; there are no payments today.',
+	'privacy.account.7':
+		'Apple and Google, if you sign in with them, know that you use Tempra, under their own privacy rules.',
 	'privacy.why.title': 'Why',
 	'privacy.why.text':
 		'To train with the coach parameters and show the coach your results. No ads, no profiling. Legal basis: [TO COMPLETE].',
@@ -263,7 +287,7 @@ export const en: Record<I18nKey, string> = {
 		'Until the coach deletes it, which you can ask for. Results have no automatic expiry.',
 	'privacy.analytics.title': 'Usage statistics',
 	'privacy.analytics.1':
-		'What: screens and features used, block parameters, language, device type and app version, with a random code of this phone and the squad code. Never names, text or scores.',
+		'What: screens and features used, block parameters, language, device type and app version, with a random code of this phone and the squad code. Never names, text, scores or your account.',
 	'privacy.analytics.2': 'Why: to understand how Tempra is used and improve it.',
 	'privacy.analytics.3': 'Legal basis: our legitimate interest in improving the app.',
 	'privacy.analytics.4':
@@ -278,7 +302,7 @@ export const en: Record<I18nKey, string> = {
 	'privacy.device.erased': 'Data deleted from this phone',
 	'privacy.rights.title': 'Your rights',
 	'privacy.rights.text':
-		'See, correct or delete your data: ask the coach or write to {contact}. Complaints: garanteprivacy.it (Italian authority).',
+		'See, correct or delete your data: ask the coach or write to {contact}. Your account you change or delete yourself, on the Account page. Complaints: garanteprivacy.it (Italian authority).',
 	'footer.terms': 'Terms',
 	'footer.report': 'Report',
 	'legal.draft': 'Draft: the operator and contact details will be added before the store launch.',

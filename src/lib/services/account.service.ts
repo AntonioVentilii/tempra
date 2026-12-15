@@ -30,6 +30,15 @@ export const completeProviderReturn = async ({ code }: { code: string }) =>
 export const signOut = async () => throwIfError((await supabase().auth.signOut()).error);
 
 /**
+ * Deletes the signed-in person's account for good (`delete_my_account`), then forgets the session on
+ * this device only: the server already dropped it with the person.
+ */
+export const deleteMyAccount = async () => {
+	throwIfError((await supabase().rpc('delete_my_account')).error);
+	throwIfError((await supabase().auth.signOut({ scope: 'local' })).error);
+};
+
+/**
  * Calls back with who is signed in, now and whenever that person changes, until the returned
  * stop. A token refresh or a return to the tab brings the same person and calls nothing. The
  * session is refreshed only while someone is signed in.

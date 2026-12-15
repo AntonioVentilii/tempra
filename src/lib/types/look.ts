@@ -81,6 +81,8 @@ export interface ProfileProps extends AccountFormProps {
 	profile: Profile | undefined;
 	onSave: (edits: ProfileEdits) => void;
 	onSignOut: () => void;
+	/** Deletes the account for good, after asking. */
+	onDelete: () => void;
 }
 
 export interface PrivacyProps {
