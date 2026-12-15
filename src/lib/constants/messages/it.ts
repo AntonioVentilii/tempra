@@ -24,9 +24,10 @@ export const it = {
 	'account.signout': 'Esci',
 	'account.delete.title': 'Elimina l’account',
 	'account.delete.text':
-		'Se ne vanno per sempre l’accesso, il profilo e le squadre a cui sei iscritto. I risultati già inviati restano alla squadra finché il coach non li cancella.',
+		'Se ne vanno per sempre l’accesso, il profilo e le iscrizioni alle squadre. Anche le squadre che alleni se ne vanno, con i parametri e tutti i risultati. I risultati inviati ad altre squadre restano finché il loro coach non li cancella.',
 	'account.delete': 'Elimina il mio account',
-	'account.delete.confirm': 'Eliminare il tuo account per sempre? Non si può recuperare.',
+	'account.delete.confirm':
+		'Eliminare il tuo account per sempre? Se ne vanno anche le squadre che alleni e i loro risultati. Non si può recuperare.',
 	'account.deleted': 'Account eliminato',
 	'account.error.send': 'Non riusciamo a mandare il codice. Controlla l’email e riprova.',
 	'account.error.code': 'Codice sbagliato o scaduto.',
@@ -268,7 +269,7 @@ export const it = {
 		'Chi lo vede: i coach delle tue squadre vedono soprannome e nome, mai l’email.',
 	'privacy.account.5': 'Per quanto: finché tieni l’account. [DA CONFERMARE: account inutilizzati]',
 	'privacy.account.6':
-		'Per cancellarlo: dalla pagina Account, quando vuoi. Accesso, profilo e squadre se ne vanno subito. Resterebbe solo ciò che la legge impone per i pagamenti, per il tempo che impone; oggi non ci sono pagamenti.',
+		'Per cancellarlo: dalla pagina Account, quando vuoi. Accesso, profilo e iscrizioni alle squadre se ne vanno subito, e con loro le squadre che alleni e i loro risultati. Resterebbe solo ciò che la legge impone per i pagamenti, per il tempo che impone; oggi non ci sono pagamenti.',
 	'privacy.account.7':
 		'Apple e Google, se entri con loro, sanno che usi Tempra, secondo le loro regole sulla privacy.',
 	'privacy.why.title': 'Perché',

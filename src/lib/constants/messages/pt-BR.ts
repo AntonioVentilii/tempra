@@ -27,9 +27,10 @@ export const ptBR: Record<I18nKey, string> = {
 	'account.signout': 'Sair',
 	'account.delete.title': 'Excluir a conta',
 	'account.delete.text':
-		'Somem para sempre o acesso, o perfil e as equipes em que você entrou. Os resultados já enviados ficam com a equipe até o treinador apagá-los.',
+		'Somem para sempre o acesso, o perfil e a sua participação nas equipes. As equipes que você treina também somem, com os parâmetros e todos os resultados. Os resultados enviados a outras equipes ficam até o treinador delas apagá-los.',
 	'account.delete': 'Excluir minha conta',
-	'account.delete.confirm': 'Excluir a sua conta para sempre? Não será possível recuperar.',
+	'account.delete.confirm':
+		'Excluir a sua conta para sempre? As equipes que você treina e os resultados delas também somem. Não será possível recuperar.',
 	'account.deleted': 'Conta excluída',
 	'account.error.send': 'Não conseguimos enviar o código. Confira o e-mail e tente de novo.',
 	'account.error.code': 'Código errado ou expirado.',
@@ -272,7 +273,7 @@ export const ptBR: Record<I18nKey, string> = {
 	'privacy.account.5':
 		'Por quanto tempo: enquanto você mantiver a conta. [A CONFIRMAR: contas sem uso]',
 	'privacy.account.6':
-		'Para excluí-la: na página Conta, quando quiser. Acesso, perfil e equipes somem na hora. Só ficaria o que a lei exige sobre pagamentos, pelo tempo que exige; hoje não há pagamentos.',
+		'Para excluí-la: na página Conta, quando quiser. Acesso, perfil e participação nas equipes somem na hora, junto com as equipes que você treina e os resultados delas. Só ficaria o que a lei exige sobre pagamentos, pelo tempo que exige; hoje não há pagamentos.',
 	'privacy.account.7':
 		'A Apple e o Google, se você entrar com eles, sabem que você usa o Tempra, segundo as regras de privacidade deles.',
 	'privacy.why.title': 'Por quê',

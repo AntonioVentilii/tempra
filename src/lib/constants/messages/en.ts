@@ -26,9 +26,10 @@ export const en: Record<I18nKey, string> = {
 	'account.signout': 'Sign out',
 	'account.delete.title': 'Delete account',
 	'account.delete.text':
-		'Your login, your profile and the squads you joined go for good. Results already sent stay with their squad until the coach deletes them.',
+		'Your login, your profile and your place in your squads go for good. Squads you coach go too, with their settings and every result. Results you sent to other squads stay until their coach deletes them.',
 	'account.delete': 'Delete my account',
-	'account.delete.confirm': 'Delete your account for good? It cannot be recovered.',
+	'account.delete.confirm':
+		'Delete your account for good? Squads you coach and their results go too. It cannot be recovered.',
 	'account.deleted': 'Account deleted',
 	'account.error.send': 'We could not send the code. Check the email and try again.',
 	'account.error.code': 'Wrong or expired code.',
@@ -269,7 +270,7 @@ export const en: Record<I18nKey, string> = {
 	'privacy.account.5':
 		'How long: as long as you keep the account. [TO CONFIRM: accounts left unused]',
 	'privacy.account.6':
-		'To delete it: on the Account page, whenever you like. Login, profile and squads go at once. Only what the law requires for payments would stay, for the time it requires; there are no payments today.',
+		'To delete it: on the Account page, whenever you like. Login, profile and squad memberships go at once, and so do the squads you coach, with their results. Only what the law requires for payments would stay, for the time it requires; there are no payments today.',
 	'privacy.account.7':
 		'Apple and Google, if you sign in with them, know that you use Tempra, under their own privacy rules.',
 	'privacy.why.title': 'Why',
