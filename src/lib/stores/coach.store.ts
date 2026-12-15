@@ -15,8 +15,6 @@ const KEY = 'coach';
 /** The squad this device manages, with its coach key or the account that opens it. */
 export const coachStore = writable<CoachSession | undefined>(readLocal<CoachSession>(KEY));
 
-coachStore.subscribe((session) => setAnalyticsContext({ coachCode: session?.code }));
-
 export const setCoachSession = (session: CoachSession) => {
 	writeLocal(KEY, session);
 	coachStore.set(session);
@@ -31,6 +29,9 @@ export const clearCoachSession = () => {
 export const openCoachSessionStore = derived([coachStore, signInStore], ([session, signIn]) =>
 	reachableCoachSession({ session, signIn })
 );
+
+// Events name the squad on screen, never one its account no longer opens.
+openCoachSessionStore.subscribe((session) => setAnalyticsContext({ coachCode: session?.code }));
 
 /**
  * The squads of who is signed in, read again whenever no squad is open on this device (the start

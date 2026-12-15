@@ -76,16 +76,12 @@
 	} = $derived(COACH_VIEWS);
 
 	// One action at a time; a failure is said with its toast.
-	const run = async (action: () => Promise<void>, failure: I18nKey) => {
+	const run = (action: () => Promise<void>, failure: I18nKey) => {
 		busy = true;
 
-		try {
-			await action();
-		} catch {
-			toast(t({ locale: $localeStore, key: failure }));
-		} finally {
-			busy = false;
-		}
+		return action()
+			.catch(() => toast(t({ locale: $localeStore, key: failure })))
+			.finally(() => (busy = false));
 	};
 
 	const create = async (typed: string) => {
@@ -221,11 +217,7 @@
 			await deleteSquad({ session: current });
 			// Tracked before the session goes: the event carries the squad code.
 			track('squad_deleted', {});
-			loadGeneration += 1;
 			clearCoachSession();
-			results = [];
-			totals = [];
-			selected = undefined;
 			toast(t({ locale: $localeStore, key: 'coach.squad.deleted' }));
 		});
 
@@ -306,6 +298,14 @@
 			clearInterval(poll);
 			presences = [];
 			realtimeLive = false;
+			// The squad changes hands (left, deleted, another opened, its account gone): nothing of
+			// it stays on screen, and a load already in flight can no longer restore it.
+			loadGeneration += 1;
+			results = [];
+			totals = [];
+			selected = undefined;
+			config = DEFAULT_SQUAD_CONFIG;
+			updatedAt = undefined;
 		};
 	});
 </script>
@@ -314,8 +314,9 @@
 	{#if nonNullish(account)}
 		<MySquads squads={$mySquadsStore} onOpen={openSquad} />
 	{/if}
+	<!-- While the sign-in is still read, whose a new squad would be is not known: it waits. -->
 	<CoachStart
-		{busy}
+		busy={busy || $signInStore.status === 'unknown'}
 		onCreate={(name) => void create(name)}
 		onRestore={(typed) => void restore(typed)}
 	/>
