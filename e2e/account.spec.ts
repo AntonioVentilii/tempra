@@ -17,7 +17,7 @@ test('signs in with an e-mail code, chooses a handle and signs out', async ({ pa
 	const state = await mockSupabase(page);
 	await sendCode(page);
 
-	await enterCode(page, '000000');
+	await enterCode(page, '00000000');
 	await expect(page.getByTestId('account-error')).toContainText('Codice sbagliato');
 
 	await enterCode(page, TEST_CODE);

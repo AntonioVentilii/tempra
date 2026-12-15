@@ -80,7 +80,7 @@ const decodeBroadcast = (data: Buffer): MockState['sent'][number] => {
 
 /** The address and code the auth mock signs in with; any other code is refused. */
 export const TEST_EMAIL = 'giulia@example.com';
-export const TEST_CODE = '123456';
+export const TEST_CODE = '12345678';
 const TEST_USER_ID = 'user-1';
 
 // Whether a request carries the token `fakeJwt` signs the test person in with.
