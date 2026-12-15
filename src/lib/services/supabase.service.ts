@@ -1,15 +1,5 @@
-import { STORAGE_PREFIX } from '#lib/constants/storage.constants.js';
 import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from '#lib/constants/supabase.constants.js';
-import {
-	createClient,
-	type SupabaseClient,
-	type SupabaseClientOptions
-} from '@supabase/supabase-js';
-
-type AuthOptions = SupabaseClientOptions<'public'>['auth'];
-
-const create = (auth: AuthOptions) =>
-	createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, { auth });
+import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 
 let client: SupabaseClient | undefined;
 let anonymousClient: SupabaseClient | undefined;
@@ -19,26 +9,24 @@ let anonymousClient: SupabaseClient | undefined;
  * kept on the device.
  */
 export const supabase = (): SupabaseClient =>
-	(client ??= create({
-		persistSession: true,
-		// Refreshed only while someone is signed in (account.service), and a provider's return is
-		// read only on /account: pages nobody signs in on do no auth work.
-		autoRefreshToken: false,
-		detectSessionInUrl: false,
-		flowType: 'pkce'
+	(client ??= createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+		auth: {
+			persistSession: true,
+			// Refreshed only while someone is signed in (account.service), and a provider's return is
+			// read only on /account: pages nobody signs in on do no auth work.
+			autoRefreshToken: false,
+			detectSessionInUrl: false,
+			flowType: 'pkce'
+		}
 	}));
 
 /**
- * For calls that must never carry who is signed in (usage statistics): it holds no session, so
- * its requests go with the publishable key alone. Its own storage key keeps it apart from
- * `supabase()`'s session.
+ * For calls that must never carry who is signed in (usage statistics). With no token of its own
+ * it sends the publishable key alone, and supabase-js builds no auth client for it.
  */
 export const anonymousSupabase = (): SupabaseClient =>
-	(anonymousClient ??= create({
-		persistSession: false,
-		autoRefreshToken: false,
-		detectSessionInUrl: false,
-		storageKey: `${STORAGE_PREFIX}anonymous`
+	(anonymousClient ??= createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+		accessToken: () => Promise.resolve(null)
 	}));
 
 /** Every call's failure the same way: the error's message, thrown. */

@@ -54,7 +54,7 @@ test('deletes the account after asking, and usage statistics never carry it', as
 	// Signed in, the statistics still go out without the person's token.
 	await sendToBackground(page);
 	await expect.poll(() => state.calls.some((c) => c.fn === 'track_events')).toBe(true);
-	expect(state.calls.filter((c) => c.fn === 'track_events').some((c) => c.signedIn)).toBe(false);
+	expect(state.calls.filter((c) => c.fn === 'track_events').every((c) => !c.signedIn)).toBe(true);
 
 	// Saying no to the browser's question deletes nothing.
 	page.once('dialog', (dialog) => void dialog.dismiss());

@@ -20,14 +20,15 @@
 
 	const { shell: Shell, lookOffer: LookOffer } = $derived(SHELL_VIEWS);
 
-	const NAV: { href: string; label: I18nKey }[] = [
+	// `shown: false` keeps a page out of the menu; it still opens by its address.
+	const NAV: { href: string; label: I18nKey; shown?: boolean }[] = [
 		{ href: '/athlete', label: 'nav.athlete' },
 		{ href: '/coach', label: 'nav.coach' },
-		...(ACCOUNTS_LEGAL.inMenu ? [{ href: '/account', label: 'nav.account' } as const] : [])
+		{ href: '/account', label: 'nav.account', shown: ACCOUNTS_LEGAL.inMenu }
 	];
 
 	const tabs = $derived(
-		NAV.map(({ href, label }) => ({
+		NAV.filter(({ shown = true }) => shown).map(({ href, label }) => ({
 			href,
 			label: t({ locale: $localeStore, key: label }),
 			active: page.url.pathname.startsWith(href)
