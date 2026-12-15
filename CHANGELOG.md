@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.1.12](https://github.com/AntonioVentilii/tempra/compare/v0.1.11...v0.1.12) (2026-12-15)
+
+
+### Features
+
+* **accounts:** a signed-in coach owns the squads they create ([#111](https://github.com/AntonioVentilii/tempra/issues/111)) ([5f21875](https://github.com/AntonioVentilii/tempra/commit/5f21875d4dd5b141951b6ace1fb76547dc639a75))
+* **accounts:** delete the account from the app, and a privacy page that covers accounts ([#109](https://github.com/AntonioVentilii/tempra/issues/109)) ([ba86b12](https://github.com/AntonioVentilii/tempra/commit/ba86b12ef800a203d2531964b93deec760daa225))
+* **accounts:** Google on, Apple coming soon, and Connections in the profile ([#113](https://github.com/AntonioVentilii/tempra/issues/113)) ([752e052](https://github.com/AntonioVentilii/tempra/commit/752e052dc5173336ba80484eb73ba3e27e79140f))
+* **accounts:** the sign-in code has 8 digits and the dashboard settings are recorded ([#110](https://github.com/AntonioVentilii/tempra/issues/110)) ([e79439e](https://github.com/AntonioVentilii/tempra/commit/e79439ebb85b5dba198dae0cc30800b9a844420f))
+
 ## [0.1.11](https://github.com/AntonioVentilii/tempra/compare/v0.1.10...v0.1.11) (2026-12-15)
 
 
