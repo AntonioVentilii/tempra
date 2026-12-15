@@ -9,7 +9,8 @@
 -- are any) reference it with `on delete set null` instead and keep only what the law asks for:
 -- that is where the exception plugs in, without changing this function.
 --
--- Not applied yet: it goes to project znhomweyvdkkhvgcnvdc as `delete_my_account` before the merge.
+-- Applied to project znhomweyvdkkhvgcnvdc on 2026-12-15 as `delete_my_account` and
+-- `delete_my_account_revoke_anon` (Supabase had granted it to anon by default).
 create or replace function public.delete_my_account()
 returns void
 language plpgsql security definer set search_path = public
@@ -23,5 +24,6 @@ begin
 end;
 $$;
 
-revoke all on function public.delete_my_account() from public;
+-- Supabase grants new functions to anon by default: this one is for signed-in people only.
+revoke all on function public.delete_my_account() from public, anon;
 grant execute on function public.delete_my_account() to authenticated;
