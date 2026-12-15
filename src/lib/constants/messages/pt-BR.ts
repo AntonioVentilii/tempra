@@ -306,7 +306,7 @@ export const ptBR: Record<I18nKey, string> = {
 	'privacy.device.erased': 'Dados apagados deste celular',
 	'privacy.rights.title': 'Seus direitos',
 	'privacy.rights.text':
-		'Ver, corrigir ou apagar seus dados: fale com o treinador ou escreva para {contact}. A sua conta você altera ou exclui sozinho, na página Conta. Reclamações: garanteprivacy.it (autoridade italiana).',
+		'Ver, corrigir ou apagar seus dados: fale com o treinador ou escreva para {contact}. Você mesmo pode alterar ou excluir a sua conta na página Conta. Reclamações: garanteprivacy.it (autoridade italiana).',
 	'footer.terms': 'Termos',
 	'footer.report': 'Denunciar',
 	'legal.draft':

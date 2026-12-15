@@ -302,7 +302,7 @@ export const en: Record<I18nKey, string> = {
 	'privacy.device.erased': 'Data deleted from this phone',
 	'privacy.rights.title': 'Your rights',
 	'privacy.rights.text':
-		'See, correct or delete your data: ask the coach or write to {contact}. Your account you change or delete yourself, on the Account page. Complaints: garanteprivacy.it (Italian authority).',
+		'See, correct or delete your data: ask the coach or write to {contact}. You can change or delete your account yourself on the Account page. Complaints: garanteprivacy.it (Italian authority).',
 	'footer.terms': 'Terms',
 	'footer.report': 'Report',
 	'legal.draft': 'Draft: the operator and contact details will be added before the store launch.',
