@@ -1,6 +1,17 @@
+import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from '#lib/constants/supabase.constants.js';
 import { supabase, throwIfError } from '#lib/services/supabase.service.js';
-import type { Profile, ProfileRow, SignIn, SignInProvider } from '#lib/types/account.js';
+import {
+	SIGN_IN_PROVIDERS,
+	type Connection,
+	type Connections,
+	type Profile,
+	type ProfileRow,
+	type ProviderAvailability,
+	type SignIn,
+	type SignInProvider
+} from '#lib/types/account.js';
 import { isNullish } from '#lib/utils/nullish.utils.js';
+import type { UserIdentity } from '@supabase/supabase-js';
 
 /** Sends a sign-in code to the address; the first code for an address creates its account. */
 export const sendEmailCode = async ({ email }: { email: string }) =>
@@ -9,18 +20,67 @@ export const sendEmailCode = async ({ email }: { email: string }) =>
 export const verifyEmailCode = async ({ email, code }: { email: string; code: string }) =>
 	throwIfError((await supabase().auth.verifyOtp({ email, token: code, type: 'email' })).error);
 
-// Where a provider sends the person back. The apps will need their own link here (native sign-in).
-const providerReturnUrl = () => `${location.origin}/account`;
+// Where a provider sends the person back, to sign in or to tie it. The apps will need their own
+// link here (native sign-in).
+const providerOptions = (provider: SignInProvider) => ({
+	provider,
+	options: { redirectTo: `${location.origin}/account` }
+});
 
 /** Leaves for the provider's page; it comes back to `/account?code=…`, see `completeProviderReturn`. */
 export const signInWith = async ({ provider }: { provider: SignInProvider }) =>
+	throwIfError((await supabase().auth.signInWithOAuth(providerOptions(provider))).error);
+
+/**
+ * Which providers the project has switched on, from Auth's public settings: a provider that is off
+ * would answer its button with an error page.
+ */
+export const getProviderAvailability = async (): Promise<ProviderAvailability> => {
+	const response = await fetch(`${SUPABASE_URL}/auth/v1/settings`, {
+		headers: { apikey: SUPABASE_PUBLISHABLE_KEY }
+	});
+
+	if (!response.ok) {
+		throw new Error(`auth settings answered ${response.status}`);
+	}
+
+	const { external } = (await response.json()) as { external?: Record<string, boolean> };
+
+	return Object.fromEntries(
+		SIGN_IN_PROVIDERS.map((provider) => [provider, external?.[provider] === true])
+	) as ProviderAvailability;
+};
+
+const isSignInProvider = (name: string): name is SignInProvider =>
+	(SIGN_IN_PROVIDERS as readonly string[]).includes(name);
+
+/**
+ * The providers tied to the signed-in account, read from the server (a tie made on another device
+ * shows). One with the account's address ties itself.
+ */
+export const getMyConnections = async (): Promise<Connections> => {
+	const { data, error } = await supabase().auth.getUserIdentities();
+	throwIfError(error);
+	const identities = data?.identities ?? [];
+
+	return {
+		linked: identities.flatMap(({ provider, identity_id, identity_data }) =>
+			isSignInProvider(provider)
+				? [{ provider, identityId: identity_id, email: identity_data?.email as string | undefined }]
+				: []
+		),
+		canUnlink: identities.length > 1
+	};
+};
+
+/** Leaves for the provider's page to tie it to the signed-in account; it comes back like a sign-in. */
+export const linkProvider = async ({ provider }: { provider: SignInProvider }) =>
+	throwIfError((await supabase().auth.linkIdentity(providerOptions(provider))).error);
+
+// Supabase reads only the identity's id to untie it.
+export const unlinkProvider = async ({ identityId }: Pick<Connection, 'identityId'>) =>
 	throwIfError(
-		(
-			await supabase().auth.signInWithOAuth({
-				provider,
-				options: { redirectTo: providerReturnUrl() }
-			})
-		).error
+		(await supabase().auth.unlinkIdentity({ identity_id: identityId } as UserIdentity)).error
 	);
 
 /** Back from a provider: trades the `code` in the address for the session (PKCE). */

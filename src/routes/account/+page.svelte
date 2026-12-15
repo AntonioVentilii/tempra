@@ -5,18 +5,32 @@
 	import {
 		completeProviderReturn,
 		deleteMyAccount,
+		getMyConnections,
 		getMyProfile,
+		linkProvider,
 		saveProfile,
 		sendEmailCode,
 		signInWith,
 		signOut,
+		unlinkProvider,
 		verifyEmailCode
 	} from '#lib/services/account.service.js';
-	import { signInStore } from '#lib/stores/account.store.js';
+	import { providersStore, signInStore } from '#lib/stores/account.store.js';
 	import { localeStore } from '#lib/stores/locale.store.js';
 	import { toast } from '#lib/stores/toast.store.js';
-	import type { Profile, ProfileEdits, SignInProvider } from '#lib/types/account.js';
-	import { isValidHandle, normaliseHandle, signedInUserId } from '#lib/utils/account.utils.js';
+	import type {
+		Connection,
+		Connections,
+		Profile,
+		ProfileEdits,
+		SignInProvider
+	} from '#lib/types/account.js';
+	import {
+		isValidHandle,
+		normaliseHandle,
+		providerReturnError,
+		signedInUserId
+	} from '#lib/utils/account.utils.js';
 	import { t, type I18nKey } from '#lib/utils/i18n.utils.js';
 	import { nonNullish } from '#lib/utils/nullish.utils.js';
 	import { onMount, tick } from 'svelte';
@@ -33,6 +47,7 @@
 	let userId = $state<string | undefined>(undefined);
 	let profile = $state<Profile | undefined>(undefined);
 	let profileLoaded = $state(false);
+	let connections = $state<Connections | undefined>(undefined);
 	let busy = $state(false);
 	let error = $state<string | undefined>(undefined);
 
@@ -57,18 +72,29 @@
 		}
 	};
 
-	// A new person signed in: their profile; nobody: none.
+	// The providers tied to who is signed in, read again after each change to them.
+	const loadConnections = async () => {
+		const id = userId;
+		const loaded = await getMyConnections();
+
+		if (id === userId) {
+			connections = loaded;
+		}
+	};
+
+	// A new person signed in: their profile and providers; nobody: none.
 	$effect(() => {
 		const id = signedInUserId($signInStore);
 		userId = id;
 		profile = undefined;
 		profileLoaded = false;
+		connections = undefined;
 
 		if (nonNullish(id)) {
 			codeSentTo = undefined;
 			void run(async () => {
 				try {
-					const loaded = await getMyProfile();
+					const [loaded] = await Promise.all([getMyProfile(), loadConnections()]);
 
 					if (id === userId) {
 						profile = loaded;
@@ -80,16 +106,23 @@
 		}
 	});
 
-	// Back from a provider: `?code=…` is traded for the session, `?error=…` (refused, cancelled)
-	// is said; either then leaves the address.
+	// Back from a provider, to sign in or to tie it: `?code=…` is traded for the session (and the
+	// providers read again, a tie keeps the same person), `?error=…` (refused, cancelled, tied to
+	// another account) is said; either then leaves the address.
 	onMount(() => {
 		const params = page.url.searchParams;
 		const code = params.get('code');
 
 		if (params.has('error')) {
-			error = t({ locale: $localeStore, key: 'account.error.provider' });
+			error = t({ locale: $localeStore, key: providerReturnError(params.get('error_code')) });
 		} else if (nonNullish(code)) {
-			void run(() => completeProviderReturn({ code }), 'account.error.provider');
+			void run(async () => {
+				await completeProviderReturn({ code });
+
+				if (nonNullish(userId)) {
+					await loadConnections();
+				}
+			}, 'account.error.provider');
 		}
 
 		if (params.has('error') || nonNullish(code)) {
@@ -113,6 +146,15 @@
 
 	const provider = (name: SignInProvider) =>
 		void run(() => signInWith({ provider: name }), 'account.error.provider');
+
+	const link = (name: SignInProvider) =>
+		void run(() => linkProvider({ provider: name }), 'account.error.provider');
+
+	const unlink = (connection: Connection) =>
+		void run(async () => {
+			await unlinkProvider(connection);
+			await loadConnections();
+		}, 'account.error.generic');
 
 	const save = (edits: ProfileEdits) => {
 		const saved: Profile = {
@@ -173,7 +215,11 @@
 		{profile}
 		{busy}
 		{error}
+		providers={$providersStore}
+		{connections}
 		onSave={save}
+		onLink={link}
+		onUnlink={unlink}
 		onSignOut={() => void run(signOut, 'account.error.generic')}
 		onDelete={deleteAccount}
 	/>
@@ -189,5 +235,11 @@
 		}}
 	/>
 {:else if $signInStore.status === 'signed-out'}
-	<SignInView {busy} {error} onSendCode={sendCode} onProvider={provider} />
+	<SignInView
+		{busy}
+		{error}
+		providers={$providersStore}
+		onSendCode={sendCode}
+		onProvider={provider}
+	/>
 {/if}

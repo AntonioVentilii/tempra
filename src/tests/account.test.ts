@@ -4,6 +4,8 @@ import type { SignIn } from '#lib/types/account.js';
 import {
 	isValidHandle,
 	normaliseHandle,
+	providerReturnError,
+	providerState,
 	reachableCoachSession,
 	signedInUserId
 } from '#lib/utils/account.utils.js';
@@ -59,5 +61,22 @@ describe('reachableCoachSession', () => {
 			undefined
 		);
 		assert.equal(reachableCoachSession({ session: owned, signIn: signedIn('user-2') }), undefined);
+	});
+});
+
+describe('providerState', () => {
+	it('is unknown until the availability is read, then on or coming soon', () => {
+		assert.equal(providerState({ providers: undefined, provider: 'google' }), 'unknown');
+		const providers = { apple: false, google: true };
+		assert.equal(providerState({ providers, provider: 'google' }), 'on');
+		assert.equal(providerState({ providers, provider: 'apple' }), 'soon');
+	});
+});
+
+describe('providerReturnError', () => {
+	it('names a provider already tied elsewhere, and any other failure in general', () => {
+		assert.equal(providerReturnError('identity_already_exists'), 'account.error.linked.elsewhere');
+		assert.equal(providerReturnError('access_denied'), 'account.error.provider');
+		assert.equal(providerReturnError(null), 'account.error.provider');
 	});
 });

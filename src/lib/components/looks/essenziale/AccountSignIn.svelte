@@ -5,9 +5,10 @@
 	import { localeStore } from '#lib/stores/locale.store.js';
 	import { SIGN_IN_PROVIDERS } from '#lib/types/account.js';
 	import type { SignInProps } from '#lib/types/look.js';
+	import { providerState } from '#lib/utils/account.utils.js';
 	import { t, type I18nKey } from '#lib/utils/i18n.utils.js';
 
-	let { busy, error, onSendCode, onProvider }: SignInProps = $props();
+	let { busy, error, providers, onSendCode, onProvider }: SignInProps = $props();
 
 	let email = $state('');
 </script>
@@ -16,14 +17,20 @@
 	<p class="text-fg-2 max-w-prose">{t({ locale: $localeStore, key: 'account.lead' })}</p>
 	<div class="flex flex-col gap-3">
 		{#each SIGN_IN_PROVIDERS as provider (provider)}
+			{@const state = providerState({ providers, provider })}
 			<button
 				type="button"
-				class="border-fg font-display w-full cursor-pointer border-2 px-6 py-4 text-left text-2xl font-extrabold disabled:opacity-50"
-				disabled={busy}
+				class="border-fg font-display flex w-full cursor-pointer items-baseline justify-between gap-3 border-2 px-6 py-4 text-left text-2xl font-extrabold disabled:cursor-default disabled:opacity-50"
+				disabled={busy || state !== 'on'}
 				data-tid="sign-in-{provider}"
 				onclick={() => onProvider(provider)}
 			>
 				{t({ locale: $localeStore, key: `account.${provider}` as I18nKey })}
+				{#if state === 'soon'}
+					<span class="font-body text-sm font-normal">
+						{t({ locale: $localeStore, key: 'account.provider.soon' })}
+					</span>
+				{/if}
 			</button>
 		{/each}
 	</div>

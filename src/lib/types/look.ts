@@ -9,7 +9,14 @@ import type {
 import type { GameProps, TrialFeedback } from '#lib/types/game.js';
 import type { AthleteProgress, BlockResult, RemoteResult } from '#lib/types/result.js';
 import type { AthleteSummary } from '#lib/types/roster.js';
-import type { Profile, ProfileEdits, SignInProvider } from '#lib/types/account.js';
+import type {
+	Connection,
+	Connections,
+	Profile,
+	ProfileEdits,
+	ProviderAvailability,
+	SignInProvider
+} from '#lib/types/account.js';
 import type { Component, Snippet } from 'svelte';
 
 /**
@@ -70,6 +77,8 @@ interface AccountFormProps {
 
 /** Signed out: a provider, or an e-mail address for a code. */
 export interface SignInProps extends AccountFormProps {
+	/** Which providers are switched on; `undefined` while it is read (see `providerState`). */
+	providers: ProviderAvailability | undefined;
 	onSendCode: (email: string) => void;
 	onProvider: (provider: SignInProvider) => void;
 }
@@ -85,8 +94,14 @@ export interface EmailCodeProps extends AccountFormProps {
 /** Signed in: the profile, which is `undefined` until the person chooses a handle. */
 export interface ProfileProps extends AccountFormProps {
 	email: string | undefined;
+	providers: ProviderAvailability | undefined;
 	profile: Profile | undefined;
 	onSave: (edits: ProfileEdits) => void;
+	/** The providers tied to the account; `undefined` until read. */
+	connections: Connections | undefined;
+	/** Leaves for the provider's page to tie it to the account. */
+	onLink: (provider: SignInProvider) => void;
+	onUnlink: (connection: Connection) => void;
 	onSignOut: () => void;
 	/** Deletes the account for good, after asking. */
 	onDelete: () => void;

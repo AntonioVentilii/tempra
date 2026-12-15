@@ -12,6 +12,7 @@ export const ptBR: Record<I18nKey, string> = {
 	'account.lead': 'Entre para encontrar sua equipe e seu progresso em qualquer celular.',
 	'account.apple': 'Entrar com a Apple',
 	'account.google': 'Entrar com o Google',
+	'account.provider.soon': 'Em breve',
 	'account.email': 'E-mail',
 	'account.email.send': 'Me mande o código',
 	'account.code': 'Código',
@@ -24,6 +25,13 @@ export const ptBR: Record<I18nKey, string> = {
 	'account.name': 'Nome (opcional)',
 	'account.save': 'Salvar',
 	'account.saved': 'Perfil salvo',
+	'account.connections': 'Conexões',
+	'account.connections.lead':
+		'As formas de entrar nesta mesma conta. Apple ou Google com o seu mesmo e-mail se conectam sozinhos.',
+	'account.connections.email': 'Código por e-mail',
+	'account.connections.none': 'Não conectado',
+	'account.connections.link': 'Conectar',
+	'account.connections.unlink': 'Desconectar',
 	'account.signout': 'Sair',
 	'account.delete.title': 'Excluir a conta',
 	'account.delete.text':
@@ -39,6 +47,8 @@ export const ptBR: Record<I18nKey, string> = {
 	'account.error.handle.taken': 'Esse apelido já está em uso.',
 	'account.error.provider':
 		'O acesso com a Apple ou o Google não deu certo. Tente de novo ou use o e-mail.',
+	'account.error.linked.elsewhere':
+		'Esta conta Apple ou Google já está conectada a outra conta Tempra.',
 	'account.error.generic': 'Algo deu errado. Tente de novo.',
 	'nav.home': 'Início',
 	'lang.label': 'Idioma',

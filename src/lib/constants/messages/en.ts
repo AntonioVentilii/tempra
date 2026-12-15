@@ -11,6 +11,7 @@ export const en: Record<I18nKey, string> = {
 	'account.lead': 'Sign in to find your squad and your progress on any phone.',
 	'account.apple': 'Sign in with Apple',
 	'account.google': 'Sign in with Google',
+	'account.provider.soon': 'Coming soon',
 	'account.email': 'Email',
 	'account.email.send': 'Send me the code',
 	'account.code': 'Code',
@@ -23,6 +24,13 @@ export const en: Record<I18nKey, string> = {
 	'account.name': 'Name (optional)',
 	'account.save': 'Save',
 	'account.saved': 'Profile saved',
+	'account.connections': 'Connections',
+	'account.connections.lead':
+		'The ways into this same account. Apple or Google with your same email connect by themselves.',
+	'account.connections.email': 'Email code',
+	'account.connections.none': 'Not connected',
+	'account.connections.link': 'Connect',
+	'account.connections.unlink': 'Disconnect',
 	'account.signout': 'Sign out',
 	'account.delete.title': 'Delete account',
 	'account.delete.text':
@@ -38,6 +46,8 @@ export const en: Record<I18nKey, string> = {
 	'account.error.handle.taken': 'That handle is taken.',
 	'account.error.provider':
 		'Signing in with Apple or Google did not work. Try again or use your email.',
+	'account.error.linked.elsewhere':
+		'This Apple or Google account is already connected to another Tempra account.',
 	'account.error.generic': 'Something went wrong. Try again.',
 	'nav.home': 'Home',
 	'lang.label': 'Language',
