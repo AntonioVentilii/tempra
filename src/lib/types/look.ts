@@ -1,4 +1,11 @@
-import type { CoachSession, Difficulty, GameKey, Squad, SquadConfig } from '#lib/types/config.js';
+import type {
+	CoachSession,
+	Difficulty,
+	GameKey,
+	MySquad,
+	Squad,
+	SquadConfig
+} from '#lib/types/config.js';
 import type { GameProps, TrialFeedback } from '#lib/types/game.js';
 import type { AthleteProgress, BlockResult, RemoteResult } from '#lib/types/result.js';
 import type { AthleteSummary } from '#lib/types/roster.js';
@@ -158,13 +165,20 @@ export interface CoachStartProps {
 	onRestore: (params: { code: string; key: string }) => void;
 }
 
+/** Signed in: the squads the person belongs to, as coach or athlete. */
+export interface MySquadsProps {
+	squads: MySquad[];
+	onOpen: (squad: MySquad) => void;
+}
+
 export interface SquadCardProps {
 	session: CoachSession;
 	realtimeLive: boolean;
 	/** When the coach last published the parameters. */
 	updatedAt: string | undefined;
 	onCopyAthleteLink: () => void;
-	onCopyCoachLink: () => void;
+	/** Only for a squad reached with its key: one the coach owns opens with the account. */
+	onCopyCoachLink: (() => void) | undefined;
 	onLeave: () => void;
 }
 
@@ -232,6 +246,7 @@ export interface AthleteViews {
 
 export interface CoachViews {
 	coachStart: Component<CoachStartProps>;
+	mySquads: Component<MySquadsProps>;
 	squadCard: Component<SquadCardProps>;
 	roster: Component<RosterProps>;
 	athleteHistory: Component<AthleteHistoryProps>;

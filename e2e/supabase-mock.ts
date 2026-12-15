@@ -1,6 +1,7 @@
 import { expect, type Page, type Route, type WebSocketRoute } from '@playwright/test';
 import type { ProfileRow } from '#lib/types/account.js';
-import { nonNullish } from '#lib/utils/nullish.utils.js';
+import type { MySquad } from '#lib/types/config.js';
+import { isNullish, nonNullish } from '#lib/utils/nullish.utils.js';
 import { skipLookOffer } from './look';
 
 /**
@@ -37,6 +38,8 @@ export interface MockState {
 	holdListResults?: Promise<void>;
 	/** The profile `save_profile` stored for the signed-in person, as `my_profile` answers it. */
 	profile?: ProfileRow;
+	/** The signed-in person's squads, as `my_squads` answers them; `create_my_squad` adds one. */
+	mine: MySquad[];
 	/** Realtime topics joined so far, e.g. `realtime:squad:TESTSQ`. */
 	joined: string[];
 	/** Broadcasts the page sent on the squad topic, decoded. */
@@ -162,6 +165,7 @@ export const mockSupabase = async (
 		calls: [],
 		squadDeleted: false,
 		events: [],
+		mine: [],
 		joined: [],
 		sent: [],
 		signal: (event) => {
@@ -207,6 +211,23 @@ export const mockSupabase = async (
 	const json = (route: Route, body: unknown, status = 200) =>
 		route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body) });
 
+	// A coach call goes through with the squad's key, or with none from a coach of the squad (the
+	// account), as `coached_squad_id` decides; otherwise it is refused.
+	const coachRefused = async (route: Route, body: Record<string, unknown>) => {
+		const coach =
+			body.p_coach_key === COACH_KEY ||
+			(isNullish(body.p_coach_key) &&
+				state.mine.some((squad) => squad.code === body.p_code && squad.role === 'coach'));
+
+		if (coach) {
+			return false;
+		}
+
+		await json(route, { message: 'unauthorized' }, 400);
+
+		return true;
+	};
+
 	await page.route('**/*.supabase.co/**', async (route) => {
 		const url = new URL(route.request().url());
 
@@ -249,10 +270,17 @@ export const mockSupabase = async (
 				await json(route, [{ code: SQUAD_CODE, coach_key: COACH_KEY, config: state.config }]);
 
 				return;
-			case 'update_squad_config':
-				if (body.p_coach_key !== COACH_KEY) {
-					await json(route, { message: 'unauthorized' }, 400);
+			case 'create_my_squad':
+				state.mine.unshift({ code: SQUAD_CODE, name: String(body.p_name), role: 'coach' });
+				await json(route, [{ code: SQUAD_CODE, config: state.config }]);
 
+				return;
+			case 'my_squads':
+				await json(route, state.mine);
+
+				return;
+			case 'update_squad_config':
+				if (await coachRefused(route, body)) {
 					return;
 				}
 
@@ -313,9 +341,7 @@ export const mockSupabase = async (
 
 				return;
 			case 'athlete_totals': {
-				if (body.p_coach_key !== COACH_KEY) {
-					await json(route, { message: 'unauthorized' }, 400);
-
+				if (await coachRefused(route, body)) {
 					return;
 				}
 
@@ -336,9 +362,7 @@ export const mockSupabase = async (
 				return;
 			}
 			case 'list_results': {
-				if (body.p_coach_key !== COACH_KEY) {
-					await json(route, { message: 'unauthorized' }, 400);
-
+				if (await coachRefused(route, body)) {
 					return;
 				}
 
@@ -349,9 +373,7 @@ export const mockSupabase = async (
 				return;
 			}
 			case 'delete_athlete_results': {
-				if (body.p_coach_key !== COACH_KEY) {
-					await json(route, { message: 'unauthorized' }, 400);
-
+				if (await coachRefused(route, body)) {
 					return;
 				}
 
@@ -362,9 +384,7 @@ export const mockSupabase = async (
 				return;
 			}
 			case 'delete_squad':
-				if (body.p_coach_key !== COACH_KEY) {
-					await json(route, { message: 'unauthorized' }, 400);
-
+				if (await coachRefused(route, body)) {
 					return;
 				}
 
@@ -423,4 +443,14 @@ export const startBlock = async (
 	await page.getByTestId('start-block').click();
 	// The intro card between games comes first: wait for the answers of the first trial.
 	await expect(page.locator('[data-answer]').first()).toBeVisible({ timeout: 10_000 });
+};
+
+/** Signs in on the account page with the mock's address and code. */
+export const signIn = async (page: Page) => {
+	await page.goto('/account');
+	await page.fill('#account-email', TEST_EMAIL);
+	await page.getByRole('button', { name: 'Mandami il codice' }).click();
+	await page.fill('#account-code', TEST_CODE);
+	await page.getByRole('button', { name: 'Entra' }).click();
+	await expect(page.getByTestId('account-email')).toHaveText(TEST_EMAIL);
 };

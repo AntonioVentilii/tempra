@@ -128,6 +128,8 @@ export const en: Record<I18nKey, string> = {
 	'coach.restore.text': 'Open the coach link or paste code and key.',
 	'coach.restore.key': 'Coach key',
 	'coach.restore.cta': 'Resume',
+	'coach.mine.title': 'Your squads',
+	'coach.mine.text': 'Squads you create stay in your account: no link to keep.',
 	'coach.squad': 'Squad',
 	'coach.code.share': 'Code for athletes',
 	'coach.link.copy': 'Copy coach link',
