@@ -1,5 +1,11 @@
 import { expect, test, type Page } from '@playwright/test';
-import { mockSupabase, sendToBackground, TEST_CODE, TEST_EMAIL } from './supabase-mock';
+import {
+	mockSupabase,
+	PROVIDER_EMAIL,
+	sendToBackground,
+	TEST_CODE,
+	TEST_EMAIL
+} from './supabase-mock';
 
 const sendCode = async (page: Page) => {
 	await page.goto('/account');
@@ -80,4 +86,50 @@ test('a refused or cancelled provider sign-in says so and leaves the address cle
 	await page.goto('/account?error=access_denied&error_description=cancelled');
 	await expect(page.getByTestId('account-error')).toContainText('Apple o Google');
 	await expect(page).toHaveURL(/\/account$/);
+});
+
+test('offers only the providers that are on, and ties and unties one in Connections', async ({
+	page
+}) => {
+	const state = await mockSupabase(page);
+	state.providers.apple = false;
+	await page.goto('/account');
+
+	// Apple is not on yet: coming soon, and its button does nothing.
+	await expect(page.getByTestId('sign-in-google')).toBeEnabled();
+	await expect(page.getByTestId('sign-in-apple')).toBeDisabled();
+	await expect(page.getByTestId('sign-in-apple')).toContainText('Presto disponibile');
+
+	await sendCode(page);
+	await enterCode(page, TEST_CODE);
+	const google = page.getByTestId('connection-google');
+	await expect(google).toContainText('Non collegato');
+	await expect(page.getByTestId('connection-apple')).toContainText('Presto disponibile');
+	await expect(page.getByTestId('link-apple')).toHaveCount(0);
+
+	// Tying Google goes to its page and back; the address is left clean.
+	await page.getByTestId('link-google').click();
+	await expect(google).toContainText(PROVIDER_EMAIL);
+	await expect(page).toHaveURL(/\/account$/);
+	expect(state.identities.map((one) => one.provider)).toEqual(['email', 'google']);
+
+	await page.getByTestId('unlink-google').click();
+	await expect(google).toContainText('Non collegato');
+	expect(state.identities.map((one) => one.provider)).toEqual(['email']);
+});
+
+test('a provider is never said to be untied while the settings are unknown', async ({ page }) => {
+	await mockSupabase(page);
+	// The settings never answer: the e-mail code still works, the providers say nothing yet.
+	await page.route('**/auth/v1/settings', () => undefined);
+	await sendCode(page);
+	await enterCode(page, TEST_CODE);
+	await expect(page.getByTestId('connection-google')).toHaveText('Google');
+	await expect(page.getByTestId('link-google')).toHaveCount(0);
+});
+
+test('a provider already tied to another account says so', async ({ page }) => {
+	await mockSupabase(page);
+	await page.goto('/account?error=server_error&error_code=identity_already_exists');
+	await expect(page.getByTestId('account-error')).toContainText('già collegato a un altro account');
 });

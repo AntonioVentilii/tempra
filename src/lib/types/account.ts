@@ -3,6 +3,26 @@ export const SIGN_IN_PROVIDERS = ['apple', 'google'] as const;
 
 export type SignInProvider = (typeof SIGN_IN_PROVIDERS)[number];
 
+/** Which providers the project has switched on; one that is off is shown as coming soon. */
+export type ProviderAvailability = Readonly<Record<SignInProvider, boolean>>;
+
+/** Whether a provider can be used: switched on, coming soon, or not known yet (being read). */
+export type ProviderState = 'on' | 'soon' | 'unknown';
+
+/** A provider tied to the signed-in account: the identity to untie, and the address it signs in as. */
+export interface Connection {
+	provider: SignInProvider;
+	identityId: string;
+	email: string | undefined;
+}
+
+/** The providers tied to the signed-in account; the e-mail code always works beside them. */
+export interface Connections {
+	linked: Connection[];
+	/** Whether one can be untied: Supabase keeps at least one way in. */
+	canUnlink: boolean;
+}
+
 /** Who is signed in on this device: not known yet (the session is being read), nobody, or a person. */
 export type SignIn =
 	| { status: 'unknown' }

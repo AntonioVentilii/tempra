@@ -9,6 +9,7 @@ export const it = {
 	'account.lead': 'Entra per ritrovare la tua squadra e i tuoi progressi su ogni telefono.',
 	'account.apple': 'Accedi con Apple',
 	'account.google': 'Accedi con Google',
+	'account.provider.soon': 'Presto disponibile',
 	'account.email': 'Email',
 	'account.email.send': 'Mandami il codice',
 	'account.code': 'Codice',
@@ -21,6 +22,13 @@ export const it = {
 	'account.name': 'Nome (facoltativo)',
 	'account.save': 'Salva',
 	'account.saved': 'Profilo salvato',
+	'account.connections': 'Collegamenti',
+	'account.connections.lead':
+		'I modi per entrare in questo stesso account. Apple o Google con la tua stessa email si collegano da soli.',
+	'account.connections.email': 'Codice via email',
+	'account.connections.none': 'Non collegato',
+	'account.connections.link': 'Collega',
+	'account.connections.unlink': 'Scollega',
 	'account.signout': 'Esci',
 	'account.delete.title': 'Elimina l’account',
 	'account.delete.text':
@@ -36,6 +44,8 @@ export const it = {
 	'account.error.handle.taken': 'Questo soprannome è già preso.',
 	'account.error.provider':
 		'L’accesso con Apple o Google non è andato a buon fine. Riprova o usa l’email.',
+	'account.error.linked.elsewhere':
+		'Questo account Apple o Google è già collegato a un altro account Tempra.',
 	'account.error.generic': 'Qualcosa non ha funzionato. Riprova.',
 	'nav.home': 'Home',
 	'lang.label': 'Lingua',

@@ -1,5 +1,5 @@
 import { expect, type Page, type Route, type WebSocketRoute } from '@playwright/test';
-import type { ProfileRow } from '#lib/types/account.js';
+import type { ProfileRow, SignInProvider } from '#lib/types/account.js';
 import type { MySquad } from '#lib/types/config.js';
 import { isNullish, nonNullish } from '#lib/utils/nullish.utils.js';
 import { skipLookOffer } from './look';
@@ -43,6 +43,12 @@ export interface MockState {
 	mine: MySquad[];
 	/** Set by `delete_my_account`. */
 	accountDeleted: boolean;
+	/** The providers Auth's settings say are switched on. */
+	providers: Record<SignInProvider, boolean>;
+	/** The signed-in person's identities, as `/auth/v1/user` lists them; tying a provider adds one. */
+	identities: { identity_id: string; provider: string; identity_data: { email: string } }[];
+	/** The provider being tied, from its authorize call until the code comes back. */
+	pendingTie?: string;
 	/** Realtime topics joined so far, e.g. `realtime:squad:TESTSQ`. */
 	joined: string[];
 	/** Broadcasts the page sent on the squad topic, decoded. */
@@ -113,54 +119,96 @@ const fakeJwt = () => {
 	].join('.');
 };
 
-/** Supabase Auth for the e-mail code: send, verify, sign out. */
-const mockAuth = async (route: Route, url: URL) => {
-	const reply = (body: unknown, status = 200) =>
-		route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body) });
-	const body = (route.request().postDataJSON() ?? {}) as Record<string, unknown>;
+/** The address a provider signs in as, once tied in a spec. */
+export const PROVIDER_EMAIL = 'giulia.r@gmail.com';
 
-	switch (url.pathname) {
-		case '/auth/v1/otp':
-			await reply({});
+const json = (route: Route, body: unknown, status = 200) =>
+	route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body) });
 
-			return;
-		case '/auth/v1/verify': {
-			if (body.token !== TEST_CODE) {
-				await reply(
+const testUser = () => ({
+	id: TEST_USER_ID,
+	aud: 'authenticated',
+	role: 'authenticated',
+	email: TEST_EMAIL,
+	app_metadata: {},
+	user_metadata: {},
+	created_at: new Date().toISOString()
+});
+
+// A session for the test person, as the verify and token endpoints answer it.
+const session = () => ({
+	access_token: fakeJwt(),
+	token_type: 'bearer',
+	expires_in: 3600,
+	expires_at: Math.floor(Date.now() / 1000) + 3600,
+	refresh_token: 'refresh-1',
+	user: testUser()
+});
+
+interface AuthCall {
+	route: Route;
+	url: URL;
+	state: MockState;
+	body: Record<string, unknown>;
+}
+
+const AUTH_ROUTES: Record<string, (call: AuthCall) => Promise<void>> = {
+	'/auth/v1/otp': ({ route }) => json(route, {}),
+	'/auth/v1/verify': ({ route, body }) =>
+		body.token === TEST_CODE
+			? json(route, session())
+			: json(
+					route,
 					{ code: 403, error_code: 'otp_expired', msg: 'Token has expired or is invalid' },
 					403
-				);
+				),
+	'/auth/v1/logout': ({ route }) => route.fulfill({ status: 204 }),
+	'/auth/v1/settings': ({ route, state }) =>
+		json(route, { external: { ...state.providers, email: true } }),
+	'/auth/v1/user': ({ route, state }) =>
+		json(route, { ...testUser(), identities: state.identities }),
+	// The provider's own page is skipped: the tie waits, and the page goes straight back with a code.
+	'/auth/v1/user/identities/authorize': ({ route, url, state }) => {
+		state.pendingTie = url.searchParams.get('provider') ?? undefined;
+		const back = new URL('/account?code=tie-code', route.request().frame().url());
 
-				return;
-			}
-
-			const now = Math.floor(Date.now() / 1000);
-			await reply({
-				access_token: fakeJwt(),
-				token_type: 'bearer',
-				expires_in: 3600,
-				expires_at: now + 3600,
-				refresh_token: 'refresh-1',
-				user: {
-					id: TEST_USER_ID,
-					aud: 'authenticated',
-					role: 'authenticated',
-					email: TEST_EMAIL,
-					app_metadata: {},
-					user_metadata: {},
-					created_at: new Date().toISOString()
-				}
+		return json(route, { url: back.toString() });
+	},
+	// The code traded back (PKCE) completes a waiting tie, as the server does.
+	'/auth/v1/token': ({ route, url, state }) => {
+		if (url.searchParams.get('grant_type') === 'pkce' && nonNullish(state.pendingTie)) {
+			state.identities.push({
+				identity_id: `id-${state.pendingTie}`,
+				provider: state.pendingTie,
+				identity_data: { email: PROVIDER_EMAIL }
 			});
-
-			return;
+			state.pendingTie = undefined;
 		}
-		case '/auth/v1/logout':
-			await route.fulfill({ status: 204 });
 
-			return;
-		default:
-			await reply({ msg: 'not mocked' }, 404);
+		return json(route, session());
 	}
+};
+
+// DELETE /auth/v1/user/identities/<id>: unties that identity.
+const untie = ({ route, url, state }: AuthCall) => {
+	const id = url.pathname.split('/').at(-1);
+	state.identities = state.identities.filter((one) => one.identity_id !== id);
+
+	return json(route, {});
+};
+
+/**
+ * Supabase Auth: the e-mail code (send, verify), sign out, which providers are on, the person and
+ * their identities, tying a provider and untying one.
+ */
+const mockAuth = (route: Route, url: URL, state: MockState) => {
+	const body = (route.request().postDataJSON() ?? {}) as Record<string, unknown>;
+	const unties =
+		route.request().method() === 'DELETE' && url.pathname.startsWith('/auth/v1/user/identities/');
+	const handler =
+		AUTH_ROUTES[url.pathname] ?? (unties ? untie : () => json(route, { msg: 'not mocked' }, 404));
+
+	return handler({ route, url, state, body });
 };
 
 export const mockSupabase = async (
@@ -180,6 +228,10 @@ export const mockSupabase = async (
 		calls: [],
 		squadDeleted: false,
 		accountDeleted: false,
+		providers: { apple: true, google: true },
+		identities: [
+			{ identity_id: 'id-email', provider: 'email', identity_data: { email: TEST_EMAIL } }
+		],
 		events: [],
 		mine: [],
 		joined: [],
@@ -224,9 +276,6 @@ export const mockSupabase = async (
 		});
 	});
 
-	const json = (route: Route, body: unknown, status = 200) =>
-		route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body) });
-
 	// A coach call goes through with the squad's key, or with none from a coach of the squad (the
 	// account), as `coached_squad_id` decides; otherwise it is refused.
 	const coachRefused = async (route: Route, body: Record<string, unknown>) => {
@@ -248,7 +297,7 @@ export const mockSupabase = async (
 		const url = new URL(route.request().url());
 
 		if (url.pathname.startsWith('/auth/v1/')) {
-			await mockAuth(route, url);
+			await mockAuth(route, url, state);
 
 			return;
 		}

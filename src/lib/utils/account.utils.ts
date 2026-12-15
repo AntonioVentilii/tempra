@@ -1,5 +1,11 @@
 import { HANDLE_PATTERN } from '#lib/constants/account.constants.js';
-import type { SignIn } from '#lib/types/account.js';
+import type {
+	ProviderAvailability,
+	ProviderState,
+	SignIn,
+	SignInProvider
+} from '#lib/types/account.js';
+import type { I18nKey } from '#lib/utils/i18n.utils.js';
 import type { CoachSession } from '#lib/types/config.js';
 import { isNullish } from '#lib/utils/nullish.utils.js';
 
@@ -8,6 +14,24 @@ export const normaliseHandle = (typed: string): string => typed.trim().toLowerCa
 
 /** Whether a stored handle has the allowed shape. */
 export const isValidHandle = (handle: string): boolean => HANDLE_PATTERN.test(handle);
+
+/** Whether a provider can be used, from the availability read so far (`undefined`: not yet). */
+export const providerState = ({
+	providers,
+	provider
+}: {
+	providers: ProviderAvailability | undefined;
+	provider: SignInProvider;
+}): ProviderState => (isNullish(providers) ? 'unknown' : providers[provider] ? 'on' : 'soon');
+
+// Supabase's `error_code` on a provider's return, for the failures that have words of their own.
+const PROVIDER_RETURN_ERRORS: Readonly<Record<string, I18nKey>> = {
+	identity_already_exists: 'account.error.linked.elsewhere'
+};
+
+/** What to say for a provider's return with `?error=…`: by its `error_code`, else the general failure. */
+export const providerReturnError = (errorCode: string | null): I18nKey =>
+	PROVIDER_RETURN_ERRORS[errorCode ?? ''] ?? 'account.error.provider';
 
 /** The user id of who is signed in, or `undefined` while nobody is (or it is not known yet). */
 export const signedInUserId = (signIn: SignIn): string | undefined =>
