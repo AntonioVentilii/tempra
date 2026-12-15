@@ -7,6 +7,7 @@
 	import type { SquadCardProps } from '#lib/types/look.js';
 	import { lastPublishedText } from '#lib/utils/config.utils.js';
 	import { t } from '#lib/utils/i18n.utils.js';
+	import { nonNullish } from '#lib/utils/nullish.utils.js';
 
 	let {
 		session,
@@ -36,10 +37,12 @@
 			label={t({ locale: $localeStore, key: 'coach.link.athletes' })}
 			onclick={onCopyAthleteLink}
 		/>
-		<TextButton
-			label={t({ locale: $localeStore, key: 'coach.link.copy' })}
-			onclick={onCopyCoachLink}
-		/>
+		{#if nonNullish(onCopyCoachLink)}
+			<TextButton
+				label={t({ locale: $localeStore, key: 'coach.link.copy' })}
+				onclick={onCopyCoachLink}
+			/>
+		{/if}
 		<span class="text-fg-2 flex items-center gap-2 text-sm sm:ml-auto">
 			<Dot tone={realtimeLive ? 'live' : 'faint'} />
 			{t({ locale: $localeStore, key: realtimeLive ? 'coach.realtime.on' : 'coach.realtime.off' })}

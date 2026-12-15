@@ -16,7 +16,7 @@
 	import { localeStore } from '#lib/stores/locale.store.js';
 	import { toast } from '#lib/stores/toast.store.js';
 	import type { Profile, ProfileEdits, SignInProvider } from '#lib/types/account.js';
-	import { isValidHandle, normaliseHandle } from '#lib/utils/account.utils.js';
+	import { isValidHandle, normaliseHandle, signedInUserId } from '#lib/utils/account.utils.js';
 	import { t, type I18nKey } from '#lib/utils/i18n.utils.js';
 	import { nonNullish } from '#lib/utils/nullish.utils.js';
 	import { onMount, tick } from 'svelte';
@@ -59,7 +59,7 @@
 
 	// A new person signed in: their profile; nobody: none.
 	$effect(() => {
-		const id = $signInStore.status === 'signed-in' ? $signInStore.userId : undefined;
+		const id = signedInUserId($signInStore);
 		userId = id;
 		profile = undefined;
 		profileLoaded = false;

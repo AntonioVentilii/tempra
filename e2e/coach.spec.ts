@@ -1,6 +1,6 @@
 import { expect } from '@playwright/test';
 import { test } from './look';
-import { COACH_KEY, mockSupabase, SQUAD_CODE } from './supabase-mock';
+import { COACH_KEY, mockSupabase, signIn, SQUAD_CODE } from './supabase-mock';
 
 test('coach creates a squad, publishes parameters and sees the roster fill', async ({ page }) => {
 	const state = await mockSupabase(page);
@@ -145,6 +145,41 @@ test('coach link restores the session on a new device', async ({ page }) => {
 	expect(new URL(page.url()).search).toBe('');
 	await page.getByTestId('coach-leave').click();
 	await expect(page.getByTestId('create-squad')).toBeVisible();
+});
+
+test('a signed-in coach owns the squad they create and finds it in their squads', async ({
+	page
+}) => {
+	const state = await mockSupabase(page);
+	await signIn(page);
+	await page.goto('/coach');
+	await expect(page.getByTestId('my-squads')).toContainText('nessun link da conservare');
+
+	await page.fill('#squad-name', 'Velocisti U20');
+	await page.getByTestId('create-submit').click();
+	await expect(page.getByTestId('squad-code')).toHaveText(SQUAD_CODE);
+	expect(state.calls.some((c) => c.fn === 'create_squad')).toBe(false);
+	await expect(page.getByRole('button', { name: 'Copia link coach' })).toHaveCount(0);
+
+	// The account opens the squad: the coach calls carry no key.
+	await page.getByRole('button', { name: 'Pubblica alla squadra' }).click();
+	await expect(page.getByRole('status')).toContainText('Parametri pubblicati');
+	expect(state.calls.find((c) => c.fn === 'update_squad_config')?.body.p_coach_key).toBeNull();
+
+	await page.getByTestId('coach-leave').click();
+	await page
+		.getByTestId('my-squads')
+		.getByRole('button', { name: /Velocisti U20/ })
+		.click();
+	await expect(page.getByTestId('squad-code')).toHaveText(SQUAD_CODE);
+
+	// Signed out, the device lets the squad go: only the account opens it.
+	await page.goto('/account');
+	await page.getByRole('button', { name: 'Esci' }).click();
+	await expect(page.locator('#account-email')).toBeVisible();
+	await page.goto('/coach');
+	await expect(page.getByTestId('create-squad')).toBeVisible();
+	await expect(page.getByTestId('my-squads')).toBeHidden();
 });
 
 test('a result signal makes the coach read results again at once', async ({ page }) => {

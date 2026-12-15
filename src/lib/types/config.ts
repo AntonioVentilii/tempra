@@ -36,8 +36,24 @@ export interface Squad {
 	updated_at: string;
 }
 
+/**
+ * The squad this device manages: a squad without owner with its coach key, or one the person
+ * coaches with the account that opens it (the credential then, with no key).
+ */
 export interface CoachSession {
 	code: string;
 	name: string;
-	coach_key: string;
+	coach_key?: string;
+	/** The user id of that account. */
+	account?: string;
+}
+
+/** A person's role in a squad. Mirrors the check on `squad_members.role` in the migration. */
+export type SquadRole = 'coach' | 'athlete';
+
+/** A squad the signed-in person belongs to, as `my_squads` returns it. */
+export interface MySquad {
+	code: string;
+	name: string;
+	role: SquadRole;
 }

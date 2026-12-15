@@ -137,6 +137,8 @@ export const ptBR: Record<I18nKey, string> = {
 	'coach.restore.text': 'Abra o link do treinador ou cole o código e a chave.',
 	'coach.restore.key': 'Chave do treinador',
 	'coach.restore.cta': 'Retomar',
+	'coach.mine.title': 'Suas equipes',
+	'coach.mine.text': 'As equipes que você cria ficam na sua conta: nenhum link para guardar.',
 	'coach.squad': 'Equipe',
 	'coach.code.share': 'Código para os atletas',
 	'coach.link.copy': 'Copiar link do treinador',
