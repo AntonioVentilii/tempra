@@ -4,15 +4,15 @@ Project `tempra`, ref `znhomweyvdkkhvgcnvdc`, region eu-central-2, organisation 
 
 ## Tables
 
-| Table               | Purpose                                                                              | RLS                                                                                                        |
-| ------------------- | ------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------- |
-| `squads`            | id, code (unique, 6 chars), name, coach_key                                          | Enabled, no policies: reachable only through RPCs.                                                         |
-| `squad_config`      | squad_id, code, config jsonb, updated_at                                             | Enabled, no policies, no grants: read through `get_squad`, pushed by the `squad_config_broadcast` trigger. |
-| `results`           | one row per completed block                                                          | Enabled, no policies: insert and read via RPCs.                                                            |
-| `profiles`          | user_id (Supabase Auth), handle (unique, `HANDLE_PATTERN`), display_name, birth_year | Enabled, no policies: read and written via `my_profile` / `save_profile`, for the signed-in user only.     |
-| `profiles`          | user_id (Supabase Auth), handle (unique, `HANDLE_PATTERN`), display_name, birth_year | Enabled, no policies: read and written via `my_profile` / `save_profile`, for the signed-in user only.     |
-| `analytics_events`  | one product analytics event (see [Analytics](#analytics))                            | Enabled, no policies, no grants: written via `track_events`, read only from the SQL editor.                |
-| `analytics_monthly` | anonymous monthly totals of the events, without install id                           | Enabled, no policies, no grants: written by the nightly job.                                               |
+| Table               | Purpose                                                                              | RLS                                                                                                                                                                |
+| ------------------- | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `squads`            | id, code (unique, 6 chars), name, coach_key                                          | Enabled, no policies: reachable only through RPCs.                                                                                                                 |
+| `squad_config`      | squad_id, code, config jsonb, updated_at                                             | Enabled, no policies, no grants: read through `get_squad`, pushed by the `squad_config_broadcast` trigger.                                                         |
+| `results`           | one row per completed block                                                          | Enabled, no policies: insert and read via RPCs.                                                                                                                    |
+| `profiles`          | user_id (Supabase Auth), handle (unique, `HANDLE_PATTERN`), display_name, birth_year | Enabled, no policies, no grants: read and written via `my_profile` / `save_profile`, granted to `authenticated` only (Supabase's default grant to `anon` revoked). |
+| `profiles`          | user_id (Supabase Auth), handle (unique, `HANDLE_PATTERN`), display_name, birth_year | Enabled, no policies, no grants: read and written via `my_profile` / `save_profile`, granted to `authenticated` only (Supabase's default grant to `anon` revoked). |
+| `analytics_events`  | one product analytics event (see [Analytics](#analytics))                            | Enabled, no policies, no grants: written via `track_events`, read only from the SQL editor.                                                                        |
+| `analytics_monthly` | anonymous monthly totals of the events, without install id                           | Enabled, no policies, no grants: written by the nightly job.                                                                                                       |
 
 The coach key never leaves Postgres except once, in the `create_squad` response. No table is readable with the publishable key alone: every read takes a squad code (or the coach key) through an RPC.
 
