@@ -7,14 +7,15 @@
 	import { getInvite, joinByInvite } from '#lib/services/squad.service.js';
 	import { setReturnTo, signInStore } from '#lib/stores/account.store.js';
 	import { openMySquad } from '#lib/stores/coach.store.js';
+	import { enterSquad } from '#lib/stores/squad.store.js';
 	import { localeStore } from '#lib/stores/locale.store.js';
 	import type { Profile } from '#lib/types/account.js';
 	import type { SquadInvite } from '#lib/types/config.js';
-	import { signedInUserId } from '#lib/utils/account.utils.js';
+	import { profileName, signedInUserId } from '#lib/utils/account.utils.js';
 	import { t } from '#lib/utils/i18n.utils.js';
 	import { inviteStep } from '#lib/utils/invite.utils.js';
 	import { invitePath } from '#lib/utils/paths.utils.js';
-	import { isNullish } from '#lib/utils/nullish.utils.js';
+	import { isNullish, nonNullish } from '#lib/utils/nullish.utils.js';
 	import { onMount } from 'svelte';
 
 	const { invite: InviteView } = $derived(ACCOUNT_VIEWS);
@@ -63,10 +64,18 @@
 			.then((loaded) => {
 				if (id === account) {
 					profile = loaded;
-					profileRead = true;
 				}
 			})
-			.catch(fail);
+			.catch(() => {
+				if (id === account) {
+					fail();
+				}
+			})
+			.finally(() => {
+				if (id === account) {
+					profileRead = true;
+				}
+			});
 	});
 
 	// The account page signs the person in or takes their name, then sends them back to this link.
@@ -84,6 +93,17 @@
 
 			if (answer.status === 'requested') {
 				requested = true;
+
+				return;
+			}
+
+			// An athlete goes straight into the squad under the name the coaches see; a coach, to its panel.
+			if (answer.role === 'athlete' && nonNullish(profile)) {
+				if (await enterSquad({ code: answer.code, name: profileName(profile) })) {
+					await goto('/athlete');
+				} else {
+					fail();
+				}
 
 				return;
 			}

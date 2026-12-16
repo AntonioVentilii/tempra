@@ -193,10 +193,12 @@ begin
   if not exists (select 1 from public.profiles p where p.user_id = auth.uid()) then
     raise exception 'no profile';
   end if;
+  -- Locked while it is used: a second use of a coach link waits, then finds it gone.
   select i.squad_id, i.role, s.code, s.name into v_invite
   from public.squad_invites i
   join public.squads s on s.id = i.squad_id
-  where i.token = p_token;
+  where i.token = p_token
+  for update of i;
   if not found then
     raise exception 'unknown invite';
   end if;

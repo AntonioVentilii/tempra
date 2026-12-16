@@ -56,8 +56,11 @@ test('an athlete opens the link, signs in, chooses a name and is in', async ({ p
 	await page.getByRole('button', { name: 'Salva' }).click();
 	await expect(page).toHaveURL(/\/join\?invite=tok-athlete$/);
 
+	// Straight into the squad, under the name the coaches see.
 	await page.getByTestId('invite-join').click();
-	await expect(page).toHaveURL(new RegExp(`/athlete\\?code=${SQUAD_CODE}$`));
+	await expect(page.getByTestId('athlete-home')).toBeVisible();
+	await expect(page.getByTestId('squad-code')).toHaveText(SQUAD_CODE);
+	expect(await page.evaluate(() => localStorage.getItem('tempra.athlete.name'))).toBe('"giulia_r"');
 	expect(state.people.members.map((one) => one.role)).toEqual(['athlete']);
 });
 
