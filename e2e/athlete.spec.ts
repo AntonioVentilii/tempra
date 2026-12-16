@@ -1,6 +1,6 @@
 import { expect } from '@playwright/test';
 import { test } from './look';
-import { joinSquad, mockSupabase, signIn, SQUAD_CODE } from './supabase-mock';
+import { joinSquad, mockSupabase, signIn, SQUAD_CODE, TEST_USER_ID } from './supabase-mock';
 
 test('athlete joins with a code, sees the coach parameters and plays a block', async ({ page }) => {
 	const state = await mockSupabase(page);
@@ -127,6 +127,7 @@ test('signed in, the athlete’s blocks carry the account and their progress com
 		(item) => localStorage.setItem('tempra.outbox', JSON.stringify([item])),
 		{
 			code: SQUAD_CODE,
+			account: TEST_USER_ID,
 			result: {
 				at: new Date().toISOString(),
 				athlete: 'Giulia',

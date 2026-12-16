@@ -26,6 +26,17 @@ export interface BlockResult {
 }
 
 /**
+ * A block on its way to its squad: sent with the account of who was signed in when it was played,
+ * and only while that account is still the one signed in; with no account, never with one.
+ */
+export interface OutgoingResult {
+	code: string;
+	result: BlockResult;
+	/** The user id signed in when the block was played; absent: nobody was. */
+	account?: string;
+}
+
+/**
  * What an athlete has done in all, over every block and never falling: the XP the blocks earned
  * (each its score), the best Tempra index, how many blocks, and the days in a row. Rewards are
  * built on it.

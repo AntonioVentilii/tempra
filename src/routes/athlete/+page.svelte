@@ -6,6 +6,7 @@
 	import { track } from '#lib/services/analytics.service.js';
 	import { joinSquadChannel, type SquadChannel } from '#lib/services/realtime.service.js';
 	import { getSquad, submitResult } from '#lib/services/squad.service.js';
+	import { signInStore } from '#lib/stores/account.store.js';
 	import { localeStore } from '#lib/stores/locale.store.js';
 	import { offerLooks } from '#lib/stores/look.store.js';
 	import { flushOutbox, outboxStore, queueResult } from '#lib/stores/outbox.store.js';
@@ -30,6 +31,7 @@
 	import type { PresenceStatus } from '#lib/types/presence.js';
 	import type { AthleteProgress, BlockResult, GameStats } from '#lib/types/result.js';
 	import { deviceProgressOf, NO_PROGRESS, progressKeyOf } from '#lib/utils/progress.utils.js';
+	import { signedInUserId } from '#lib/utils/account.utils.js';
 	import { blockSetupOf } from '#lib/utils/analytics.utils.js';
 	import { deviceId } from '#lib/utils/device.utils.js';
 	import { t } from '#lib/utils/i18n.utils.js';
@@ -231,13 +233,15 @@
 		offerLooks();
 		track('block_finished', { seconds: toSeconds(durationMs) });
 
+		const outgoing = { code: squad.code, result, account: signedInUserId($signInStore) };
+
 		try {
-			await submitResult({ code: squad.code, result });
+			await submitResult(outgoing);
 			blockSaved();
 			void channel?.announceResult();
 			toast(t({ locale: $localeStore, key: 'summary.saved' }));
 		} catch {
-			queueResult({ code: squad.code, result });
+			queueResult(outgoing);
 			toast(t({ locale: $localeStore, key: 'summary.queued' }));
 		}
 	};

@@ -1,10 +1,15 @@
 import { DEFAULT_SQUAD_CONFIG } from '#lib/constants/config.constants.js';
-import { rpcRow, supabase, throwIfError } from '#lib/services/supabase.service.js';
+import {
+	anonymousSupabase,
+	rpcRow,
+	supabase,
+	throwIfError
+} from '#lib/services/supabase.service.js';
 import type { CoachSession, MySquad, Squad, SquadConfig } from '#lib/types/config.js';
 import type {
 	AthleteProgress,
 	AthleteTotals,
-	BlockResult,
+	OutgoingResult,
 	ProgressRow,
 	RemoteResult
 } from '#lib/types/result.js';
@@ -90,15 +95,11 @@ export const updateSquadConfig = async ({
 	return { config: normaliseConfig(row.config), updated_at: row.updated_at };
 };
 
-export const submitResult = async ({
-	code,
-	result
-}: {
-	code: string;
-	result: BlockResult;
-}): Promise<void> => {
+export const submitResult = async ({ code, result, account }: OutgoingResult): Promise<void> => {
 	const trials = result.games.reduce((s, g) => s + g.correct + g.wrong, 0);
-	const { error } = await supabase().rpc('submit_result', {
+	// The server counts the block for whoever's token comes with it: none when nobody played signed in.
+	const client = isNullish(account) ? anonymousSupabase() : supabase();
+	const { error } = await client.rpc('submit_result', {
 		p_code: code,
 		p_athlete: result.athlete,
 		p_game: 'block',
