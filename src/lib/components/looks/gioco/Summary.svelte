@@ -5,10 +5,11 @@
 	import Star from '#lib/components/looks/gioco/ui/Star.svelte';
 	import Stars from '#lib/components/looks/gioco/ui/Stars.svelte';
 	import Tempo from '#lib/components/looks/gioco/ui/Tempo.svelte';
+	import { revealSteps } from '#lib/components/ui/steps.svelte.js';
 	import { localeStore } from '#lib/stores/locale.store.js';
 	import type { SummaryProps } from '#lib/types/look.js';
-	import { formatPercent, formatRt } from '#lib/utils/format.utils.js';
-	import { t, type I18nKey } from '#lib/utils/i18n.utils.js';
+	import { blockKpisOf } from '#lib/utils/format.utils.js';
+	import { t } from '#lib/utils/i18n.utils.js';
 	import { motionMs } from '#lib/utils/motion.utils.js';
 	import { nonNullish } from '#lib/utils/nullish.utils.js';
 	import { isNewBest, levelAt, starsOf } from '#lib/utils/progress.utils.js';
@@ -45,22 +46,17 @@
 	const levelBefore = levelAt(xpBefore).level;
 	const index = new Tween(0, { easing: cubicOut });
 	const xp = new Tween(xpBefore, { easing: cubicOut });
-	let step = $state(0);
+	const steps = revealSteps(STEP_AT_MS);
 	let confettiDone = $state(false);
 
 	const stars = $derived(starsOf(result.accuracy));
 	const record = $derived(isNewBest({ index: result.index, best: progress.best }));
 	const level = $derived(levelAt(xp.current));
 	const reached = $derived(level.level > levelBefore);
-	const kpis = $derived<{ key: I18nKey; value: string | number }[]>([
-		{ key: 'summary.accuracy', value: formatPercent(result.accuracy) },
-		{ key: 'summary.rt', value: formatRt(result.mean_rt_ms) },
-		{ key: 'summary.score', value: result.score }
-	]);
+	const kpis = $derived(blockKpisOf(result));
 
 	onMount(() => {
 		const timers = [
-			...STEP_AT_MS.map((at, i) => setTimeout(() => (step = i + 1), motionMs(at))),
 			setTimeout(
 				() => void index.set(result.index, { duration: motionMs(INDEX_MS) }),
 				motionMs(INDEX_AT_MS)
@@ -78,7 +74,7 @@
 
 <!-- Tempo jumps for joy under the stars and says how it went; the index, the records, the XP. -->
 <div class="relative flex flex-1 flex-col items-center gap-3 pb-6">
-	{#if step >= 1 && !confettiDone && !prefersReducedMotion.current}
+	{#if steps.current >= 1 && !confettiDone && !prefersReducedMotion.current}
 		<div
 			class="pointer-events-none absolute inset-x-0 top-24 flex justify-center"
 			aria-hidden="true"
@@ -102,7 +98,7 @@
 	<h2 class="label">{t({ locale: $localeStore, key: 'summary.title' })}</h2>
 
 	<div class="flex h-20 items-end justify-center">
-		{#if step >= 1}
+		{#if steps.current >= 1}
 			<Stars n={stars} class="items-end gap-2">
 				{#snippet star(s, on)}
 					<div
@@ -123,7 +119,7 @@
 
 	<div class="flex items-center gap-2">
 		<Tempo mood="party" size={120} />
-		{#if step >= 1}
+		{#if steps.current >= 1}
 			<div in:scale={{ ...POP, delay: motionMs(500) }}>
 				<Bubble tail="left">
 					<p class="max-w-44 leading-snug">
@@ -141,7 +137,7 @@
 		<p class="heading tnum text-accent text-8xl leading-none" data-kpi-value>
 			{Math.round(index.current)}
 		</p>
-		{#if step >= 2}
+		{#if steps.current >= 2}
 			<div
 				class="flex flex-wrap justify-center gap-2 text-sm font-bold"
 				in:fade={{ duration: motionMs(200) }}
@@ -183,7 +179,7 @@
 
 	<div class="flex w-full flex-col gap-1">
 		<LevelBar at={level} {reached} />
-		{#if step >= 3}
+		{#if steps.current >= 3}
 			<p class="text-accent text-center text-sm font-bold" in:scale={POP}>
 				{reached
 					? t({ locale: $localeStore, key: 'progress.level.up', values: { level: level.level } })
