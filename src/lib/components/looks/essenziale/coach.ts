@@ -6,6 +6,8 @@ import ResultsTable from '#lib/components/looks/essenziale/ResultsTable.svelte';
 import Roster from '#lib/components/looks/essenziale/Roster.svelte';
 import SquadCard from '#lib/components/looks/essenziale/SquadCard.svelte';
 import SquadDelete from '#lib/components/looks/essenziale/SquadDelete.svelte';
+import SquadInvites from '#lib/components/looks/essenziale/SquadInvites.svelte';
+import SquadMembers from '#lib/components/looks/essenziale/SquadMembers.svelte';
 import type { CoachViews } from '#lib/types/look.js';
 
 /** Essenziale's views of the coach screens. */
@@ -13,6 +15,8 @@ export const ESSENZIALE_COACH_VIEWS: CoachViews = {
 	coachStart: CoachStart,
 	mySquads: MySquads,
 	squadCard: SquadCard,
+	squadInvites: SquadInvites,
+	squadMembers: SquadMembers,
 	roster: Roster,
 	athleteHistory: AthleteHistory,
 	configForm: ConfigForm,

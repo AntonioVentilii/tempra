@@ -149,6 +149,42 @@ export const ptBR: Record<I18nKey, string> = {
 	'coach.restore.cta': 'Retomar',
 	'coach.mine.title': 'Suas equipes',
 	'coach.mine.text': 'As equipes que você cria ficam na sua conta: nenhum link para guardar.',
+	'coach.invite.title': 'Convidar',
+	'coach.invite.athletes.text':
+		'Quem abre o link entra com a própria conta, enquanto houver vagas. Vale até você revogar.',
+	'coach.invite.coach.title': 'Outro treinador',
+	'coach.invite.coach.text':
+		'O link deixa uma pessoa entrar como treinador. Ela pode fazer tudo, menos excluir a equipe e gerenciar os treinadores.',
+	'coach.invite.create': 'Criar link',
+	'coach.invite.copy': 'Copiar link',
+	'coach.invite.copied': 'Link copiado',
+	'coach.invite.revoke': 'Revogar',
+	'coach.invite.qr': 'QR do link dos atletas',
+	'coach.members.title': 'Na equipe',
+	'coach.members.seats': '{used} de {seats} vagas de atleta',
+	'coach.members.empty': 'Ninguém com conta ainda. Compartilhe o link.',
+	'coach.members.owner': 'titular',
+	'coach.members.unnamed': 'Sem nome',
+	'coach.members.remove': 'Remover',
+	'coach.members.remove.confirm':
+		'Remover {name} da equipe? A vaga fica livre; os resultados ficam até você apagá-los.',
+	'coach.members.removed': '{name} não está mais na equipe',
+	'coach.requests.title': 'Pedem para entrar',
+	'coach.requests.full': 'A equipe está cheia: remova alguém para deixar um pedido entrar.',
+	'coach.requests.accept': 'Deixar entrar',
+	'coach.requests.decline': 'Recusar',
+	'invite.title': 'Convite',
+	'invite.athlete': 'Você foi convidado para treinar com {squad}.',
+	'invite.coach': 'Você foi convidado para ser treinador de {squad}.',
+	'invite.gone': 'Este link não vale mais. Peça o novo ao treinador.',
+	'invite.signin.text': 'Entre para participar: a equipe vê você pelo nome que você escolher.',
+	'invite.signin': 'Entrar',
+	'invite.profile.text': 'Primeiro escolha o nome com que a equipe vê você.',
+	'invite.profile': 'Escolher o nome',
+	'invite.join.athlete': 'Pedir para entrar',
+	'invite.join.coach': 'Entrar como treinador',
+	'invite.requested':
+		'Pedido enviado. A equipe está cheia: o treinador decide. Abra este link de novo mais tarde.',
 	'coach.squad': 'Equipe',
 	'coach.code.share': 'Código para os atletas',
 	'coach.link.copy': 'Copiar link do treinador',
@@ -281,11 +317,11 @@ export const ptBR: Record<I18nKey, string> = {
 	'privacy.account.3':
 		'Por quê: para você entrar e recuperar equipe e progresso em qualquer celular. Base legal: o serviço que você pede. [A CONFIRMAR]',
 	'privacy.account.4':
-		'Quem vê: os treinadores das suas equipes veem o nome de usuário e o nome, nunca o e-mail.',
+		'Quem vê: os treinadores das suas equipes, e daquelas em que você pede para entrar, veem o nome de usuário e o nome, nunca o e-mail.',
 	'privacy.account.5':
 		'Por quanto tempo: enquanto você mantiver a conta. [A CONFIRMAR: contas sem uso]',
 	'privacy.account.6':
-		'Para excluí-la: na página Conta, quando quiser. Acesso, perfil e participação nas equipes somem na hora, junto com as equipes que você treina e os resultados delas. Só ficaria o que a lei exige sobre pagamentos, pelo tempo que exige; hoje não há pagamentos.',
+		'Para excluí-la: na página Conta, quando quiser. Acesso, perfil e participação nas equipes somem na hora, junto com as equipes de que você é titular e os resultados delas. Só ficaria o que a lei exige sobre pagamentos, pelo tempo que exige; hoje não há pagamentos.',
 	'privacy.account.7':
 		'A Apple e o Google, se você entrar com eles, sabem que você usa o Tempra, segundo as regras de privacidade deles.',
 	'privacy.why.title': 'Por quê',

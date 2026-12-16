@@ -7,6 +7,7 @@ import type { CoachSession, MySquad } from '#lib/types/config.js';
 import { reachableCoachSession, signedInUserId } from '#lib/utils/account.utils.js';
 import { t } from '#lib/utils/i18n.utils.js';
 import { isNullish, nonNullish } from '#lib/utils/nullish.utils.js';
+import { athletePath } from '#lib/utils/paths.utils.js';
 import { readLocal, removeLocal, writeLocal } from '#lib/utils/storage.utils.js';
 import { derived, get, writable } from 'svelte/store';
 
@@ -23,6 +24,26 @@ export const setCoachSession = (session: CoachSession) => {
 export const clearCoachSession = () => {
 	removeLocal(KEY);
 	coachStore.set(undefined);
+};
+
+/**
+ * A squad of the signed-in person, opened where its role is used: one they coach becomes this
+ * device's coach squad, one they train in opens on the athlete page. Answers the page to go to.
+ */
+export const openMySquad = ({
+	squad: { code, name, role },
+	account
+}: {
+	squad: MySquad;
+	account: string | undefined;
+}): string => {
+	if (role === 'athlete') {
+		return athletePath(code);
+	}
+
+	setCoachSession({ code, name, account });
+
+	return '/coach';
 };
 
 /** The squad open on this device: one opened with an account only while that account is in. */
