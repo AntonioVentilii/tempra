@@ -30,7 +30,7 @@ No accounts, passwords or payments for now: anyone with the code can play, anyon
 | `penalty_on_error` | boolean                     | Errors subtract 5 points (otherwise they only add nothing).                                                                                                                                                 |
 | `auto_adapt`       | boolean                     | Per athlete and device: accuracy ≥ 90% raises the next block's level, < 60% lowers it.                                                                                                                      |
 | `message`          | text, up to 120 chars       | Shown on the athlete's home card.                                                                                                                                                                           |
-| `look`             | `essenziale`, `gioco`       | The look the squad's athletes start from until they pick their own. Kept out of the database default: a new squad starts from the app's default look; the coach's first publish keeps the look then chosen. |
+| `look`             | an id in `LOOKS`            | The look the squad's athletes start from until they pick their own. Kept out of the database default: a new squad starts from the app's default look; the coach's first publish keeps the look then chosen. |
 
 Defaults: difficulty 3, all six games, 90 s block, 30 s per game, time pressure on, distractors off, penalty on, auto-adapt off.
 
