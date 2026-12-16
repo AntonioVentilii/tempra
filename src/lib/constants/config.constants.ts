@@ -30,6 +30,9 @@ export const MIN_GAME_SLOT_S = 8;
 export const INTERSTITIAL_MS = 1500;
 
 export const SQUAD_CODE_LENGTH = 6;
+/** The page a squad's link opens, and the query parameter that carries its token. */
+export const INVITE_PATH = '/join';
+export const INVITE_PARAM = 'invite';
 /** Longest names the RPCs accept (the `length(...)` checks in the migrations). */
 export const ATHLETE_NAME_MAX = 40;
 export const SQUAD_NAME_MAX = 60;

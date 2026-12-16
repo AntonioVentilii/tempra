@@ -21,6 +21,7 @@
 	} from '#lib/stores/results.store.js';
 	import {
 		athleteNameStore,
+		enterSquad,
 		leaveSquad,
 		setAthleteName,
 		setSquad,
@@ -98,17 +99,9 @@
 		joinError = undefined;
 
 		try {
-			const found = await getSquad({ code });
-
-			if (isNullish(found)) {
+			if (!(await enterSquad({ code, name }))) {
 				joinError = t({ locale: $localeStore, key: 'join.error.notfound' });
-
-				return;
 			}
-
-			setAthleteName(name);
-			setSquad(found);
-			track('squad_joined', {});
 		} catch {
 			joinError = t({ locale: $localeStore, key: 'join.error.offline' });
 		} finally {

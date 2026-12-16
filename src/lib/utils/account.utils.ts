@@ -1,5 +1,6 @@
 import { HANDLE_PATTERN } from '#lib/constants/account.constants.js';
 import type {
+	Profile,
 	ProviderAvailability,
 	ProviderState,
 	SignIn,
@@ -14,6 +15,9 @@ export const normaliseHandle = (typed: string): string => typed.trim().toLowerCa
 
 /** Whether a stored handle has the allowed shape. */
 export const isValidHandle = (handle: string): boolean => HANDLE_PATTERN.test(handle);
+
+/** The name the squad knows the person by: the display name, else the handle, as `squad_people` reads it. */
+export const profileName = ({ displayName, handle }: Profile): string => displayName ?? handle;
 
 /** Whether a provider can be used, from the availability read so far (`undefined`: not yet). */
 export const providerState = ({

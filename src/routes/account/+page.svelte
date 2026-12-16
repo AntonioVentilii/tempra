@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { replaceState } from '$app/navigation';
+	import { goto, replaceState } from '$app/navigation';
 	import { page } from '$app/state';
 	import { ACCOUNT_VIEWS } from '#lib/components/looks/account.js';
 	import {
@@ -15,7 +15,12 @@
 		unlinkProvider,
 		verifyEmailCode
 	} from '#lib/services/account.service.js';
-	import { providersStore, signInStore } from '#lib/stores/account.store.js';
+	import {
+		clearReturnTo,
+		providersStore,
+		returnToStore,
+		signInStore
+	} from '#lib/stores/account.store.js';
 	import { localeStore } from '#lib/stores/locale.store.js';
 	import { forgetQueuedOf } from '#lib/stores/outbox.store.js';
 	import { toast } from '#lib/stores/toast.store.js';
@@ -104,6 +109,16 @@
 					profileLoaded = id === userId;
 				}
 			}, 'account.error.generic');
+		}
+	});
+
+	// Someone who left a page to sign in or choose a name goes back to it once both are done.
+	$effect(() => {
+		const path = $returnToStore;
+
+		if (nonNullish(profile) && nonNullish(path)) {
+			clearReturnTo();
+			void goto(path);
 		}
 	});
 
