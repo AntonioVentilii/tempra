@@ -147,8 +147,13 @@
 	const provider = (name: SignInProvider) =>
 		void run(() => signInWith({ provider: name }), 'account.error.provider');
 
+	// In the apps the tie is made here, so the providers are read again; on the web the page is
+	// already leaving for the provider's.
 	const link = (name: SignInProvider) =>
-		void run(() => linkProvider({ provider: name }), 'account.error.provider');
+		void run(async () => {
+			await linkProvider({ provider: name });
+			await loadConnections();
+		}, providerReturnError);
 
 	const unlink = (connection: Connection) =>
 		void run(async () => {

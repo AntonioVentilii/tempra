@@ -1,16 +1,21 @@
 import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from '#lib/constants/supabase.constants.js';
+import { googleIdToken } from '#lib/services/google-sign-in.service.js';
 import { supabase, throwIfError } from '#lib/services/supabase.service.js';
 import {
 	SIGN_IN_PROVIDERS,
 	type Connection,
 	type Connections,
+	type NativeSignInProvider,
 	type Profile,
 	type ProfileRow,
 	type ProviderAvailability,
 	type SignIn,
 	type SignInProvider
 } from '#lib/types/account.js';
+import { nativeSignIn } from '#lib/utils/account.utils.js';
 import { isNullish } from '#lib/utils/nullish.utils.js';
+import { createNonce } from '#lib/utils/random.utils.js';
+import { Capacitor } from '@capacitor/core';
 import type { UserIdentity } from '@supabase/supabase-js';
 
 /** Sends a sign-in code to the address; the first code for an address creates its account. */
@@ -20,16 +25,51 @@ export const sendEmailCode = async ({ email }: { email: string }) =>
 export const verifyEmailCode = async ({ email, code }: { email: string; code: string }) =>
 	throwIfError((await supabase().auth.verifyOtp({ email, token: code, type: 'email' })).error);
 
-// Where a provider sends the person back, to sign in or to tie it. The apps will need their own
-// link here (native sign-in).
+// Where a provider sends the person back, to sign in or to tie it, on the web.
 const providerOptions = (provider: SignInProvider) => ({
 	provider,
 	options: { redirectTo: `${location.origin}/account` }
 });
 
-/** Leaves for the provider's page; it comes back to `/account?code=…`, see `completeProviderReturn`. */
-export const signInWith = async ({ provider }: { provider: SignInProvider }) =>
-	throwIfError((await supabase().auth.signInWithOAuth(providerOptions(provider))).error);
+// The phone's own sign-in of each provider that has one.
+const NATIVE_ID_TOKEN: Readonly<
+	Record<NativeSignInProvider, (request: { nonce: string }) => Promise<string>>
+> = { google: googleIdToken };
+
+const nativeProvider = (provider: SignInProvider) =>
+	nativeSignIn({ provider, platform: Capacitor.getPlatform() });
+
+/**
+ * In the apps: an ID token from the phone's own sign-in, which Supabase takes to sign in or to tie
+ * the provider without leaving the app. The provider is given the hashed nonce, Supabase the raw
+ * one ("Skip nonce checks" stays off).
+ */
+const nativeCredentials = async (provider: NativeSignInProvider) => {
+	const nonce = await createNonce();
+
+	return {
+		provider,
+		token: await NATIVE_ID_TOKEN[provider]({ nonce: nonce.hashed }),
+		nonce: nonce.raw
+	};
+};
+
+/**
+ * On the web, leaves for the provider's page; it comes back to `/account?code=…`, see
+ * `completeProviderReturn`. In the apps, a provider with a sign-in of its own on the phone signs in
+ * here and now.
+ */
+export const signInWith = async ({ provider }: { provider: SignInProvider }) => {
+	const native = nativeProvider(provider);
+
+	if (isNullish(native)) {
+		throwIfError((await supabase().auth.signInWithOAuth(providerOptions(provider))).error);
+
+		return;
+	}
+
+	throwIfError((await supabase().auth.signInWithIdToken(await nativeCredentials(native))).error);
+};
 
 /**
  * Which providers the project has switched on, from Auth's public settings: a provider that is off
@@ -73,9 +113,26 @@ export const getMyConnections = async (): Promise<Connections> => {
 	};
 };
 
-/** Leaves for the provider's page to tie it to the signed-in account; it comes back like a sign-in. */
-export const linkProvider = async ({ provider }: { provider: SignInProvider }) =>
-	throwIfError((await supabase().auth.linkIdentity(providerOptions(provider))).error);
+/**
+ * Ties a provider to the signed-in account: on the web by leaving for its page (it comes back like a
+ * sign-in), in the apps here and now. There a failure is thrown with Supabase's error code, which
+ * the page says as it says a provider's return (`providerReturnError`).
+ */
+export const linkProvider = async ({ provider }: { provider: SignInProvider }) => {
+	const native = nativeProvider(provider);
+
+	if (isNullish(native)) {
+		throwIfError((await supabase().auth.linkIdentity(providerOptions(provider))).error);
+
+		return;
+	}
+
+	const { error } = await supabase().auth.linkIdentity(await nativeCredentials(native));
+
+	if (error) {
+		throw new Error(error.code ?? error.message);
+	}
+};
 
 // Supabase reads only the identity's id to untie it.
 export const unlinkProvider = async ({ identityId }: Pick<Connection, 'identityId'>) =>
