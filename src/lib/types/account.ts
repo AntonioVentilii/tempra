@@ -3,6 +3,15 @@ export const SIGN_IN_PROVIDERS = ['apple', 'google'] as const;
 
 export type SignInProvider = (typeof SIGN_IN_PROVIDERS)[number];
 
+/**
+ * The providers the apps sign in with through the phone's own sign-in, which hands over an ID token:
+ * a provider's page cannot work inside an app (Google refuses web views, and the app's address is no
+ * allowed return).
+ */
+export const NATIVE_SIGN_IN_PROVIDERS = ['google'] as const satisfies readonly SignInProvider[];
+
+export type NativeSignInProvider = (typeof NATIVE_SIGN_IN_PROVIDERS)[number];
+
 /** Which providers the project has switched on; one that is off is shown as coming soon. */
 export type ProviderAvailability = Readonly<Record<SignInProvider, boolean>>;
 
