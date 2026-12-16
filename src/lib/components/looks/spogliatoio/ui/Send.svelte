@@ -1,14 +1,9 @@
 <script lang="ts">
 	import Arrow from '#lib/components/looks/spogliatoio/ui/Arrow.svelte';
 	import { isNullish } from '#lib/utils/nullish.utils.js';
-	import type { HTMLButtonAttributes } from 'svelte/elements';
+	import type { ActionProps } from '#lib/components/ui/controls.js';
 
-	/** A button; or, given only an `href`, a link that looks the same. */
-	type Props = { label: string } & (
-		(HTMLButtonAttributes & { href?: undefined }) | { href: string; type?: undefined }
-	);
-
-	let { label, href, type = 'button', ...rest }: Props = $props();
+	let { label, href, type = 'button', ...rest }: ActionProps = $props();
 
 	const PILL =
 		'send heading bg-accent text-on-accent flex min-h-[70px] w-full cursor-pointer items-center justify-between gap-3 rounded-full py-2 pr-2.5 pl-6 text-left text-[1.75rem] leading-none transition-transform active:scale-[.97] disabled:cursor-default disabled:opacity-50';

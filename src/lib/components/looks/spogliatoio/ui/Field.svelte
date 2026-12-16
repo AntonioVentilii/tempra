@@ -1,15 +1,7 @@
 <script lang="ts">
-	import { FIELD_KIND, type FieldKind } from '#lib/components/ui/field.js';
-	import type { HTMLInputAttributes } from 'svelte/elements';
+	import { FIELD_KIND, type FieldProps } from '#lib/components/ui/controls.js';
 
-	interface Props extends Omit<HTMLInputAttributes, 'value'> {
-		id: string;
-		label: string;
-		value: string;
-		kind: FieldKind;
-	}
-
-	let { id, label, value = $bindable(), kind, ...rest }: Props = $props();
+	let { id, label, value = $bindable(), kind, ...rest }: FieldProps = $props();
 </script>
 
 <!-- A labelled line of the composer: a pill on the room's ground that lights up in volt. -->
