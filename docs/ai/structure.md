@@ -84,6 +84,6 @@ routes
 - A view (`looks/<look>/`) never imports a service or `session/`: it gets data and actions through its props from `types/look.ts`. Of the stores it reads only `locale.store`, and the footer `haptics.store` (it sets locale and vibration, which their stores own). It uses `ui/`, the game models and its own look's files, never another look's.
 - `looks/index.ts` is not a view: it reads `look.store`, so every surface registry built with its `viewsOf` follows the look on screen.
 - Only routes and `BlockRunner` reach views, and only through the registry of their surface (`looks/shell.ts`, `pages.ts`, `athlete.ts`, `coach.ts`, `games.ts`), so each route loads only its own views. Only `BlockRunner` mounts game views and plays the haptics.
-- `ui/` components import no other component; they may read `locale.store` and `toast.store`.
+- `ui/` components import no other component; they may read `locale.store` and `toast.store`. A rune helper every look shares (`steps.svelte.ts`) sits beside them under the same rule.
 
 The code follows this today and `eslint.config.js` enforces it; keep it that way.
