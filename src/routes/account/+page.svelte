@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { replaceState } from '$app/navigation';
+	import { goto, replaceState } from '$app/navigation';
 	import { page } from '$app/state';
 	import { ACCOUNT_VIEWS } from '#lib/components/looks/account.js';
 	import {
@@ -16,6 +16,7 @@
 		verifyEmailCode
 	} from '#lib/services/account.service.js';
 	import { providersStore, signInStore } from '#lib/stores/account.store.js';
+	import { clearPendingInvite, pendingInviteStore } from '#lib/stores/invite.store.js';
 	import { localeStore } from '#lib/stores/locale.store.js';
 	import { toast } from '#lib/stores/toast.store.js';
 	import type {
@@ -32,6 +33,7 @@
 		signedInUserId
 	} from '#lib/utils/account.utils.js';
 	import { t, type I18nKey } from '#lib/utils/i18n.utils.js';
+	import { invitePath } from '#lib/utils/invite.utils.js';
 	import { nonNullish } from '#lib/utils/nullish.utils.js';
 	import { onMount, tick } from 'svelte';
 
@@ -103,6 +105,16 @@
 					profileLoaded = id === userId;
 				}
 			}, 'account.error.generic');
+		}
+	});
+
+	// Someone who left a squad's link to sign in or choose a name goes back to it once both are done.
+	$effect(() => {
+		const token = $pendingInviteStore;
+
+		if (nonNullish(profile) && nonNullish(token)) {
+			clearPendingInvite();
+			void goto(invitePath(token));
 		}
 	});
 

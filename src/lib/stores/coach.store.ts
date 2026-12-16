@@ -25,6 +25,26 @@ export const clearCoachSession = () => {
 	coachStore.set(undefined);
 };
 
+/**
+ * A squad of the signed-in person, opened where its role is used: one they coach becomes this
+ * device's coach squad, one they train in opens on the athlete page. Answers the page to go to.
+ */
+export const openMySquad = ({
+	squad: { code, name, role },
+	account
+}: {
+	squad: MySquad;
+	account: string | undefined;
+}): string => {
+	if (role === 'athlete') {
+		return `/athlete?code=${code}`;
+	}
+
+	setCoachSession({ code, name, account });
+
+	return '/coach';
+};
+
 /** The squad open on this device: one opened with an account only while that account is in. */
 export const openCoachSessionStore = derived([coachStore, signInStore], ([session, signIn]) =>
 	reachableCoachSession({ session, signIn })

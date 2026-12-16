@@ -2,9 +2,15 @@ import type {
 	CoachSession,
 	Difficulty,
 	GameKey,
+	InviteStep,
+	JoinRequest,
 	MySquad,
 	Squad,
-	SquadConfig
+	SquadConfig,
+	SquadInvite,
+	SquadMember,
+	SquadPeople,
+	SquadRole
 } from '#lib/types/config.js';
 import type { GameProps, TrialFeedback } from '#lib/types/game.js';
 import type { AthleteProgress, BlockResult, RemoteResult } from '#lib/types/result.js';
@@ -107,6 +113,16 @@ export interface ProfileProps extends AccountFormProps {
 	onDelete: () => void;
 }
 
+/** A squad's link opened (`/join`): signed in with a name, the person joins from here. */
+export interface InviteProps extends AccountFormProps {
+	step: InviteStep;
+	/** What the link opens; `undefined` while it is read or once it no longer works. */
+	invite: SquadInvite | undefined;
+	/** Signed out or with no name yet: to the account page, which sends the person back here. */
+	onAccount: () => void;
+	onJoin: () => void;
+}
+
 export interface PrivacyProps {
 	/** Erases everything this device keeps, after asking. */
 	onEraseDevice: () => void;
@@ -199,6 +215,28 @@ export interface SquadCardProps {
 	onLeave: () => void;
 }
 
+/** The squad's links: athletes' (valid until revoked, also as a QR) and, for the owner, a coach's. */
+export interface SquadInvitesProps {
+	/** The whole address of each live link. */
+	links: Partial<Record<SquadRole, string>>;
+	/** Whether the coach looking owns the squad: only the owner invites coaches. */
+	owner: boolean;
+	busy: boolean;
+	onCreate: (role: SquadRole) => void;
+	onCopy: (role: SquadRole) => void;
+	onRevoke: (role: SquadRole) => void;
+}
+
+/** Who is in the squad, the seats its athletes take, and who asks to join a full squad. */
+export interface SquadMembersProps {
+	people: SquadPeople;
+	busy: boolean;
+	onAccept: (request: JoinRequest) => void;
+	onDecline: (request: JoinRequest) => void;
+	/** After asking: the seat frees up, the member's results stay. */
+	onRemove: (member: SquadMember) => void;
+}
+
 export interface RosterProps {
 	roster: AthleteSummary[];
 	selected: string | undefined;
@@ -252,6 +290,7 @@ export interface AccountViews {
 	signIn: Component<SignInProps>;
 	emailCode: Component<EmailCodeProps>;
 	profile: Component<ProfileProps>;
+	invite: Component<InviteProps>;
 }
 
 export interface AthleteViews {
@@ -265,6 +304,8 @@ export interface CoachViews {
 	coachStart: Component<CoachStartProps>;
 	mySquads: Component<MySquadsProps>;
 	squadCard: Component<SquadCardProps>;
+	squadInvites: Component<SquadInvitesProps>;
+	squadMembers: Component<SquadMembersProps>;
 	roster: Component<RosterProps>;
 	athleteHistory: Component<AthleteHistoryProps>;
 	configForm: Component<ConfigFormProps>;

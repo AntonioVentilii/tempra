@@ -1,6 +1,15 @@
 import { DEFAULT_SQUAD_CONFIG } from '#lib/constants/config.constants.js';
 import { rpcRow, supabase, throwIfError } from '#lib/services/supabase.service.js';
-import type { CoachSession, MySquad, Squad, SquadConfig } from '#lib/types/config.js';
+import type {
+	CoachSession,
+	InviteAnswer,
+	MySquad,
+	Squad,
+	SquadConfig,
+	SquadInvite,
+	SquadPeople,
+	SquadRole
+} from '#lib/types/config.js';
 import type { AthleteTotals, BlockResult, RemoteResult } from '#lib/types/result.js';
 import { knownLook } from '#lib/utils/look.utils.js';
 import { isNullish } from '#lib/utils/nullish.utils.js';
@@ -169,3 +178,78 @@ export const listAthleteTotals = async ({
 
 	return (data ?? []) as AthleteTotals[];
 };
+
+/** What a squad's link opens, or `undefined` for one revoked, used or never made. */
+export const getInvite = async ({ token }: { token: string }): Promise<SquadInvite | undefined> => {
+	const { data, error } = await supabase().rpc('invite_squad', { p_token: token });
+
+	throwIfError(error);
+
+	return (data as SquadInvite[] | null)?.at(0);
+};
+
+/** Signed in with a profile: into the squad by its link, or a request when the squad is full. */
+export const joinByInvite = async ({ token }: { token: string }): Promise<InviteAnswer> => {
+	const { status, code, name, role } = await rpcRow<{
+		status: InviteAnswer['status'];
+		code: string;
+		name: string;
+		role: SquadRole;
+	}>('join_squad', { p_token: token });
+
+	return status === 'member' ? { status, code, name, role } : { status };
+};
+
+/** Who is in the squad and who asks to be, with the seats and the live links. */
+export const getSquadPeople = async ({
+	session
+}: {
+	session: CoachSession;
+}): Promise<SquadPeople> => {
+	const { data, error } = await supabase().rpc('squad_people', coachArgs(session));
+
+	throwIfError(error);
+
+	return data as SquadPeople;
+};
+
+// A coach function that answers nothing: who acts, its own arguments, its failure thrown.
+const coachCall = async ({
+	fn,
+	session,
+	args
+}: {
+	fn: string;
+	session: CoachSession;
+	args: Record<string, unknown>;
+}): Promise<void> =>
+	throwIfError((await supabase().rpc(fn, { ...coachArgs(session), ...args })).error);
+
+interface InviteParams {
+	session: CoachSession;
+	role: SquadRole;
+}
+
+/** The live link of a role: the one there is, or a new one. */
+export const createSquadInvite = ({ session, role }: InviteParams) =>
+	coachCall({ fn: 'create_squad_invite', session, args: { p_role: role } });
+
+/** The link of a role stops working. */
+export const revokeSquadInvite = ({ session, role }: InviteParams) =>
+	coachCall({ fn: 'revoke_squad_invite', session, args: { p_role: role } });
+
+interface PersonParams {
+	session: CoachSession;
+	userId: string;
+}
+
+/** Lets a request in; the database refuses it while the squad is full. */
+export const acceptJoinRequest = ({ session, userId }: PersonParams) =>
+	coachCall({ fn: 'accept_join_request', session, args: { p_user: userId } });
+
+export const declineJoinRequest = ({ session, userId }: PersonParams) =>
+	coachCall({ fn: 'decline_join_request', session, args: { p_user: userId } });
+
+/** Takes a member out of the squad; their results stay until a coach deletes them. */
+export const removeSquadMember = ({ session, userId }: PersonParams) =>
+	coachCall({ fn: 'remove_squad_member', session, args: { p_user: userId } });

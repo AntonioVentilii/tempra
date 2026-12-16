@@ -1,0 +1,109 @@
+<script lang="ts">
+	import { goto } from '$app/navigation';
+	import { page } from '$app/state';
+	import { ACCOUNT_VIEWS } from '#lib/components/looks/account.js';
+	import { INVITE_PARAM } from '#lib/constants/config.constants.js';
+	import { getMyProfile } from '#lib/services/account.service.js';
+	import { getInvite, joinByInvite } from '#lib/services/squad.service.js';
+	import { signInStore } from '#lib/stores/account.store.js';
+	import { openMySquad } from '#lib/stores/coach.store.js';
+	import { setPendingInvite } from '#lib/stores/invite.store.js';
+	import { localeStore } from '#lib/stores/locale.store.js';
+	import type { Profile } from '#lib/types/account.js';
+	import type { SquadInvite } from '#lib/types/config.js';
+	import { signedInUserId } from '#lib/utils/account.utils.js';
+	import { t } from '#lib/utils/i18n.utils.js';
+	import { inviteStep } from '#lib/utils/invite.utils.js';
+	import { isNullish } from '#lib/utils/nullish.utils.js';
+	import { onMount } from 'svelte';
+
+	const { invite: InviteView } = $derived(ACCOUNT_VIEWS);
+
+	const token = page.url.searchParams.get(INVITE_PARAM) ?? '';
+	let invite = $state<SquadInvite | undefined>(undefined);
+	let profile = $state<Profile | undefined>(undefined);
+	let inviteRead = $state(false);
+	let profileRead = $state(false);
+	let requested = $state(false);
+	let busy = $state(false);
+	let error = $state<string | undefined>(undefined);
+
+	const account = $derived(signedInUserId($signInStore));
+	const step = $derived(
+		inviteStep({
+			invite,
+			signIn: $signInStore,
+			profile,
+			read: { invite: inviteRead, profile: profileRead },
+			requested
+		})
+	);
+
+	const fail = () => (error = t({ locale: $localeStore, key: 'account.error.generic' }));
+
+	// What the link opens, for anyone who holds it; an empty or unknown token opens nothing.
+	onMount(() => {
+		(token.length === 0 ? Promise.resolve(undefined) : getInvite({ token }))
+			.then((found) => (invite = found))
+			.catch(fail)
+			.finally(() => (inviteRead = true));
+	});
+
+	// The name the squad will see, read for whoever is signed in; a late answer for someone else is dropped.
+	$effect(() => {
+		const id = account;
+		profile = undefined;
+		profileRead = false;
+
+		if (isNullish(id)) {
+			return;
+		}
+
+		getMyProfile()
+			.then((loaded) => {
+				if (id === account) {
+					profile = loaded;
+					profileRead = true;
+				}
+			})
+			.catch(fail);
+	});
+
+	// The account page signs the person in or takes their name, then sends them back to this link.
+	const toAccount = () => {
+		setPendingInvite(token);
+		void goto('/account');
+	};
+
+	const join = async () => {
+		busy = true;
+		error = undefined;
+
+		try {
+			const answer = await joinByInvite({ token });
+
+			if (answer.status === 'requested') {
+				requested = true;
+
+				return;
+			}
+
+			await goto(openMySquad({ squad: answer, account }));
+		} catch {
+			fail();
+		} finally {
+			busy = false;
+		}
+	};
+</script>
+
+<svelte:head>
+	<title>
+		{t({ locale: $localeStore, key: 'invite.title' })} · {t({
+			locale: $localeStore,
+			key: 'app.name'
+		})}
+	</title>
+</svelte:head>
+
+<InviteView {step} {invite} {busy} {error} onAccount={toAccount} onJoin={() => void join()} />

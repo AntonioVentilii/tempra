@@ -57,3 +57,44 @@ export interface MySquad {
 	name: string;
 	role: SquadRole;
 }
+
+/** A member of a squad as its coaches see them, from `squad_people`. */
+export interface SquadMember {
+	user_id: string;
+	/** The profile's name, or its handle; none for a coach who never chose one. */
+	name: string | null;
+	role: SquadRole;
+	/** The owner of the squad, who cannot be removed. */
+	owner: boolean;
+	since: string;
+}
+
+/** Someone who asked to join while the squad was full; a coach lets them in or says no. */
+export type JoinRequest = Omit<SquadMember, 'role' | 'owner'>;
+
+/** Who is in a squad and who asks to be, for its coaches (`squad_people`). */
+export interface SquadPeople {
+	/** How many athletes the squad holds; the database keeps the number. */
+	seats: number;
+	/** Whether the caller owns the squad: only the owner invites and removes coaches and deletes it. */
+	owner: boolean;
+	/** The live link token of each role; a coach's only for the owner. */
+	invites: Partial<Record<SquadRole, string>>;
+	members: SquadMember[];
+	requests: JoinRequest[];
+}
+
+/** What a link opens, as `invite_squad` tells whoever holds it. */
+export interface SquadInvite {
+	name: string;
+	role: SquadRole;
+}
+
+/** Joining by a link: in, with the squad, or waiting for a coach because the squad is full. */
+export type InviteAnswer = ({ status: 'member' } & MySquad) | { status: 'requested' };
+
+/**
+ * Where someone who opened a squad's link stands: the link being read (or who is signed in), a link
+ * that no longer works, signed out, signed in with no name yet, ready to join, or waiting for a coach.
+ */
+export type InviteStep = 'reading' | 'gone' | 'sign-in' | 'profile' | 'ready' | 'requested';

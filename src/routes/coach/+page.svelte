@@ -24,11 +24,12 @@
 		clearCoachSession,
 		mySquadsStore,
 		openCoachSessionStore,
+		openMySquad,
 		setCoachSession
 	} from '#lib/stores/coach.store.js';
 	import { localeStore } from '#lib/stores/locale.store.js';
 	import { offerLooks } from '#lib/stores/look.store.js';
-	import { toast } from '#lib/stores/toast.store.js';
+	import { copyLink, toast } from '#lib/stores/toast.store.js';
 	import type { CoachSession, MySquad, SquadConfig } from '#lib/types/config.js';
 	import type { SquadPresence } from '#lib/types/presence.js';
 	import type { AthleteTotals, RemoteResult } from '#lib/types/result.js';
@@ -39,6 +40,7 @@
 	import { isNullish, nonNullish } from '#lib/utils/nullish.utils.js';
 	import { buildRoster, totalsDue } from '#lib/utils/roster.utils.js';
 	import { onMount, tick } from 'svelte';
+	import SquadPeople from './SquadPeople.svelte';
 
 	const HISTORY_LIMIT = 1000;
 	const RECENT_LIMIT = 15;
@@ -52,6 +54,8 @@
 	let presences = $state<SquadPresence[]>([]);
 	let realtimeLive = $state(false);
 	let selected = $state<string | undefined>(undefined);
+	// Whether the coach looking owns the open squad, once its people are read.
+	let owner = $state(false);
 	let channel: SquadChannel | undefined;
 	// Bumped whenever the data on screen changes hands, so a load already in flight cannot restore it.
 	let loadGeneration = 0;
@@ -123,11 +127,7 @@
 		}, 'join.error.offline');
 	};
 
-	// A squad the person coaches opens here; one they train in, on the athlete page.
-	const openSquad = ({ code, name, role }: MySquad) =>
-		role === 'coach'
-			? setCoachSession({ code, name, account })
-			: void goto(`/athlete?code=${code}`);
+	const openSquad = (squad: MySquad) => void goto(openMySquad({ squad, account }));
 
 	const load = async () => {
 		if (isNullish(session)) {
@@ -226,18 +226,6 @@
 
 		if (nonNullish(selected)) {
 			track('athlete_history_opened', {});
-		}
-	};
-
-	const copyLink = async ({ path, done }: { path: string; done: I18nKey }) => {
-		const text = `${page.url.origin}${path}`;
-		const message = t({ locale: $localeStore, key: done });
-
-		try {
-			await navigator.clipboard.writeText(text);
-			toast(message);
-		} catch {
-			window.prompt(message, text);
 		}
 	};
 
@@ -340,6 +328,10 @@
 		onLeave={clearCoachSession}
 	/>
 
+	{#key session.code}
+		<SquadPeople {session} bind:owner />
+	{/key}
+
 	<Roster {roster} {selected} onSelect={selectAthlete} />
 
 	{#if nonNullish(selected)}
@@ -357,5 +349,8 @@
 
 	<ResultsTable results={results.slice(0, RECENT_LIMIT)} onRefresh={() => void load()} />
 
-	<SquadDelete {busy} onDelete={() => void removeSquad()} />
+	<!-- Only the owner deletes the squad (or its key, for a squad without owner). -->
+	{#if owner}
+		<SquadDelete {busy} onDelete={() => void removeSquad()} />
+	{/if}
 {/if}
