@@ -1,5 +1,4 @@
 // What a look's form controls share, so each look's input and action draw only their own look.
-// What a look's form controls share, so each look's input and action draw only their own look.
 import { ATHLETE_NAME_MAX, SQUAD_CODE_LENGTH } from '#lib/constants/config.constants.js';
 import type { HTMLButtonAttributes, HTMLInputAttributes } from 'svelte/elements';
 
