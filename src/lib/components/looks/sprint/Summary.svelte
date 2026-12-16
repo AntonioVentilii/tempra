@@ -1,6 +1,7 @@
 <script lang="ts">
 	import '#lib/components/looks/sprint/ui/checker.css';
 	import GoButton from '#lib/components/looks/sprint/ui/GoButton.svelte';
+	import Laps from '#lib/components/looks/sprint/ui/Laps.svelte';
 	import { localeStore } from '#lib/stores/locale.store.js';
 	import type { SummaryProps } from '#lib/types/look.js';
 	import { blockKpis } from '#lib/utils/format.utils.js';
@@ -28,7 +29,6 @@
 	const kpis = $derived(blockKpis(result));
 	const bestGame = $derived(Math.max(1, ...result.games.map((g) => g.score)));
 	const laps = $derived([...history.slice(0, LAPS).map((b) => b.index), result.index].reverse());
-	const tallest = $derived(Math.max(1, ...laps));
 
 	onMount(() => {
 		const timer = setTimeout(() => (revealed = true), motionMs(REVEAL_AT_MS));
@@ -123,21 +123,12 @@
 	</ul>
 
 	{#if laps.length > 1}
-		<div>
-			<p class="label">{t({ locale: $localeStore, key: 'athlete.history' })}</p>
-			<div class="mt-1.5 flex h-16 items-end gap-1.5" aria-hidden="true">
-				{#each laps as lap, i (i)}
-					<i
-						class={[
-							'lap h-full max-w-9 flex-1 origin-bottom',
-							i === laps.length - 1 ? 'bg-accent' : 'bg-bg-3'
-						]}
-						style:transform="scaleY({revealed ? lap / tallest : 0})"
-						style:transition-delay="{1250 + i * 50}ms"
-					></i>
-				{/each}
-			</div>
-		</div>
+		<Laps
+			values={laps}
+			label={t({ locale: $localeStore, key: 'athlete.history' })}
+			risen={revealed}
+			delayMs={1250}
+		/>
 	{/if}
 
 	<div class="-mx-2 mt-auto pt-2">
@@ -197,10 +188,5 @@
 
 	.lane i {
 		transition: transform 0.7s cubic-bezier(0.2, 0.9, 0.3, 1);
-	}
-
-	.lap {
-		clip-path: polygon(30% 0, 100% 0, 70% 100%, 0 100%);
-		transition: transform 0.5s cubic-bezier(0.2, 1.3, 0.4, 1);
 	}
 </style>
