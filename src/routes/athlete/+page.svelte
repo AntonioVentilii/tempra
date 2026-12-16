@@ -10,7 +10,9 @@
 	import { offerLooks } from '#lib/stores/look.store.js';
 	import { flushOutbox, outboxStore, queueResult } from '#lib/stores/outbox.store.js';
 	import {
+		accountProgressStore,
 		addResult,
+		blockSaved,
 		readAdaptedDifficulty,
 		progressStore,
 		resultsStore,
@@ -27,7 +29,7 @@
 	import type { Difficulty, GameKey } from '#lib/types/config.js';
 	import type { PresenceStatus } from '#lib/types/presence.js';
 	import type { AthleteProgress, BlockResult, GameStats } from '#lib/types/result.js';
-	import { NO_PROGRESS, progressKeyOf, progressOf } from '#lib/utils/progress.utils.js';
+	import { deviceProgressOf, NO_PROGRESS, progressKeyOf } from '#lib/utils/progress.utils.js';
 	import { blockSetupOf } from '#lib/utils/analytics.utils.js';
 	import { deviceId } from '#lib/utils/device.utils.js';
 	import { t } from '#lib/utils/i18n.utils.js';
@@ -56,9 +58,14 @@
 	const squad = $derived($squadStore);
 	const myHistory = $derived($resultsStore.filter((r) => r.athlete === $athleteNameStore));
 	const earlierBlocks = $derived(myHistory.filter((r) => r.at !== lastResult?.at));
+	// Signed in, the person's own wherever they played; otherwise, or until it is read, the device's.
 	const myProgress = $derived(
-		$progressStore[progressKeyOf({ code: squad?.code ?? '', athlete: $athleteNameStore })] ??
-			progressOf(myHistory)
+		$accountProgressStore ??
+			deviceProgressOf({
+				stored:
+					$progressStore[progressKeyOf({ code: squad?.code ?? '', athlete: $athleteNameStore })],
+				blocks: myHistory
+			})
 	);
 	// The progress the summary adds the last block to, taken just before it counts.
 	let progressBefore = $state<AthleteProgress>(NO_PROGRESS);
@@ -226,6 +233,7 @@
 
 		try {
 			await submitResult({ code: squad.code, result });
+			blockSaved();
 			void channel?.announceResult();
 			toast(t({ locale: $localeStore, key: 'summary.saved' }));
 		} catch {

@@ -1,6 +1,6 @@
 import { expect } from '@playwright/test';
 import { test } from './look';
-import { mockSupabase, SQUAD_CODE } from './supabase-mock';
+import { joinSquad, mockSupabase, signIn, SQUAD_CODE } from './supabase-mock';
 
 test('athlete joins with a code, sees the coach parameters and plays a block', async ({ page }) => {
 	const state = await mockSupabase(page);
@@ -113,4 +113,55 @@ test('the coach publishes and the athlete reads it again at once, on the squad s
 		timeout: 5_000
 	});
 	await expect(page.getByText('Parametri aggiornati dal coach')).toBeVisible();
+});
+
+test('signed in, the athlete’s blocks carry the account and their progress comes from it', async ({
+	page,
+	look
+}) => {
+	const state = await mockSupabase(page);
+	// Today on this machine's calendar, as YYYY-MM-DD (Swedish dates are written that way).
+	const today = new Date().toLocaleDateString('sv-SE');
+	state.progress = { xp: 2600, blocks: 30, best: 80, day: today, streak: 6 };
+	await page.addInitScript(
+		(item) => localStorage.setItem('tempra.outbox', JSON.stringify([item])),
+		{
+			code: SQUAD_CODE,
+			result: {
+				at: new Date().toISOString(),
+				athlete: 'Giulia',
+				difficulty: 3,
+				score: 40,
+				accuracy: 0.8,
+				mean_rt_ms: 600,
+				duration_ms: 60_000,
+				index: 70,
+				games: [{ game: 'stroop', correct: 4, wrong: 1, rts_ms: [], score: 40 }]
+			}
+		}
+	);
+
+	await signIn(page);
+	// Offline at first: the queued block waits while the progress is read.
+	await page.route('**/rest/v1/rpc/submit_result', (route) => route.abort());
+	await joinSquad(page, { name: 'Giulia' });
+
+	// Gioco draws the person's level, XP and streak, not the device's single block.
+	if (look === 'gioco') {
+		await expect(page.getByText('Livello 6')).toBeAttached();
+		await expect(page.getByText('100 / 500 XP')).toBeVisible();
+		await expect(page.getByText('Giorno 6 di fila')).toBeVisible();
+	}
+
+	// Back online, the block goes out with the account and the day it was played on.
+	await page.unroute('**/rest/v1/rpc/submit_result');
+	await page.evaluate(() => window.dispatchEvent(new Event('online')));
+	await expect
+		.poll(() => state.calls.find((c) => c.fn === 'submit_result' && c.signedIn))
+		.toMatchObject({ body: { p_params: { day: today } } });
+
+	// Saved, the person's progress is read again and counts it.
+	if (look === 'gioco') {
+		await expect(page.getByText('140 / 500 XP')).toBeVisible();
+	}
 });

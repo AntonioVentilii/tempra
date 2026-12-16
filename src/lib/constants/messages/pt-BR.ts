@@ -35,7 +35,7 @@ export const ptBR: Record<I18nKey, string> = {
 	'account.signout': 'Sair',
 	'account.delete.title': 'Excluir a conta',
 	'account.delete.text':
-		'Somem para sempre o acesso, o perfil e a sua participação nas equipes. As equipes que você treina também somem, com os parâmetros e todos os resultados. Os resultados enviados a outras equipes ficam até o treinador delas apagá-los.',
+		'Somem para sempre o acesso, o perfil, a sua participação nas equipes, o seu progresso e os resultados enviados com a conta. As equipes que você treina também somem, com os parâmetros e todos os resultados. Os resultados enviados sem conta ficam até o treinador apagá-los.',
 	'account.delete': 'Excluir minha conta',
 	'account.delete.confirm':
 		'Excluir a sua conta para sempre? As equipes que você treina e os resultados delas também somem. Não será possível recuperar.',
@@ -262,7 +262,7 @@ export const ptBR: Record<I18nKey, string> = {
 	'privacy.title': 'Privacidade',
 	'privacy.lead':
 		'Um nome, mesmo um apelido, e as suas pontuações. Com uma conta, também o e-mail. Sem anúncios.',
-	'privacy.updated': 'Atualizada em 15 de dezembro de 2026.',
+	'privacy.updated': 'Atualizada em 16 de dezembro de 2026.',
 	'privacy.who.title': 'Quem é responsável',
 	'privacy.who.text': 'Controlador: {owner}, {contact}. Papel do clube esportivo: [A DECIDIR].',
 	'privacy.data.title': 'Quais dados',
@@ -275,7 +275,7 @@ export const ptBR: Record<I18nKey, string> = {
 	'privacy.data.6': 'Se você entrar com uma conta: a conta (veja abaixo).',
 	'privacy.account.title': 'Conta',
 	'privacy.account.1':
-		'O quê: o seu e-mail, ou o código que a Apple ou o Google nos dá (com a Apple você pode ocultar o e-mail); o nome de usuário; o nome, se você o incluir; as equipes de que você faz parte.',
+		'O quê: o seu e-mail, ou o código que a Apple ou o Google nos dá (com a Apple você pode ocultar o e-mail); o nome de usuário; o nome, se você o incluir; as equipes de que você faz parte; os resultados dos blocos feitos com a conta e o seu progresso (XP, nível, recorde, dias seguidos).',
 	'privacy.account.2':
 		'Ano de nascimento: por enquanto não pedimos. Vai servir para saber se um responsável precisa concordar. [A CONFIRMAR: a partir de que idade e como]',
 	'privacy.account.3':
@@ -285,7 +285,7 @@ export const ptBR: Record<I18nKey, string> = {
 	'privacy.account.5':
 		'Por quanto tempo: enquanto você mantiver a conta. [A CONFIRMAR: contas sem uso]',
 	'privacy.account.6':
-		'Para excluí-la: na página Conta, quando quiser. Acesso, perfil e participação nas equipes somem na hora, junto com as equipes que você treina e os resultados delas. Só ficaria o que a lei exige sobre pagamentos, pelo tempo que exige; hoje não há pagamentos.',
+		'Para excluí-la: na página Conta, quando quiser. Acesso, perfil, participação nas equipes, progresso e resultados enviados com a conta somem na hora, junto com as equipes que você treina e os resultados delas. Só ficaria o que a lei exige sobre pagamentos, pelo tempo que exige; hoje não há pagamentos.',
 	'privacy.account.7':
 		'A Apple e o Google, se você entrar com eles, sabem que você usa o Tempra, segundo as regras de privacidade deles.',
 	'privacy.why.title': 'Por quê',

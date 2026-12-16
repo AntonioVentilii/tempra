@@ -27,14 +27,25 @@ export interface BlockResult {
 
 /**
  * What an athlete has done in all, over every block and never falling: the XP the blocks earned
- * (each its score), the best Tempra index, how many blocks. Rewards are built on it.
+ * (each its score), the best Tempra index, how many blocks, and the days in a row. Rewards are
+ * built on it.
  */
 export interface AthleteProgress {
 	xp: number;
 	/** `undefined` before the first block. */
 	best: number | undefined;
 	blocks: number;
+	/** The latest day with a block on the athlete's calendar (`YYYY-MM-DD`); `undefined` before the first. */
+	day: string | undefined;
+	/** Days in a row with a block, up to `day`. */
+	streak: number;
 }
+
+/** The signed-in person's progress as `my_progress` returns it. */
+export type ProgressRow = Pick<AthleteProgress, 'xp' | 'blocks' | 'streak'> & {
+	best: number | null;
+	day: string | null;
+};
 
 /** One athlete's XP and block count over every result of a squad, as `athlete_totals` returns it. */
 export type AthleteTotals = { athlete: string } & Pick<AthleteProgress, 'xp' | 'blocks'>;

@@ -14,7 +14,7 @@
 	import { t } from '#lib/utils/i18n.utils.js';
 	import { motionMs } from '#lib/utils/motion.utils.js';
 	import { nonNullish } from '#lib/utils/nullish.utils.js';
-	import { levelAt, starsOf, streakDays } from '#lib/utils/progress.utils.js';
+	import { levelAt, starsOf, streakOf } from '#lib/utils/progress.utils.js';
 	import { formatDuration, formatWhen } from '#lib/utils/time.utils.js';
 	import { untrack } from 'svelte';
 	import { backOut } from 'svelte/easing';
@@ -38,7 +38,7 @@
 	let nameInput = $state(untrack(() => name));
 
 	const level = $derived(levelAt(progress.xp));
-	const streak = $derived(streakDays({ blocks: history, now: new Date() }));
+	const streak = $derived(streakOf({ progress, now: new Date() }));
 	const listed = $derived(history.slice(0, LISTED_BLOCKS));
 </script>
 

@@ -1,4 +1,5 @@
 import { submitResult } from '#lib/services/squad.service.js';
+import { blockSaved } from '#lib/stores/results.store.js';
 import type { BlockResult } from '#lib/types/result.js';
 import { storedList } from '#lib/utils/storage.utils.js';
 
@@ -45,6 +46,10 @@ export const flushOutbox = async (): Promise<number> => {
 		}
 	} finally {
 		flushing = false;
+	}
+
+	if (sent > 0) {
+		blockSaved();
 	}
 
 	return sent;

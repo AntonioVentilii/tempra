@@ -1,15 +1,20 @@
+import { getMyProgress } from '#lib/services/squad.service.js';
+import { signInStore } from '#lib/stores/account.store.js';
 import type { Difficulty } from '#lib/types/config.js';
 import type { AthleteProgress, BlockResult } from '#lib/types/result.js';
-import { progressKeyOf, progressOf, withBlock } from '#lib/utils/progress.utils.js';
+import { signedInUserId } from '#lib/utils/account.utils.js';
+import { isNullish } from '#lib/utils/nullish.utils.js';
+import { deviceProgressOf, progressKeyOf, withBlock } from '#lib/utils/progress.utils.js';
 import { readLocal, writeLocal } from '#lib/utils/storage.utils.js';
-import { writable } from 'svelte/store';
+import { derived, writable } from 'svelte/store';
 
 const KEY = 'results';
 const PROGRESS_KEY = 'progress';
 const ADAPT_KEY = 'adapt';
 const MAX_LOCAL_RESULTS = 200;
 
-type ProgressMap = Record<string, AthleteProgress>;
+// Kept before the streak was: an athlete's entry may lack its day and streak (`deviceProgressOf`).
+type ProgressMap = Record<string, Partial<AthleteProgress>>;
 
 /** Local history: the athlete's own blocks, kept on the device even when offline. */
 export const resultsStore = writable<BlockResult[]>(readLocal<BlockResult[]>(KEY) ?? []);
@@ -17,9 +22,9 @@ export const resultsStore = writable<BlockResult[]>(readLocal<BlockResult[]>(KEY
 /**
  * Each athlete's progress on this device, by squad and name (`progressKeyOf`): it counts every
  * block played here, also those the history has dropped past its cap, so level and record never
- * fall. Until an athlete's first block after it existed, their progress is what the device's
- * history adds up to. Temporary until accounts: then progress comes from the server, for the
- * person wherever they play.
+ * fall. Read it with `deviceProgressOf`, which fills in from the device's history what it lacks.
+ * Someone signed in reads theirs from the server instead (`accountProgressStore`); this stays as
+ * the device's copy, and for whoever plays without an account.
  */
 export const progressStore = writable<ProgressMap>(readLocal<ProgressMap>(PROGRESS_KEY) ?? {});
 
@@ -34,12 +39,63 @@ export const addResult = ({ result, code }: { result: BlockResult; code: string 
 	});
 	progressStore.update((progress) => {
 		const key = progressKeyOf({ code, athlete: result.athlete });
-		const next = { ...progress, [key]: withBlock(progress[key] ?? progressOf(earlier), result) };
+		const next = {
+			...progress,
+			[key]: withBlock(deviceProgressOf({ stored: progress[key], blocks: earlier }), result)
+		};
 		writeLocal(PROGRESS_KEY, next);
 
 		return next;
 	});
 };
+
+const savedBlocks = writable(0);
+
+/** A block reached the server: the signed-in person's progress is read again. */
+export const blockSaved = () => savedBlocks.update((count) => count + 1);
+
+// Whose progress the store holds, so a new person never sees the last one's while theirs loads.
+let readFor: string | undefined;
+
+/**
+ * The signed-in person's progress, wherever they played, read from the server when they sign in
+ * and after every block saved; `undefined` while nobody is signed in and until the first read. A
+ * read that fails keeps what is shown, and a late answer for another person is dropped.
+ */
+export const accountProgressStore = derived<
+	[typeof signInStore, typeof savedBlocks],
+	AthleteProgress | undefined
+>(
+	[signInStore, savedBlocks],
+	([signIn], set) => {
+		const userId = signedInUserId(signIn);
+
+		if (userId !== readFor) {
+			readFor = userId;
+			set(undefined);
+		}
+
+		if (isNullish(userId)) {
+			return;
+		}
+
+		let current = true;
+		getMyProgress()
+			.then((progress) => {
+				if (current) {
+					set(progress);
+				}
+			})
+			.catch(() => {
+				// Offline: the next block saved reads it again.
+			});
+
+		return () => {
+			current = false;
+		};
+	},
+	undefined
+);
 
 type AdaptMap = Record<string, Difficulty>;
 

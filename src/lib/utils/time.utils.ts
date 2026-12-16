@@ -1,6 +1,12 @@
 /** Whole seconds in a span of milliseconds, as events report them. */
 export const toSeconds = (ms: number): number => Math.round(ms / 1000);
 
+/** A day on the device's calendar as `YYYY-MM-DD`: what a streak counts, and how the server stores it. */
+export const localDayOf = (date: Date): string =>
+	[date.getFullYear(), date.getMonth() + 1, date.getDate()]
+		.map((part) => String(part).padStart(2, '0'))
+		.join('-');
+
 export const formatClock = (seconds: number): string => {
 	const s = Math.max(0, Math.floor(seconds));
 
