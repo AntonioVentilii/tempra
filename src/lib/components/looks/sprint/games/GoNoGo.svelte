@@ -17,7 +17,7 @@
 	{#snippet stimulus()}
 		<button
 			class={[
-				'text-on-accent grid h-[min(56vw,30dvh)] w-[min(78vw,40dvh)] -skew-x-6 cursor-pointer place-items-center border-0 text-[clamp(3.5rem,18vw,6rem)] transition-[background-color,translate] duration-75 active:translate-x-1',
+				'text-on-accent grid h-[min(56vw,30dvh)] w-[min(78vw,40dvh)] -skew-x-6 cursor-pointer place-items-center border-0 text-[clamp(3.5rem,18vw,6rem)] transition-[translate] duration-75 active:translate-x-1',
 				{
 					'bg-bg-3': isNullish(game.tone),
 					'bg-ok': game.tone === 'go',
@@ -29,7 +29,9 @@
 			aria-label={t({ locale: $localeStore, key: 'game.gonogo.name' })}
 			onclick={game.tap}
 		>
-			{isNullish(game.word) ? '' : t({ locale: $localeStore, key: `game.${game.word}` })}
+			<span class="skew-x-6">
+				{isNullish(game.word) ? '' : t({ locale: $localeStore, key: `game.${game.word}` })}
+			</span>
 		</button>
 	{/snippet}
 </Stage>

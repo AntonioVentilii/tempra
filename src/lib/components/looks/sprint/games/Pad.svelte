@@ -12,7 +12,7 @@
 
 <button
 	class={[
-		'pad heading text-fg bg-bg-3 grid -skew-x-6 cursor-pointer place-items-center border-0 text-5xl leading-none transition-transform duration-75 active:translate-x-1 active:scale-95 disabled:cursor-default disabled:opacity-25',
+		'heading text-fg bg-bg-3 grid -skew-x-6 cursor-pointer place-items-center border-0 text-5xl leading-none transition-transform duration-75 active:translate-x-1 active:scale-95 disabled:cursor-default disabled:opacity-25',
 		extra
 	]}
 	style:background-color={ink}
@@ -23,17 +23,3 @@
 >
 	<span class="skew-x-6">{@render children()}</span>
 </button>
-
-<style>
-	/* The pads run up into place when a game starts. */
-	.pad {
-		animation: pad-in 0.35s both cubic-bezier(0.2, 1.4, 0.4, 1);
-	}
-
-	@keyframes pad-in {
-		from {
-			translate: 0 40px;
-			opacity: 0;
-		}
-	}
-</style>
