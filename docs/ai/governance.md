@@ -62,17 +62,17 @@ A contradiction is a bug in the lower-ranked source: stop and ask the owner, or 
 
 A PR that introduces a new pattern, shared component, game, remote parameter, naming convention, workflow or policy updates the matching page in the same PR, with the smallest delta that keeps the next agent from rediscovering it.
 
-| The change adds or alters...                          | Update                                                                            |
-| ----------------------------------------------------- | --------------------------------------------------------------------------------- |
-| Shipped behaviour, a game, a parameter, a ladder      | [`PRODUCT.md`](./PRODUCT.md)                                                      |
-| A shared component, util, service, store, type, class | [`reusability.md`](./reusability.md)                                              |
-| A folder, a layer, an import direction                | [`structure.md`](./structure.md)                                                  |
-| A way of handling state, I/O, errors or loops         | [`patterns.md`](./patterns.md)                                                    |
-| Test layout, a mock, a test command                   | [`testing.md`](./testing.md)                                                      |
-| A gate, a CI job, a title scope, a release step       | [`pr-and-ci.md`](./pr-and-ci.md)                                                  |
-| The game contract, i18n, tokens, copy rules, shells   | [`frontend/README.md`](./frontend/README.md)                                      |
-| A look, the look contract, a view's props             | [`frontend/README.md`](./frontend/README.md)                                      |
-| A table, an RPC, a grant, realtime, retention, keys   | [`backend/README.md`](./backend/README.md)                                        |
-| A step toward the accounts model, or a change to it   | [`accounts-and-plans.md`](./accounts-and-plans.md) and the page of what was built |
-| A recurring kind of change with several steps         | a page under [`workflows/`](./workflows/)                                         |
-| A protected path, a permission, a tool layer          | this page, then the pointers in the same PR                                       |
+| The change adds or alters...                          | Update                                                                                                                                                                        |
+| ----------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Shipped behaviour, a game, a parameter, a ladder      | [`PRODUCT.md`](./PRODUCT.md)                                                                                                                                                  |
+| A shared component, util, service, store, type, class | [`reusability.md`](./reusability.md)                                                                                                                                          |
+| A folder, a layer, an import direction                | [`structure.md`](./structure.md)                                                                                                                                              |
+| A way of handling state, I/O, errors or loops         | [`patterns.md`](./patterns.md)                                                                                                                                                |
+| Test layout, a mock, a test command                   | [`testing.md`](./testing.md)                                                                                                                                                  |
+| A gate, a CI job, a title scope, a release step       | [`pr-and-ci.md`](./pr-and-ci.md)                                                                                                                                              |
+| The game contract, i18n, tokens, copy rules, shells   | [`frontend/README.md`](./frontend/README.md)                                                                                                                                  |
+| A look, the look contract, a view's props             | [`frontend/README.md`](./frontend/README.md)                                                                                                                                  |
+| A table, an RPC, a grant, realtime, retention, keys   | [`backend/README.md`](./backend/README.md)                                                                                                                                    |
+| A step toward the accounts model, or a change to it   | [`accounts-and-plans.md`](./accounts-and-plans.md), plus [`backend/README.md`](./backend/README.md) for a table or RPC and [`PRODUCT.md`](./PRODUCT.md) for shipped behaviour |
+| A recurring kind of change with several steps         | a page under [`workflows/`](./workflows/)                                                                                                                                     |
+| A protected path, a permission, a tool layer          | this page, then the pointers in the same PR                                                                                                                                   |
