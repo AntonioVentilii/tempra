@@ -2,7 +2,7 @@
 	import HapticsToggle from '#lib/components/ui/HapticsToggle.svelte';
 	import LegalLinks from '#lib/components/ui/LegalLinks.svelte';
 	import LocaleSelect from '#lib/components/ui/LocaleSelect.svelte';
-	import LookSelect from '#lib/components/ui/LookSelect.svelte';
+	import LookPicker from '#lib/components/ui/LookPicker.svelte';
 	import { localeStore } from '#lib/stores/locale.store.js';
 	import type { ShellProps } from '#lib/types/look.js';
 	import { t } from '#lib/utils/i18n.utils.js';
@@ -49,12 +49,7 @@
 	<!-- Small grey type after the page: it never competes with the screen's one action. -->
 	<footer class="text-fg-2 flex flex-wrap items-center gap-x-4 text-xs">
 		<LocaleSelect class={PICKER} />
-		<LookSelect
-			class={PICKER}
-			aria-label={t({ locale: $localeStore, key: 'look.label' })}
-			data-tid="look-select"
-			bind:value={() => look, onLook}
-		/>
+		<LookPicker class={PICKER} {look} {onLook} />
 		{#if hapticsSupported}
 			<HapticsToggle class="accent-fg flex cursor-pointer items-center gap-1.5 py-3" />
 		{/if}

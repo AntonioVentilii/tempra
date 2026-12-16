@@ -4,7 +4,7 @@
 	import HapticsToggle from '#lib/components/ui/HapticsToggle.svelte';
 	import LegalLinks from '#lib/components/ui/LegalLinks.svelte';
 	import LocaleSelect from '#lib/components/ui/LocaleSelect.svelte';
-	import LookSelect from '#lib/components/ui/LookSelect.svelte';
+	import LookPicker from '#lib/components/ui/LookPicker.svelte';
 	import { localeStore } from '#lib/stores/locale.store.js';
 	import type { ShellProps } from '#lib/types/look.js';
 	import { t } from '#lib/utils/i18n.utils.js';
@@ -56,12 +56,7 @@
 		<!-- This device's settings, as chips: language, look, vibration. -->
 		<div class="flex flex-wrap items-center gap-2">
 			<LocaleSelect class={PICKER} />
-			<LookSelect
-				class={PICKER}
-				aria-label={t({ locale: $localeStore, key: 'look.label' })}
-				data-tid="look-select"
-				bind:value={() => look, onLook}
-			/>
+			<LookPicker class={PICKER} {look} {onLook} />
 			{#if hapticsSupported}
 				<HapticsToggle
 					class="bg-bg-3 accent-accent flex cursor-pointer items-center gap-2 rounded-xl px-3 py-2.5 font-semibold"
