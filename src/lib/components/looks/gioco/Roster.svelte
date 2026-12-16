@@ -1,6 +1,6 @@
 <script lang="ts">
 	import '#lib/components/looks/gioco/ui/press.css';
-	import { athleteColorOf } from '#lib/components/looks/gioco/athletes.js';
+	import { athleteColorOf } from '#lib/components/ui/athletes.js';
 	import LevelBadge from '#lib/components/looks/gioco/ui/LevelBadge.svelte';
 	import Tempo, { type Mood } from '#lib/components/looks/gioco/ui/Tempo.svelte';
 	import AthleteStats from '#lib/components/ui/AthleteStats.svelte';

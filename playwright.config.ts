@@ -40,7 +40,11 @@ export default defineConfig<LookOptions>({
 				'stroop.spec.ts'
 			],
 			use: { ...PHONE, look: 'gioco' }
-		}
+		},
+		// Spogliatoio, in preview, on a phone, through the specs of the surfaces it redraws.
+		{ name: 'spogliatoio', testMatch: ['home.spec.ts'], use: { ...PHONE, look: 'spogliatoio' } },
+		// Sprint, in preview, on a phone, through the specs of the surfaces it redraws.
+		{ name: 'sprint', testMatch: ['home.spec.ts'], use: { ...PHONE, look: 'sprint' } }
 	],
 	webServer: {
 		command: 'npm run dev -- --port 5173 --strictPort',

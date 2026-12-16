@@ -88,13 +88,71 @@
 	--bad: #ff7a6b;
 	--warn: #ffd25e;
 	--on-accent: #0e1118;
-	/* The athletes on the coach's roster, one each (looks/gioco/athletes.ts): none is a colour above. */
+	/* The athletes on the coach's roster, one each (ui/athletes.ts): none is a colour above. */
 	--athlete-1: #6fe0b8;
 	--athlete-2: #b9a6ff;
 	--athlete-3: #ff8f7a;
 	--athlete-4: #ff9ed8;
 	--athlete-5: #6fd3ff;
 	--athlete-6: #f2c879;
+	--heading-style: italic;
+	--heading-case: uppercase;
+	--heading-tracking: 0;
+	color-scheme: dark;
+}
+
+/* Spogliatoio. The locker room as a chat: the coach's instruction is a message, a block is the
+   athlete's reply, a result is posted in the thread. Warm dark ground, bubbles on `--bg-2` (the
+   coach's) and `--bg-3` (yours), volt for the send button and the numbers, italic uppercase
+   headings. The athletes' avatars carry their initials in `--on-accent`. Every colour used as text
+   reads at 4.5:1 or more on the ground, and the ink on volt too. Dark only: the room at night. */
+[data-look='spogliatoio'] {
+	--bg: #191613;
+	--bg-2: #25201b;
+	--bg-3: #312a23;
+	--fg: #f3ede4;
+	--fg-2: #a89c8d;
+	--line: #3a322a;
+	--accent: #ccff00;
+	--accent-2: #ffc857;
+	--cool: #6fa8ff;
+	--ok: #4fd38a;
+	--bad: #ff7a6b;
+	--warn: #ffd25e;
+	--on-accent: #15120f;
+	/* The athletes' avatars, one each (ui/athletes.ts): none is a colour above. */
+	--athlete-1: #ff8a5b;
+	--athlete-2: #c58cff;
+	--athlete-3: #ff6f91;
+	--athlete-4: #7fd1c7;
+	--athlete-5: #e6b86a;
+	--athlete-6: #8fb3ff;
+	--heading-style: italic;
+	--heading-case: uppercase;
+	--heading-tracking: 0.02em;
+	color-scheme: dark;
+}
+
+/* Sprint. The brand at its loudest, a track meet: asphalt ground, volt as the one action
+   colour, a hot red for the start and the misses, scoreboard amber (`--accent-2`) for the
+   index and records, slanted shapes and italic heavy uppercase type. The coach's track is the
+   red of a running track (`--tartan`, a ground: only white text sits on it). Every colour used
+   as text reads at 4.5:1 or more on the asphalt. Dark only: the asphalt is the look. */
+[data-look='sprint'] {
+	--bg: #0b0c0f;
+	--bg-2: #15171c;
+	--bg-3: #1f2229;
+	--fg: #f5f6f2;
+	--fg-2: #a3a5a0;
+	--line: #2a2e37;
+	--accent: #ccff00;
+	--accent-2: #ffc234;
+	--cool: #7fb2ff;
+	--ok: #4fe08a;
+	--bad: #ff4a3a;
+	--warn: #ffb020;
+	--on-accent: #0b0c0f;
+	--tartan: #a8402e;
 	--heading-style: italic;
 	--heading-case: uppercase;
 	--heading-tracking: 0;
