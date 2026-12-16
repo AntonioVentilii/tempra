@@ -1,4 +1,6 @@
 <script lang="ts">
+	import '#lib/components/looks/sprint/ui/checker.css';
+	import LiveDot from '#lib/components/looks/sprint/ui/LiveDot.svelte';
 	import AthleteStats from '#lib/components/ui/AthleteStats.svelte';
 	import Sparkline from '#lib/components/ui/Sparkline.svelte';
 	import { SPARKLINE_BLOCKS } from '#lib/constants/config.constants.js';
@@ -7,9 +9,7 @@
 	import type { AthleteStatus, Trend } from '#lib/types/roster.js';
 	import { MISSING_VALUE } from '#lib/utils/format.utils.js';
 	import { t } from '#lib/utils/i18n.utils.js';
-	import { motionMs } from '#lib/utils/motion.utils.js';
 	import { inBlockCount, rankedByIndex, statusTextOf } from '#lib/utils/roster.utils.js';
-	import { onMount } from 'svelte';
 
 	let { roster, selected, onSelect }: RosterProps = $props();
 
@@ -22,41 +22,28 @@
 		online: 'bg-fg border-fg text-on-accent',
 		offline: 'border-white text-white'
 	};
-	const TREND_MARK: Record<Trend, string> = { up: '▲', down: '▼', flat: '■' };
-	const TREND_TONE: Record<Trend, string> = {
-		up: 'text-accent',
-		down: 'text-bad',
-		flat: 'text-fg-2'
+	const TREND: Record<Trend, { mark: string; tone: string }> = {
+		up: { mark: '▲', tone: 'text-accent' },
+		down: { mark: '▼', tone: 'text-bad' },
+		flat: { mark: '■', tone: 'text-fg-2' }
 	};
-
-	// The runners leave the blocks and run to their place once the board is on screen.
-	let placed = $state(false);
 
 	const ranking = $derived(rankedByIndex(roster));
 	const running = $derived(inBlockCount(roster));
-	const leader = $derived(Math.max(1, ...roster.map((a) => a.lastIndex ?? 0)));
-	const placeOf = (index: number | undefined) =>
-		placed ? START + ((index ?? 0) / leader) * (LEAD - START) : START;
-
-	onMount(() => {
-		const timer = setTimeout(() => (placed = true), motionMs(60));
-
-		return () => clearTimeout(timer);
-	});
+	const leader = $derived(Math.max(1, ranking[0]?.lastIndex ?? 0));
+	const placeOf = (index: number | undefined) => START + ((index ?? 0) / leader) * (LEAD - START);
 </script>
 
-<!-- The coach's race board: the squad on a running track, each athlete a bib ahead or behind by
-     their latest index (whoever is in a block runs, whoever is away is an outline), then the ranking,
-     which is the list the coach opens an athlete from. The track only draws the ranking. -->
+<!-- The coach's race board: the squad on a running track, one lane per place in the ranking, each
+     athlete a bib ahead or behind by their latest index (whoever is in a block runs, whoever is away
+     is an outline), then the ranking itself, the list the coach opens an athlete from. The track only
+     draws it, so screen readers skip it. -->
 <section class="flex flex-col gap-4 pt-6" data-tid="roster">
 	<header class="flex items-end justify-between gap-3">
 		<h2 class="text-accent text-5xl">{t({ locale: $localeStore, key: 'coach.roster' })}</h2>
 		{#if roster.length > 0}
 			<p class="heading flex items-center gap-2 text-xl">
-				<i
-					class={['size-2.5 rounded-full', running > 0 ? 'live bg-bad' : 'bg-fg-2']}
-					aria-hidden="true"
-				></i>
+				<LiveDot on={running > 0} />
 				<span class="tnum">{running}</span>
 				{t({ locale: $localeStore, key: 'coach.status.block.now' })}
 			</p>
@@ -68,8 +55,11 @@
 			{t({ locale: $localeStore, key: 'coach.roster.empty' })}
 		</p>
 	{:else}
-		<div class="relative -mx-4 my-3 -skew-y-3 bg-(--tartan) py-1" aria-hidden="true">
-			{#each roster as athlete, i (athlete.name)}
+		<div
+			class="pointer-events-none relative -mx-4 my-3 -skew-y-3 overflow-hidden bg-(--tartan) py-1"
+			aria-hidden="true"
+		>
+			{#each ranking as athlete, i (athlete.name)}
 				<div class="relative h-11 border-b-2 border-white/55 last:border-b-0">
 					<span
 						class="heading absolute top-1/2 left-2 -translate-y-1/2 skew-y-3 text-xl text-white"
@@ -80,7 +70,8 @@
 					<span
 						class={['runner absolute inset-0 flex items-center', athlete.status]}
 						style:translate="{placeOf(athlete.lastIndex)}% 0"
-						style:transition-delay="{i * 90}ms"
+						style:--start="{START}%"
+						style:--i={i}
 					>
 						<span
 							class={[
@@ -93,7 +84,7 @@
 					</span>
 				</div>
 			{/each}
-			<span class="finish absolute inset-y-0 right-[8%] w-3"></span>
+			<span class="checker absolute inset-y-0 right-[8%] w-3 [--square:6px]"></span>
 		</div>
 
 		<ol class="flex flex-col">
@@ -123,8 +114,8 @@
 								})}
 							</span>
 						</span>
-						<span class={['text-sm', TREND_TONE[athlete.trend]]}>
-							<span aria-hidden="true">{TREND_MARK[athlete.trend]}</span>
+						<span class={['text-sm', TREND[athlete.trend].tone]}>
+							<span aria-hidden="true">{TREND[athlete.trend].mark}</span>
 							<span class="sr-only">
 								{t({ locale: $localeStore, key: `coach.trend.${athlete.trend}` })}
 							</span>
@@ -149,18 +140,17 @@
 </section>
 
 <style>
-	.live {
-		animation: blink 1s steps(2) infinite;
-	}
-
-	@keyframes blink {
-		50% {
-			opacity: 0.2;
-		}
-	}
-
+	/* The runners leave the start line one after the other; later they run to a new place at once. */
 	.runner {
 		transition: translate 1.1s cubic-bezier(0.25, 0.9, 0.3, 1);
+		animation: leave 1.1s cubic-bezier(0.25, 0.9, 0.3, 1) backwards;
+		animation-delay: calc(var(--i) * 90ms);
+	}
+
+	@keyframes leave {
+		from {
+			translate: var(--start) 0;
+		}
 	}
 
 	/* In a block: the bib bobs and a volt trail runs behind it. */
@@ -182,19 +172,12 @@
 			transparent,
 			color-mix(in srgb, var(--accent) 80%, transparent)
 		);
-		clip-path: polygon(0 40%, 100% 0, 100% 100%, 0 60%);
 	}
 
 	@keyframes bob {
 		to {
 			translate: 0 -3px;
 		}
-	}
-
-	.finish {
-		background:
-			repeating-linear-gradient(0deg, white 0 6px, black 6px 12px) 0 0 / 6px 12px repeat-y,
-			repeating-linear-gradient(0deg, black 0 6px, white 6px 12px) 6px 0 / 6px 12px repeat-y;
 	}
 
 	.row {

@@ -1,6 +1,8 @@
 <script lang="ts">
+	import Bib from '#lib/components/looks/sprint/ui/Bib.svelte';
 	import Chip from '#lib/components/looks/sprint/ui/Chip.svelte';
 	import GoButton from '#lib/components/looks/sprint/ui/GoButton.svelte';
+	import LiveDot from '#lib/components/looks/sprint/ui/LiveDot.svelte';
 	import InfoTip from '#lib/components/ui/InfoTip.svelte';
 	import { localeStore } from '#lib/stores/locale.store.js';
 	import type { SquadCardProps } from '#lib/types/look.js';
@@ -33,7 +35,7 @@
 		</div>
 		<p class="flex shrink-0 items-center gap-2 text-sm font-semibold">
 			<Chip>
-				<i class={['size-2.5 rounded-full', realtimeLive ? 'live bg-bad' : 'bg-fg-2']}></i>
+				<LiveDot on={realtimeLive} />
 				{t({
 					locale: $localeStore,
 					key: realtimeLive ? 'coach.realtime.on' : 'coach.realtime.off'
@@ -46,14 +48,11 @@
 		</p>
 	</div>
 
-	<div class="bib bg-fg text-on-accent relative -rotate-2 pb-3 text-center">
-		<p class="heading bg-accent px-3 pt-2 pb-1.5 text-lg tracking-[.14em]">
-			{t({ locale: $localeStore, key: 'coach.code.share' })}
-		</p>
-		<p class="heading tnum text-7xl leading-none tracking-[.12em]" data-tid="squad-code">
+	<Bib band={t({ locale: $localeStore, key: 'coach.code.share' })} class="-rotate-2">
+		<p class="heading tnum pt-1 text-7xl leading-none tracking-[.12em]" data-tid="squad-code">
 			{session.code}
 		</p>
-	</div>
+	</Bib>
 
 	<div class="-mx-2 flex flex-col gap-3">
 		<GoButton
@@ -80,19 +79,3 @@
 		{t({ locale: $localeStore, key: 'coach.leave' })}
 	</button>
 </section>
-
-<style>
-	.live {
-		animation: blink 1s steps(2) infinite;
-	}
-
-	@keyframes blink {
-		50% {
-			opacity: 0.2;
-		}
-	}
-
-	.bib {
-		clip-path: polygon(2% 0, 100% 0, 98% 100%, 0 100%);
-	}
-</style>

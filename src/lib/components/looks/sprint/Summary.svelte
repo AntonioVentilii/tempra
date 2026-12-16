@@ -1,4 +1,5 @@
 <script lang="ts">
+	import '#lib/components/looks/sprint/ui/checker.css';
 	import GoButton from '#lib/components/looks/sprint/ui/GoButton.svelte';
 	import { localeStore } from '#lib/stores/locale.store.js';
 	import type { SummaryProps } from '#lib/types/look.js';
@@ -145,14 +146,6 @@
 </div>
 
 <style>
-	.checker {
-		background:
-			repeating-linear-gradient(90deg, var(--fg) 0 10px, var(--bg) 10px 20px) 0 0 / 20px 10px
-				repeat-x,
-			repeating-linear-gradient(90deg, var(--bg) 0 10px, var(--fg) 10px 20px) 0 10px / 20px 10px
-				repeat-x;
-	}
-
 	/* A dot-matrix board: the digits glow amber on black. */
 	.board {
 		background:

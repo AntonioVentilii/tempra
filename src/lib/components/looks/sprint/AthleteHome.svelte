@@ -1,7 +1,9 @@
 <script lang="ts">
+	import Bib from '#lib/components/looks/sprint/ui/Bib.svelte';
 	import Chip from '#lib/components/looks/sprint/ui/Chip.svelte';
 	import Field from '#lib/components/looks/sprint/ui/Field.svelte';
 	import GoButton from '#lib/components/looks/sprint/ui/GoButton.svelte';
+	import LiveDot from '#lib/components/looks/sprint/ui/LiveDot.svelte';
 	import InfoTip from '#lib/components/ui/InfoTip.svelte';
 	import { LOCALE_TAG } from '#lib/constants/locale.constants.js';
 	import { localeStore } from '#lib/stores/locale.store.js';
@@ -37,11 +39,10 @@
 	const streak = $derived(streakOf({ progress, now: new Date() }));
 	const listed = $derived(history.slice(0, LISTED_BLOCKS));
 	const latest = $derived(history[0]?.index);
-	// Live: a red dot blinking like a broadcast; polling: a still amber one.
 	const link = $derived(
 		realtimeLive
-			? { dot: 'live bg-bad', text: 'text-accent', key: 'athlete.realtime.on' as const }
-			: { dot: 'bg-warn', text: 'text-warn', key: 'athlete.realtime.off' as const }
+			? { text: 'text-accent', key: 'athlete.realtime.on' as const }
+			: { text: 'text-warn', key: 'athlete.realtime.off' as const }
 	);
 </script>
 
@@ -50,7 +51,7 @@
      line; the name, latest blocks and squad below. -->
 <div class="flex flex-1 flex-col gap-5 pb-6" data-tid="athlete-home">
 	<p class="heading flex items-center justify-end gap-2 text-lg tracking-[.1em]">
-		<i class={['size-2.5 rounded-full', link.dot]}></i>
+		<LiveDot on={realtimeLive} />
 		<span class={link.text}>{t({ locale: $localeStore, key: link.key })}</span>
 	</p>
 
@@ -68,21 +69,18 @@
 
 	<div class="flex justify-center px-4 pt-2">
 		<div
-			class="bib bg-fg text-on-accent relative w-full max-w-80 -rotate-3 pb-4 text-center"
+			class="w-full max-w-80"
 			in:scale={{ start: 1.6, duration: motionMs(520), easing: backOut }}
 		>
-			<i class="pin top-12 left-5"></i><i class="pin top-12 right-5"></i>
-			<i class="pin bottom-4 left-4"></i><i class="pin right-5 bottom-4"></i>
-			<p class="heading bg-accent truncate px-3 pt-2 pb-1.5 text-lg tracking-[.14em]">
-				Tempra · {squad.name}
-			</p>
-			<p class="heading tnum text-[8.5rem] leading-[.95]">
-				<span class="sr-only">{t({ locale: $localeStore, key: 'summary.index' })}:</span>
-				{latest ?? MISSING_VALUE}
-			</p>
-			<p class="heading truncate px-6 text-3xl tracking-[.1em]" aria-hidden="true">
-				{nameInput}
-			</p>
+			<Bib band="Tempra · {squad.name}" class="-rotate-3">
+				<p class="heading tnum text-[8.5rem] leading-[.95]">
+					<span class="sr-only">{t({ locale: $localeStore, key: 'summary.index' })}:</span>
+					{latest ?? MISSING_VALUE}
+				</p>
+				<p class="heading truncate px-6 text-3xl tracking-[.1em]" aria-hidden="true">
+					{nameInput}
+				</p>
+			</Bib>
 		</div>
 	</div>
 
@@ -179,16 +177,6 @@
 </div>
 
 <style>
-	.live {
-		animation: blink 1s steps(2) infinite;
-	}
-
-	@keyframes blink {
-		50% {
-			opacity: 0.2;
-		}
-	}
-
 	/* The message runs left forever; under reduced motion it stands and wraps, said once. */
 	.ticker {
 		display: inline-flex;
@@ -221,18 +209,5 @@
 		.ticker [aria-hidden='true'] {
 			display: none;
 		}
-	}
-
-	.bib {
-		clip-path: polygon(3% 0, 100% 0, 97% 100%, 0 100%);
-	}
-
-	.pin {
-		position: absolute;
-		width: 10px;
-		height: 10px;
-		border-radius: 50%;
-		background: var(--bg);
-		opacity: 0.8;
 	}
 </style>
