@@ -54,11 +54,9 @@
 			/>
 		</div>
 
-		<div
-			class="bg-bg relative grid grid-cols-3 rounded-full p-1"
-			role="radiogroup"
-			aria-label={t({ locale: $localeStore, key: 'coach.presets' })}
-		>
+		<!-- Native radios: arrow keys move between the presets and the group is one tab stop. -->
+		<fieldset class="bg-bg relative grid grid-cols-3 rounded-full p-1">
+			<legend class="sr-only">{t({ locale: $localeStore, key: 'coach.presets' })}</legend>
 			{#if presetIndex >= 0}
 				<i
 					class="thumb bg-accent absolute inset-y-1 left-1 w-[calc((100%-.5rem)/3)] rounded-full"
@@ -66,20 +64,23 @@
 				></i>
 			{/if}
 			{#each PRESETS as { label, values }, i (label)}
-				<button
-					type="button"
-					role="radio"
-					aria-checked={i === presetIndex}
+				<label
 					class={[
-						'heading relative min-h-[50px] cursor-pointer rounded-full text-xl transition-colors',
+						'heading has-focus-visible:outline-accent relative grid min-h-[50px] cursor-pointer place-items-center rounded-full text-xl transition-colors has-focus-visible:outline-2',
 						i === presetIndex ? 'text-on-accent' : 'text-fg-2'
 					]}
-					onclick={() => (draft = { ...draft, ...values })}
 				>
+					<input
+						type="radio"
+						name="preset"
+						class="sr-only"
+						checked={i === presetIndex}
+						onchange={() => (draft = { ...draft, ...values })}
+					/>
 					{t({ locale: $localeStore, key: label })}
-				</button>
+				</label>
 			{/each}
-		</div>
+		</fieldset>
 		<p class="text-fg-2 tnum px-0.5 text-sm">
 			{levelText}
 			{formatDuration(draft.block_duration_s)} ·
