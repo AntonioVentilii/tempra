@@ -1,4 +1,5 @@
 <script lang="ts">
+	import '#lib/components/looks/sprint/ui/slant.css';
 	import '#lib/components/looks/sprint/ui/checker.css';
 	import HapticsToggle from '#lib/components/ui/HapticsToggle.svelte';
 	import LegalLinks from '#lib/components/ui/LegalLinks.svelte';
@@ -19,7 +20,8 @@
      tabs as slanted plates. The lines stand still, so nothing moves behind a game but the game.
      --shell-header lets a view fill the first screen under the header. -->
 <div class="mx-auto flex min-h-dvh max-w-3xl flex-col pb-4 [--shell-header:--spacing(16)]">
-	<div aria-hidden="true" class="speed pointer-events-none fixed inset-0 -z-10"></div>
+	<!-- As tall as the large viewport, so a phone's toolbar coming and going never resizes it. -->
+	<div aria-hidden="true" class="speed pointer-events-none fixed inset-x-0 top-0 -z-10 h-lvh"></div>
 
 	<header class="flex h-(--shell-header) items-center justify-between gap-3">
 		<a
@@ -35,12 +37,12 @@
 				<a
 					href={tab.href}
 					class={[
-						'heading -skew-x-12 px-3.5 pt-2 pb-1.5 text-lg leading-none',
+						'slant heading px-3.5 pt-2 pb-1.5 text-lg leading-none',
 						tab.active ? 'bg-accent text-on-accent' : 'bg-bg-3 text-fg-2'
 					]}
 					aria-current={tab.active ? 'page' : undefined}
 				>
-					<span class="inline-block skew-x-12">{tab.label}</span>
+					<span class="inline-block">{tab.label}</span>
 				</a>
 			{/each}
 		</nav>

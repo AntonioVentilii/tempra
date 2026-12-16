@@ -1,4 +1,5 @@
 <script lang="ts">
+	import '#lib/components/looks/sprint/ui/slant.css';
 	import { localeStore } from '#lib/stores/locale.store.js';
 	import { legalPage, type LegalPageId } from '#lib/utils/legal.utils.js';
 	import { nonNullish } from '#lib/utils/nullish.utils.js';
@@ -37,10 +38,10 @@
 					class="flex cursor-pointer list-none items-center gap-4 py-4 text-lg font-semibold [&::-webkit-details-marker]:hidden"
 				>
 					<span
-						class="heading tnum bg-bg-3 group-open:bg-accent group-open:text-on-accent text-fg-2 grid size-10 shrink-0 -skew-x-12 place-items-center text-xl"
+						class="heading tnum bg-bg-3 group-open:bg-accent group-open:text-on-accent text-fg-2 slant grid size-10 shrink-0 place-items-center text-xl"
 						aria-hidden="true"
 					>
-						<span class="skew-x-12">{String(i + 1).padStart(2, '0')}</span>
+						<span>{String(i + 1).padStart(2, '0')}</span>
 					</span>
 					{section.title}
 				</summary>

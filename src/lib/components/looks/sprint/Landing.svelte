@@ -1,4 +1,5 @@
 <script lang="ts">
+	import '#lib/components/looks/sprint/ui/slant.css';
 	import GoButton from '#lib/components/looks/sprint/ui/GoButton.svelte';
 	import { HOW_IT_WORKS } from '#lib/constants/home.constants.js';
 	import { localeStore } from '#lib/stores/locale.store.js';
@@ -29,11 +30,11 @@
 				{t({ locale: $localeStore, key: 'home.athlete.text' })}
 			</p>
 		</div>
-		<a href="/coach" class="bg-bg-3 flex -skew-x-6 flex-col gap-1 px-6 py-4">
-			<span class="heading skew-x-6 text-2xl">
+		<a href="/coach" class="slant slant-wide bg-bg-3 flex flex-col gap-1 px-6 py-4">
+			<span class="heading text-2xl">
 				{t({ locale: $localeStore, key: 'home.coach.cta' })}
 			</span>
-			<small class="text-fg-2 skew-x-6 text-sm">
+			<small class="text-fg-2 text-sm">
 				{t({ locale: $localeStore, key: 'home.coach.text' })}
 			</small>
 		</a>
