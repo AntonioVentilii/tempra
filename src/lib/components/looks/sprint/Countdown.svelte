@@ -9,15 +9,23 @@
 
 	let { go }: Props = $props();
 
-	// 3, 2, 1, go, spread over the pause the block runner already takes before each game, so the
-	// countdown changes nothing of the block's timing: it only draws that pause.
-	const steps = $derived(['3', '2', '1', go]);
+	// 3, 2, 1, go, spread over the pause the block runner already takes before each game
+	// (INTERSTITIAL_MS), so the countdown changes nothing of the block's timing: it only draws it.
+	const NUMBERS = ['3', '2', '1'];
 	let step = $state(0);
+
+	const going = $derived(step === NUMBERS.length);
 
 	onMount(() => {
 		const tick = setInterval(
-			() => (step = Math.min(step + 1, steps.length - 1)),
-			INTERSTITIAL_MS / steps.length
+			() => {
+				step++;
+
+				if (step === NUMBERS.length) {
+					clearInterval(tick);
+				}
+			},
+			INTERSTITIAL_MS / (NUMBERS.length + 1)
 		);
 
 		return () => clearInterval(tick);
@@ -30,12 +38,10 @@
 		<span
 			class={[
 				'slam heading tnum leading-none',
-				step === steps.length - 1
-					? 'bg-bad text-on-accent -skew-x-12 px-7 text-[7rem]'
-					: 'text-accent text-[14rem]'
+				going ? 'bg-bad text-on-accent -skew-x-12 px-7 text-[7rem]' : 'text-accent text-[14rem]'
 			]}
 		>
-			{steps[step]}
+			{going ? go : NUMBERS[step]}
 		</span>
 	{/key}
 </div>
@@ -49,7 +55,6 @@
 		from {
 			scale: 3;
 			opacity: 0;
-			filter: blur(6px);
 		}
 	}
 </style>

@@ -37,6 +37,12 @@
 	const streak = $derived(streakOf({ progress, now: new Date() }));
 	const listed = $derived(history.slice(0, LISTED_BLOCKS));
 	const latest = $derived(history[0]?.index);
+	// Live: a red dot blinking like a broadcast; polling: a still amber one.
+	const link = $derived(
+		realtimeLive
+			? { dot: 'live bg-bad', text: 'text-accent', key: 'athlete.realtime.on' as const }
+			: { dot: 'bg-warn', text: 'text-warn', key: 'athlete.realtime.off' as const }
+	);
 </script>
 
 <!-- Live on top, the coach's message running like a stadium scoreboard, the athlete as a race bib
@@ -44,13 +50,8 @@
      line; the name, latest blocks and squad below. -->
 <div class="flex flex-1 flex-col gap-5 pb-6" data-tid="athlete-home">
 	<p class="heading flex items-center justify-end gap-2 text-lg tracking-[.1em]">
-		<i class={['size-2.5 rounded-full', realtimeLive ? 'live bg-bad' : 'bg-warn']}></i>
-		<span class={realtimeLive ? 'text-accent' : 'text-warn'}>
-			{t({
-				locale: $localeStore,
-				key: realtimeLive ? 'athlete.realtime.on' : 'athlete.realtime.off'
-			})}
-		</span>
+		<i class={['size-2.5 rounded-full', link.dot]}></i>
+		<span class={link.text}>{t({ locale: $localeStore, key: link.key })}</span>
 	</p>
 
 	{#if squad.config.message.length > 0}

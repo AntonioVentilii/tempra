@@ -2,7 +2,7 @@
 	import GoButton from '#lib/components/looks/sprint/ui/GoButton.svelte';
 	import { localeStore } from '#lib/stores/locale.store.js';
 	import type { SummaryProps } from '#lib/types/look.js';
-	import { formatPercent, formatRt } from '#lib/utils/format.utils.js';
+	import { blockKpis } from '#lib/utils/format.utils.js';
 	import { t, type I18nKey } from '#lib/utils/i18n.utils.js';
 	import { motionMs } from '#lib/utils/motion.utils.js';
 	import { nonNullish } from '#lib/utils/nullish.utils.js';
@@ -14,34 +14,25 @@
 
 	/** The earlier blocks drawn as laps beside this one. */
 	const LAPS = 7;
-	/** The digits roll into place, then the tiles flip and the bars run. */
-	const ROLL_AT_MS = 150;
-	const BARS_AT_MS = 1100;
+	/** The board lights up: the digits roll into place, the tiles flip, then the bars run (their delays are in the CSS). */
+	const REVEAL_AT_MS = 150;
 	const DIGITS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
 
 	let { result, nextDifficulty, history, progress, onBack }: SummaryProps = $props();
 
-	let rolled = $state(false);
-	let bars = $state(false);
+	let revealed = $state(false);
 
 	const previous = $derived(history[0]?.index);
 	const record = $derived(isNewBest({ index: result.index, best: progress.best }));
-	const kpis = $derived<{ key: I18nKey; value: string | number }[]>([
-		{ key: 'summary.accuracy', value: formatPercent(result.accuracy) },
-		{ key: 'summary.rt', value: formatRt(result.mean_rt_ms) },
-		{ key: 'summary.score', value: result.score }
-	]);
+	const kpis = $derived(blockKpis(result));
 	const bestGame = $derived(Math.max(1, ...result.games.map((g) => g.score)));
 	const laps = $derived([...history.slice(0, LAPS).map((b) => b.index), result.index].reverse());
 	const tallest = $derived(Math.max(1, ...laps));
 
 	onMount(() => {
-		const timers = [
-			setTimeout(() => (rolled = true), motionMs(ROLL_AT_MS)),
-			setTimeout(() => (bars = true), motionMs(BARS_AT_MS))
-		];
+		const timer = setTimeout(() => (revealed = true), motionMs(REVEAL_AT_MS));
 
-		return () => timers.forEach(clearTimeout);
+		return () => clearTimeout(timer);
 	});
 </script>
 
@@ -61,7 +52,7 @@
 				<span class="digit">
 					<span
 						class="strip"
-						style:translate="0 {rolled ? -Number(digit) : 0}em"
+						style:translate="0 {revealed ? -Number(digit) : 0}em"
 						style:transition-delay="{i * 160}ms"
 					>
 						{#each DIGITS as d (d)}<span>{d}</span>{/each}
@@ -120,9 +111,9 @@
 				</span>
 				<span class="lane h-4" aria-hidden="true">
 					<i
-						class="bg-accent block h-full"
-						style:width="{bars ? (Math.max(0, split.score) / bestGame) * 100 : 0}%"
-						style:transition-delay="{i * 140}ms"
+						class="bg-accent block h-full origin-left"
+						style:transform="scaleX({revealed ? Math.max(0, split.score) / bestGame : 0})"
+						style:transition-delay="{950 + i * 140}ms"
 					></i>
 				</span>
 				<b class="heading tnum text-right text-xl">{split.correct}/{split.correct + split.wrong}</b>
@@ -136,9 +127,12 @@
 			<div class="mt-1.5 flex h-16 items-end gap-1.5" aria-hidden="true">
 				{#each laps as lap, i (i)}
 					<i
-						class={['lap max-w-9 flex-1', i === laps.length - 1 ? 'bg-accent' : 'bg-bg-3']}
-						style:height="{bars ? (lap / tallest) * 100 : 0}%"
-						style:transition-delay="{300 + i * 50}ms"
+						class={[
+							'lap h-full max-w-9 flex-1 origin-bottom',
+							i === laps.length - 1 ? 'bg-accent' : 'bg-bg-3'
+						]}
+						style:transform="scaleY({revealed ? lap / tallest : 0})"
+						style:transition-delay="{1250 + i * 50}ms"
 					></i>
 				{/each}
 			</div>
@@ -209,11 +203,11 @@
 	}
 
 	.lane i {
-		transition: width 0.7s cubic-bezier(0.2, 0.9, 0.3, 1);
+		transition: transform 0.7s cubic-bezier(0.2, 0.9, 0.3, 1);
 	}
 
 	.lap {
 		clip-path: polygon(30% 0, 100% 0, 70% 100%, 0 100%);
-		transition: height 0.5s cubic-bezier(0.2, 1.3, 0.4, 1);
+		transition: transform 0.5s cubic-bezier(0.2, 1.3, 0.4, 1);
 	}
 </style>

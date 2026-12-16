@@ -7,8 +7,8 @@
 	import Tempo from '#lib/components/looks/gioco/ui/Tempo.svelte';
 	import { localeStore } from '#lib/stores/locale.store.js';
 	import type { SummaryProps } from '#lib/types/look.js';
-	import { formatPercent, formatRt } from '#lib/utils/format.utils.js';
-	import { t, type I18nKey } from '#lib/utils/i18n.utils.js';
+	import { blockKpis } from '#lib/utils/format.utils.js';
+	import { t } from '#lib/utils/i18n.utils.js';
 	import { motionMs } from '#lib/utils/motion.utils.js';
 	import { nonNullish } from '#lib/utils/nullish.utils.js';
 	import { isNewBest, levelAt, starsOf } from '#lib/utils/progress.utils.js';
@@ -52,11 +52,7 @@
 	const record = $derived(isNewBest({ index: result.index, best: progress.best }));
 	const level = $derived(levelAt(xp.current));
 	const reached = $derived(level.level > levelBefore);
-	const kpis = $derived<{ key: I18nKey; value: string | number }[]>([
-		{ key: 'summary.accuracy', value: formatPercent(result.accuracy) },
-		{ key: 'summary.rt', value: formatRt(result.mean_rt_ms) },
-		{ key: 'summary.score', value: result.score }
-	]);
+	const kpis = $derived(blockKpis(result));
 
 	onMount(() => {
 		const timers = [
