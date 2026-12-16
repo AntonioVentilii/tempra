@@ -18,3 +18,15 @@ export const PROVIDER_NAMES: Readonly<Record<SignInProvider, string>> = {
 	apple: 'Apple',
 	google: 'Google'
 };
+
+/**
+ * Google OAuth client ids of the Google Cloud project `tempra-training`: public, not secrets. The
+ * web client is the one Supabase's Google provider uses, and the audience the apps ask Google's own
+ * sign-in for. The iOS client lets the iOS app ask; its reversed form is the URL scheme in
+ * `ios/App/App/Info.plist`, which iOS reads before any of this code runs. The Android client has no
+ * id to send: Google knows the app by its package and the SHA-1 of the key that signed it.
+ */
+export const GOOGLE_WEB_CLIENT_ID =
+	'702656720332-7uqof0gentlg57hc6nuu22cg2mpg5qsu.apps.googleusercontent.com';
+export const GOOGLE_IOS_CLIENT_ID =
+	'702656720332-91clllbkseihes4k0uabm1t960f6o29l.apps.googleusercontent.com';

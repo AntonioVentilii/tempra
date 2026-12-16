@@ -1,13 +1,10 @@
 <script lang="ts">
 	import type { GameAnswerProps } from '#lib/types/look.js';
-	import type { HTMLButtonAttributes } from 'svelte/elements';
 
 	// One answer of a Sprint game: a slanted block like a start number, in a Stroop ink or the
 	// asphalt's top step; a Trail cell is one too, square and dimmed once done. The slant is a
 	// skew, not a clip, so the focus ring follows it.
-	type Props = GameAnswerProps & Pick<HTMLButtonAttributes, 'class' | 'disabled'>;
-
-	let { label, ink, onclick, children, class: extra, disabled }: Props = $props();
+	let { label, ink, onclick, children, class: extra, disabled }: GameAnswerProps = $props();
 </script>
 
 <button

@@ -3,6 +3,7 @@ import { describe, it } from 'node:test';
 import type { SignIn } from '#lib/types/account.js';
 import {
 	isValidHandle,
+	nativeSignIn,
 	normaliseHandle,
 	profileName,
 	providerReturnError,
@@ -92,5 +93,23 @@ describe('providerReturnError', () => {
 		assert.equal(providerReturnError('identity_already_exists'), 'account.error.linked.elsewhere');
 		assert.equal(providerReturnError('access_denied'), 'account.error.provider');
 		assert.equal(providerReturnError(null), 'account.error.provider');
+	});
+});
+
+describe('nativeSignIn', () => {
+	it('signs in with Google through the phone in the Android and iOS apps', () => {
+		for (const platform of ['android', 'ios']) {
+			assert.equal(nativeSignIn({ provider: 'google', platform }), 'google', platform);
+		}
+	});
+
+	it('leaves for the page of a provider with no sign-in of its own on the phone', () => {
+		assert.equal(nativeSignIn({ provider: 'apple', platform: 'ios' }), undefined);
+		assert.equal(nativeSignIn({ provider: 'apple', platform: 'android' }), undefined);
+	});
+
+	it('always leaves for the provider page on the web', () => {
+		assert.equal(nativeSignIn({ provider: 'google', platform: 'web' }), undefined);
+		assert.equal(nativeSignIn({ provider: 'apple', platform: 'web' }), undefined);
 	});
 });

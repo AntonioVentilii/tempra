@@ -1,8 +1,7 @@
 <script lang="ts">
 	import { StroopModel } from '#lib/components/games/Stroop.model.svelte.js';
 	import { mountWithFeedback } from '#lib/components/games/feedback.svelte.js';
-	import Pad from '#lib/components/looks/sprint/games/Pad.svelte';
-	import Stage from '#lib/components/looks/sprint/games/Stage.svelte';
+	import { GAME_PARTS } from '#lib/components/looks/game-parts.js';
 	import { STROOP_LABEL_HEX } from '#lib/constants/stroop.constants.js';
 	import { localeStore } from '#lib/stores/locale.store.js';
 	import type { GameProps } from '#lib/types/game.js';
@@ -13,8 +12,8 @@
 	const { game, feedback } = mountWithFeedback(StroopModel, () => props);
 </script>
 
-<!-- On the asphalt the inks are the bright shade the game keeps for a dark ground. -->
-<Stage feedback={feedback.last} timer={game}>
+<!-- The inks in the bright shade the game keeps for a dark ground: the looks that use this view are dark. -->
+<GAME_PARTS.stage feedback={feedback.last} timer={game}>
 	{#snippet stimulus()}
 		<div data-stim style:color={game.trial.ink.hex}>
 			{t({ locale: $localeStore, key: game.trial.word.key })}
@@ -22,15 +21,15 @@
 	{/snippet}
 	{#snippet answers()}
 		{#each game.trial.buttons as button (button.ink.key)}
-			<Pad
+			<GAME_PARTS.answer
 				ink={button.ink.hex}
 				label={t({ locale: $localeStore, key: button.ink.key })}
 				onclick={() => game.answer(button.ink)}
 			>
-				<span class="text-3xl" style:color={STROOP_LABEL_HEX}>
+				<span class="text-2xl" style:color={STROOP_LABEL_HEX}>
 					{t({ locale: $localeStore, key: button.label.key })}
 				</span>
-			</Pad>
+			</GAME_PARTS.answer>
 		{/each}
 	{/snippet}
-</Stage>
+</GAME_PARTS.stage>

@@ -68,7 +68,7 @@ Sprint is the third look, in the works: on the dev server with `?look=sprint`, a
 - Ground: asphalt in three steps (`--bg`, `--bg-2`, `--bg-3`), chalk ink (`--fg`, `--fg-2`). Dark only: the asphalt is the look.
 - Action: volt (`--accent`); scoreboard amber (`--accent-2`) for the index and records; a hot red (`--bad`) for the start word and the misses. `--tartan` is the red of the coach's running track, a ground that only white text sits on. The values and their contrast are in the block itself, checked by `src/tests/look-tokens.test.ts`.
 - Type: the shared typefaces, headings italic, uppercase, no tracking.
-- Games (`looks/sprint/games/Stage`): every trial runs into a dashed lane from the right; a right answer sends its points flying (`POINTS_PER_CORRECT`), the run heats a combo from volt to amber to red, a miss flashes the lane red and shakes it (`playMotion`, never under reduced motion). The answers are slanted blocks (`Pad`, a skew, so the focus ring follows), the Stroop inks in their `hex` shade.
+- Games (`looks/sprint/games/Stage`, with the shared views in `looks/common/games/`): every trial of a choice game runs into a dashed lane from the right; a right answer sends its points flying (`POINTS_PER_CORRECT`), the run heats a combo from volt to amber to red, a miss flashes the lane red and shakes it (`playMotion`, never under reduced motion). The answers are slanted blocks (`Pad`, a skew, so the focus ring follows), the Stroop inks in their `hex` shade.
 
 ## Copy
 

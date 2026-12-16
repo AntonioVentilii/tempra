@@ -10,8 +10,9 @@
 	import { POINTS_PER_CORRECT } from '#lib/utils/scoring.utils.js';
 
 	/*
-	 * Sprint's game language, shared by the six games: the stimulus runs into a lane from the
-	 * right with every trial; a right answer sends its points flying off, a run of them heats a
+	 * Sprint's game language, shared by the six games: in a choice game the stimulus runs into a
+	 * lane from the right with every trial (Go/No-Go's target only changes colour, and a Trail grid
+	 * stays while it is tapped, so those run in once); a right answer sends its points flying off, a run of them heats a
 	 * combo from volt to amber to red; a wrong one flashes the lane red and shakes it. The answers
 	 * are slanted blocks under the thumb that run up into place when the game starts.
 	 */
@@ -78,7 +79,8 @@
 			{/key}
 		{/if}
 
-		<!-- A new trial runs in from the right; the last one leaves at once, so one stimulus is on screen. -->
+		<!-- A choice game's new trial runs in from the right (keyed on its trial); the last one leaves at
+		     once, so one stimulus is on screen. -->
 		{#key timer?.trialId}
 			<div
 				class="heading run-in flex w-full justify-center text-center text-[clamp(4rem,22vw,7rem)] leading-none"
