@@ -71,6 +71,12 @@ Spogliatoio is the third look, in the works: the locker room as a chat. On the d
 - Athletes: an avatar with their initials in `--on-accent` on their colour (`athleteColorOf`, tokens `--athlete-1..6`).
 - Games (`looks/spogliatoio/games/Stage`): the stimulus on a card like a big message, the run of right answers as a volt pill and the last answer's mark as a small reply bubble over it, the answers as large rounded pads (`Pad`), the Stroop inks in their `hex` shade.
 
+Sprint is the third look, in the works: on the dev server with `?look=sprint`, and in the footer's picker and "Ti piace così?" like every id in `LOOKS`; what it does not redraw yet comes from Essenziale. Its tokens are under `[data-look='sprint']`:
+
+- Ground: asphalt in three steps (`--bg`, `--bg-2`, `--bg-3`), chalk ink (`--fg`, `--fg-2`). Dark only: the asphalt is the look.
+- Action: volt (`--accent`); scoreboard amber (`--accent-2`) for the index and records; a hot red (`--bad`) for the start word and the misses. `--tartan` is the red of the coach's running track, a ground that only white text sits on. The values and their contrast are in the block itself, checked by `src/tests/look-tokens.test.ts`.
+- Type: the shared typefaces, headings italic, uppercase, no tracking.
+
 ## Copy
 
 Athletes read between sets, out of breath: every visible line is short, one idea, no explanation. Anything that explains goes behind an `InfoTip` (tap "i") or into a closed `<details>`; the visible screen keeps only what you act on. Coach hints follow the same rule.
