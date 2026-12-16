@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { blockKpisOf, formatPercent, formatRt } from '#lib/utils/format.utils.js';
+import { blockKpis, formatPercent, formatRt } from '#lib/utils/format.utils.js';
 
 describe('formatPercent', () => {
 	it('rounds a share to a whole percent', () => {
@@ -17,12 +17,12 @@ describe('formatRt', () => {
 	});
 });
 
-describe('blockKpisOf', () => {
-	it('lists accuracy, reaction time and points, written as every summary shows them', () => {
-		assert.deepEqual(blockKpisOf({ accuracy: 0.853, mean_rt_ms: null, score: 140 }), [
-			{ key: 'summary.accuracy', value: '85%' },
-			{ key: 'summary.rt', value: '–' },
-			{ key: 'summary.score', value: 140 }
+describe('blockKpis', () => {
+	it('reads accuracy, mean reaction time and points, in that order', () => {
+		assert.deepEqual(blockKpis({ accuracy: 0.9, mean_rt_ms: 540, score: 80 }), [
+			{ key: 'summary.accuracy', value: '90%' },
+			{ key: 'summary.rt', value: '540 ms' },
+			{ key: 'summary.score', value: 80 }
 		]);
 	});
 });

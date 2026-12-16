@@ -8,7 +8,7 @@
 	import { revealSteps } from '#lib/components/ui/steps.svelte.js';
 	import { localeStore } from '#lib/stores/locale.store.js';
 	import type { SummaryProps } from '#lib/types/look.js';
-	import { blockKpisOf } from '#lib/utils/format.utils.js';
+	import { blockKpis } from '#lib/utils/format.utils.js';
 	import { t } from '#lib/utils/i18n.utils.js';
 	import { motionMs } from '#lib/utils/motion.utils.js';
 	import { nonNullish } from '#lib/utils/nullish.utils.js';
@@ -53,7 +53,7 @@
 	const record = $derived(isNewBest({ index: result.index, best: progress.best }));
 	const level = $derived(levelAt(xp.current));
 	const reached = $derived(level.level > levelBefore);
-	const kpis = $derived(blockKpisOf(result));
+	const kpis = $derived(blockKpis(result));
 
 	onMount(() => {
 		const timers = [

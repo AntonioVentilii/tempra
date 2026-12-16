@@ -6,7 +6,7 @@
 	import { revealSteps } from '#lib/components/ui/steps.svelte.js';
 	import { localeStore } from '#lib/stores/locale.store.js';
 	import type { SummaryProps } from '#lib/types/look.js';
-	import { blockKpisOf } from '#lib/utils/format.utils.js';
+	import { blockKpis } from '#lib/utils/format.utils.js';
 	import { t } from '#lib/utils/i18n.utils.js';
 	import { motionMs } from '#lib/utils/motion.utils.js';
 	import { nonNullish } from '#lib/utils/nullish.utils.js';
@@ -80,7 +80,7 @@
 		{/if}
 		{#if steps.current >= 4}
 			<dl class="mt-6 grid grid-cols-3 gap-4" in:fly={ARRIVE}>
-				{#each blockKpisOf(result) as kpi (kpi.key)}
+				{#each blockKpis(result) as kpi (kpi.key)}
 					<div>
 						<dt class="label">{t({ locale: $localeStore, key: kpi.key })}</dt>
 						<dd><BigNumber size="mid" value={kpi.value} data-kpi-value /></dd>
