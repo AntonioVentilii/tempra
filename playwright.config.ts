@@ -44,7 +44,14 @@ export default defineConfig<LookOptions>({
 		// Sprint, in preview, on a phone, through the specs of the surfaces it redraws.
 		{
 			name: 'sprint',
-			testMatch: ['home.spec.ts', 'athlete.spec.ts', 'outbox.spec.ts', 'haptics.spec.ts'],
+			testMatch: [
+				'home.spec.ts',
+				'athlete.spec.ts',
+				'outbox.spec.ts',
+				'haptics.spec.ts',
+				'coach.spec.ts',
+				'invite.spec.ts'
+			],
 			use: { ...PHONE, look: 'sprint' }
 		}
 	],
