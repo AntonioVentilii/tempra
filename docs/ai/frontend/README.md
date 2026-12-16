@@ -61,7 +61,14 @@ Gioco is the second look, in the works: on the dev server only, with `?look=gioc
 - Shapes: rounded cards on `--bg-2`, a volt action that presses down into its darker step (`ui/press.css`: `ActionButton`, the athlete's round start, the games' `Pad`), Tempo's light speech bubble (`ui/Bubble`), boxed inputs that light up in volt (`ui/Field`).
 - Shell: a cool glow from the top of the night, Tempo standing next to the name as the mark, the tabs as chips (volt when active), and a footer card whose first row holds the device's settings as chips (language, look, vibration). Privacy and terms draw `legalPage(...)` as folded cards with a volt key (`ui/LegalPage`).
 - Tempo (`looks/gioco/ui/Tempo.svelte`): the mascot, a pictogram runner in volt that runs while you play, sprints on a right answer, stumbles on a wrong one and jumps at the end of a block. Every game puts him on a track over the stimulus card (`looks/gioco/games/Stage`), with the run of right answers in amber once it starts; the answers are pads that press down (`Pad`), the Stroop inks in their `hex` shade. The level, XP, streak, stars and records around it come from `progress.utils`, derived from the device's blocks: the athlete views get every block of the athlete on the device as `history`, and each look decides how many of them it lists (Essenziale its latest 8, `essenziale/ui/recent.ts`).
-- The coach's squad (`looks/gioco/Roster.svelte`): one small Tempo per athlete, in the athlete's colour (`athleteColorOf` in `looks/gioco/athletes.ts`, one of the tokens `--athlete-1..6`), with level and last index; it runs in a block, waits online, rests dim offline. The squad card shows the code as a big volt badge.
+- The coach's squad (`looks/gioco/Roster.svelte`): one small Tempo per athlete, in the athlete's colour (`athleteColorOf` in `ui/athletes.ts`, one of the tokens `--athlete-1..6`), with level and last index; it runs in a block, waits online, rests dim offline. The squad card shows the code as a big volt badge.
+
+Spogliatoio is the third look, in the works: the locker room as a chat. On the dev server with `?look=spogliatoio`, and in the pickers, while it draws its views. Its tokens are under `[data-look='spogliatoio']`:
+
+- Ground: warm night `--bg` #191613, bubbles on `--bg-2` #25201B (the coach's, the app's) and `--bg-3` #312A23 (the athlete's own), ink `--fg` #F3EDE4, `--fg-2` #A89C8D, `--line` #3A322A. Dark only: the room at night.
+- Action: volt (`--accent` #CCFF00, `--on-accent` #15120F): the send button, the numbers, live. Amber `--accent-2` #FFC857, `--cool` #6FA8FF, `--ok` #4FD38A, `--warn` #FFD25E, `--bad` #FF7A6B. Contrast on the ground: `--fg` 15.5, `--accent` 15.3, `--warn` 12.6, `--accent-2` 11.7, `--ok` 9.5, `--cool` 7.5, `--bad` 7.1, `--fg-2` 6.7 (5.3 on `--bg-3`); ink on volt 15.9.
+- Type: the shared typefaces, headings italic, uppercase, slightly tracked.
+- Athletes: an avatar with their initials in `--on-accent` on their colour (`athleteColorOf`, tokens `--athlete-1..6`).
 
 ## Copy
 
