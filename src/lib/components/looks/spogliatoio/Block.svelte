@@ -25,7 +25,7 @@
 </script>
 
 <!-- A block is the athlete's reply. Between games Tempra types the next one into the room; while
-     it is played the room steps aside: stop, the game, the clock, the block draining in volt. -->
+     it is played the room steps aside: stop, the game, the clock, the block filling up in volt as it goes (as in the prototype). -->
 <div class="flex min-h-[calc(100dvh-var(--shell-header))] flex-col gap-3 pb-4">
 	<div class="flex items-center gap-3 pt-1">
 		<button
