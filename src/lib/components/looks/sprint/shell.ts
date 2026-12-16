@@ -1,4 +1,5 @@
+import Shell from '#lib/components/looks/sprint/Shell.svelte';
 import type { ShellViews } from '#lib/types/look.js';
 
-/** Sprint's views of the shell: none of its own yet, so Essenziale's draw them. */
-export const SPRINT_SHELL_VIEWS: Partial<ShellViews> = {};
+/** Sprint's view of the shell (header, page frame, footer). */
+export const SPRINT_SHELL_VIEWS: Partial<ShellViews> = { shell: Shell };
