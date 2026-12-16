@@ -57,6 +57,8 @@ export const ptBR: Record<I18nKey, string> = {
 	'look.essenziale.tagline': 'Silêncio e números grandes.',
 	'look.gioco.name': 'Gioco',
 	'look.gioco.tagline': 'O Tempo corre com você.',
+	'look.spogliatoio.name': 'Spogliatoio',
+	'look.spogliatoio.tagline': 'Treinador e equipe, num chat.',
 	'look.sprint.name': 'Sprint',
 	'look.sprint.tagline': 'Em suas marcas: 3, 2, 1, já.',
 	'look.offer.title': 'Gostou assim?',

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
-import { ATHLETE_TONES } from '#lib/components/looks/gioco/athletes.js';
+import { ATHLETE_TONES } from '#lib/components/ui/athletes.js';
 import { LOOKS } from '#lib/types/look.js';
 
 // Every colour a view uses as text must read at 4.5:1 or more on its look's ground (WCAG AA).
@@ -60,22 +60,28 @@ describe('look tokens', () => {
 	}
 });
 
-describe("Gioco's athlete colours", () => {
-	const tokens = tokensOf('gioco');
-	const tone = (name: string) => tokens.get(name) ?? assert.fail(`gioco sets no ${name}`);
+// The looks that paint their athletes in a colour each (`ui/athletes.ts`).
+for (const look of LOOKS.filter((id) =>
+	ATHLETE_TONES.some((athlete) => tokensOf(id).has(athlete))
+)) {
+	describe(`${look}: the athlete colours`, () => {
+		const tokens = tokensOf(look);
+		const tone = (name: string) => tokens.get(name) ?? assert.fail(`${look} sets no ${name}`);
 
-	// An athlete's runner sits on a card; held to text contrast, so a view may also write in it.
-	it('read on the ground and on a card', () => {
-		for (const athlete of ATHLETE_TONES) {
-			for (const ground of ['--bg', '--bg-2']) {
-				const ratio = contrast(tone(athlete), tone(ground));
-				assert.ok(ratio >= MIN_CONTRAST, `${athlete} is ${ratio.toFixed(2)}:1 on ${ground}`);
+		// An athlete's colour sits on a card, or under their initials; held to text contrast both ways.
+		it('read on the ground and on a card, and carry the ink of the action', () => {
+			for (const athlete of ATHLETE_TONES) {
+				for (const ground of ['--bg', '--bg-2']) {
+					const ratio = contrast(tone(athlete), tone(ground));
+					assert.ok(ratio >= MIN_CONTRAST, `${athlete} is ${ratio.toFixed(2)}:1 on ${ground}`);
+				}
+				assert.ok(contrast(tone('--on-accent'), tone(athlete)) >= MIN_CONTRAST);
 			}
-		}
-	});
+		});
 
-	it("are none of the look's own colours, which keep their meaning", () => {
-		const own = new Set(TEXT_TOKENS.map(tone));
-		assert.ok(ATHLETE_TONES.every((athlete) => !own.has(tone(athlete))));
+		it("are none of the look's own colours, which keep their meaning", () => {
+			const own = new Set(TEXT_TOKENS.map(tone));
+			assert.ok(ATHLETE_TONES.every((athlete) => !own.has(tone(athlete))));
+		});
 	});
-});
+}
