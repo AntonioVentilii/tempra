@@ -1,11 +1,14 @@
 <script lang="ts">
 	import { ArithmeticModel } from '#lib/components/games/Arithmetic.model.svelte.js';
 	import { mountWithFeedback } from '#lib/components/games/feedback.svelte.js';
-	import Pad from '#lib/components/looks/gioco/games/Pad.svelte';
-	import Stage from '#lib/components/looks/gioco/games/Stage.svelte';
+	import { GAME_PARTS } from '#lib/components/looks/game-parts.js';
 	import type { GameProps } from '#lib/types/game.js';
 
 	let props: GameProps = $props();
+
+	// The look's own stage and answer, so this one view draws the game in every look that uses it.
+	const Stage = $derived(GAME_PARTS.stage);
+	const Answer = $derived(GAME_PARTS.answer);
 
 	const { game, feedback } = mountWithFeedback(ArithmeticModel, () => props);
 </script>
@@ -16,9 +19,9 @@
 	{/snippet}
 	{#snippet answers()}
 		{#each game.trial.choices as choice (choice)}
-			<Pad onclick={() => game.answer(choice)}>
+			<Answer onclick={() => game.answer(choice)}>
 				<span class="tnum">{choice}</span>
-			</Pad>
+			</Answer>
 		{/each}
 	{/snippet}
 </Stage>

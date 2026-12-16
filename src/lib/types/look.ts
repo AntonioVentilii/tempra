@@ -24,6 +24,7 @@ import type {
 	SignInProvider
 } from '#lib/types/account.js';
 import type { Component, Snippet } from 'svelte';
+import type { ClassValue } from 'svelte/elements';
 
 /**
  * The looks Tempra can wear. A look is a folder of views under
@@ -335,6 +336,19 @@ export interface GameAnswerProps {
 	label?: string;
 	/** A Stroop ink to paint the answer with; the look's own ground otherwise. */
 	ink?: string;
+	/** A Trail cell: shaped by the grid, and off once done. */
+	class?: ClassValue;
+	disabled?: boolean;
 	onclick: () => void;
 	children: Snippet;
+}
+
+/**
+ * A look's game language: the stage its games share and one answer. The game views in
+ * `looks/common/games/` draw with the parts of the look on screen (`GAME_PARTS`), so a look whose
+ * games differ only there registers those views instead of copying them.
+ */
+export interface GameParts {
+	stage: Component<GameStageProps>;
+	answer: Component<GameAnswerProps>;
 }
