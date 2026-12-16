@@ -57,6 +57,8 @@ export const ptBR: Record<I18nKey, string> = {
 	'look.essenziale.tagline': 'Silêncio e números grandes.',
 	'look.gioco.name': 'Gioco',
 	'look.gioco.tagline': 'O Tempo corre com você.',
+	'look.sprint.name': 'Sprint',
+	'look.sprint.tagline': 'Em suas marcas: 3, 2, 1, já.',
 	'look.offer.title': 'Gostou assim?',
 	'look.offer.text':
 		'Você pode mudar o visual quando quiser, também no fim da página. Só muda a aparência: jogos, pontos e índice continuam iguais, e o treinador vê os mesmos números.',

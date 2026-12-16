@@ -101,6 +101,32 @@
 	color-scheme: dark;
 }
 
+/* Sprint. The brand at its loudest, a track meet: asphalt ground, volt as the one action
+   colour, a hot red for the start and the misses, scoreboard amber (`--accent-2`) for the
+   index and records, slanted shapes and italic heavy uppercase type. The coach's track is the
+   red of a running track (`--tartan`, a ground: only white text sits on it). Every colour used
+   as text reads at 4.5:1 or more on the asphalt. Dark only: the asphalt is the look. */
+[data-look='sprint'] {
+	--bg: #0b0c0f;
+	--bg-2: #15171c;
+	--bg-3: #1f2229;
+	--fg: #f5f6f2;
+	--fg-2: #a3a5a0;
+	--line: #2a2e37;
+	--accent: #ccff00;
+	--accent-2: #ffc234;
+	--cool: #7fb2ff;
+	--ok: #4fe08a;
+	--bad: #ff4a3a;
+	--warn: #ffb020;
+	--on-accent: #0b0c0f;
+	--tartan: #a8402e;
+	--heading-style: italic;
+	--heading-case: uppercase;
+	--heading-tracking: 0;
+	color-scheme: dark;
+}
+
 @theme inline {
 	--color-bg: var(--bg);
 	--color-bg-2: var(--bg-2);

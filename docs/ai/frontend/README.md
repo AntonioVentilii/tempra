@@ -63,6 +63,12 @@ Gioco is the second look, in the works: on the dev server only, with `?look=gioc
 - Tempo (`looks/gioco/ui/Tempo.svelte`): the mascot, a pictogram runner in volt that runs while you play, sprints on a right answer, stumbles on a wrong one and jumps at the end of a block. Every game puts him on a track over the stimulus card (`looks/gioco/games/Stage`), with the run of right answers in amber once it starts; the answers are pads that press down (`Pad`), the Stroop inks in their `hex` shade. The level, XP, streak, stars and records around it come from `progress.utils`, derived from the device's blocks: the athlete views get every block of the athlete on the device as `history`, and each look decides how many of them it lists (Essenziale its latest 8, `essenziale/ui/recent.ts`).
 - The coach's squad (`looks/gioco/Roster.svelte`): one small Tempo per athlete, in the athlete's colour (`athleteColorOf` in `looks/gioco/athletes.ts`, one of the tokens `--athlete-1..6`), with level and last index; it runs in a block, waits online, rests dim offline. The squad card shows the code as a big volt badge.
 
+Sprint is the third look, in the works: on the dev server with `?look=sprint`, and in the footer's picker and "Ti piace così?" like every id in `LOOKS`; what it does not redraw yet comes from Essenziale. Its tokens are under `[data-look='sprint']`:
+
+- Ground: asphalt in three steps (`--bg`, `--bg-2`, `--bg-3`), chalk ink (`--fg`, `--fg-2`). Dark only: the asphalt is the look.
+- Action: volt (`--accent`); scoreboard amber (`--accent-2`) for the index and records; a hot red (`--bad`) for the start word and the misses. `--tartan` is the red of the coach's running track, a ground that only white text sits on. The values and their contrast are in the block itself, checked by `src/tests/look-tokens.test.ts`.
+- Type: the shared typefaces, headings italic, uppercase, no tracking.
+
 ## Copy
 
 Athletes read between sets, out of breath: every visible line is short, one idea, no explanation. Anything that explains goes behind an `InfoTip` (tap "i") or into a closed `<details>`; the visible screen keeps only what you act on. Coach hints follow the same rule.
