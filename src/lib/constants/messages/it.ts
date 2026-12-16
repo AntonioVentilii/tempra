@@ -108,6 +108,7 @@ export const it = {
 
 	'session.next': 'Prossimo',
 	'session.points': '{n} punti',
+	'session.go': 'Via!',
 	'session.abort': 'Interrompi',
 	'session.aborted': 'Blocco interrotto',
 	'session.grid.done': 'Griglia completata',
