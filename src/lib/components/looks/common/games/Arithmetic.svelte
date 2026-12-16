@@ -6,22 +6,18 @@
 
 	let props: GameProps = $props();
 
-	// The look's own stage and answer, so this one view draws the game in every look that uses it.
-	const Stage = $derived(GAME_PARTS.stage);
-	const Answer = $derived(GAME_PARTS.answer);
-
 	const { game, feedback } = mountWithFeedback(ArithmeticModel, () => props);
 </script>
 
-<Stage feedback={feedback.last} timer={game}>
+<GAME_PARTS.stage feedback={feedback.last} timer={game}>
 	{#snippet stimulus()}
 		<div class="tnum" data-stim>{game.trial.prompt}</div>
 	{/snippet}
 	{#snippet answers()}
 		{#each game.trial.choices as choice (choice)}
-			<Answer onclick={() => game.answer(choice)}>
+			<GAME_PARTS.answer onclick={() => game.answer(choice)}>
 				<span class="tnum">{choice}</span>
-			</Answer>
+			</GAME_PARTS.answer>
 		{/each}
 	{/snippet}
-</Stage>
+</GAME_PARTS.stage>

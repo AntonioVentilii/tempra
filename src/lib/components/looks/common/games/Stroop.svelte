@@ -9,15 +9,11 @@
 
 	let props: GameProps = $props();
 
-	// The look's own stage and answer, so this one view draws the game in every look that uses it.
-	const Stage = $derived(GAME_PARTS.stage);
-	const Answer = $derived(GAME_PARTS.answer);
-
 	const { game, feedback } = mountWithFeedback(StroopModel, () => props);
 </script>
 
 <!-- The inks in the bright shade the game keeps for a dark ground: the looks that use this view are dark. -->
-<Stage feedback={feedback.last} timer={game}>
+<GAME_PARTS.stage feedback={feedback.last} timer={game}>
 	{#snippet stimulus()}
 		<div data-stim style:color={game.trial.ink.hex}>
 			{t({ locale: $localeStore, key: game.trial.word.key })}
@@ -25,7 +21,7 @@
 	{/snippet}
 	{#snippet answers()}
 		{#each game.trial.buttons as button (button.ink.key)}
-			<Answer
+			<GAME_PARTS.answer
 				ink={button.ink.hex}
 				label={t({ locale: $localeStore, key: button.ink.key })}
 				onclick={() => game.answer(button.ink)}
@@ -33,7 +29,7 @@
 				<span class="text-2xl" style:color={STROOP_LABEL_HEX}>
 					{t({ locale: $localeStore, key: button.label.key })}
 				</span>
-			</Answer>
+			</GAME_PARTS.answer>
 		{/each}
 	{/snippet}
-</Stage>
+</GAME_PARTS.stage>

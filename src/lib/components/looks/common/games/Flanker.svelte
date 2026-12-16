@@ -6,14 +6,10 @@
 
 	let props: GameProps = $props();
 
-	// The look's own stage and answer, so this one view draws the game in every look that uses it.
-	const Stage = $derived(GAME_PARTS.stage);
-	const Answer = $derived(GAME_PARTS.answer);
-
 	const { game, feedback } = mountWithFeedback(FlankerModel, () => props);
 </script>
 
-<Stage feedback={feedback.last} timer={game}>
+<GAME_PARTS.stage feedback={feedback.last} timer={game}>
 	{#snippet stimulus()}
 		<!-- Up to seven arrows, upright: smaller than a word, still the biggest thing on the stage. -->
 		<div
@@ -25,7 +21,11 @@
 		</div>
 	{/snippet}
 	{#snippet answers()}
-		<Answer label={FLANKER_ARROWS.L} onclick={() => game.answer('L')}>{FLANKER_ARROWS.L}</Answer>
-		<Answer label={FLANKER_ARROWS.R} onclick={() => game.answer('R')}>{FLANKER_ARROWS.R}</Answer>
+		<GAME_PARTS.answer label={FLANKER_ARROWS.L} onclick={() => game.answer('L')}>
+			{FLANKER_ARROWS.L}
+		</GAME_PARTS.answer>
+		<GAME_PARTS.answer label={FLANKER_ARROWS.R} onclick={() => game.answer('R')}>
+			{FLANKER_ARROWS.R}
+		</GAME_PARTS.answer>
 	{/snippet}
-</Stage>
+</GAME_PARTS.stage>

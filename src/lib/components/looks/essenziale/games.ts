@@ -8,7 +8,8 @@ import type { GameViews } from '#lib/types/look.js';
 
 /**
  * Essenziale's views of the six games: all of them, so it needs none of the default look's. The
- * sum is the shared view in its parts; the others set the stimulus their own way (inks on chalk).
+ * arithmetic is the shared view in Essenziale's stage and zones; the others are its own (the Stroop
+ * inks in their shade for chalk with the label in a corner, its own sizes and target elsewhere).
  */
 export const ESSENZIALE_GAME_VIEWS: GameViews = {
 	stroop: Stroop,
