@@ -16,7 +16,22 @@
 </script>
 
 <div class="flex w-full flex-1 flex-col gap-2.5">
-	<!-- The run on the left, the mark of the last answer on the right, over the card. -->
+	<!-- Said to a screen reader at each answer: right or wrong, and the run once it shows. -->
+	<p class="sr-only" aria-live="polite">
+		{#if nonNullish(feedback)}
+			{#key feedback.id}
+				<span>
+					{t({ locale: $localeStore, key: feedback.correct ? 'session.right' : 'session.wrong' })}
+					{#if feedback.run >= RUN_SHOWN_FROM}
+						{t({ locale: $localeStore, key: 'session.run', values: { n: feedback.run } })}
+					{/if}
+				</span>
+			{/key}
+		{/if}
+	</p>
+
+	<!-- The run on the left, the mark of the last answer on the right, over the card: drawn only,
+	     the line above says them. -->
 	<div class="flex h-9 items-center justify-between" aria-hidden="true">
 		{#if nonNullish(feedback) && feedback.run >= RUN_SHOWN_FROM}
 			{#key feedback.run}
