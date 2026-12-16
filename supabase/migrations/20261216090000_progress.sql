@@ -12,7 +12,7 @@
 -- Backfill: the coach's totals from every result, as `athlete_totals` added them up until now. No
 -- result carries an account before this migration, so there is no person's progress to fill;
 -- matching today's names to accounts is PR E's.
--- Applied to project znhomweyvdkkhvgcnvdc on <date> as `progress`.
+-- Applied to project znhomweyvdkkhvgcnvdc on 2026-12-16 as `progress`.
 
 -- A person's results go with their account, as their profile does; results sent by name stay.
 alter table public.results add column if not exists user_id uuid references auth.users (id) on delete cascade;
