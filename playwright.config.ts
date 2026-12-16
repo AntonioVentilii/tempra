@@ -41,6 +41,8 @@ export default defineConfig<LookOptions>({
 			],
 			use: { ...PHONE, look: 'gioco' }
 		},
+		// Spogliatoio, in preview, on a phone, through the specs of the surfaces it redraws.
+		{ name: 'spogliatoio', testMatch: ['home.spec.ts'], use: { ...PHONE, look: 'spogliatoio' } },
 		// Sprint, in preview, on a phone, through the specs of the surfaces it redraws.
 		{
 			name: 'sprint',

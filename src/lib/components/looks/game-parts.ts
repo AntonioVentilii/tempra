@@ -8,5 +8,6 @@ import type { GameParts } from '#lib/types/look.js';
 export const GAME_PARTS = viewsOf<GameParts>({
 	essenziale: ESSENZIALE_GAME_PARTS,
 	gioco: GIOCO_GAME_PARTS,
+	spogliatoio: {},
 	sprint: SPRINT_GAME_PARTS
 });
