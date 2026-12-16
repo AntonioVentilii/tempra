@@ -29,7 +29,7 @@ interface GameProps {
 
 - The model holds the trial state in `$state` fields, its timers, the deadline and the answer actions, and implements `GameModel`: `start()` runs it and returns the stop. Choice games extend `TrialLoop` (first answer or deadline wins, report, pause, next); Go/No-Go and Trail have their own cycle.
 - The deadline lives in the model, never in what a view draws. `timerMs` is what a view may show as a bar (`undefined` without time pressure); `trialId` changes with every trial.
-- A view takes `GameProps` and gets its model from `mountGame(<Game>Model, () => props)`, which starts it on mount and stops it on unmount. BlockRunner remounts the view per slot with `{#key}`, so every slot gets a fresh model. The rule shown under the game (`hint`) is the block view's, not the game view's.
+- A view takes `GameProps` and gets its model from `mountGame(<Game>Model, () => props)`, which starts it on mount and stops it on unmount. Where looks differ only in their stage and answer, one view serves them all: `looks/common/games/` draws each game with the parts of the look on screen (`GAME_PARTS`, `GameParts` in the contract), and only a game that really looks different in a look (Essenziale's inks on chalk, a Go/No-Go target) gets a view of its own. BlockRunner remounts the view per slot with `{#key}`, so every slot gets a fresh model. The rule shown under the game (`hint`) is the block view's, not the game view's.
 - Read ladders with `ladder([l1, l2, l3, l4, l5], difficulty)`; keep the five values at the top of the model so the tuning is visible.
 - Report `rt_ms` only for correct trials (mean RT is over correct answers).
 - BlockRunner owns the slot clock and unmounts the game when the slot ends. A game never knows how long it runs.

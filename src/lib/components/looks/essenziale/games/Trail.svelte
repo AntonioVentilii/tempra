@@ -18,6 +18,7 @@
 			<div class="text-ok">{t({ locale: $localeStore, key: 'session.grid.done' })}</div>
 		{:else}
 			<div
+				data-stim
 				class="grid w-full max-w-lg gap-[3px]"
 				style:grid-template-columns="repeat({game.cols}, minmax(0, 1fr))"
 			>

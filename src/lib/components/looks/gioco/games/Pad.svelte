@@ -1,13 +1,10 @@
 <script lang="ts">
 	import '#lib/components/looks/gioco/ui/press.css';
 	import type { GameAnswerProps } from '#lib/types/look.js';
-	import type { HTMLButtonAttributes } from 'svelte/elements';
 
 	// One answer of a Gioco game: a big rounded pad that presses down under the thumb (`press.css`,
 	// on its own colour); a Trail cell is one too, square and disabled once done.
-	type Props = GameAnswerProps & Pick<HTMLButtonAttributes, 'class' | 'disabled'>;
-
-	let { label, ink, onclick, children, class: extra, disabled }: Props = $props();
+	let { label, ink, onclick, children, class: extra, disabled }: GameAnswerProps = $props();
 </script>
 
 <button
