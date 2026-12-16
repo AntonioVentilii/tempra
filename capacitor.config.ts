@@ -27,6 +27,11 @@ const config: CapacitorConfig = {
 			// LIGHT is dark text, for a light ground.
 			style: 'LIGHT',
 			backgroundColor: GROUND
+		},
+		// The apps sign in with Google through the phone's own sign-in (account.service); the other
+		// providers' SDKs stay out of the builds.
+		SocialLogin: {
+			providers: { google: true, apple: false, facebook: false, twitter: false }
 		}
 	}
 };
