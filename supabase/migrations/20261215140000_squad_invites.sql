@@ -10,7 +10,7 @@
 -- as it is used. Removing an athlete frees the seat; the results they sent stay with the squad
 -- until a coach deletes them (results are still by name until PR D).
 -- The roles live in the domain squad_role, which SquadRole in src/lib/types/config.ts mirrors.
--- Applied to project znhomweyvdkkhvgcnvdc on <date> as `squad_invites`.
+-- Applied to project znhomweyvdkkhvgcnvdc on 2026-12-16 as `squad_invites`.
 
 -- How many athletes a squad holds: the one place the number lives, until the plans (PR F) decide
 -- it. The seat check and squad_people read it; the app reads it from squad_people.
