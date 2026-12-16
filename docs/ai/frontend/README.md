@@ -69,6 +69,7 @@ Spogliatoio is the third look, in the works: the locker room as a chat. On the d
 - Action: volt (`--accent` #CCFF00, `--on-accent` #15120F): the send button, the numbers, live. Amber `--accent-2` #FFC857, `--cool` #6FA8FF, `--ok` #4FD38A, `--warn` #FFD25E, `--bad` #FF7A6B. Contrast on the ground: `--fg` 15.5, `--accent` 15.3, `--warn` 12.6, `--accent-2` 11.7, `--ok` 9.5, `--cool` 7.5, `--bad` 7.1, `--fg-2` 6.7 (5.3 on `--bg-3`); ink on volt 15.9.
 - Type: the shared typefaces, headings italic, uppercase, slightly tracked.
 - Athletes: an avatar with their initials in `--on-accent` on their colour (`athleteColorOf`, tokens `--athlete-1..6`).
+- Shapes: no cards, forms or tables. Each screen is a room: a `Topbar` with the squad, a `Thread` of `Message`s that scrolls inside the screen and opens on the newest, and a `Composer` at the bottom with the fields and the volt `Send` pill. Tempra (`from="app"`) types what the app says (`Typed`); the coach (`from="coach"`) speaks the squad's message and parameters; the athlete's blocks are their own messages on the right (`Posted`). The summary posts the block in the room and Tempra answers with the verdict.
 
 ## Copy
 
