@@ -33,6 +33,18 @@ const coachArgs = (session: CoachSession) => ({
 	p_coach_key: session.coach_key ?? null
 });
 
+// A coach function that answers nothing: who acts, its own arguments, its failure thrown.
+const coachCall = async ({
+	fn,
+	session,
+	args
+}: {
+	fn: string;
+	session: CoachSession;
+	args: Record<string, unknown>;
+}): Promise<void> =>
+	throwIfError((await supabase().rpc(fn, { ...coachArgs(session), ...args })).error);
+
 export const createSquad = async ({ name }: { name: string }): Promise<CoachSession> => {
 	const { code, coach_key } = await rpcRow<{ code: string; coach_key: string }>('create_squad', {
 		p_name: name
@@ -143,11 +155,8 @@ export const deleteAthleteResults = async ({
 	return (data ?? 0) as number;
 };
 
-export const deleteSquad = async ({ session }: { session: CoachSession }): Promise<void> => {
-	const { error } = await supabase().rpc('delete_squad', coachArgs(session));
-
-	throwIfError(error);
-};
+export const deleteSquad = ({ session }: { session: CoachSession }) =>
+	coachCall({ fn: 'delete_squad', session, args: {} });
 
 export const listResults = async ({
 	session,
@@ -189,16 +198,8 @@ export const getInvite = async ({ token }: { token: string }): Promise<SquadInvi
 };
 
 /** Signed in with a profile: into the squad by its link, or a request when the squad is full. */
-export const joinByInvite = async ({ token }: { token: string }): Promise<InviteAnswer> => {
-	const { status, code, name, role } = await rpcRow<{
-		status: InviteAnswer['status'];
-		code: string;
-		name: string;
-		role: SquadRole;
-	}>('join_squad', { p_token: token });
-
-	return status === 'member' ? { status, code, name, role } : { status };
-};
+export const joinByInvite = ({ token }: { token: string }): Promise<InviteAnswer> =>
+	rpcRow<InviteAnswer>('join_squad', { p_token: token });
 
 /** Who is in the squad and who asks to be, with the seats and the live links. */
 export const getSquadPeople = async ({
@@ -212,18 +213,6 @@ export const getSquadPeople = async ({
 
 	return data as SquadPeople;
 };
-
-// A coach function that answers nothing: who acts, its own arguments, its failure thrown.
-const coachCall = async ({
-	fn,
-	session,
-	args
-}: {
-	fn: string;
-	session: CoachSession;
-	args: Record<string, unknown>;
-}): Promise<void> =>
-	throwIfError((await supabase().rpc(fn, { ...coachArgs(session), ...args })).error);
 
 interface InviteParams {
 	session: CoachSession;

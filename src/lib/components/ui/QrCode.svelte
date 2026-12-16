@@ -10,15 +10,15 @@
 
 	let { text, label, class: extra = '' }: Props = $props();
 
-	// A phone's camera wants four modules of quiet light around the code.
-	const QUIET = 4;
-	const qr = $derived(qrPath(text));
+	// Through a string, so a parent redrawn with the same text does not encode it again.
+	const value = $derived(text);
+	const qr = $derived(qrPath(value));
 </script>
 
 <!-- Dark on white in every look: cameras read a QR code the way it was made, not inverted. -->
 <svg
 	class="bg-white text-black {extra}"
-	viewBox="{-QUIET} {-QUIET} {qr.size + 2 * QUIET} {qr.size + 2 * QUIET}"
+	viewBox="0 0 {qr.size} {qr.size}"
 	role="img"
 	aria-label={label}
 	shape-rendering="crispEdges"

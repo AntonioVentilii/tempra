@@ -1,6 +1,6 @@
 import { expect } from '@playwright/test';
 import { test } from './look';
-import { COACH_KEY, mockSupabase, signIn, SQUAD_CODE } from './supabase-mock';
+import { COACH_KEY, mockSupabase, signIn, SQUAD_CODE, SQUAD_NAME } from './supabase-mock';
 
 const request = { user_id: 'user-2', name: 'Bea', since: '2026-12-15T10:00:00Z' };
 const member = {
@@ -47,7 +47,7 @@ test('an athlete opens the link, signs in, chooses a name and is in', async ({ p
 	state.people.invites.athlete = 'tok-athlete';
 
 	await page.goto('/join?invite=tok-athlete');
-	await expect(page.getByTestId('invite')).toContainText('allenarti con Test squad');
+	await expect(page.getByTestId('invite')).toContainText(`allenarti con ${SQUAD_NAME}`);
 	await page.getByTestId('invite-account').click();
 
 	// The account page takes the sign-in and the name, then sends the person back to the link.
@@ -118,11 +118,11 @@ test('a second coach does not invite coaches, remove them or delete the squad', 
 		]
 	};
 	await signIn(page);
-	state.mine = [{ code: SQUAD_CODE, name: 'Test squad', role: 'coach' }];
+	state.mine = [{ code: SQUAD_CODE, name: SQUAD_NAME, role: 'coach' }];
 	await page.goto('/coach');
 	await page
 		.getByTestId('my-squads')
-		.getByRole('button', { name: /Test squad/ })
+		.getByRole('button', { name: new RegExp(SQUAD_NAME) })
 		.click();
 
 	await expect(page.getByTestId('squad-members')).toContainText('Pia');

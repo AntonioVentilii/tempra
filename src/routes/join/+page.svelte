@@ -5,15 +5,15 @@
 	import { INVITE_PARAM } from '#lib/constants/config.constants.js';
 	import { getMyProfile } from '#lib/services/account.service.js';
 	import { getInvite, joinByInvite } from '#lib/services/squad.service.js';
-	import { signInStore } from '#lib/stores/account.store.js';
+	import { setReturnTo, signInStore } from '#lib/stores/account.store.js';
 	import { openMySquad } from '#lib/stores/coach.store.js';
-	import { setPendingInvite } from '#lib/stores/invite.store.js';
 	import { localeStore } from '#lib/stores/locale.store.js';
 	import type { Profile } from '#lib/types/account.js';
 	import type { SquadInvite } from '#lib/types/config.js';
 	import { signedInUserId } from '#lib/utils/account.utils.js';
 	import { t } from '#lib/utils/i18n.utils.js';
 	import { inviteStep } from '#lib/utils/invite.utils.js';
+	import { invitePath } from '#lib/utils/paths.utils.js';
 	import { isNullish } from '#lib/utils/nullish.utils.js';
 	import { onMount } from 'svelte';
 
@@ -41,9 +41,9 @@
 
 	const fail = () => (error = t({ locale: $localeStore, key: 'account.error.generic' }));
 
-	// What the link opens, for anyone who holds it; an empty or unknown token opens nothing.
+	// What the link opens, for anyone who holds it; an unknown token opens nothing.
 	onMount(() => {
-		(token.length === 0 ? Promise.resolve(undefined) : getInvite({ token }))
+		getInvite({ token })
 			.then((found) => (invite = found))
 			.catch(fail)
 			.finally(() => (inviteRead = true));
@@ -71,7 +71,7 @@
 
 	// The account page signs the person in or takes their name, then sends them back to this link.
 	const toAccount = () => {
-		setPendingInvite(token);
+		setReturnTo(invitePath(token));
 		void goto('/account');
 	};
 

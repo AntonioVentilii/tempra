@@ -1,6 +1,7 @@
 import { getProviderAvailability, watchSignIn } from '#lib/services/account.service.js';
 import type { ProviderAvailability, SignIn } from '#lib/types/account.js';
-import { readable } from 'svelte/store';
+import { readLocal, removeLocal, writeLocal } from '#lib/utils/storage.utils.js';
+import { readable, writable } from 'svelte/store';
 
 /**
  * Who is signed in on this device. The auth work starts with the first page that reads it and
@@ -21,3 +22,21 @@ export const providersStore = readable<ProviderAvailability | undefined>(undefin
 		availability = undefined;
 	});
 });
+
+const RETURN_KEY = 'account.return';
+
+/**
+ * The page someone left to sign in or choose a name (a squad's link): the account page sends them
+ * back once both are done.
+ */
+export const returnToStore = writable<string | undefined>(readLocal<string>(RETURN_KEY));
+
+export const setReturnTo = (path: string) => {
+	writeLocal(RETURN_KEY, path);
+	returnToStore.set(path);
+};
+
+export const clearReturnTo = () => {
+	removeLocal(RETURN_KEY);
+	returnToStore.set(undefined);
+};

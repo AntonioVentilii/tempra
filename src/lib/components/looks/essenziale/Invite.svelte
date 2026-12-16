@@ -2,11 +2,20 @@
 	import ActionBar from '#lib/components/looks/essenziale/ui/ActionBar.svelte';
 	import Headline from '#lib/components/looks/essenziale/ui/Headline.svelte';
 	import { localeStore } from '#lib/stores/locale.store.js';
+	import type { InviteStep } from '#lib/types/config.js';
 	import type { InviteProps } from '#lib/types/look.js';
-	import { t } from '#lib/utils/i18n.utils.js';
+	import { t, type I18nKey } from '#lib/utils/i18n.utils.js';
 	import { nonNullish } from '#lib/utils/nullish.utils.js';
 
 	let { step, invite, busy, error, onAccount, onJoin }: InviteProps = $props();
+
+	// The steps that send the person to the account page first: what they say, and the action.
+	const ACCOUNT_STEPS: Partial<Record<InviteStep, { text: I18nKey; label: I18nKey }>> = {
+		'sign-in': { text: 'invite.signin.text', label: 'invite.signin' },
+		profile: { text: 'invite.profile.text', label: 'invite.profile' }
+	};
+
+	const toAccount = $derived(ACCOUNT_STEPS[step]);
 </script>
 
 <!-- The link's squad and what it asks of the person, with the one action at the bottom. -->
@@ -21,10 +30,8 @@
 			<p class="text-2xl">
 				{t({ locale: $localeStore, key: `invite.${invite.role}`, values: { squad: invite.name } })}
 			</p>
-			{#if step === 'sign-in'}
-				<p class="text-fg-2">{t({ locale: $localeStore, key: 'invite.signin.text' })}</p>
-			{:else if step === 'profile'}
-				<p class="text-fg-2">{t({ locale: $localeStore, key: 'invite.profile.text' })}</p>
+			{#if nonNullish(toAccount)}
+				<p class="text-fg-2">{t({ locale: $localeStore, key: toAccount.text })}</p>
 			{:else if step === 'requested'}
 				<p class="text-fg-2" role="status" data-tid="invite-requested">
 					{t({ locale: $localeStore, key: 'invite.requested' })}
@@ -35,12 +42,9 @@
 			<p class="text-bad" role="alert" data-tid="invite-error">{error}</p>
 		{/if}
 	</div>
-	{#if step === 'sign-in' || step === 'profile'}
+	{#if nonNullish(toAccount)}
 		<ActionBar
-			label={t({
-				locale: $localeStore,
-				key: step === 'sign-in' ? 'invite.signin' : 'invite.profile'
-			})}
+			label={t({ locale: $localeStore, key: toAccount.label })}
 			data-tid="invite-account"
 			onclick={onAccount}
 		/>

@@ -7,6 +7,7 @@ import type { CoachSession, MySquad } from '#lib/types/config.js';
 import { reachableCoachSession, signedInUserId } from '#lib/utils/account.utils.js';
 import { t } from '#lib/utils/i18n.utils.js';
 import { isNullish, nonNullish } from '#lib/utils/nullish.utils.js';
+import { athletePath } from '#lib/utils/paths.utils.js';
 import { readLocal, removeLocal, writeLocal } from '#lib/utils/storage.utils.js';
 import { derived, get, writable } from 'svelte/store';
 
@@ -37,7 +38,7 @@ export const openMySquad = ({
 	account: string | undefined;
 }): string => {
 	if (role === 'athlete') {
-		return `/athlete?code=${code}`;
+		return athletePath(code);
 	}
 
 	setCoachSession({ code, name, account });

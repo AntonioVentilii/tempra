@@ -4,21 +4,17 @@
 	import { localeStore } from '#lib/stores/locale.store.js';
 	import type { SquadMembersProps } from '#lib/types/look.js';
 	import { t } from '#lib/utils/i18n.utils.js';
-	import { athletesIn, canRemove, hasFreeSeat } from '#lib/utils/invite.utils.js';
+	import { memberName } from '#lib/utils/invite.utils.js';
 	import type { Snippet } from 'svelte';
 
 	let { people, busy, onAccept, onDecline, onRemove }: SquadMembersProps = $props();
-
-	const free = $derived(hasFreeSeat(people));
 </script>
 
 <!-- A person's line: the name, a quiet second line, the actions on the right. -->
 {#snippet person(name: string | null, detail: string, actions: Snippet)}
 	<li class="border-line flex items-center gap-4 border-t py-4">
 		<span class="min-w-0 flex-1">
-			<span class="block truncate text-2xl">
-				{name ?? t({ locale: $localeStore, key: 'coach.members.unnamed' })}
-			</span>
+			<span class="block truncate text-2xl">{memberName({ name, locale: $localeStore })}</span>
 			<span class="text-fg-2 block text-sm">{detail}</span>
 		</span>
 		<span class="flex gap-4">{@render actions()}</span>
@@ -31,14 +27,14 @@
 			{t({
 				locale: $localeStore,
 				key: 'coach.members.seats',
-				values: { used: athletesIn(people), seats: people.seats }
+				values: { used: people.athletes, seats: people.seats }
 			})}
 		</span>
 	{/snippet}
 
 	{#if people.requests.length > 0}
 		<h3 class="label">{t({ locale: $localeStore, key: 'coach.requests.title' })}</h3>
-		{#if !free}
+		{#if people.full}
 			<p class="text-fg-2 text-sm">{t({ locale: $localeStore, key: 'coach.requests.full' })}</p>
 		{/if}
 		<ul data-tid="join-requests">
@@ -47,7 +43,7 @@
 					<TextButton
 						label={t({ locale: $localeStore, key: 'coach.requests.accept' })}
 						data-tid="request-accept"
-						disabled={busy || !free}
+						disabled={busy || people.full}
 						onclick={() => onAccept(request)}
 					/>
 					<TextButton
@@ -68,7 +64,7 @@
 		<ul data-tid="members">
 			{#each people.members as member (member.user_id)}
 				{#snippet remove()}
-					{#if canRemove({ member, people })}
+					{#if member.removable}
 						<TextButton
 							label={t({ locale: $localeStore, key: 'coach.members.remove' })}
 							data-tid="member-remove"
@@ -77,12 +73,12 @@
 						/>
 					{/if}
 				{/snippet}
+				{@const role = t({ locale: $localeStore, key: `nav.${member.role}` })}
 				{@render person(
 					member.name,
-					[
-						t({ locale: $localeStore, key: `nav.${member.role}` }),
-						...(member.owner ? [t({ locale: $localeStore, key: 'coach.members.owner' })] : [])
-					].join(' · '),
+					member.owner
+						? `${role} · ${t({ locale: $localeStore, key: 'coach.members.owner' })}`
+						: role,
 					remove
 				)}
 			{/each}

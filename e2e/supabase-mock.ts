@@ -1,6 +1,6 @@
 import { expect, type Page, type Route, type WebSocketRoute } from '@playwright/test';
 import type { ProfileRow, SignInProvider } from '#lib/types/account.js';
-import type { MySquad, SquadPeople, SquadRole } from '#lib/types/config.js';
+import type { MySquad, SquadMember, SquadPeople, SquadRole } from '#lib/types/config.js';
 import { isNullish, nonNullish } from '#lib/utils/nullish.utils.js';
 import { skipLookOffer } from './look';
 
@@ -12,6 +12,7 @@ import { skipLookOffer } from './look';
  * broadcasts and plays back the empty signals other devices would send.
  */
 export const SQUAD_CODE = 'TESTSQ';
+export const SQUAD_NAME = 'Test squad';
 export const COACH_KEY = 'test-coach-key';
 
 export const defaultConfig = {
@@ -41,8 +42,13 @@ export interface MockState {
 	profile?: ProfileRow;
 	/** The signed-in person's squads, as `my_squads` answers them; `create_my_squad` adds one. */
 	mine: MySquad[];
-	/** The open squad's people as `squad_people` answers them; the link and answer functions change them. */
-	people: SquadPeople;
+	/**
+	 * The open squad's people; `squad_people` adds what the database works out (athletes, full,
+	 * removable). The link and answer functions change them.
+	 */
+	people: Omit<SquadPeople, 'athletes' | 'full' | 'members'> & {
+		members: Omit<SquadMember, 'removable'>[];
+	};
 	/** Set by `delete_my_account`. */
 	accountDeleted: boolean;
 	/** The providers Auth's settings say are switched on. */
@@ -213,6 +219,22 @@ const mockAuth = (route: Route, url: URL, state: MockState) => {
 	return handler({ route, url, state, body });
 };
 
+// `squad_people` as the SQL function answers it: the seats taken, whether that is all, who the
+// caller may remove.
+const peopleOf = ({ people }: MockState): SquadPeople => {
+	const athletes = people.members.filter((member) => member.role === 'athlete').length;
+
+	return {
+		...people,
+		athletes,
+		full: athletes >= people.seats,
+		members: people.members.map((member) => ({
+			...member,
+			removable: !member.owner && (member.role === 'athlete' || people.owner)
+		}))
+	};
+};
+
 // The role a live link of the mock's squad gives, if the token is one.
 const inviteRole = (state: MockState, token: unknown): SquadRole | undefined =>
 	(Object.entries(state.people.invites) as [SquadRole, string][]).find(
@@ -231,12 +253,11 @@ const joinSquadRpc = (route: Route, state: MockState, token: unknown) => {
 	}
 
 	const person = { user_id: TEST_USER_ID, name: state.profile?.display_name ?? null };
-	const athletes = state.people.members.filter((member) => member.role === 'athlete').length;
 
-	if (role === 'athlete' && athletes >= state.people.seats) {
+	if (role === 'athlete' && peopleOf(state).full) {
 		state.people.requests.push({ ...person, since: new Date().toISOString() });
 
-		return json(route, [{ code: null, name: 'Test squad', role, status: 'requested' }]);
+		return json(route, [{ code: null, name: SQUAD_NAME, role, status: 'requested' }]);
 	}
 
 	if (role === 'coach') {
@@ -244,16 +265,19 @@ const joinSquadRpc = (route: Route, state: MockState, token: unknown) => {
 	}
 
 	state.people.members.push({ ...person, role, owner: false, since: new Date().toISOString() });
-	state.mine.unshift({ code: SQUAD_CODE, name: 'Test squad', role });
+	state.mine.unshift({ code: SQUAD_CODE, name: SQUAD_NAME, role });
 
-	return json(route, [{ code: SQUAD_CODE, name: 'Test squad', role, status: 'member' }]);
+	return json(route, [{ code: SQUAD_CODE, name: SQUAD_NAME, role, status: 'member' }]);
 };
 
 // The coach functions of PR C over the mock's people: links, answers to requests, removals.
 const PEOPLE_RPCS: Record<string, (state: MockState, body: Record<string, unknown>) => unknown> = {
-	squad_people: (state) => state.people,
-	create_squad_invite: (state, body) =>
-		(state.people.invites[body.p_role as SquadRole] ??= `tok-${String(body.p_role)}`),
+	squad_people: peopleOf,
+	create_squad_invite: (state, body) => {
+		state.people.invites[body.p_role as SquadRole] ??= `tok-${String(body.p_role)}`;
+
+		return null;
+	},
 	revoke_squad_invite: (state, body) => {
 		delete state.people.invites[body.p_role as SquadRole];
 
@@ -397,7 +421,7 @@ export const mockSupabase = async (
 		switch (fn) {
 			case 'invite_squad': {
 				const role = inviteRole(state, body.p_token);
-				await json(route, nonNullish(role) ? [{ name: 'Test squad', role }] : []);
+				await json(route, nonNullish(role) ? [{ name: SQUAD_NAME, role }] : []);
 
 				return;
 			}
@@ -417,7 +441,7 @@ export const mockSupabase = async (
 				await json(route, [
 					{
 						code: SQUAD_CODE,
-						name: 'Test squad',
+						name: SQUAD_NAME,
 						config: state.config,
 						updated_at: state.updated_at
 					}

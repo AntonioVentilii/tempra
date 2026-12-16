@@ -15,6 +15,7 @@
 		deleteAthleteResults,
 		deleteSquad,
 		getSquad,
+		getSquadPeople,
 		listAthleteTotals,
 		listResults,
 		updateSquadConfig
@@ -29,8 +30,8 @@
 	} from '#lib/stores/coach.store.js';
 	import { localeStore } from '#lib/stores/locale.store.js';
 	import { offerLooks } from '#lib/stores/look.store.js';
-	import { copyLink, toast } from '#lib/stores/toast.store.js';
-	import type { CoachSession, MySquad, SquadConfig } from '#lib/types/config.js';
+	import { copyText, toast } from '#lib/stores/toast.store.js';
+	import type { CoachSession, MySquad, SquadConfig, SquadPeople } from '#lib/types/config.js';
 	import type { SquadPresence } from '#lib/types/presence.js';
 	import type { AthleteTotals, RemoteResult } from '#lib/types/result.js';
 	import { publishedConfigOf } from '#lib/utils/analytics.utils.js';
@@ -38,9 +39,10 @@
 	import { signedInUserId } from '#lib/utils/account.utils.js';
 	import { t, type I18nKey } from '#lib/utils/i18n.utils.js';
 	import { isNullish, nonNullish } from '#lib/utils/nullish.utils.js';
+	import { athletePath } from '#lib/utils/paths.utils.js';
 	import { buildRoster, totalsDue } from '#lib/utils/roster.utils.js';
 	import { onMount, tick } from 'svelte';
-	import SquadPeople from './SquadPeople.svelte';
+	import SquadPeoplePanel from './SquadPeoplePanel.svelte';
 
 	const HISTORY_LIMIT = 1000;
 	const RECENT_LIMIT = 15;
@@ -53,9 +55,8 @@
 	let totalsAt = 0;
 	let presences = $state<SquadPresence[]>([]);
 	let realtimeLive = $state(false);
+	let people = $state<SquadPeople | undefined>(undefined);
 	let selected = $state<string | undefined>(undefined);
-	// Whether the coach looking owns the open squad, once its people are read.
-	let owner = $state(false);
 	let channel: SquadChannel | undefined;
 	// Bumped whenever the data on screen changes hands, so a load already in flight cannot restore it.
 	let loadGeneration = 0;
@@ -137,9 +138,10 @@
 		const generation = loadGeneration;
 
 		try {
-			const [squad, rows] = await Promise.all([
+			const [squad, rows, inSquad] = await Promise.all([
 				getSquad({ code: session.code }),
-				listResults({ session, limit: HISTORY_LIMIT })
+				listResults({ session, limit: HISTORY_LIMIT }),
+				getSquadPeople({ session })
 			]);
 			const due = totalsDue({ latest: rows, shown: results, totalsAt, now: Date.now() });
 			totalsAt = due ? Date.now() : totalsAt;
@@ -156,6 +158,7 @@
 
 			results = rows;
 			totals = sums;
+			people = inSquad;
 		} catch {
 			// Transient network error: the poll retries.
 		}
@@ -291,6 +294,7 @@
 			loadGeneration += 1;
 			results = [];
 			totals = [];
+			people = undefined;
 			selected = undefined;
 			config = DEFAULT_SQUAD_CONFIG;
 			updatedAt = undefined;
@@ -314,23 +318,23 @@
 		{realtimeLive}
 		{updatedAt}
 		onCopyAthleteLink={() =>
-			void copyLink({
-				path: `/athlete?code=${session.code}`,
+			void copyText({
+				text: `${page.url.origin}${athletePath(session.code)}`,
 				done: 'coach.link.athletes.copied'
 			})}
 		onCopyCoachLink={isNullish(session.coach_key)
 			? undefined
 			: () =>
-					void copyLink({
-						path: `/coach?code=${session.code}&key=${session.coach_key}`,
+					void copyText({
+						text: `${page.url.origin}/coach?code=${session.code}&key=${session.coach_key}`,
 						done: 'coach.link.copied'
 					})}
 		onLeave={clearCoachSession}
 	/>
 
-	{#key session.code}
-		<SquadPeople {session} bind:owner />
-	{/key}
+	{#if nonNullish(people)}
+		<SquadPeoplePanel {session} {people} {busy} {run} {erase} onChanged={load} />
+	{/if}
 
 	<Roster {roster} {selected} onSelect={selectAthlete} />
 
@@ -350,7 +354,7 @@
 	<ResultsTable results={results.slice(0, RECENT_LIMIT)} onRefresh={() => void load()} />
 
 	<!-- Only the owner deletes the squad (or its key, for a squad without owner). -->
-	{#if owner}
+	{#if people?.owner}
 		<SquadDelete {busy} onDelete={() => void removeSquad()} />
 	{/if}
 {/if}

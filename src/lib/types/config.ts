@@ -48,7 +48,7 @@ export interface CoachSession {
 	account?: string;
 }
 
-/** A person's role in a squad. Mirrors the check on `squad_members.role` in the migration. */
+/** A person's role in a squad. Mirrors the domain `squad_role` in the migrations. */
 export type SquadRole = 'coach' | 'athlete';
 
 /** A squad the signed-in person belongs to, as `my_squads` returns it. */
@@ -66,16 +66,20 @@ export interface SquadMember {
 	role: SquadRole;
 	/** The owner of the squad, who cannot be removed. */
 	owner: boolean;
+	/** Whether the coach looking may take them out, as the database decides. */
+	removable: boolean;
 	since: string;
 }
 
 /** Someone who asked to join while the squad was full; a coach lets them in or says no. */
-export type JoinRequest = Omit<SquadMember, 'role' | 'owner'>;
+export type JoinRequest = Pick<SquadMember, 'user_id' | 'name' | 'since'>;
 
 /** Who is in a squad and who asks to be, for its coaches (`squad_people`). */
 export interface SquadPeople {
-	/** How many athletes the squad holds; the database keeps the number. */
+	/** How many athletes the squad holds, how many it has and whether that is all; the database keeps the count. */
 	seats: number;
+	athletes: number;
+	full: boolean;
 	/** Whether the caller owns the squad: only the owner invites and removes coaches and deletes it. */
 	owner: boolean;
 	/** The live link token of each role; a coach's only for the owner. */

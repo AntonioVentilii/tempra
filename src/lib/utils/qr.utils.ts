@@ -1,11 +1,14 @@
 import { encode } from 'uqr';
 
+// A phone's camera wants four modules of quiet light around the code.
+const QUIET_MODULES = 4;
+
 /**
- * A QR code of `text` as one SVG path of unit squares, with its side in modules: drawn in the
- * current colour, it takes the look's ink. The quiet zone around it is the drawing's to give.
+ * A QR code of `text` as one SVG path of unit squares, with its side in modules, quiet zone
+ * included: drawn in the current colour, on a light ground.
  */
 export const qrPath = (text: string): { size: number; path: string } => {
-	const { size, data } = encode(text, { border: 0, ecc: 'M' });
+	const { size, data } = encode(text, { border: QUIET_MODULES, ecc: 'M' });
 
 	return {
 		size,

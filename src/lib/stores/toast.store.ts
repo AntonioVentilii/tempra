@@ -14,12 +14,8 @@ export const toast = (message: string) => {
 	timer = setTimeout(() => toastStore.set(undefined), TOAST_MS);
 };
 
-/**
- * Copies the address of a page of this site and says so with `done`; where the clipboard is
- * refused, shows the address to copy by hand.
- */
-export const copyLink = async ({ path, done }: { path: string; done: I18nKey }) => {
-	const text = `${location.origin}${path}`;
+/** Copies a text (a link) and says so with `done`; where the clipboard is refused, shows it to copy by hand. */
+export const copyText = async ({ text, done }: { text: string; done: I18nKey }) => {
 	const message = t({ locale: get(localeStore), key: done });
 
 	try {

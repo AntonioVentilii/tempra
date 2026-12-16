@@ -9,7 +9,7 @@
 -- An athlete's link is valid until a coach revokes it; a coach's link lets one person in and goes
 -- as it is used. Removing an athlete frees the seat; the results they sent stay with the squad
 -- until a coach deletes them (results are still by name until PR D).
--- The roles mirror SquadRole in src/lib/types/config.ts.
+-- The roles live in the domain squad_role, which SquadRole in src/lib/types/config.ts mirrors.
 -- Applied to project znhomweyvdkkhvgcnvdc on <date> as `squad_invites`.
 
 -- How many athletes a squad holds: the one place the number lives, until the plans (PR F) decide
@@ -21,10 +21,24 @@ as $$
   select 30;
 $$;
 
+-- One list of roles for every table that holds one.
+do $$
+begin
+  create domain public.squad_role as text check (value in ('coach', 'athlete'));
+exception
+  when duplicate_object then null;
+end;
+$$;
+
+-- The seat trigger reads the column: it goes while the type changes and comes back below.
+drop trigger if exists squad_members_seats on public.squad_members;
+alter table public.squad_members drop constraint if exists squad_members_role_check;
+alter table public.squad_members alter column role type public.squad_role;
+
 create table if not exists public.squad_invites (
   token text primary key default encode(extensions.gen_random_bytes(18), 'hex'),
   squad_id uuid not null references public.squads (id) on delete cascade,
-  role text not null check (role in ('coach', 'athlete')),
+  role public.squad_role not null,
   created_at timestamptz not null default now(),
   unique (squad_id, role)
 );
@@ -43,22 +57,25 @@ alter table public.squad_join_requests enable row level security;
 revoke all on table public.squad_invites from anon, authenticated;
 revoke all on table public.squad_join_requests from anon, authenticated;
 
--- Whether the squad has a free athlete seat. It locks the squad's row first, so two people cannot
--- take the last seat at once.
-create or replace function public.squad_has_seat(p_squad uuid)
-returns boolean
-language plpgsql set search_path = public
+-- How many athlete seats the squad's members take.
+create or replace function public.squad_athletes(p_squad uuid)
+returns int
+language sql set search_path = public stable
 as $$
-begin
-  perform 1 from public.squads where id = p_squad for update;
-  return (
-    select count(*) from public.squad_members
-    where squad_id = p_squad and role = 'athlete'
-  ) < public.squad_athlete_seats();
-end;
+  select count(*)::int from public.squad_members where squad_id = p_squad and role = 'athlete';
 $$;
 
--- Every new athlete member takes a seat, whoever writes the row.
+-- Whether the squad's athletes take every seat: the trigger refuses one more, the app shows it.
+create or replace function public.squad_full(p_squad uuid)
+returns boolean
+language sql set search_path = public stable
+as $$
+  select public.squad_athletes(p_squad) >= public.squad_athlete_seats();
+$$;
+
+-- Every new athlete member takes a seat, whoever writes the row: the one place the limit is
+-- checked. The squad's row is locked first, so two people cannot take the last seat at once.
+-- `check_violation` lets join_squad turn a full squad into a request without reading the message.
 create or replace function public.squad_members_seat_check()
 returns trigger
 language plpgsql set search_path = public
@@ -67,14 +84,14 @@ begin
   if new.role <> 'athlete' or (tg_op = 'UPDATE' and old.role = 'athlete') then
     return new;
   end if;
-  if not public.squad_has_seat(new.squad_id) then
-    raise exception 'squad full';
+  perform 1 from public.squads where id = new.squad_id for update;
+  if public.squad_full(new.squad_id) then
+    raise exception 'squad full' using errcode = 'check_violation';
   end if;
   return new;
 end;
 $$;
 
-drop trigger if exists squad_members_seats on public.squad_members;
 create trigger squad_members_seats
   before insert or update of role on public.squad_members
   for each row execute function public.squad_members_seat_check();
@@ -100,15 +117,26 @@ as $$
   end;
 $$;
 
+-- Who a coach may take out of the squad: an athlete, or a coach when the one asking owns the
+-- squad; never the owner. remove_squad_member enforces it, squad_people tells the app.
+create or replace function public.removable_member(p_role text, p_is_owner boolean, p_by_owner boolean)
+returns boolean
+language sql immutable set search_path = public
+as $$
+  select not p_is_owner and (p_role = 'athlete' or p_by_owner);
+$$;
+
 revoke all on function public.squad_athlete_seats() from public, anon, authenticated;
-revoke all on function public.squad_has_seat(uuid) from public, anon, authenticated;
+revoke all on function public.squad_athletes(uuid) from public, anon, authenticated;
+revoke all on function public.squad_full(uuid) from public, anon, authenticated;
+revoke all on function public.removable_member(text, boolean, boolean) from public, anon, authenticated;
 revoke all on function public.squad_members_seat_check() from public, anon, authenticated;
 revoke all on function public.owned_squad_id(text, text) from public, anon, authenticated;
 revoke all on function public.inviting_squad_id(text, text, text) from public, anon, authenticated;
 
 -- The live link of a role: the one there is, or a new one.
 create or replace function public.create_squad_invite(p_code text, p_coach_key text, p_role text)
-returns text
+returns void
 language plpgsql security definer set search_path = public
 as $$
 declare
@@ -119,7 +147,6 @@ begin
   end if;
   insert into public.squad_invites (squad_id, role) values (v_id, p_role)
   on conflict (squad_id, role) do nothing;
-  return (select i.token from public.squad_invites i where i.squad_id = v_id and i.role = p_role);
 end;
 $$;
 
@@ -150,8 +177,8 @@ as $$
 $$;
 
 -- Signed in, with a profile (coaches see who joins by its name): into the squad by its link.
--- `member` with the squad when the person is in (already, or now); `requested` when the squad is
--- full and a coach decides. A second call changes nothing.
+-- `member` with the squad when the person is in (already, or now); `requested` when the seat
+-- check finds the squad full and a coach decides. A second call changes nothing.
 create or replace function public.join_squad(p_token text)
 returns table (code text, name text, role text, status text)
 language plpgsql security definer set search_path = public
@@ -185,25 +212,30 @@ begin
     values (v_invite.squad_id, auth.uid(), 'coach')
     on conflict (squad_id, user_id) do update set role = 'coach';
     delete from public.squad_invites i where i.token = p_token;
-  elsif public.squad_has_seat(v_invite.squad_id) then
-    insert into public.squad_members (squad_id, user_id, role)
-    values (v_invite.squad_id, auth.uid(), 'athlete');
   else
-    insert into public.squad_join_requests (squad_id, user_id)
-    values (v_invite.squad_id, auth.uid())
-    on conflict do nothing;
-    return query select null::text, v_invite.name, 'athlete'::text, 'requested'::text;
-    return;
+    begin
+      insert into public.squad_members (squad_id, user_id, role)
+      values (v_invite.squad_id, auth.uid(), 'athlete');
+    exception
+      when check_violation then
+        insert into public.squad_join_requests (squad_id, user_id)
+        values (v_invite.squad_id, auth.uid())
+        on conflict do nothing;
+        return query select null::text, v_invite.name, 'athlete'::text, 'requested'::text;
+        return;
+    end;
   end if;
   delete from public.squad_join_requests r
   where r.squad_id = v_invite.squad_id and r.user_id = auth.uid();
-  return query select v_invite.code, v_invite.name, v_invite.role, 'member'::text;
+  return query select v_invite.code, v_invite.name, v_invite.role::text, 'member'::text;
 end;
 $$;
 
--- Who is in the squad and who asks to be, for its coaches: the seats, the live links (a coach's
--- only for the owner), the members with their profile's name, the requests. Names stay inside the
--- squad: the e-mail never leaves Auth.
+-- Who is in the squad and who asks to be, for its coaches: the seats, how many are taken and
+-- whether that is all of them, the
+-- live links (a coach's only for the owner), the members with their profile's name and whether
+-- the caller may remove them, the requests. Names stay inside the squad: the e-mail never leaves
+-- Auth.
 create or replace function public.squad_people(p_code text, p_coach_key text)
 returns jsonb
 language plpgsql security definer set search_path = public stable
@@ -211,12 +243,16 @@ as $$
 declare
   v_id uuid := public.coached_squad_id(p_code, p_coach_key);
   v_owner boolean := public.owned_squad_id(p_code, p_coach_key) is not null;
+  v_owner_id uuid;
 begin
   if v_id is null then
     raise exception 'unauthorized';
   end if;
+  select s.owner_id into v_owner_id from public.squads s where s.id = v_id;
   return jsonb_build_object(
     'seats', public.squad_athlete_seats(),
+    'athletes', public.squad_athletes(v_id),
+    'full', public.squad_full(v_id),
     'owner', v_owner,
     'invites', (
       select coalesce(jsonb_object_agg(i.role, i.token), '{}'::jsonb)
@@ -228,11 +264,11 @@ begin
         'user_id', m.user_id,
         'name', coalesce(p.display_name, p.handle),
         'role', m.role,
-        'owner', m.user_id is not distinct from s.owner_id,
+        'owner', m.user_id is not distinct from v_owner_id,
+        'removable', public.removable_member(m.role, m.user_id is not distinct from v_owner_id, v_owner),
         'since', m.joined_at
       ) order by m.joined_at), '[]'::jsonb)
       from public.squad_members m
-      join public.squads s on s.id = m.squad_id
       left join public.profiles p on p.user_id = m.user_id
       where m.squad_id = v_id
     ),
@@ -302,8 +338,11 @@ begin
   if not found then
     return;
   end if;
-  if exists (select 1 from public.squads s where s.id = v_id and s.owner_id = p_user)
-    or (v_role = 'coach' and public.owned_squad_id(p_code, p_coach_key) is null) then
+  if not public.removable_member(
+    v_role,
+    exists (select 1 from public.squads s where s.id = v_id and s.owner_id = p_user),
+    public.owned_squad_id(p_code, p_coach_key) is not null
+  ) then
     raise exception 'unauthorized';
   end if;
   delete from public.squad_members where squad_id = v_id and user_id = p_user;

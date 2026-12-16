@@ -1,62 +1,32 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import type { Profile, SignIn } from '#lib/types/account.js';
-import type { SquadMember, SquadPeople } from '#lib/types/config.js';
-import {
-	athletesIn,
-	canRemove,
-	hasFreeSeat,
-	invitePath,
-	inviteStep
-} from '#lib/utils/invite.utils.js';
+import { inviteLinks, inviteStep, memberName } from '#lib/utils/invite.utils.js';
+import { athletePath, invitePath } from '#lib/utils/paths.utils.js';
 import { qrPath } from '#lib/utils/qr.utils.js';
 
-const member = (over: Partial<SquadMember>): SquadMember => ({
-	user_id: 'u',
-	name: 'Giulia',
-	role: 'athlete',
-	owner: false,
-	since: '2026-12-15T10:00:00Z',
-	...over
-});
-
-const people = (over: Partial<SquadPeople>): SquadPeople => ({
-	seats: 2,
-	owner: true,
-	invites: {},
-	members: [member({ role: 'coach', owner: true }), member({}), member({})],
-	requests: [],
-	...over
-});
-
-describe('invitePath', () => {
-	it('opens the join page with the token', () => {
+describe('invitePath / athletePath', () => {
+	it('opens the join page with the token, the athlete page with the code', () => {
 		assert.equal(invitePath('ab12'), '/join?invite=ab12');
+		assert.equal(athletePath('TESTSQ'), '/athlete?code=TESTSQ');
 	});
 });
 
-describe('athletesIn / hasFreeSeat', () => {
-	it('counts only the athletes against the seats', () => {
-		assert.equal(athletesIn(people({})), 2);
-		assert.equal(hasFreeSeat(people({})), false);
-		assert.equal(hasFreeSeat(people({ seats: 3 })), true);
+describe('inviteLinks', () => {
+	it('gives the whole address of each live link', () => {
+		assert.deepEqual(
+			inviteLinks({ origin: 'https://tempra.training', invites: { athlete: 'ab12' } }),
+			{
+				athlete: 'https://tempra.training/join?invite=ab12'
+			}
+		);
 	});
 });
 
-describe('canRemove', () => {
-	it('lets any coach take out an athlete', () => {
-		assert.equal(canRemove({ member: member({}), people: { owner: false } }), true);
-	});
-
-	it('lets only the owner take out another coach', () => {
-		const coach = member({ role: 'coach' });
-		assert.equal(canRemove({ member: coach, people: { owner: true } }), true);
-		assert.equal(canRemove({ member: coach, people: { owner: false } }), false);
-	});
-
-	it('never takes out the owner', () => {
-		const owner = member({ role: 'coach', owner: true });
-		assert.equal(canRemove({ member: owner, people: { owner: true } }), false);
+describe('memberName', () => {
+	it('says the profile name, or a word for none', () => {
+		assert.equal(memberName({ name: 'Bea', locale: 'it' }), 'Bea');
+		assert.equal(memberName({ name: null, locale: 'it' }), 'Senza nome');
 	});
 });
 
@@ -93,10 +63,11 @@ describe('inviteStep', () => {
 });
 
 describe('qrPath', () => {
-	it('draws a square code with its three finders', () => {
+	it('draws a square code with its finders inside four modules of quiet zone', () => {
 		const { size, path } = qrPath('https://tempra.training/join?invite=ab12');
-		assert.ok(size >= 21 && (size - 17) % 4 === 0, String(size));
-		// The top-left finder's corner module is dark.
-		assert.ok(path.startsWith('M0 0h1v1h-1z'));
+		const modules = size - 8;
+		assert.ok(modules >= 21 && (modules - 17) % 4 === 0, String(size));
+		// The top-left finder's corner module is dark, right past the quiet zone.
+		assert.ok(path.startsWith('M4 4h1v1h-1z'));
 	});
 });
