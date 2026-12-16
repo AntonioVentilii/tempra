@@ -5,6 +5,7 @@ import {
 	isValidHandle,
 	nativeSignIn,
 	normaliseHandle,
+	profileName,
 	providerReturnError,
 	providerState,
 	reachableCoachSession,
@@ -26,6 +27,19 @@ describe('normaliseHandle / isValidHandle', () => {
 		for (const handle of ['ab', 'a'.repeat(21), 'giu lia', 'Giulia', 'giulia!', 'gìulia', '']) {
 			assert.equal(isValidHandle(handle), false, handle);
 		}
+	});
+});
+
+describe('profileName', () => {
+	it('is the display name, else the handle', () => {
+		assert.equal(
+			profileName({ handle: 'giulia', displayName: 'Giulia', birthYear: undefined }),
+			'Giulia'
+		);
+		assert.equal(
+			profileName({ handle: 'giulia', displayName: undefined, birthYear: undefined }),
+			'giulia'
+		);
 	});
 });
 

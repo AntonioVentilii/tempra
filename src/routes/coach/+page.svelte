@@ -15,6 +15,7 @@
 		deleteAthleteResults,
 		deleteSquad,
 		getSquad,
+		getSquadPeople,
 		listAthleteTotals,
 		listResults,
 		updateSquadConfig
@@ -24,12 +25,13 @@
 		clearCoachSession,
 		mySquadsStore,
 		openCoachSessionStore,
+		openMySquad,
 		setCoachSession
 	} from '#lib/stores/coach.store.js';
 	import { localeStore } from '#lib/stores/locale.store.js';
 	import { offerLooks } from '#lib/stores/look.store.js';
-	import { toast } from '#lib/stores/toast.store.js';
-	import type { CoachSession, MySquad, SquadConfig } from '#lib/types/config.js';
+	import { copyText, toast } from '#lib/stores/toast.store.js';
+	import type { CoachSession, MySquad, SquadConfig, SquadPeople } from '#lib/types/config.js';
 	import type { SquadPresence } from '#lib/types/presence.js';
 	import type { AthleteTotals, RemoteResult } from '#lib/types/result.js';
 	import { publishedConfigOf } from '#lib/utils/analytics.utils.js';
@@ -37,8 +39,10 @@
 	import { signedInUserId } from '#lib/utils/account.utils.js';
 	import { t, type I18nKey } from '#lib/utils/i18n.utils.js';
 	import { isNullish, nonNullish } from '#lib/utils/nullish.utils.js';
-	import { buildRoster, totalsDue } from '#lib/utils/roster.utils.js';
+	import { athletePath } from '#lib/utils/paths.utils.js';
+	import { buildRoster } from '#lib/utils/roster.utils.js';
 	import { onMount, tick } from 'svelte';
+	import SquadPeoplePanel from './SquadPeoplePanel.svelte';
 
 	const HISTORY_LIMIT = 1000;
 	const RECENT_LIMIT = 15;
@@ -48,9 +52,9 @@
 	let updatedAt = $state<string | undefined>(undefined);
 	let results = $state<RemoteResult[]>([]);
 	let totals = $state<AthleteTotals[]>([]);
-	let totalsAt = 0;
 	let presences = $state<SquadPresence[]>([]);
 	let realtimeLive = $state(false);
+	let people = $state<SquadPeople | undefined>(undefined);
 	let selected = $state<string | undefined>(undefined);
 	let channel: SquadChannel | undefined;
 	// Bumped whenever the data on screen changes hands, so a load already in flight cannot restore it.
@@ -123,11 +127,7 @@
 		}, 'join.error.offline');
 	};
 
-	// A squad the person coaches opens here; one they train in, on the athlete page.
-	const openSquad = ({ code, name, role }: MySquad) =>
-		role === 'coach'
-			? setCoachSession({ code, name, account })
-			: void goto(`/athlete?code=${code}`);
+	const openSquad = (squad: MySquad) => void goto(openMySquad({ squad, account }));
 
 	const load = async () => {
 		if (isNullish(session)) {
@@ -137,13 +137,12 @@
 		const generation = loadGeneration;
 
 		try {
-			const [squad, rows] = await Promise.all([
+			const [squad, rows, sums, inSquad] = await Promise.all([
 				getSquad({ code: session.code }),
-				listResults({ session, limit: HISTORY_LIMIT })
+				listResults({ session, limit: HISTORY_LIMIT }),
+				listAthleteTotals({ session }),
+				getSquadPeople({ session })
 			]);
-			const due = totalsDue({ latest: rows, shown: results, totalsAt, now: Date.now() });
-			totalsAt = due ? Date.now() : totalsAt;
-			const sums = due ? await listAthleteTotals({ session }) : totals;
 
 			if (generation !== loadGeneration) {
 				return;
@@ -156,6 +155,7 @@
 
 			results = rows;
 			totals = sums;
+			people = inSquad;
 		} catch {
 			// Transient network error: the poll retries.
 		}
@@ -229,18 +229,6 @@
 		}
 	};
 
-	const copyLink = async ({ path, done }: { path: string; done: I18nKey }) => {
-		const text = `${page.url.origin}${path}`;
-		const message = t({ locale: $localeStore, key: done });
-
-		try {
-			await navigator.clipboard.writeText(text);
-			toast(message);
-		} catch {
-			window.prompt(message, text);
-		}
-	};
-
 	// Coach link: /coach?code=XXXXXX&key=… restores the session on a new device.
 	onMount(() => {
 		const code = page.url.searchParams.get('code');
@@ -303,6 +291,7 @@
 			loadGeneration += 1;
 			results = [];
 			totals = [];
+			people = undefined;
 			selected = undefined;
 			config = DEFAULT_SQUAD_CONFIG;
 			updatedAt = undefined;
@@ -326,19 +315,23 @@
 		{realtimeLive}
 		{updatedAt}
 		onCopyAthleteLink={() =>
-			void copyLink({
-				path: `/athlete?code=${session.code}`,
+			void copyText({
+				text: `${page.url.origin}${athletePath(session.code)}`,
 				done: 'coach.link.athletes.copied'
 			})}
 		onCopyCoachLink={isNullish(session.coach_key)
 			? undefined
 			: () =>
-					void copyLink({
-						path: `/coach?code=${session.code}&key=${session.coach_key}`,
+					void copyText({
+						text: `${page.url.origin}/coach?code=${session.code}&key=${session.coach_key}`,
 						done: 'coach.link.copied'
 					})}
 		onLeave={clearCoachSession}
 	/>
+
+	{#if nonNullish(people)}
+		<SquadPeoplePanel {session} {people} {busy} {run} {erase} onChanged={load} />
+	{/if}
 
 	<Roster {roster} {selected} onSelect={selectAthlete} />
 
@@ -357,5 +350,8 @@
 
 	<ResultsTable results={results.slice(0, RECENT_LIMIT)} onRefresh={() => void load()} />
 
-	<SquadDelete {busy} onDelete={() => void removeSquad()} />
+	<!-- Only the owner deletes the squad (or its key, for a squad without owner). -->
+	{#if people?.owner}
+		<SquadDelete {busy} onDelete={() => void removeSquad()} />
+	{/if}
 {/if}

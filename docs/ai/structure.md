@@ -15,6 +15,8 @@ src/
     [slug]/+server.ts         prerendered share pages /it, /en, /pt-br: preview tags in that language, then save it and open /
     athlete/+page.svelte      wiring (squad, realtime, outbox, presence, results) → join, home, BlockRunner, summary views
     coach/+page.svelte        wiring (session, the signed-in person's squads, realtime, polls, publish, erasure) → my squads, start, squad card, roster, history, config, results, delete views
+    coach/SquadPeoplePanel.svelte the actions on who is in the open squad (links, members, requests), with the page's `run`, `erase` and load; the page reads the people with the rest of the squad → squad invites, squad members views
+    join/+page.svelte         a squad's link (`/join?invite=…`): what it opens, sign-in and name through /account and back, joining → invite view
     account/+page.svelte      wiring (sign-in by e-mail code or provider, a provider's return, profile, connections, deleting the account) → sign-in, code, profile views; in the menu once `ACCOUNTS_LEGAL.inMenu` is on
     privacy/+page.svelte      title and the erase action → privacy view, one section per entry of PRIVACY_SECTIONS
     terms/+page.svelte        title → terms view, one section per entry of TERMS_SECTIONS (terms.<id>.title|text)
@@ -24,12 +26,12 @@ src/
       looks/                  index.ts (viewsOf, which follows look.store) + one registry per surface (shell, pages, account, athlete, coach, games .ts) + one folder per look
         essenziale/           the default look: one file per surface listing its views (shell.ts ... games.ts), one view per screen, games/ (one view per game), ui/ (pieces several of its views share)
       session/                BlockRunner (the block clock; mounts the active look's block and game views)
-      ui/                     Toast, Sparkline, InfoTip ("i" button that shows a detail on demand), TrialTimer, Distractors: pieces with no look of their own, drawn from the tokens
+      ui/                     Toast, Sparkline, QrCode, InfoTip ("i" button that shows a detail on demand), TrialTimer, Distractors: pieces with no look of their own, drawn from the tokens
     constants/                analytics (event catalog), config, legal, locale, looks, privacy, site, storage, stroop, supabase, messages/{it,en,pt-BR}.ts
     services/                 supabase.service (lazy client), squad.service (RPC wrappers), realtime.service (channel: config and result signals, presence), haptics.service (fire-and-forget vibration), analytics.service (track, device queue, batches, erasure)
     stores/                   locale, haptics, squad (athlete side), coach, results (local history), outbox (unsent results), toast
     types/                    analytics (role, platform, screen, entry), config, result, game, look (the look contract), presence, roster
-    utils/                    analytics, config, i18n, legal, look, nullish, random, scoring, roster, share, storage, time, device
+    utils/                    analytics, config, i18n, invite, legal, look, nullish, paths, qr, random, scoring, roster, share, storage, time, device
   tests/                      node --test specs, `#lib/...` imports resolved by scripts/test/lib-resolver.mjs
 e2e/                          Playwright specs + supabase-mock.ts (every RPC intercepted, no network)
 supabase/migrations/          append-only SQL history of the live project

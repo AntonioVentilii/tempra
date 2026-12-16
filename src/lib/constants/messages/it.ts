@@ -32,7 +32,7 @@ export const it = {
 	'account.signout': 'Esci',
 	'account.delete.title': 'Elimina l’account',
 	'account.delete.text':
-		'Se ne vanno per sempre l’accesso, il profilo e le iscrizioni alle squadre. Anche le squadre che alleni se ne vanno, con i parametri e tutti i risultati. I risultati inviati ad altre squadre restano finché il loro coach non li cancella.',
+		'Se ne vanno per sempre l’accesso, il profilo, le iscrizioni alle squadre, i tuoi progressi e i risultati inviati con l’account. Anche le squadre che alleni se ne vanno, con i parametri e tutti i risultati. I risultati inviati senza account restano finché il coach non li cancella.',
 	'account.delete': 'Elimina il mio account',
 	'account.delete.confirm':
 		'Eliminare il tuo account per sempre? Se ne vanno anche le squadre che alleni e i loro risultati. Non si può recuperare.',
@@ -146,6 +146,42 @@ export const it = {
 	'coach.restore.cta': 'Riprendi',
 	'coach.mine.title': 'Le tue squadre',
 	'coach.mine.text': 'Le squadre che crei restano nel tuo account: nessun link da conservare.',
+	'coach.invite.title': 'Invita',
+	'coach.invite.athletes.text':
+		'Chi apre il link entra con il suo account, finché ci sono posti. Vale finché non lo revochi.',
+	'coach.invite.coach.title': 'Un altro coach',
+	'coach.invite.coach.text':
+		'Il link fa entrare una persona come coach. Può fare tutto tranne eliminare la squadra e gestire i coach.',
+	'coach.invite.create': 'Crea link',
+	'coach.invite.copy': 'Copia link',
+	'coach.invite.copied': 'Link copiato',
+	'coach.invite.revoke': 'Revoca',
+	'coach.invite.qr': 'QR del link per gli atleti',
+	'coach.members.title': 'Nella squadra',
+	'coach.members.seats': '{used} di {seats} posti atleta',
+	'coach.members.empty': 'Ancora nessuno con un account. Condividi il link.',
+	'coach.members.owner': 'titolare',
+	'coach.members.unnamed': 'Senza nome',
+	'coach.members.remove': 'Togli',
+	'coach.members.remove.confirm':
+		'Togliere {name} dalla squadra? Il posto si libera; i suoi risultati restano finché non li cancelli.',
+	'coach.members.removed': '{name} non è più nella squadra',
+	'coach.requests.title': 'Chiedono di entrare',
+	'coach.requests.full': 'La squadra è piena: togli qualcuno per far entrare una richiesta.',
+	'coach.requests.accept': 'Fai entrare',
+	'coach.requests.decline': 'Rifiuta',
+	'invite.title': 'Invito',
+	'invite.athlete': 'Ti invitano ad allenarti con {squad}.',
+	'invite.coach': 'Ti invitano ad allenare {squad}.',
+	'invite.gone': 'Questo link non vale più. Chiedi al coach quello nuovo.',
+	'invite.signin.text': 'Accedi per entrare: in squadra ti vedono con il nome che scegli.',
+	'invite.signin': 'Accedi',
+	'invite.profile.text': 'Prima scegli il nome con cui la squadra ti vede.',
+	'invite.profile': 'Scegli il nome',
+	'invite.join.athlete': 'Chiedi di entrare',
+	'invite.join.coach': 'Entra come coach',
+	'invite.requested':
+		'Richiesta inviata. La squadra è piena: decide il coach. Riapri questo link più tardi.',
 	'coach.squad': 'Squadra',
 	'coach.code.share': 'Codice per gli atleti',
 	'coach.link.copy': 'Copia link coach',
@@ -259,7 +295,7 @@ export const it = {
 	'privacy.title': 'Privacy',
 	'privacy.lead':
 		'Un nome, anche un soprannome, e i punteggi. Con un account, anche l’email. Niente pubblicità.',
-	'privacy.updated': 'Aggiornata il 15 dicembre 2026.',
+	'privacy.updated': 'Aggiornata il 16 dicembre 2026.',
 	'privacy.who.title': 'Chi è responsabile',
 	'privacy.who.text': 'Titolare: {owner}, {contact}. Ruolo della società sportiva: [DA DECIDERE].',
 	'privacy.data.title': 'Quali dati',
@@ -272,16 +308,16 @@ export const it = {
 	'privacy.data.6': 'Se entri con un account: l’account (vedi sotto).',
 	'privacy.account.title': 'Account',
 	'privacy.account.1':
-		'Cosa: la tua email, oppure il codice che ci dà Apple o Google (con Apple puoi nascondere l’email); il soprannome; il nome se lo aggiungi; le squadre di cui fai parte.',
+		'Cosa: la tua email, oppure il codice che ci dà Apple o Google (con Apple puoi nascondere l’email); il soprannome; il nome se lo aggiungi; le squadre di cui fai parte; i risultati dei blocchi fatti con l’account e i tuoi progressi (XP, livello, record, giorni di fila).',
 	'privacy.account.2':
 		'Anno di nascita: per ora non lo chiediamo. Servirà a sapere se deve acconsentire un genitore. [DA CONFERMARE: da che età e come]',
 	'privacy.account.3':
 		'Perché: farti entrare e ridarti squadra e progressi su ogni telefono. Base giuridica: il servizio che chiedi. [DA CONFERMARE]',
 	'privacy.account.4':
-		'Chi lo vede: i coach delle tue squadre vedono soprannome e nome, mai l’email.',
+		'Chi lo vede: i coach delle tue squadre, e di quelle in cui chiedi di entrare, vedono soprannome e nome, mai l’email.',
 	'privacy.account.5': 'Per quanto: finché tieni l’account. [DA CONFERMARE: account inutilizzati]',
 	'privacy.account.6':
-		'Per cancellarlo: dalla pagina Account, quando vuoi. Accesso, profilo e iscrizioni alle squadre se ne vanno subito, e con loro le squadre che alleni e i loro risultati. Resterebbe solo ciò che la legge impone per i pagamenti, per il tempo che impone; oggi non ci sono pagamenti.',
+		'Per cancellarlo: dalla pagina Account, quando vuoi. Accesso, profilo, iscrizioni alle squadre, progressi e risultati inviati con l’account se ne vanno subito, e con loro le squadre di cui sei titolare e i loro risultati. Resterebbe solo ciò che la legge impone per i pagamenti, per il tempo che impone; oggi non ci sono pagamenti.',
 	'privacy.account.7':
 		'Apple e Google, se entri con loro, sanno che usi Tempra, secondo le loro regole sulla privacy.',
 	'privacy.why.title': 'Perché',

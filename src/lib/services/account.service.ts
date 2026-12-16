@@ -146,6 +146,10 @@ export const completeProviderReturn = async ({ code }: { code: string }) =>
 
 export const signOut = async () => throwIfError((await supabase().auth.signOut()).error);
 
+/** Who is signed in on this device right now, from the stored session; `undefined`: nobody. */
+export const currentUserId = async (): Promise<string | undefined> =>
+	(await supabase().auth.getSession()).data.session?.user.id;
+
 /**
  * Deletes the signed-in person's account for good (`delete_my_account`), then forgets the session on
  * this device only: the server already dropped it with the person.

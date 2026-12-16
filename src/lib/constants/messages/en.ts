@@ -34,7 +34,7 @@ export const en: Record<I18nKey, string> = {
 	'account.signout': 'Sign out',
 	'account.delete.title': 'Delete account',
 	'account.delete.text':
-		'Your login, your profile and your place in your squads go for good. Squads you coach go too, with their settings and every result. Results you sent to other squads stay until their coach deletes them.',
+		'Your login, your profile, your place in your squads, your progress and the results you sent signed in go for good. Squads you coach go too, with their settings and every result. Results sent without an account stay until the coach deletes them.',
 	'account.delete': 'Delete my account',
 	'account.delete.confirm':
 		'Delete your account for good? Squads you coach and their results go too. It cannot be recovered.',
@@ -148,6 +148,42 @@ export const en: Record<I18nKey, string> = {
 	'coach.restore.cta': 'Resume',
 	'coach.mine.title': 'Your squads',
 	'coach.mine.text': 'Squads you create stay in your account: no link to keep.',
+	'coach.invite.title': 'Invite',
+	'coach.invite.athletes.text':
+		'Whoever opens the link joins with their account while there are seats. It works until you revoke it.',
+	'coach.invite.coach.title': 'Another coach',
+	'coach.invite.coach.text':
+		'The link lets one person in as a coach. They can do everything except delete the squad and manage coaches.',
+	'coach.invite.create': 'Create link',
+	'coach.invite.copy': 'Copy link',
+	'coach.invite.copied': 'Link copied',
+	'coach.invite.revoke': 'Revoke',
+	'coach.invite.qr': 'QR code of the athlete link',
+	'coach.members.title': 'In the squad',
+	'coach.members.seats': '{used} of {seats} athlete seats',
+	'coach.members.empty': 'Nobody with an account yet. Share the link.',
+	'coach.members.owner': 'owner',
+	'coach.members.unnamed': 'No name',
+	'coach.members.remove': 'Remove',
+	'coach.members.remove.confirm':
+		'Remove {name} from the squad? The seat frees up; their results stay until you delete them.',
+	'coach.members.removed': '{name} is no longer in the squad',
+	'coach.requests.title': 'Asking to join',
+	'coach.requests.full': 'The squad is full: remove someone to let a request in.',
+	'coach.requests.accept': 'Let in',
+	'coach.requests.decline': 'Decline',
+	'invite.title': 'Invite',
+	'invite.athlete': 'You are invited to train with {squad}.',
+	'invite.coach': 'You are invited to coach {squad}.',
+	'invite.gone': 'This link no longer works. Ask the coach for the new one.',
+	'invite.signin.text': 'Sign in to join: the squad sees you by the name you choose.',
+	'invite.signin': 'Sign in',
+	'invite.profile.text': 'First choose the name the squad sees you by.',
+	'invite.profile': 'Choose a name',
+	'invite.join.athlete': 'Ask to join',
+	'invite.join.coach': 'Join as coach',
+	'invite.requested':
+		'Request sent. The squad is full: the coach decides. Open this link again later.',
 	'coach.squad': 'Squad',
 	'coach.code.share': 'Code for athletes',
 	'coach.link.copy': 'Copy coach link',
@@ -259,7 +295,7 @@ export const en: Record<I18nKey, string> = {
 	'privacy.title': 'Privacy',
 	'privacy.lead':
 		'A name, even a nickname, and your scores. With an account, also your email. No ads.',
-	'privacy.updated': 'Updated 15 December 2026.',
+	'privacy.updated': 'Updated 16 December 2026.',
 	'privacy.who.title': 'Who is responsible',
 	'privacy.who.text': 'Controller: {owner}, {contact}. Role of the sports club: [TO DECIDE].',
 	'privacy.data.title': 'What data',
@@ -272,17 +308,17 @@ export const en: Record<I18nKey, string> = {
 	'privacy.data.6': 'If you sign in: your account (see below).',
 	'privacy.account.title': 'Account',
 	'privacy.account.1':
-		'What: your email, or the code Apple or Google gives us (Apple lets you hide your email); your handle; your name if you add it; the squads you belong to.',
+		'What: your email, or the code Apple or Google gives us (Apple lets you hide your email); your handle; your name if you add it; the squads you belong to; the results of the blocks you play signed in and your progress (XP, level, record, days in a row).',
 	'privacy.account.2':
 		'Year of birth: not asked for now. It will tell whether a parent must agree. [TO CONFIRM: from what age and how]',
 	'privacy.account.3':
 		'Why: to sign you in and give you back your squad and progress on any phone. Legal basis: the service you ask for. [TO CONFIRM]',
 	'privacy.account.4':
-		'Who sees it: the coaches of your squads see your handle and name, never your email.',
+		'Who sees it: the coaches of your squads, and of those you ask to join, see your handle and name, never your email.',
 	'privacy.account.5':
 		'How long: as long as you keep the account. [TO CONFIRM: accounts left unused]',
 	'privacy.account.6':
-		'To delete it: on the Account page, whenever you like. Login, profile and squad memberships go at once, and so do the squads you coach, with their results. Only what the law requires for payments would stay, for the time it requires; there are no payments today.',
+		'To delete it: on the Account page, whenever you like. Login, profile, squad memberships, progress and the results you sent signed in go at once, and so do the squads you own, with their results. Only what the law requires for payments would stay, for the time it requires; there are no payments today.',
 	'privacy.account.7':
 		'Apple and Google, if you sign in with them, know that you use Tempra, under their own privacy rules.',
 	'privacy.why.title': 'Why',

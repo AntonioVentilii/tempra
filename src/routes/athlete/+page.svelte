@@ -6,11 +6,14 @@
 	import { track } from '#lib/services/analytics.service.js';
 	import { joinSquadChannel, type SquadChannel } from '#lib/services/realtime.service.js';
 	import { getSquad, submitResult } from '#lib/services/squad.service.js';
+	import { signInStore } from '#lib/stores/account.store.js';
 	import { localeStore } from '#lib/stores/locale.store.js';
 	import { offerLooks } from '#lib/stores/look.store.js';
 	import { flushOutbox, outboxStore, queueResult } from '#lib/stores/outbox.store.js';
 	import {
+		accountProgressStore,
 		addResult,
+		blockSaved,
 		readAdaptedDifficulty,
 		progressStore,
 		resultsStore,
@@ -18,6 +21,7 @@
 	} from '#lib/stores/results.store.js';
 	import {
 		athleteNameStore,
+		enterSquad,
 		leaveSquad,
 		setAthleteName,
 		setSquad,
@@ -27,7 +31,8 @@
 	import type { Difficulty, GameKey } from '#lib/types/config.js';
 	import type { PresenceStatus } from '#lib/types/presence.js';
 	import type { AthleteProgress, BlockResult, GameStats } from '#lib/types/result.js';
-	import { NO_PROGRESS, progressKeyOf, progressOf } from '#lib/utils/progress.utils.js';
+	import { deviceProgressOf, NO_PROGRESS, progressKeyOf } from '#lib/utils/progress.utils.js';
+	import { signedInUserId } from '#lib/utils/account.utils.js';
 	import { blockSetupOf } from '#lib/utils/analytics.utils.js';
 	import { deviceId } from '#lib/utils/device.utils.js';
 	import { t } from '#lib/utils/i18n.utils.js';
@@ -56,9 +61,14 @@
 	const squad = $derived($squadStore);
 	const myHistory = $derived($resultsStore.filter((r) => r.athlete === $athleteNameStore));
 	const earlierBlocks = $derived(myHistory.filter((r) => r.at !== lastResult?.at));
+	// Signed in, the person's own wherever they played; otherwise, or until it is read, the device's.
 	const myProgress = $derived(
-		$progressStore[progressKeyOf({ code: squad?.code ?? '', athlete: $athleteNameStore })] ??
-			progressOf(myHistory)
+		$accountProgressStore ??
+			deviceProgressOf({
+				stored:
+					$progressStore[progressKeyOf({ code: squad?.code ?? '', athlete: $athleteNameStore })],
+				blocks: myHistory
+			})
 	);
 	// The progress the summary adds the last block to, taken just before it counts.
 	let progressBefore = $state<AthleteProgress>(NO_PROGRESS);
@@ -89,17 +99,9 @@
 		joinError = undefined;
 
 		try {
-			const found = await getSquad({ code });
-
-			if (isNullish(found)) {
+			if (!(await enterSquad({ code, name }))) {
 				joinError = t({ locale: $localeStore, key: 'join.error.notfound' });
-
-				return;
 			}
-
-			setAthleteName(name);
-			setSquad(found);
-			track('squad_joined', {});
 		} catch {
 			joinError = t({ locale: $localeStore, key: 'join.error.offline' });
 		} finally {
@@ -224,12 +226,15 @@
 		offerLooks();
 		track('block_finished', { seconds: toSeconds(durationMs) });
 
+		const outgoing = { code: squad.code, result, account: signedInUserId($signInStore) };
+
 		try {
-			await submitResult({ code: squad.code, result });
+			await submitResult(outgoing);
+			blockSaved();
 			void channel?.announceResult();
 			toast(t({ locale: $localeStore, key: 'summary.saved' }));
 		} catch {
-			queueResult({ code: squad.code, result });
+			queueResult(outgoing);
 			toast(t({ locale: $localeStore, key: 'summary.queued' }));
 		}
 	};

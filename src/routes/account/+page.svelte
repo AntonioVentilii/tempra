@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { replaceState } from '$app/navigation';
+	import { goto, replaceState } from '$app/navigation';
 	import { page } from '$app/state';
 	import { ACCOUNT_VIEWS } from '#lib/components/looks/account.js';
 	import {
@@ -15,8 +15,14 @@
 		unlinkProvider,
 		verifyEmailCode
 	} from '#lib/services/account.service.js';
-	import { providersStore, signInStore } from '#lib/stores/account.store.js';
+	import {
+		clearReturnTo,
+		providersStore,
+		returnToStore,
+		signInStore
+	} from '#lib/stores/account.store.js';
 	import { localeStore } from '#lib/stores/locale.store.js';
+	import { forgetQueuedOf } from '#lib/stores/outbox.store.js';
 	import { toast } from '#lib/stores/toast.store.js';
 	import type {
 		Connection,
@@ -106,6 +112,16 @@
 		}
 	});
 
+	// Someone who left a page to sign in or choose a name goes back to it once both are done.
+	$effect(() => {
+		const path = $returnToStore;
+
+		if (nonNullish(profile) && nonNullish(path)) {
+			clearReturnTo();
+			void goto(path);
+		}
+	});
+
 	// Back from a provider, to sign in or to tie it: `?code=…` is traded for the session (and the
 	// providers read again, a tie keeps the same person), `?error=…` (refused, cancelled, tied to
 	// another account) is said; either then leaves the address.
@@ -192,14 +208,22 @@
 		);
 	};
 
-	// For good, so the browser's own confirm guards it, as for a squad. Signed out once it is done.
+	// For good, so the browser's own confirm guards it, as for a squad. Signed out once it is done,
+	// and the blocks it played that wait on this device go with it.
 	const deleteAccount = () => {
 		if (!window.confirm(t({ locale: $localeStore, key: 'account.delete.confirm' }))) {
 			return;
 		}
 
+		const account = signedInUserId($signInStore);
+
 		void run(async () => {
 			await deleteMyAccount();
+
+			if (nonNullish(account)) {
+				forgetQueuedOf(account);
+			}
+
 			toast(t({ locale: $localeStore, key: 'account.deleted' }));
 		}, 'account.error.generic');
 	};
