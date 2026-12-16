@@ -1,6 +1,6 @@
 import { athleteSlotOf } from '#lib/utils/roster.utils.js';
 
-/** The tokens Gioco paints its athletes in, under `[data-look='gioco']` in app.css. */
+/** The tokens a look paints its athletes in, set in its `[data-look]` block in app.css by any look that colours them. */
 export const ATHLETE_TONES = [
 	'--athlete-1',
 	'--athlete-2',
