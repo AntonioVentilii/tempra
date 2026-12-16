@@ -56,6 +56,8 @@ export const en: Record<I18nKey, string> = {
 	'look.essenziale.tagline': 'Quiet, with big numbers.',
 	'look.gioco.name': 'Gioco',
 	'look.gioco.tagline': 'Tempo runs with you.',
+	'look.spogliatoio.name': 'Spogliatoio',
+	'look.spogliatoio.tagline': 'Coach and squad, in a chat.',
 	'look.sprint.name': 'Sprint',
 	'look.sprint.tagline': 'On your marks: 3, 2, 1, go.',
 	'look.offer.title': 'Like it this way?',
