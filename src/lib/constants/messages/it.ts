@@ -56,6 +56,8 @@ export const it = {
 	'look.gioco.tagline': 'Tempo corre con te.',
 	'look.spogliatoio.name': 'Spogliatoio',
 	'look.spogliatoio.tagline': 'Coach e squadra in chat.',
+	'look.sprint.name': 'Sprint',
+	'look.sprint.tagline': 'Ai blocchi: 3, 2, 1, via.',
 	'look.offer.title': 'Ti piace così?',
 	'look.offer.text':
 		'Puoi cambiare aspetto quando vuoi, anche dal fondo della pagina. Cambia solo come si vede: giochi, punteggi e indice restano identici, e il coach vede gli stessi numeri.',

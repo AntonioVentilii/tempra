@@ -72,6 +72,12 @@ Spogliatoio is the third look, in the works: the locker room as a chat. On the d
 - Shapes: no cards, forms or tables. Each screen is a room: a `Topbar` with the squad, a `Thread` of `Message`s that scrolls inside the screen and opens on the newest, and a `Composer` at the bottom with the fields and the volt `Send` pill. Tempra (`from="app"`) types what the app says (`Typed`); the coach (`from="coach"`) speaks the squad's message and parameters; the athlete's blocks are their own messages on the right (`Posted`). The summary posts the block in the room and Tempra answers with the verdict.
 - Coach: the squad on a `Topbar` with its code and live, the athletes as a strip of avatars ringed by where they are (a turning volt ring in a block, a light one online, dim away), their blocks and the squad's latest arriving as their messages (`ResultMessage`). The instruction is a message: three presets (`ui/presets.ts`) set the level and the block length, the switches are chips, the rest of the parameters sit under "Altro", and the message with its round send button publishes, the same action as every look's form. Starting a squad, its links and members, and deleting it are Essenziale's views in Spogliatoio's tokens.
 
+Sprint is the third look, in the works: on the dev server with `?look=sprint`, and in the footer's picker and "Ti piace così?" like every id in `LOOKS`; what it does not redraw yet comes from Essenziale. Its tokens are under `[data-look='sprint']`:
+
+- Ground: asphalt in three steps (`--bg`, `--bg-2`, `--bg-3`), chalk ink (`--fg`, `--fg-2`). Dark only: the asphalt is the look.
+- Action: volt (`--accent`); scoreboard amber (`--accent-2`) for the index and records; a hot red (`--bad`) for the start word and the misses. `--tartan` is the red of the coach's running track, a ground that only white text sits on. The values and their contrast are in the block itself, checked by `src/tests/look-tokens.test.ts`.
+- Type: the shared typefaces, headings italic, uppercase, no tracking.
+
 ## Copy
 
 Athletes read between sets, out of breath: every visible line is short, one idea, no explanation. Anything that explains goes behind an `InfoTip` (tap "i") or into a closed `<details>`; the visible screen keeps only what you act on. Coach hints follow the same rule.

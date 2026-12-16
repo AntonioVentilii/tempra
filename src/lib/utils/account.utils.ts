@@ -1,10 +1,12 @@
 import { HANDLE_PATTERN } from '#lib/constants/account.constants.js';
-import type {
-	Profile,
-	ProviderAvailability,
-	ProviderState,
-	SignIn,
-	SignInProvider
+import {
+	NATIVE_SIGN_IN_PROVIDERS,
+	type NativeSignInProvider,
+	type Profile,
+	type ProviderAvailability,
+	type ProviderState,
+	type SignIn,
+	type SignInProvider
 } from '#lib/types/account.js';
 import type { I18nKey } from '#lib/utils/i18n.utils.js';
 import type { CoachSession } from '#lib/types/config.js';
@@ -27,6 +29,20 @@ export const providerState = ({
 	providers: ProviderAvailability | undefined;
 	provider: SignInProvider;
 }): ProviderState => (isNullish(providers) ? 'unknown' : providers[provider] ? 'on' : 'soon');
+
+/**
+ * The provider, when it signs in through the phone's own sign-in on this platform (Capacitor's name
+ * for it): only in the apps, and only a provider that has one. Otherwise nothing, and the provider
+ * is reached by leaving for its page, as always on the web.
+ */
+export const nativeSignIn = ({
+	provider,
+	platform
+}: {
+	provider: SignInProvider;
+	platform: string;
+}): NativeSignInProvider | undefined =>
+	platform === 'web' ? undefined : NATIVE_SIGN_IN_PROVIDERS.find((native) => native === provider);
 
 // Supabase's `error_code` on a provider's return, for the failures that have words of their own.
 const PROVIDER_RETURN_ERRORS: Readonly<Record<string, I18nKey>> = {
