@@ -129,10 +129,10 @@ export interface PrivacyProps {
 }
 
 /**
- * Every block of the athlete the device keeps, newest first: lists, trend and streak read it.
+ * Every block of the athlete the device keeps, newest first: lists and the trend read it.
  * The device keeps its latest blocks of all athletes up to a cap (`results.store`), so what
- * counts every block (level, record) comes from `AthleteProgress`. How many a list or a trend
- * shows is the look's choice.
+ * counts every block (level, record, streak) comes from `AthleteProgress`. How many a list or a
+ * trend shows is the look's choice.
  */
 export type AthleteBlocks = BlockResult[];
 

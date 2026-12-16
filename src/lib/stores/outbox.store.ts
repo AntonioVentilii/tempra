@@ -1,23 +1,29 @@
+import { currentUserId } from '#lib/services/account.service.js';
 import { submitResult } from '#lib/services/squad.service.js';
-import type { BlockResult } from '#lib/types/result.js';
+import { blockSaved } from '#lib/stores/results.store.js';
+import type { OutgoingResult } from '#lib/types/result.js';
+import { isNullish } from '#lib/utils/nullish.utils.js';
 import { storedList } from '#lib/utils/storage.utils.js';
 
 const KEY = 'outbox';
 const UNKNOWN_SQUAD = 'unknown squad';
 
-interface QueuedResult {
-	code: string;
-	result: BlockResult;
-}
-
 /** Results that could not reach the server yet. Flushed on load and when the device comes back online. */
-export const outboxStore = storedList<QueuedResult>({ key: KEY });
+export const outboxStore = storedList<OutgoingResult>({ key: KEY });
 
-export const queueResult = (item: QueuedResult) => outboxStore.push(item);
+export const queueResult = (item: OutgoingResult) => outboxStore.push(item);
+
+/** An account deleted: the blocks it played and could not send yet go with it. */
+export const forgetQueuedOf = (account: string) =>
+	outboxStore.remove(outboxStore.items().filter((item) => item.account === account));
 
 let flushing = false;
 
-/** Sends queued results in order; stops at the first failure so order is kept, except for a deleted squad. Returns how many were sent. */
+/**
+ * Sends queued results in order; stops at the first failure so order is kept, except for a deleted
+ * squad. A block played with an account waits while another account, or none, is signed in, so it
+ * is never counted for someone else. Returns how many were sent.
+ */
 export const flushOutbox = async (): Promise<number> => {
 	if (flushing) {
 		return 0;
@@ -27,8 +33,15 @@ export const flushOutbox = async (): Promise<number> => {
 	let sent = 0;
 
 	try {
-		while (outboxStore.items().length > 0) {
-			const [head] = outboxStore.items();
+		const signedIn = await currentUserId();
+		const sendable = (item: OutgoingResult) => isNullish(item.account) || item.account === signedIn;
+
+		for (;;) {
+			const head = outboxStore.items().find(sendable);
+
+			if (isNullish(head)) {
+				break;
+			}
 
 			try {
 				await submitResult(head);
@@ -45,6 +58,10 @@ export const flushOutbox = async (): Promise<number> => {
 		}
 	} finally {
 		flushing = false;
+	}
+
+	if (sent > 0) {
+		blockSaved();
 	}
 
 	return sent;

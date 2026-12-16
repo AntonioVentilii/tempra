@@ -40,7 +40,7 @@
 	import { t, type I18nKey } from '#lib/utils/i18n.utils.js';
 	import { isNullish, nonNullish } from '#lib/utils/nullish.utils.js';
 	import { athletePath } from '#lib/utils/paths.utils.js';
-	import { buildRoster, totalsDue } from '#lib/utils/roster.utils.js';
+	import { buildRoster } from '#lib/utils/roster.utils.js';
 	import { onMount, tick } from 'svelte';
 	import SquadPeoplePanel from './SquadPeoplePanel.svelte';
 
@@ -52,7 +52,6 @@
 	let updatedAt = $state<string | undefined>(undefined);
 	let results = $state<RemoteResult[]>([]);
 	let totals = $state<AthleteTotals[]>([]);
-	let totalsAt = 0;
 	let presences = $state<SquadPresence[]>([]);
 	let realtimeLive = $state(false);
 	let people = $state<SquadPeople | undefined>(undefined);
@@ -138,14 +137,12 @@
 		const generation = loadGeneration;
 
 		try {
-			const [squad, rows, inSquad] = await Promise.all([
+			const [squad, rows, sums, inSquad] = await Promise.all([
 				getSquad({ code: session.code }),
 				listResults({ session, limit: HISTORY_LIMIT }),
+				listAthleteTotals({ session }),
 				getSquadPeople({ session })
 			]);
-			const due = totalsDue({ latest: rows, shown: results, totalsAt, now: Date.now() });
-			totalsAt = due ? Date.now() : totalsAt;
-			const sums = due ? await listAthleteTotals({ session }) : totals;
 
 			if (generation !== loadGeneration) {
 				return;

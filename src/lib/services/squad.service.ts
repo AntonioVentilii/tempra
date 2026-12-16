@@ -1,5 +1,10 @@
 import { DEFAULT_SQUAD_CONFIG } from '#lib/constants/config.constants.js';
-import { rpcRow, supabase, throwIfError } from '#lib/services/supabase.service.js';
+import {
+	anonymousSupabase,
+	rpcRow,
+	supabase,
+	throwIfError
+} from '#lib/services/supabase.service.js';
 import type {
 	CoachSession,
 	InviteAnswer,
@@ -10,9 +15,17 @@ import type {
 	SquadPeople,
 	SquadRole
 } from '#lib/types/config.js';
-import type { AthleteTotals, BlockResult, RemoteResult } from '#lib/types/result.js';
+import type {
+	AthleteProgress,
+	AthleteTotals,
+	OutgoingResult,
+	ProgressRow,
+	RemoteResult
+} from '#lib/types/result.js';
 import { knownLook } from '#lib/utils/look.utils.js';
 import { isNullish } from '#lib/utils/nullish.utils.js';
+import { NO_PROGRESS } from '#lib/utils/progress.utils.js';
+import { localDayOf } from '#lib/utils/time.utils.js';
 
 const normaliseConfig = (raw: unknown): SquadConfig => {
 	const config: SquadConfig = {
@@ -103,15 +116,11 @@ export const updateSquadConfig = async ({
 	return { config: normaliseConfig(row.config), updated_at: row.updated_at };
 };
 
-export const submitResult = async ({
-	code,
-	result
-}: {
-	code: string;
-	result: BlockResult;
-}): Promise<void> => {
+export const submitResult = async ({ code, result, account }: OutgoingResult): Promise<void> => {
 	const trials = result.games.reduce((s, g) => s + g.correct + g.wrong, 0);
-	const { error } = await supabase().rpc('submit_result', {
+	// The server counts the block for whoever's token comes with it: none when nobody played signed in.
+	const client = isNullish(account) ? anonymousSupabase() : supabase();
+	const { error } = await client.rpc('submit_result', {
 		p_code: code,
 		p_athlete: result.athlete,
 		p_game: 'block',
@@ -124,6 +133,8 @@ export const submitResult = async ({
 		p_params: {
 			// The device's time of the block: a second send of the same result is stored once.
 			at: result.at,
+			// The day on the athlete's calendar, which their streak counts.
+			day: localDayOf(new Date(result.at)),
 			index: result.index,
 			games: result.games.map((g) => g.game),
 			per_game: result.games.map(({ game, correct, wrong, score }) => ({
@@ -188,6 +199,18 @@ export const listAthleteTotals = async ({
 	return (data ?? []) as AthleteTotals[];
 };
 
+/** The signed-in person's progress over every squad they played in; none before their first block. */
+export const getMyProgress = async (): Promise<AthleteProgress> => {
+	const { data, error } = await supabase().rpc('my_progress');
+
+	throwIfError(error);
+
+	const row = (data as ProgressRow[] | null)?.at(0);
+
+	return isNullish(row)
+		? NO_PROGRESS
+		: { ...row, best: row.best ?? undefined, day: row.day ?? undefined };
+};
 /** What a squad's link opens, or `undefined` for one revoked, used or never made. */
 export const getInvite = async ({ token }: { token: string }): Promise<SquadInvite | undefined> => {
 	const { data, error } = await supabase().rpc('invite_squad', { p_token: token });

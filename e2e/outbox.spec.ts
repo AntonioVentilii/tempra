@@ -1,9 +1,10 @@
 import { expect, type Page } from '@playwright/test';
 import { test } from './look';
-import { mockSupabase, SQUAD_CODE } from './supabase-mock';
+import { mockSupabase, signIn, SQUAD_CODE } from './supabase-mock';
 
-const queued = (athlete: string) => ({
+const queued = (athlete: string, account?: string) => ({
 	code: SQUAD_CODE,
+	account,
 	result: {
 		athlete,
 		difficulty: 3,
@@ -100,4 +101,22 @@ test('a block queued while another result is in flight is not lost', async ({ pa
 	release();
 	await expect.poll(() => state.results.length).toBe(1);
 	await expect.poll(() => outbox(page)).toEqual(['Marco']);
+});
+
+test('a queued block goes out with the account it was played with, never another', async ({
+	page
+}) => {
+	const state = await mockSupabase(page);
+	await signIn(page);
+	// Giulia played signed out; Marco with an account that is not the one signed in now.
+	await seedOutbox(page, [queued('Giulia'), queued('Marco', 'someone-else')]);
+
+	await page.goto('/athlete');
+	await expect.poll(() => outbox(page)).toEqual(['Marco']);
+	expect(state.calls.filter((c) => c.fn === 'submit_result')).toEqual([
+		expect.objectContaining({
+			signedIn: false,
+			body: expect.objectContaining({ p_athlete: 'Giulia' })
+		})
+	]);
 });

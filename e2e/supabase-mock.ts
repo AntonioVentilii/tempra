@@ -1,6 +1,7 @@
 import { expect, type Page, type Route, type WebSocketRoute } from '@playwright/test';
 import type { ProfileRow, SignInProvider } from '#lib/types/account.js';
 import type { MySquad, SquadMember, SquadPeople, SquadRole } from '#lib/types/config.js';
+import type { ProgressRow } from '#lib/types/result.js';
 import { isNullish, nonNullish } from '#lib/utils/nullish.utils.js';
 import { skipLookOffer } from './look';
 
@@ -40,6 +41,8 @@ export interface MockState {
 	holdListResults?: Promise<void>;
 	/** The profile `save_profile` stored for the signed-in person, as `my_profile` answers it. */
 	profile?: ProfileRow;
+	/** The signed-in person's progress, as `my_progress` answers it; their blocks add to it. */
+	progress?: ProgressRow;
 	/** The signed-in person's squads, as `my_squads` answers them; `create_my_squad` adds one. */
 	mine: MySquad[];
 	/**
@@ -98,7 +101,7 @@ const decodeBroadcast = (data: Buffer): MockState['sent'][number] => {
 /** The address and code the auth mock signs in with; any other code is refused. */
 export const TEST_EMAIL = 'giulia@example.com';
 export const TEST_CODE = '12345678';
-const TEST_USER_ID = 'user-1';
+export const TEST_USER_ID = 'user-1';
 
 // Whether a request carries the token `fakeJwt` signs the test person in with.
 const signedInRequest = (route: Route) => {
@@ -506,11 +509,30 @@ export const mockSupabase = async (
 					params: body.p_params,
 					created_at: new Date().toISOString()
 				});
+
+				// The result carries the account, which the block counts for (`count_block()`).
+				if (signedIn && nonNullish(state.progress)) {
+					state.progress = {
+						...state.progress,
+						xp: state.progress.xp + Number(body.p_score),
+						blocks: state.progress.blocks + 1
+					};
+				}
 				await json(route, 'd3b07384-d9a0-4c2e-9f3a-000000000001');
 
 				return;
 			case 'my_profile':
 				await json(route, nonNullish(state.profile) ? [state.profile] : []);
+
+				return;
+			case 'my_progress':
+				if (!signedIn) {
+					await json(route, { message: 'permission denied for function my_progress' }, 401);
+
+					return;
+				}
+
+				await json(route, nonNullish(state.progress) ? [state.progress] : []);
 
 				return;
 			case 'save_profile':

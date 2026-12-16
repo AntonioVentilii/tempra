@@ -1,10 +1,11 @@
 import type { AthleteProgress, BlockResult } from '#lib/types/result.js';
-import { isNullish } from '#lib/utils/nullish.utils.js';
+import { isNullish, nonNullish } from '#lib/utils/nullish.utils.js';
 import { verdictOf, type Verdict } from '#lib/utils/scoring.utils.js';
+import { localDayOf } from '#lib/utils/time.utils.js';
 
-// A look's rewards (level, streak, stars, records, the run of right answers). Level and record
-// come from the athlete's progress, which counts every block and never falls; the streak from
-// the blocks the device keeps; stars and the run from a block and the game on screen.
+// A look's rewards (level, streak, stars, records, the run of right answers). Level, record and
+// streak come from the athlete's progress, which counts every block and never falls; stars and the
+// run from a block and the game on screen.
 
 /** XP to climb one level; a block earns its score in XP, so a level is a few good blocks. */
 export const XP_PER_LEVEL = 500;
@@ -23,26 +24,82 @@ export interface Level {
 }
 
 /** Before the first block. */
-export const NO_PROGRESS: AthleteProgress = { xp: 0, best: undefined, blocks: 0 };
+export const NO_PROGRESS: AthleteProgress = {
+	xp: 0,
+	best: undefined,
+	blocks: 0,
+	day: undefined,
+	streak: 0
+};
 
-/** The progress one more block adds: its score in XP, maybe a new best, one block more. */
+/** The day `by` days after `day` (before it when negative), on the same calendar. */
+const shiftDay = ({ day, by }: { day: string; by: number }): string => {
+	const [year, month, date] = day.split('-').map(Number);
+
+	return localDayOf(new Date(year, month - 1, date + by));
+};
+
+/**
+ * The progress one more block adds: its score in XP, maybe a new best, one block more, and its
+ * day: the day after the latest lengthens the streak, a later one starts it again, an earlier one
+ * (a block sent late) leaves it. `count_block()` in the database does the same for a person.
+ */
 export const withBlock = (
 	progress: AthleteProgress,
-	{ score, index }: Pick<BlockResult, 'score' | 'index'>
-): AthleteProgress => ({
-	xp: progress.xp + score,
-	best: Math.max(progress.best ?? index, index),
-	blocks: progress.blocks + 1
-});
+	{ score, index, at }: Pick<BlockResult, 'score' | 'index' | 'at'>
+): AthleteProgress => {
+	const day = localDayOf(new Date(at));
 
-/** The progress a list of blocks adds up to. */
+	return {
+		xp: progress.xp + score,
+		best: Math.max(progress.best ?? index, index),
+		blocks: progress.blocks + 1,
+		...daysAfter({ progress, day })
+	};
+};
+
+// The latest day and the streak once a block of `day` counts.
+const daysAfter = ({
+	progress: { day: latest, streak },
+	day
+}: {
+	progress: AthleteProgress;
+	day: string;
+}): Pick<AthleteProgress, 'day' | 'streak'> => {
+	if (isNullish(latest)) {
+		return { day, streak: 1 };
+	}
+
+	if (day <= latest) {
+		return { day: latest, streak };
+	}
+
+	return { day, streak: day === shiftDay({ day: latest, by: 1 }) ? streak + 1 : 1 };
+};
+
+/** The progress a list of blocks adds up to, oldest first. */
 export const progressOf = (
-	blocks: readonly Pick<BlockResult, 'score' | 'index'>[]
+	blocks: readonly Pick<BlockResult, 'score' | 'index' | 'at'>[]
 ): AthleteProgress => blocks.reduce(withBlock, NO_PROGRESS);
 
 /** Where a device keeps an athlete's progress: a name within a squad, as the server knows them. */
 export const progressKeyOf = ({ code, athlete }: { code: string; athlete: string }): string =>
 	`${code}:${athlete}`;
+
+/**
+ * An athlete's progress on a device: what it stored. The device's blocks (newest first) fill in an
+ * athlete with nothing stored yet, and what was stored before the streak was kept.
+ */
+export const deviceProgressOf = ({
+	stored,
+	blocks
+}: {
+	stored: Partial<AthleteProgress> | undefined;
+	blocks: readonly BlockResult[];
+}): AthleteProgress =>
+	nonNullish(stored?.streak)
+		? { ...NO_PROGRESS, ...stored }
+		: { ...progressOf([...blocks].reverse()), ...stored };
 
 /** The level a total of XP reaches; a look that fills the XP bar step by step reads it at each step. */
 export const levelAt = (total: number): Level => ({
@@ -50,34 +107,16 @@ export const levelAt = (total: number): Level => ({
 	xp: total % XP_PER_LEVEL
 });
 
-/** The day of an instant on the device's calendar, since a streak counts the athlete's days. */
-const dayOf = (date: Date): string => date.toDateString();
-
 /**
- * Days in a row with at least one block, up to `now`. A day with no block yet keeps the
- * streak of the day before: it breaks only once a whole day goes by without one.
+ * Days in a row with at least one block, up to `now`. A day with no block yet keeps the streak of
+ * the day before: it breaks only once a whole day goes by without one.
  */
-export const streakDays = ({
-	blocks,
-	now
-}: {
-	blocks: readonly BlockResult[];
-	now: Date;
-}): number => {
-	const played = new Set(blocks.map(({ at }) => dayOf(new Date(at))));
-	const day = new Date(now);
+export const streakOf = ({ progress, now }: { progress: AthleteProgress; now: Date }): number => {
+	const today = localDayOf(now);
 
-	if (!played.has(dayOf(day))) {
-		day.setDate(day.getDate() - 1);
-	}
-
-	let streak = 0;
-	while (played.has(dayOf(day))) {
-		streak++;
-		day.setDate(day.getDate() - 1);
-	}
-
-	return streak;
+	return progress.day === today || progress.day === shiftDay({ day: today, by: -1 })
+		? progress.streak
+		: 0;
 };
 
 /** Stars for a block's accuracy, from 1 to `MAX_STARS`. */

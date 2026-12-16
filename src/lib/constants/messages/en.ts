@@ -34,7 +34,7 @@ export const en: Record<I18nKey, string> = {
 	'account.signout': 'Sign out',
 	'account.delete.title': 'Delete account',
 	'account.delete.text':
-		'Your login, your profile and your place in your squads go for good. Squads you coach go too, with their settings and every result. Results you sent to other squads stay until their coach deletes them.',
+		'Your login, your profile, your place in your squads, your progress and the results you sent signed in go for good. Squads you coach go too, with their settings and every result. Results sent without an account stay until the coach deletes them.',
 	'account.delete': 'Delete my account',
 	'account.delete.confirm':
 		'Delete your account for good? Squads you coach and their results go too. It cannot be recovered.',
@@ -295,7 +295,7 @@ export const en: Record<I18nKey, string> = {
 	'privacy.title': 'Privacy',
 	'privacy.lead':
 		'A name, even a nickname, and your scores. With an account, also your email. No ads.',
-	'privacy.updated': 'Updated 15 December 2026.',
+	'privacy.updated': 'Updated 16 December 2026.',
 	'privacy.who.title': 'Who is responsible',
 	'privacy.who.text': 'Controller: {owner}, {contact}. Role of the sports club: [TO DECIDE].',
 	'privacy.data.title': 'What data',
@@ -308,7 +308,7 @@ export const en: Record<I18nKey, string> = {
 	'privacy.data.6': 'If you sign in: your account (see below).',
 	'privacy.account.title': 'Account',
 	'privacy.account.1':
-		'What: your email, or the code Apple or Google gives us (Apple lets you hide your email); your handle; your name if you add it; the squads you belong to.',
+		'What: your email, or the code Apple or Google gives us (Apple lets you hide your email); your handle; your name if you add it; the squads you belong to; the results of the blocks you play signed in and your progress (XP, level, record, days in a row).',
 	'privacy.account.2':
 		'Year of birth: not asked for now. It will tell whether a parent must agree. [TO CONFIRM: from what age and how]',
 	'privacy.account.3':
@@ -318,7 +318,7 @@ export const en: Record<I18nKey, string> = {
 	'privacy.account.5':
 		'How long: as long as you keep the account. [TO CONFIRM: accounts left unused]',
 	'privacy.account.6':
-		'To delete it: on the Account page, whenever you like. Login, profile and squad memberships go at once, and so do the squads you own, with their results. Only what the law requires for payments would stay, for the time it requires; there are no payments today.',
+		'To delete it: on the Account page, whenever you like. Login, profile, squad memberships, progress and the results you sent signed in go at once, and so do the squads you own, with their results. Only what the law requires for payments would stay, for the time it requires; there are no payments today.',
 	'privacy.account.7':
 		'Apple and Google, if you sign in with them, know that you use Tempra, under their own privacy rules.',
 	'privacy.why.title': 'Why',

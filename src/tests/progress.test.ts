@@ -9,9 +9,10 @@ import {
 	levelAt,
 	runAfter,
 	starsOf,
-	streakDays,
+	deviceProgressOf,
 	progressKeyOf,
 	progressOf,
+	streakOf,
 	withBlock
 } from '#lib/utils/progress.utils.js';
 
@@ -31,40 +32,68 @@ const block = ({ score = 100, index = 60, day = 13, hour = 10 } = {}): BlockResu
 });
 
 describe('withBlock', () => {
-	it('starts from nothing: no XP, no record, no block', () => {
-		assert.deepEqual(NO_PROGRESS, { xp: 0, best: undefined, blocks: 0 });
+	it('starts from nothing: no XP, no record, no block, no day', () => {
+		assert.deepEqual(NO_PROGRESS, {
+			xp: 0,
+			best: undefined,
+			blocks: 0,
+			day: undefined,
+			streak: 0
+		});
 	});
 
 	it('adds each block its score in XP, keeps the best index and counts it', () => {
 		const first = withBlock(NO_PROGRESS, block({ score: 120, index: 61 }));
-		assert.deepEqual(first, { xp: 120, best: 61, blocks: 1 });
+		assert.deepEqual(first, { xp: 120, best: 61, blocks: 1, day: '2026-12-13', streak: 1 });
 		assert.deepEqual(withBlock(first, block({ score: 80, index: 74 })), {
 			xp: 200,
 			best: 74,
-			blocks: 2
+			blocks: 2,
+			day: '2026-12-13',
+			streak: 1
 		});
 	});
 
 	it('never falls: a weaker block still adds XP and leaves the record', () => {
-		const progress = { xp: 900, best: 80, blocks: 9 };
+		const progress = { xp: 900, best: 80, blocks: 9, day: '2026-12-13', streak: 4 };
 		assert.deepEqual(withBlock(progress, block({ score: 10, index: 40 })), {
 			xp: 910,
 			best: 80,
-			blocks: 10
+			blocks: 10,
+			day: '2026-12-13',
+			streak: 4
 		});
+	});
+
+	it('lengthens the streak on the next day and starts it again after a gap', () => {
+		const progress = { ...NO_PROGRESS, day: '2026-12-13', streak: 4 };
+		assert.equal(withBlock(progress, block({ day: 14 })).streak, 5);
+		assert.equal(withBlock(progress, block({ day: 16 })).streak, 1);
+		assert.equal(withBlock(progress, block({ day: 16 })).day, '2026-12-16');
+	});
+
+	it('leaves the streak and the day for a block sent late', () => {
+		const progress = { ...NO_PROGRESS, day: '2026-12-13', streak: 4 };
+		const late = withBlock(progress, block({ day: 11 }));
+		assert.equal(late.streak, 4);
+		assert.equal(late.day, '2026-12-13');
+	});
+
+	it('crosses a month boundary', () => {
+		const progress = { ...NO_PROGRESS, day: '2026-11-30', streak: 2 };
+		assert.equal(withBlock(progress, block({ day: 1 })).streak, 3);
 	});
 });
 
-describe('progressOf / progressKeyOf', () => {
-	it('adds up a list of blocks like one block after another', () => {
+describe('progressOf / progressKeyOf / deviceProgressOf', () => {
+	it('adds up a list of blocks, oldest first, like one block after another', () => {
 		assert.deepEqual(progressOf([]), NO_PROGRESS);
 		assert.deepEqual(
-			progressOf([block({ score: 100, index: 60 }), block({ score: 70, index: 75 })]),
-			{
-				xp: 170,
-				best: 75,
-				blocks: 2
-			}
+			progressOf([
+				block({ score: 100, index: 60, day: 11 }),
+				block({ score: 70, index: 75, day: 12 })
+			]),
+			{ xp: 170, best: 75, blocks: 2, day: '2026-12-12', streak: 2 }
 		);
 	});
 
@@ -72,6 +101,27 @@ describe('progressOf / progressKeyOf', () => {
 		assert.notEqual(
 			progressKeyOf({ code: 'ABC123', athlete: 'Giulia' }),
 			progressKeyOf({ code: 'XYZ789', athlete: 'Giulia' })
+		);
+	});
+
+	const newestFirst = [block({ score: 70, day: 12 }), block({ score: 100, day: 11 })];
+
+	it('reads what the device stored, over its blocks', () => {
+		const stored = { xp: 5000, best: 90, blocks: 80, day: '2026-12-12', streak: 9 };
+		assert.deepEqual(deviceProgressOf({ stored, blocks: newestFirst }), stored);
+	});
+
+	it('adds up the blocks when nothing is stored yet', () => {
+		assert.deepEqual(
+			deviceProgressOf({ stored: undefined, blocks: newestFirst }),
+			progressOf(newestFirst.toReversed())
+		);
+	});
+
+	it('fills in the streak of what was stored before it was kept', () => {
+		assert.deepEqual(
+			deviceProgressOf({ stored: { xp: 5000, best: 90, blocks: 80 }, blocks: newestFirst }),
+			{ xp: 5000, best: 90, blocks: 80, day: '2026-12-12', streak: 2 }
 		);
 	});
 });
@@ -90,35 +140,28 @@ describe('levelAt', () => {
 	});
 });
 
-describe('streakDays', () => {
+describe('streakOf', () => {
 	const now = new Date(2026, 11, 13, 18);
+	const playedOn = (day: string) => ({ ...NO_PROGRESS, day, streak: 3 });
 
-	it('is zero with no blocks', () => {
-		assert.equal(streakDays({ blocks: [], now }), 0);
+	it('is zero before the first block', () => {
+		assert.equal(streakOf({ progress: NO_PROGRESS, now }), 0);
 	});
 
-	it('counts days in a row up to today, once per day', () => {
-		const blocks = [
-			block({ day: 13 }),
-			block({ day: 13, hour: 8 }),
-			block({ day: 12 }),
-			block({ day: 11 })
-		];
-		assert.equal(streakDays({ blocks, now }), 3);
+	it('counts the days in a row up to today', () => {
+		assert.equal(streakOf({ progress: playedOn('2026-12-13'), now }), 3);
 	});
 
 	it('keeps yesterday’s streak while today has no block yet', () => {
-		assert.equal(streakDays({ blocks: [block({ day: 12 }), block({ day: 11 })], now }), 2);
+		assert.equal(streakOf({ progress: playedOn('2026-12-12'), now }), 3);
 	});
 
 	it('breaks after a whole day without a block', () => {
-		assert.equal(streakDays({ blocks: [block({ day: 11 }), block({ day: 10 })], now }), 0);
-		assert.equal(streakDays({ blocks: [block({ day: 13 }), block({ day: 11 })], now }), 1);
+		assert.equal(streakOf({ progress: playedOn('2026-12-11'), now }), 0);
 	});
 
 	it('crosses a month boundary', () => {
-		const blocks = [block({ day: 1 }), block({ day: 0 }), block({ day: -1 })];
-		assert.equal(streakDays({ blocks, now: new Date(2026, 11, 1, 20) }), 3);
+		assert.equal(streakOf({ progress: playedOn('2026-11-30'), now: new Date(2026, 11, 1, 8) }), 3);
 	});
 });
 
