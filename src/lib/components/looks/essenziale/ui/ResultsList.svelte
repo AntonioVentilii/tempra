@@ -30,7 +30,7 @@
 			</thead>
 			<tbody>
 				{#each results as row (row.id)}
-					<tr class="border-line border-t">
+					<tr class="border-line border-t" data-tid="result">
 						{#each columns as column (column.head)}
 							<td class="px-2 py-3 whitespace-nowrap first:pl-0 {align(column)}">
 								{column.cell({ row, locale: $localeStore })}

@@ -1,6 +1,6 @@
 import { LOCALE_TAG, type Locale } from '#lib/constants/locale.constants.js';
-import { GAME_KEYS, type GameKey } from '#lib/types/config.js';
-import { t } from '#lib/utils/i18n.utils.js';
+import { GAME_KEYS, type ConfigSwitch, type GameKey } from '#lib/types/config.js';
+import { t, type I18nKey } from '#lib/utils/i18n.utils.js';
 import { isNullish } from '#lib/utils/nullish.utils.js';
 import { formatWhen } from '#lib/utils/time.utils.js';
 
@@ -25,3 +25,16 @@ export const lastPublishedText = ({
 				key: 'coach.publish.last',
 				values: { when: formatWhen(at, LOCALE_TAG[locale]) }
 			});
+
+/**
+ * The on/off parameters as a coach's form lists them, in this key order, with their label and the
+ * hint behind the "i". A new switch in the config does not compile until it has its entry here.
+ */
+export const CONFIG_SWITCHES: Record<ConfigSwitch, { label: I18nKey; hint: I18nKey }> = {
+	time_pressure: { label: 'coach.pressure', hint: 'coach.pressure.hint' },
+	distractors: { label: 'coach.distractors', hint: 'coach.distractors.hint' },
+	penalty_on_error: { label: 'coach.penalty', hint: 'coach.penalty.hint' },
+	auto_adapt: { label: 'coach.adapt', hint: 'coach.adapt.hint' }
+};
+
+export const CONFIG_SWITCH_FIELDS = Object.keys(CONFIG_SWITCHES) as ConfigSwitch[];

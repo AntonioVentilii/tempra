@@ -1,0 +1,196 @@
+<script lang="ts">
+	import TextAction from '#lib/components/looks/spogliatoio/ui/TextAction.svelte';
+	import ToggleChip from '#lib/components/looks/spogliatoio/ui/ToggleChip.svelte';
+	import Arrow from '#lib/components/looks/spogliatoio/ui/Arrow.svelte';
+	import { PRESETS, presetIndexOf } from '#lib/components/looks/spogliatoio/ui/presets.js';
+	import DurationSelect from '#lib/components/ui/DurationSelect.svelte';
+	import InfoTip from '#lib/components/ui/InfoTip.svelte';
+	import LookSelect from '#lib/components/ui/LookSelect.svelte';
+	import {
+		BLOCK_DURATIONS_S,
+		COACH_MESSAGE_MAX,
+		GAME_DURATIONS_S
+	} from '#lib/constants/config.constants.js';
+	import { localeStore } from '#lib/stores/locale.store.js';
+	import { GAME_KEYS, type SquadConfig } from '#lib/types/config.js';
+	import type { ConfigFormProps } from '#lib/types/look.js';
+	import { CONFIG_SWITCHES, CONFIG_SWITCH_FIELDS, toggleGame } from '#lib/utils/config.utils.js';
+	import { t, type I18nKey } from '#lib/utils/i18n.utils.js';
+	import { formatDuration } from '#lib/utils/time.utils.js';
+	import { untrack } from 'svelte';
+	import { slide } from 'svelte/transition';
+	import { motionMs } from '#lib/utils/motion.utils.js';
+
+	let { config, busy, onPublish }: ConfigFormProps = $props();
+
+	// Local draft: edits stay here until the coach publishes. The route remounts this view
+	// whenever the published config changes, so a publish from any device resets it.
+	let draft = $state<SquadConfig>(untrack(() => ({ ...config, games: [...config.games] })));
+	let more = $state(false);
+
+	const presetIndex = $derived(presetIndexOf(draft));
+	const levelText = $derived(
+		t({ locale: $localeStore, key: `difficulty.${draft.difficulty}` as I18nKey })
+	);
+
+	// Row classes of the parameters under "Altro": a label on the left, its control on the right.
+	const ROW = 'flex items-center justify-between gap-3 py-2.5';
+	const SELECT = 'bg-bg text-fg rounded-full px-3 py-1.5 font-semibold';
+</script>
+
+<!-- The coach's instruction as a message: the squad's pace in three presets, the switches as chips,
+     the rest under "Altro", and the message with its round send button as the composer. Publishing
+     is the same action as in every look. -->
+<div class="flex flex-col gap-3 pt-6">
+	<div class="bg-bg-2 flex flex-col gap-3 rounded-[22px] p-3.5">
+		<div class="flex items-center justify-between">
+			<p class="text-fg-2 text-xs font-semibold tracking-[.12em] uppercase">
+				{t({ locale: $localeStore, key: 'coach.presets' })}
+			</p>
+			<TextAction
+				label={t({ locale: $localeStore, key: 'coach.more' })}
+				aria-expanded={more}
+				onclick={() => (more = !more)}
+			/>
+		</div>
+
+		<div
+			class="bg-bg relative grid grid-cols-3 rounded-full p-1"
+			role="radiogroup"
+			aria-label={t({ locale: $localeStore, key: 'coach.presets' })}
+		>
+			{#if presetIndex >= 0}
+				<i
+					class="thumb bg-accent absolute inset-y-1 left-1 w-[calc((100%-.5rem)/3)] rounded-full"
+					style:transform="translateX({presetIndex * 100}%)"
+				></i>
+			{/if}
+			{#each PRESETS as { label, values }, i (label)}
+				<button
+					type="button"
+					role="radio"
+					aria-checked={i === presetIndex}
+					class={[
+						'heading relative min-h-[50px] cursor-pointer rounded-full text-xl transition-colors',
+						i === presetIndex ? 'text-on-accent' : 'text-fg-2'
+					]}
+					onclick={() => (draft = { ...draft, ...values })}
+				>
+					{t({ locale: $localeStore, key: label })}
+				</button>
+			{/each}
+		</div>
+		<p class="text-fg-2 tnum px-0.5 text-sm">
+			{levelText}
+			{formatDuration(draft.block_duration_s)} ·
+			{t({ locale: $localeStore, key: 'athlete.games' })}
+			{draft.games.length}
+		</p>
+
+		<div class="flex flex-wrap gap-1.5">
+			{#each CONFIG_SWITCH_FIELDS as field (field)}
+				{@const { label, hint } = CONFIG_SWITCHES[field]}
+				<ToggleChip bind:checked={draft[field]}>
+					{t({ locale: $localeStore, key: label })}
+					{#snippet after()}
+						<InfoTip
+							label={t({ locale: $localeStore, key: label })}
+							text={t({ locale: $localeStore, key: hint })}
+						/>
+					{/snippet}
+				</ToggleChip>
+			{/each}
+		</div>
+
+		{#if more}
+			<div
+				class="divide-line flex flex-col divide-y"
+				transition:slide={{ duration: motionMs(240) }}
+			>
+				<p class={ROW}>
+					<label for="c-diff">{t({ locale: $localeStore, key: 'coach.difficulty' })}</label>
+					<span class="flex items-center gap-2">
+						<span class="text-fg-2 text-sm">
+							{levelText}
+						</span>
+						<input
+							id="c-diff"
+							type="range"
+							min="1"
+							max="5"
+							class="accent-accent w-28"
+							bind:value={draft.difficulty}
+						/>
+					</span>
+				</p>
+				<p class={ROW}>
+					<label for="c-block">{t({ locale: $localeStore, key: 'coach.block' })}</label>
+					<DurationSelect
+						id="c-block"
+						class={SELECT}
+						durations={BLOCK_DURATIONS_S}
+						bind:value={draft.block_duration_s}
+					/>
+				</p>
+				<p class={ROW}>
+					<label for="c-game">{t({ locale: $localeStore, key: 'coach.game' })}</label>
+					<DurationSelect
+						id="c-game"
+						class={SELECT}
+						durations={GAME_DURATIONS_S}
+						bind:value={draft.game_duration_s}
+					/>
+				</p>
+				<fieldset class="py-2.5">
+					<legend class="mb-2">{t({ locale: $localeStore, key: 'coach.games' })}</legend>
+					<div class="flex flex-wrap gap-1.5">
+						{#each GAME_KEYS as key (key)}
+							<ToggleChip
+								checked={draft.games.includes(key)}
+								onchange={() => (draft.games = toggleGame({ games: draft.games, key }))}
+							>
+								{t({ locale: $localeStore, key: `game.${key}.name` as I18nKey })}
+							</ToggleChip>
+						{/each}
+					</div>
+				</fieldset>
+				<p class={ROW}>
+					<span class="flex items-center gap-2">
+						<label for="c-look">{t({ locale: $localeStore, key: 'coach.look' })}</label>
+						<InfoTip
+							label={t({ locale: $localeStore, key: 'coach.look' })}
+							text={t({ locale: $localeStore, key: 'coach.look.hint' })}
+						/>
+					</span>
+					<LookSelect id="c-look" class={SELECT} bind:value={draft.look} />
+				</p>
+			</div>
+		{/if}
+	</div>
+
+	<div class="flex items-center gap-2.5">
+		<label class="sr-only" for="c-msg">{t({ locale: $localeStore, key: 'coach.message' })}</label>
+		<input
+			id="c-msg"
+			type="text"
+			class="bg-bg-2 text-fg placeholder:text-fg-2 focus:border-accent h-[52px] min-w-0 flex-1 rounded-full border-2 border-transparent px-5 outline-none"
+			maxlength={COACH_MESSAGE_MAX}
+			placeholder={t({ locale: $localeStore, key: 'coach.message.placeholder' })}
+			bind:value={draft.message}
+		/>
+		<button
+			class="bg-accent text-on-accent grid size-[52px] shrink-0 cursor-pointer place-items-center rounded-full disabled:cursor-default disabled:opacity-50"
+			aria-label={t({ locale: $localeStore, key: 'coach.publish' })}
+			disabled={busy}
+			onclick={() => onPublish(draft)}
+		>
+			<Arrow />
+		</button>
+	</div>
+</div>
+
+<style>
+	.thumb {
+		transition: transform 0.35s cubic-bezier(0.34, 1.4, 0.64, 1);
+	}
+</style>
