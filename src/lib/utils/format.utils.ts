@@ -11,6 +11,16 @@ export const MISSING_VALUE = '–';
 /** A mean reaction time, or a dash when the block had no correct answer to time. */
 export const formatRt = (ms: number | null): string => (isNullish(ms) ? MISSING_VALUE : `${ms} ms`);
 
+/** Up to two initials of a name, one per word, in capitals: what an avatar shows of it. */
+export const initialsOf = (name: string): string =>
+	name
+		.trim()
+		.split(/\s+/)
+		.map((word) => word.charAt(0))
+		.join('')
+		.slice(0, 2)
+		.toUpperCase();
+
 /** The three numbers of a block every look shows beside its index, each with its catalog label. */
 export const blockKpis = (
 	result: Pick<BlockResult, 'accuracy' | 'mean_rt_ms' | 'score'>

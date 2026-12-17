@@ -52,22 +52,23 @@ Every change follows the code standard: **[`docs/ai/code-standard.md`](./docs/ai
 
 ## 5. Where to look
 
-| You are about to...                           | Read first                                                                                     |
-| --------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| Open any PR                                   | [`docs/ai/pr-and-ci.md`](./docs/ai/pr-and-ci.md)                                               |
-| Write any new function, component or constant | [`docs/ai/reusability.md`](./docs/ai/reusability.md)                                           |
-| Create a file or decide where code goes       | [`docs/ai/structure.md`](./docs/ai/structure.md)                                               |
-| Write state, a service call or a loop         | [`docs/ai/patterns.md`](./docs/ai/patterns.md)                                                 |
-| Write or change a test                        | [`docs/ai/testing.md`](./docs/ai/testing.md)                                                   |
-| Understand shipped behaviour                  | [`docs/ai/PRODUCT.md`](./docs/ai/PRODUCT.md)                                                   |
-| Touch a frontend file, a game, copy or styles | [`docs/ai/frontend/README.md`](./docs/ai/frontend/README.md)                                   |
-| Touch the schema, RPCs, keys or realtime      | [`docs/ai/backend/README.md`](./docs/ai/backend/README.md)                                     |
-| Add a game                                    | [`docs/ai/workflows/add-a-game.md`](./docs/ai/workflows/add-a-game.md)                         |
-| Add a look or change how a screen looks       | [`docs/ai/workflows/add-a-look.md`](./docs/ai/workflows/add-a-look.md)                         |
-| Add a coach parameter                         | [`docs/ai/workflows/add-a-remote-parameter.md`](./docs/ai/workflows/add-a-remote-parameter.md) |
-| Change a table or an RPC                      | [`docs/ai/workflows/change-the-schema.md`](./docs/ai/workflows/change-the-schema.md)           |
-| Add copy or a language                        | [`docs/ai/workflows/add-copy-or-a-locale.md`](./docs/ai/workflows/add-copy-or-a-locale.md)     |
-| Check what you may change without asking      | [`docs/ai/governance.md`](./docs/ai/governance.md)                                             |
+| You are about to...                                | Read first                                                                                     |
+| -------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| Open any PR                                        | [`docs/ai/pr-and-ci.md`](./docs/ai/pr-and-ci.md)                                               |
+| Write any new function, component or constant      | [`docs/ai/reusability.md`](./docs/ai/reusability.md)                                           |
+| Create a file or decide where code goes            | [`docs/ai/structure.md`](./docs/ai/structure.md)                                               |
+| Write state, a service call or a loop              | [`docs/ai/patterns.md`](./docs/ai/patterns.md)                                                 |
+| Write or change a test                             | [`docs/ai/testing.md`](./docs/ai/testing.md)                                                   |
+| Understand shipped behaviour                       | [`docs/ai/PRODUCT.md`](./docs/ai/PRODUCT.md)                                                   |
+| Touch a frontend file, a game, copy or styles      | [`docs/ai/frontend/README.md`](./docs/ai/frontend/README.md)                                   |
+| Touch the schema, RPCs, keys or realtime           | [`docs/ai/backend/README.md`](./docs/ai/backend/README.md)                                     |
+| Touch accounts, coaches, squads, programs or plans | [`docs/ai/accounts-and-plans.md`](./docs/ai/accounts-and-plans.md) (the target model)          |
+| Add a game                                         | [`docs/ai/workflows/add-a-game.md`](./docs/ai/workflows/add-a-game.md)                         |
+| Add a look or change how a screen looks            | [`docs/ai/workflows/add-a-look.md`](./docs/ai/workflows/add-a-look.md)                         |
+| Add a coach parameter                              | [`docs/ai/workflows/add-a-remote-parameter.md`](./docs/ai/workflows/add-a-remote-parameter.md) |
+| Change a table or an RPC                           | [`docs/ai/workflows/change-the-schema.md`](./docs/ai/workflows/change-the-schema.md)           |
+| Add copy or a language                             | [`docs/ai/workflows/add-copy-or-a-locale.md`](./docs/ai/workflows/add-copy-or-a-locale.md)     |
+| Check what you may change without asking           | [`docs/ai/governance.md`](./docs/ai/governance.md)                                             |
 
 ## 6. Truth hierarchy
 

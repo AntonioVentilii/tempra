@@ -2,18 +2,19 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import type { BlockResult } from '#lib/types/result.js';
 import {
-	MAX_STARS,
-	NO_PROGRESS,
-	XP_PER_LEVEL,
+	deviceProgressOf,
+	indexTrendOf,
 	isNewBest,
 	levelAt,
-	runAfter,
-	starsOf,
-	deviceProgressOf,
+	MAX_STARS,
+	NO_PROGRESS,
 	progressKeyOf,
 	progressOf,
+	runAfter,
+	starsOf,
 	streakOf,
-	withBlock
+	withBlock,
+	XP_PER_LEVEL
 } from '#lib/utils/progress.utils.js';
 
 // Local calendar times, so the days are the same in every time zone the tests run in.
@@ -197,5 +198,17 @@ describe('runAfter', () => {
 	it('breaks on a wrong answer', () => {
 		assert.equal(runAfter({ run: 4, correct: false }), 0);
 		assert.equal(runAfter({ run: 0, correct: false }), 0);
+	});
+});
+
+describe('indexTrendOf', () => {
+	const blocks = [{ index: 70 }, { index: 66 }, { index: 61 }];
+
+	it('reads the latest blocks oldest first', () => {
+		assert.deepEqual(indexTrendOf({ blocks, size: 2 }), [66, 70]);
+	});
+
+	it('ends with the block just played, within the size', () => {
+		assert.deepEqual(indexTrendOf({ blocks, latest: { index: 74 }, size: 3 }), [66, 70, 74]);
 	});
 });
