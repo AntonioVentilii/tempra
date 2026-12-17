@@ -49,13 +49,19 @@ export default defineConfig<LookOptions>({
 				'athlete.spec.ts',
 				'outbox.spec.ts',
 				'haptics.spec.ts',
+				'coach.spec.ts',
+				'invite.spec.ts',
 				'games.spec.ts',
 				'stroop.spec.ts'
 			],
 			use: { ...PHONE, look: 'spogliatoio' }
 		},
 		// Sprint, in preview, on a phone, through the specs of the surfaces it redraws.
-		{ name: 'sprint', testMatch: ['home.spec.ts'], use: { ...PHONE, look: 'sprint' } }
+		{
+			name: 'sprint',
+			testMatch: ['home.spec.ts', 'athlete.spec.ts', 'outbox.spec.ts', 'haptics.spec.ts'],
+			use: { ...PHONE, look: 'sprint' }
+		}
 	],
 	webServer: {
 		command: 'npm run dev -- --port 5173 --strictPort',
