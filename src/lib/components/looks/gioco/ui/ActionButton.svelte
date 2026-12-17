@@ -1,14 +1,9 @@
 <script lang="ts">
 	import '#lib/components/looks/gioco/ui/press.css';
 	import { isNullish } from '#lib/utils/nullish.utils.js';
-	import type { HTMLButtonAttributes } from 'svelte/elements';
+	import type { ActionProps } from '#lib/components/ui/controls.js';
 
-	/** A button; or, given only an `href`, a link that looks the same. */
-	type Props = { label: string } & (
-		(HTMLButtonAttributes & { href?: undefined }) | { href: string; type?: undefined }
-	);
-
-	let { label, href, type = 'button', ...rest }: Props = $props();
+	let { label, href, type = 'button', ...rest }: ActionProps = $props();
 
 	// Volt on its darker step (`press.css`): the button presses down into it.
 	const PRESS =

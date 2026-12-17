@@ -1,15 +1,7 @@
 <script lang="ts">
-	import { FIELD_ATTRS, type FieldKind } from '#lib/components/ui/field.js';
-	import type { HTMLInputAttributes } from 'svelte/elements';
+	import { FIELD_KIND, type FieldProps } from '#lib/components/ui/controls.js';
 
-	interface Props extends Omit<HTMLInputAttributes, 'value'> {
-		id: string;
-		label: string;
-		value: string;
-		kind: FieldKind;
-	}
-
-	let { id, label, value = $bindable(), kind, ...rest }: Props = $props();
+	let { id, label, value = $bindable(), kind, ...rest }: FieldProps = $props();
 </script>
 
 <!-- A labelled input in a rounded box that lights up in volt while it has the focus. -->
@@ -20,7 +12,7 @@
 		type="text"
 		data-kind={kind}
 		class="bg-bg-2 border-line focus:border-accent w-full rounded-2xl border-2 px-4 py-3 outline-none"
-		{...FIELD_ATTRS[kind]}
+		{...FIELD_KIND[kind]}
 		{...rest}
 		bind:value
 	/>
