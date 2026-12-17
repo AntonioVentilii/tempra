@@ -1,11 +1,10 @@
 <script lang="ts">
 	import Dot from '#lib/components/looks/essenziale/ui/Dot.svelte';
 	import TrialTimer from '#lib/components/ui/TrialTimer.svelte';
-	import { motionMs } from '#lib/utils/motion.utils.js';
+	import { playMotion } from '#lib/utils/motion.utils.js';
 	import type { TrialFeedback } from '#lib/types/game.js';
 	import type { GameStageProps } from '#lib/types/look.js';
 	import { nonNullish } from '#lib/utils/nullish.utils.js';
-	import type { Attachment } from 'svelte/attachments';
 
 	/*
 	 * Essenziale's game language, shared by the six games: the stimulus alone and
@@ -24,32 +23,14 @@
 	const BLINK: Keyframe[] = [{ opacity: 1 }, { opacity: 1, offset: 0.6 }, { opacity: 0 }];
 	const BLINK_MS = 700;
 
-	// Script animations escape the reduced-motion rule of app.css: under reduced motion none
-	// plays, so the dot stays shown. A new attachment per answer (`feedback` is a new object),
-	// so two errors in a row shake twice.
-	const play =
-		(
-			keyframes: Keyframe[],
-			{ ms, fill }: { ms: number; fill?: FillMode }
-		): Attachment<HTMLElement> =>
-		(element) => {
-			const duration = motionMs(ms);
-
-			if (duration === 0) {
-				return;
-			}
-
-			const animation = element.animate(keyframes, { duration, fill, easing: 'ease' });
-
-			return () => animation.cancel();
-		};
-
+	// A new attachment per answer (`feedback` is a new object), so two errors in a row shake twice;
+	// under reduced motion none plays and the dot stays shown.
 	const shakeOn = (last: TrialFeedback | undefined) =>
-		last?.correct === false ? play(SHAKE, { ms: SHAKE_MS }) : undefined;
+		last?.correct === false ? playMotion(SHAKE, { ms: SHAKE_MS }) : undefined;
 
 	// The dot shows, then fades and stays hidden until the next answer.
 	const blinkOn = (last: TrialFeedback | undefined) =>
-		nonNullish(last) ? play(BLINK, { ms: BLINK_MS, fill: 'forwards' }) : undefined;
+		nonNullish(last) ? playMotion(BLINK, { ms: BLINK_MS, fill: 'forwards' }) : undefined;
 </script>
 
 <div class="flex w-full flex-1 flex-col">
