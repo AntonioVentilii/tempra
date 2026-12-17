@@ -3,12 +3,14 @@
 	import BigNumber from '#lib/components/looks/essenziale/ui/BigNumber.svelte';
 	import { RECENT_BLOCKS } from '#lib/components/looks/essenziale/ui/recent.js';
 	import Sparkline from '#lib/components/ui/Sparkline.svelte';
+	import { revealSteps } from '#lib/components/ui/steps.svelte.js';
 	import { localeStore } from '#lib/stores/locale.store.js';
 	import type { SummaryProps } from '#lib/types/look.js';
-	import { formatPercent, formatRt } from '#lib/utils/format.utils.js';
+	import { blockKpis } from '#lib/utils/format.utils.js';
 	import { t } from '#lib/utils/i18n.utils.js';
 	import { motionMs } from '#lib/utils/motion.utils.js';
 	import { nonNullish } from '#lib/utils/nullish.utils.js';
+	import { indexTrendOf } from '#lib/utils/progress.utils.js';
 	import { verdictOf } from '#lib/utils/scoring.utils.js';
 	import { onMount } from 'svelte';
 	import { cubicOut } from 'svelte/easing';
@@ -23,24 +25,12 @@
 	let { result, nextDifficulty, history, onBack }: SummaryProps = $props();
 
 	const index = new Tween(0, { easing: cubicOut });
-	let step = $state(0);
+	const steps = revealSteps(STEP_AT_MS);
 
 	const previous = $derived(history.at(0));
-	// The trend ends with `result`, so it takes one block fewer from before it.
-	const trend = $derived([
-		...history
-			.slice(0, RECENT_BLOCKS - 1)
-			.map((b) => b.index)
-			.reverse(),
-		result.index
-	]);
+	const trend = $derived(indexTrendOf({ blocks: history, latest: result, size: RECENT_BLOCKS }));
 
-	onMount(() => {
-		void index.set(result.index, { duration: motionMs(COUNT_MS) });
-		const timers = STEP_AT_MS.map((at, i) => setTimeout(() => (step = i + 1), motionMs(at)));
-
-		return () => timers.forEach(clearTimeout);
-	});
+	onMount(() => void index.set(result.index, { duration: motionMs(COUNT_MS) }));
 </script>
 
 <div class="flex flex-1 flex-col">
@@ -50,7 +40,7 @@
 			<p class="label">{t({ locale: $localeStore, key: 'summary.index' })}</p>
 			<BigNumber size="huge" value={Math.round(index.current)} data-kpi-value />
 		</div>
-		{#if step >= 1 && nonNullish(previous)}
+		{#if steps.current >= 1 && nonNullish(previous)}
 			<p class="text-xl" in:fly={ARRIVE}>
 				<b class="tnum font-semibold">
 					{result.index >= previous.index ? '+' : ''}{result.index - previous.index}
@@ -58,7 +48,7 @@
 				<span class="text-fg-2">{t({ locale: $localeStore, key: 'summary.delta' })}</span>
 			</p>
 		{/if}
-		{#if step >= 2 && trend.length > 1}
+		{#if steps.current >= 2 && trend.length > 1}
 			<div class="mt-2" in:fly={ARRIVE}>
 				<Sparkline
 					values={trend}
@@ -68,7 +58,7 @@
 				/>
 			</div>
 		{/if}
-		{#if step >= 3}
+		{#if steps.current >= 3}
 			<p class="mt-2 max-w-sm text-2xl font-semibold" in:fly={ARRIVE}>
 				{t({ locale: $localeStore, key: `summary.verdict.${verdictOf(result.accuracy)}` })}
 				{#if nonNullish(nextDifficulty) && nextDifficulty !== result.difficulty}
@@ -82,24 +72,18 @@
 				{/if}
 			</p>
 		{/if}
-		{#if step >= 4}
+		{#if steps.current >= 4}
 			<dl class="mt-6 grid grid-cols-3 gap-4" in:fly={ARRIVE}>
-				<div>
-					<dt class="label">{t({ locale: $localeStore, key: 'summary.accuracy' })}</dt>
-					<dd><BigNumber size="mid" value={formatPercent(result.accuracy)} data-kpi-value /></dd>
-				</div>
-				<div>
-					<dt class="label">{t({ locale: $localeStore, key: 'summary.rt' })}</dt>
-					<dd><BigNumber size="mid" value={formatRt(result.mean_rt_ms)} data-kpi-value /></dd>
-				</div>
-				<div>
-					<dt class="label">{t({ locale: $localeStore, key: 'summary.score' })}</dt>
-					<dd><BigNumber size="mid" value={result.score} data-kpi-value /></dd>
-				</div>
+				{#each blockKpis(result) as kpi (kpi.key)}
+					<div>
+						<dt class="label">{t({ locale: $localeStore, key: kpi.key })}</dt>
+						<dd><BigNumber size="mid" value={kpi.value} data-kpi-value /></dd>
+					</div>
+				{/each}
 			</dl>
 		{/if}
 	</div>
-	{#if step >= 5}
+	{#if steps.current >= 5}
 		<div in:fly={ARRIVE}>
 			<ActionBar label={t({ locale: $localeStore, key: 'summary.back' })} onclick={onBack} />
 		</div>
