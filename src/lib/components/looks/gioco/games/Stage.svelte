@@ -5,6 +5,7 @@
 	import { t } from '#lib/utils/i18n.utils.js';
 	import type { GameStageProps } from '#lib/types/look.js';
 	import { isNullish, nonNullish } from '#lib/utils/nullish.utils.js';
+	import { RUN_SHOWN_FROM } from '#lib/utils/progress.utils.js';
 
 	/*
 	 * Gioco's game language, shared by the six games: Tempo on a track over the game, running
@@ -13,9 +14,6 @@
 	 * pressure; the answers as big pads under the thumb.
 	 */
 	let { feedback, timer, stimulus, answers }: GameStageProps = $props();
-
-	// One right answer is a trial, two in a row start a run worth showing.
-	const RUN_SHOWN_FROM = 2;
 
 	// The answer whose stumble is over: a stumble is one move, then Tempo runs on. Its length is
 	// tempo.css's, read from the end of the first cycle, so under reduced motion he holds the pose.

@@ -115,6 +115,8 @@ export const it = {
 	'session.aborted': 'Blocco interrotto',
 	'session.grid.done': 'Griglia completata',
 	'session.run': 'Serie ×{n}',
+	'session.right': 'Giusto',
+	'session.wrong': 'Sbagliato',
 
 	'summary.title': 'Blocco completato',
 	'summary.score': 'Punti',

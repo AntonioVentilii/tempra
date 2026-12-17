@@ -50,7 +50,9 @@ export default defineConfig<LookOptions>({
 				'outbox.spec.ts',
 				'haptics.spec.ts',
 				'coach.spec.ts',
-				'invite.spec.ts'
+				'invite.spec.ts',
+				'games.spec.ts',
+				'stroop.spec.ts'
 			],
 			use: { ...PHONE, look: 'spogliatoio' }
 		},
