@@ -12,6 +12,7 @@ Long-form documentation behind [`AGENTS.md`](../../AGENTS.md). Do not read every
 - [`testing.md`](./testing.md): unit and e2e tests, where they live, how they are written, the commands.
 - [`pr-and-ci.md`](./pr-and-ci.md): PR title and body rules, local quality gates, what CI runs, deploys, releases, dependencies.
 - [`PRODUCT.md`](./PRODUCT.md): what the shipped product does today. Updated in the same PR as any behaviour change.
+- [`accounts-and-plans.md`](./accounts-and-plans.md): the target model of accounts, coaches, athletes, programs and plans (approved, not all built yet).
 
 ## Areas
 
