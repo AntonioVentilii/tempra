@@ -2,7 +2,10 @@ import { expect } from '@playwright/test';
 import { test } from './look';
 import { COACH_KEY, mockSupabase, signIn, SQUAD_CODE } from './supabase-mock';
 
-test('coach creates a squad, publishes parameters and sees the roster fill', async ({ page }) => {
+test('coach creates a squad, publishes parameters and sees the roster fill', async ({
+	page,
+	look
+}) => {
 	const state = await mockSupabase(page);
 
 	await page.goto('/coach');
@@ -12,6 +15,10 @@ test('coach creates a squad, publishes parameters and sees the roster fill', asy
 	await expect(page.getByTestId('squad-code')).toHaveText(SQUAD_CODE);
 	await expect(page.getByTestId('roster')).toContainText('Nessun atleta ancora');
 
+	// Spogliatoio keeps the level and the lengths under "Altro", behind its three presets.
+	if (look === 'spogliatoio') {
+		await page.getByRole('button', { name: 'Altro' }).click();
+	}
 	await page.fill('#c-diff', '5');
 	await page.selectOption('#c-block', '120');
 	await page.getByLabel('Distrattori visivi', { exact: true }).check();
@@ -51,7 +58,7 @@ test('coach creates a squad, publishes parameters and sees the roster fill', asy
 		.getByRole('button', { name: /Giulia/ })
 		.click();
 	await expect(page.getByTestId('athlete-history')).toContainText('Storico di Giulia');
-	await expect(page.getByTestId('athlete-history').locator('tbody tr')).toHaveCount(1);
+	await expect(page.getByTestId('athlete-history').getByTestId('result')).toHaveCount(1);
 
 	page.once('dialog', (dialog) => void dialog.accept());
 	await page.getByTestId('athlete-delete').click();

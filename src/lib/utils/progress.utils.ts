@@ -126,6 +126,9 @@ export const starsOf = (accuracy: number): number => STARS[verdictOf(accuracy)];
 export const isNewBest = ({ index, best }: { index: number; best: number | undefined }): boolean =>
 	isNullish(best) || index > best;
 
+/** One right answer is a trial; from this many in a row, a run is worth showing. */
+export const RUN_SHOWN_FROM = 2;
+
 /** The run of right answers after one more answer: one longer on a right one, broken by a wrong one. */
 export const runAfter = ({ run, correct }: { run: number; correct: boolean }): number =>
 	correct ? run + 1 : 0;
