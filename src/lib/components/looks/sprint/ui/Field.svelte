@@ -1,14 +1,9 @@
 <script lang="ts">
-	import { FIELD_ATTRS, type FieldKind } from '#lib/components/ui/field.js';
+	import { FIELD_KIND, type FieldProps } from '#lib/components/ui/controls.js';
 	import { nonNullish } from '#lib/utils/nullish.utils.js';
 	import type { Snippet } from 'svelte';
-	import type { HTMLInputAttributes } from 'svelte/elements';
 
-	interface Props extends Omit<HTMLInputAttributes, 'value'> {
-		id: string;
-		label: string;
-		value: string;
-		kind: FieldKind;
+	interface Props extends FieldProps {
 		/** A line under the input that describes it, read with it. */
 		hint?: Snippet;
 	}
@@ -26,7 +21,7 @@
 		data-kind={kind}
 		class="bg-bg-2 border-line focus:border-accent text-fg w-full border-0 border-b-4 px-4 py-3 outline-none"
 		aria-describedby={nonNullish(hint) ? `${id}-hint` : undefined}
-		{...FIELD_ATTRS[kind]}
+		{...FIELD_KIND[kind]}
 		{...rest}
 		bind:value
 	/>

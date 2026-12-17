@@ -1,4 +1,5 @@
 <script lang="ts">
+	import LegalSectionBody from '#lib/components/ui/LegalSectionBody.svelte';
 	import { localeStore } from '#lib/stores/locale.store.js';
 	import { legalPage, type LegalPageId } from '#lib/utils/legal.utils.js';
 	import { nonNullish } from '#lib/utils/nullish.utils.js';
@@ -54,16 +55,7 @@
 					</span>
 				</summary>
 				<div class="text-fg-2 flex max-w-prose flex-col gap-3 px-4 pb-5">
-					{#if nonNullish(section.text)}
-						<p class="whitespace-pre-line">{section.text}</p>
-					{/if}
-					{#if nonNullish(section.items)}
-						<ul class="marker:text-accent flex list-disc flex-col gap-2 pl-5">
-							{#each section.items as item, j (j)}
-								<li>{item}</li>
-							{/each}
-						</ul>
-					{/if}
+					<LegalSectionBody {section} listClass="marker:text-accent" />
 				</div>
 			</details>
 		{/each}
