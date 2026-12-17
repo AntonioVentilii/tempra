@@ -1,9 +1,11 @@
 import type { SquadPresence } from '#lib/types/presence.js';
 import type { RemoteResult } from '#lib/types/result.js';
+import type { AthleteSummary } from '#lib/types/roster.js';
 import {
 	athleteSlotOf,
 	buildRoster,
 	inBlockCount,
+	rankedByIndex,
 	statusTextOf,
 	trendOf
 } from '#lib/utils/roster.utils.js';
@@ -129,6 +131,34 @@ describe('buildRoster', () => {
 		assert.equal(statusTextOf({ athlete: sara, locale: 'it' }), 'In blocco: Stroop');
 		assert.equal(statusTextOf({ athlete: marco, locale: 'en' }), 'Online');
 		assert.equal(statusTextOf({ athlete: giulia, locale: 'it' }), 'Offline');
+	});
+});
+
+describe('rankedByIndex', () => {
+	it('ranks by the latest index, those without a block last and in their order', () => {
+		const athlete = (name: string, lastIndex: number | undefined): AthleteSummary => ({
+			name,
+			lastIndex,
+			blocks: 0,
+			lastAt: undefined,
+			meanAccuracy: 0,
+			meanIndex: 0,
+			indices: [],
+			trend: 'flat',
+			xp: 0,
+			presence: undefined,
+			status: 'offline'
+		});
+		const ranked = rankedByIndex([
+			athlete('Anna', undefined),
+			athlete('Luca', 70),
+			athlete('Sara', undefined),
+			athlete('Giulia', 82)
+		]);
+		assert.deepEqual(
+			ranked.map(({ name }) => name),
+			['Giulia', 'Luca', 'Anna', 'Sara']
+		);
 	});
 });
 

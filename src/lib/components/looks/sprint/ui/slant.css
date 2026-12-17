@@ -1,0 +1,15 @@
+/* Sprint's plates lean forward like its type, and their words stand upright again: `.slant` on
+   the plate, its children straightened by the same angle (each child must be a box: inline-block,
+   flex or a flex/grid item). Small plates lean 12deg, wide ones 6deg (`.slant-wide`). */
+.slant {
+	--slant: 12deg;
+	transform: skewX(calc(-1 * var(--slant)));
+}
+
+.slant-wide {
+	--slant: 6deg;
+}
+
+.slant > * {
+	transform: skewX(var(--slant));
+}

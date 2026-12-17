@@ -1,4 +1,5 @@
 <script lang="ts">
+	import '#lib/components/looks/sprint/ui/slant.css';
 	import Countdown from '#lib/components/looks/sprint/Countdown.svelte';
 	import TrackBar from '#lib/components/looks/sprint/ui/TrackBar.svelte';
 	import Distractors from '#lib/components/ui/Distractors.svelte';
@@ -28,11 +29,11 @@
 <div class="flex min-h-[80dvh] flex-1 flex-col gap-3 pb-4">
 	<div class="grid grid-cols-[auto_1fr_auto] items-center gap-3 pt-2">
 		<button
-			class="bg-bg-3 text-fg-2 grid size-10 -skew-x-12 cursor-pointer place-items-center text-xl"
+			class="slant bg-bg-3 text-fg-2 grid size-10 cursor-pointer place-items-center text-xl"
 			aria-label={t({ locale: $localeStore, key: 'session.abort' })}
 			onclick={onAbort}
 		>
-			<span class="skew-x-12" aria-hidden="true">✕</span>
+			<span aria-hidden="true">✕</span>
 		</button>
 		<p class="heading tnum flex items-baseline gap-2 text-5xl leading-none">
 			<span class={{ 'text-warn': ending }}>{formatClock(leftS)}</span>

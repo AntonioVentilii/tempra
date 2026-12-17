@@ -64,6 +64,8 @@ export default defineConfig<LookOptions>({
 				'athlete.spec.ts',
 				'outbox.spec.ts',
 				'haptics.spec.ts',
+				'coach.spec.ts',
+				'invite.spec.ts',
 				'games.spec.ts',
 				'stroop.spec.ts'
 			],

@@ -1,5 +1,7 @@
 <script lang="ts">
+	import '#lib/components/looks/sprint/ui/checker.css';
 	import GoButton from '#lib/components/looks/sprint/ui/GoButton.svelte';
+	import Laps from '#lib/components/looks/sprint/ui/Laps.svelte';
 	import { revealSteps } from '#lib/components/ui/steps.svelte.js';
 	import { localeStore } from '#lib/stores/locale.store.js';
 	import type { SummaryProps } from '#lib/types/look.js';
@@ -28,7 +30,6 @@
 	const kpis = $derived(blockKpis(result));
 	const bestGame = $derived(Math.max(1, ...result.games.map((g) => g.score)));
 	const laps = $derived([...history.slice(0, LAPS).map((b) => b.index), result.index].reverse());
-	const tallest = $derived(Math.max(1, ...laps));
 </script>
 
 <!-- The finish of a race: a chequered line, the title running in, the index on a stadium
@@ -117,21 +118,12 @@
 	</ul>
 
 	{#if laps.length > 1}
-		<div>
-			<p class="label">{t({ locale: $localeStore, key: 'athlete.history' })}</p>
-			<div class="mt-1.5 flex h-16 items-end gap-1.5" aria-hidden="true">
-				{#each laps as lap, i (i)}
-					<i
-						class={[
-							'lap h-full max-w-9 flex-1 origin-bottom',
-							i === laps.length - 1 ? 'bg-accent' : 'bg-bg-3'
-						]}
-						style:transform="scaleY({revealed ? lap / tallest : 0})"
-						style:transition-delay="{1250 + i * 50}ms"
-					></i>
-				{/each}
-			</div>
-		</div>
+		<Laps
+			values={laps}
+			label={t({ locale: $localeStore, key: 'athlete.history' })}
+			risen={revealed}
+			delayMs={1250}
+		/>
 	{/if}
 
 	<div class="-mx-2 mt-auto pt-2">
@@ -140,14 +132,6 @@
 </div>
 
 <style>
-	.checker {
-		background:
-			repeating-linear-gradient(90deg, var(--fg) 0 10px, var(--bg) 10px 20px) 0 0 / 20px 10px
-				repeat-x,
-			repeating-linear-gradient(90deg, var(--bg) 0 10px, var(--fg) 10px 20px) 0 10px / 20px 10px
-				repeat-x;
-	}
-
 	/* A dot-matrix board: the digits glow amber on black. */
 	.board {
 		background:
@@ -199,10 +183,5 @@
 
 	.lane i {
 		transition: transform 0.7s cubic-bezier(0.2, 0.9, 0.3, 1);
-	}
-
-	.lap {
-		clip-path: polygon(30% 0, 100% 0, 70% 100%, 0 100%);
-		transition: transform 0.5s cubic-bezier(0.2, 1.3, 0.4, 1);
 	}
 </style>

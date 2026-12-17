@@ -36,23 +36,19 @@
 		bind:value={codeInput}
 		required
 	/>
-	<div class="flex flex-col gap-2">
-		<Field
-			id="join-name"
-			kind="name"
-			label={t({ locale: $localeStore, key: 'join.name' })}
-			placeholder={t({ locale: $localeStore, key: 'join.name.placeholder' })}
-			aria-describedby="join-name-hint"
-			bind:value={nameInput}
-			required
-		/>
-		<p id="join-name-hint" class="text-fg-2 text-sm">
+	<Field
+		id="join-name"
+		kind="name"
+		label={t({ locale: $localeStore, key: 'join.name' })}
+		placeholder={t({ locale: $localeStore, key: 'join.name.placeholder' })}
+		bind:value={nameInput}
+		required
+	>
+		{#snippet hint()}
 			{t({ locale: $localeStore, key: 'join.name.hint' })}
-			<a class="underline" href="/privacy">
-				{t({ locale: $localeStore, key: 'footer.privacy' })}
-			</a>
-		</p>
-	</div>
+			<a class="underline" href="/privacy">{t({ locale: $localeStore, key: 'footer.privacy' })}</a>
+		{/snippet}
+	</Field>
 	{#if nonNullish(error)}
 		<p class="text-bad text-lg font-semibold" role="alert" data-tid="join-error">{error}</p>
 	{/if}
