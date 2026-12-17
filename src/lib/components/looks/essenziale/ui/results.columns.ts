@@ -1,9 +1,7 @@
-import { LOCALE_TAG, type Locale } from '#lib/constants/locale.constants.js';
+import type { Locale } from '#lib/constants/locale.constants.js';
 import type { RemoteResult } from '#lib/types/result.js';
-import { formatPercent, formatRt, MISSING_VALUE } from '#lib/utils/format.utils.js';
 import type { I18nKey } from '#lib/utils/i18n.utils.js';
-import { indexOf } from '#lib/utils/roster.utils.js';
-import { formatWhen } from '#lib/utils/time.utils.js';
+import { resultTextsOf, type ResultTexts } from '#lib/utils/result.utils.js';
 
 /** One column of Essenziale's results lists: its heading and what each row shows in it. */
 export interface ResultColumn {
@@ -19,22 +17,20 @@ const ATHLETE_COLUMN: ResultColumn = {
 	numeric: false
 };
 
+/** A cell that shows one of a block's texts. */
+const textOf =
+	(text: keyof ResultTexts): ResultColumn['cell'] =>
+	(params) =>
+		resultTextsOf(params)[text];
+
 /** What a block shows, in every list of blocks: the squad's latest and one athlete's history. */
 export const BLOCK_COLUMNS: ResultColumn[] = [
-	{
-		head: 'coach.results.when',
-		cell: ({ row, locale }) => formatWhen(row.created_at, LOCALE_TAG[locale]),
-		numeric: false
-	},
-	{ head: 'coach.results.diff', cell: ({ row }) => row.difficulty, numeric: true },
-	{ head: 'coach.results.score', cell: ({ row }) => row.score, numeric: true },
-	{
-		head: 'coach.results.accuracy',
-		cell: ({ row }) => formatPercent(Number(row.accuracy)),
-		numeric: true
-	},
-	{ head: 'coach.results.rt', cell: ({ row }) => formatRt(row.mean_rt_ms), numeric: true },
-	{ head: 'coach.results.index', cell: ({ row }) => indexOf(row) ?? MISSING_VALUE, numeric: true }
+	{ head: 'coach.results.when', cell: textOf('when'), numeric: false },
+	{ head: 'coach.results.diff', cell: textOf('difficulty'), numeric: true },
+	{ head: 'coach.results.score', cell: textOf('score'), numeric: true },
+	{ head: 'coach.results.accuracy', cell: textOf('accuracy'), numeric: true },
+	{ head: 'coach.results.rt', cell: textOf('rt'), numeric: true },
+	{ head: 'coach.results.index', cell: textOf('index'), numeric: true }
 ];
 
 /** The squad's latest blocks: whose, then the block. */
