@@ -1,4 +1,5 @@
 <script lang="ts">
+	import '#lib/components/looks/sprint/ui/slant.css';
 	import Bib from '#lib/components/looks/sprint/ui/Bib.svelte';
 	import Chip from '#lib/components/looks/sprint/ui/Chip.svelte';
 	import GoButton from '#lib/components/looks/sprint/ui/GoButton.svelte';
@@ -61,10 +62,10 @@
 		/>
 		{#if nonNullish(onCopyCoachLink)}
 			<button
-				class="heading bg-bg-3 mx-2 -skew-x-6 cursor-pointer px-6 py-3 text-xl"
+				class="slant slant-wide heading bg-bg-3 mx-2 cursor-pointer px-6 py-3 text-xl"
 				onclick={onCopyCoachLink}
 			>
-				<span class="inline-block skew-x-6">
+				<span class="inline-block">
 					{t({ locale: $localeStore, key: 'coach.link.copy' })}
 				</span>
 			</button>

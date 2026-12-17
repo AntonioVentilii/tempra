@@ -4,17 +4,10 @@
 	import Headline from '#lib/components/looks/essenziale/ui/Headline.svelte';
 	import LegalSectionBody from '#lib/components/ui/LegalSectionBody.svelte';
 	import { localeStore } from '#lib/stores/locale.store.js';
-	import { legalPage, type LegalPageId } from '#lib/utils/legal.utils.js';
+	import { legalPage, type LegalPageProps } from '#lib/utils/legal.utils.js';
 	import { nonNullish } from '#lib/utils/nullish.utils.js';
-	import type { Snippet } from 'svelte';
 
-	interface Props {
-		page: LegalPageId;
-		/** An action after the sections. */
-		children?: Snippet;
-	}
-
-	let { page, children }: Props = $props();
+	let { page, children }: LegalPageProps = $props();
 
 	const copy = $derived(legalPage({ page, locale: $localeStore }));
 </script>

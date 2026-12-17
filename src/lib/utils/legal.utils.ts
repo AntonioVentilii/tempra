@@ -10,6 +10,7 @@ import type { Locale } from '#lib/constants/locale.constants.js';
 import { PRIVACY_SECTIONS } from '#lib/constants/privacy.constants.js';
 import { t } from '#lib/utils/i18n.utils.js';
 import { isNullish, nonNullish } from '#lib/utils/nullish.utils.js';
+import type { Snippet } from 'svelte';
 
 interface LegalContact {
 	owner?: string;
@@ -95,6 +96,12 @@ const SECTIONS = { privacy: privacySections, terms: termsSections };
 
 /** The legal pages; each names its copy (`<page>.title`, `.lead`, `.updated`) and its `data-tid`. */
 export type LegalPageId = keyof typeof SECTIONS;
+
+/** The props of a look's legal page, which its privacy and terms draw: the page, and an action after the sections. */
+export interface LegalPageProps {
+	page: LegalPageId;
+	children?: Snippet;
+}
 
 export const legalPage = ({
 	page,
