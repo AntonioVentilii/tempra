@@ -39,6 +39,20 @@ const componentsOf = (forbidden, why) => ({
 	message: `${why} See docs/ai/structure.md.`
 });
 
+/**
+ * What no view imports: it gets data and actions through its props.
+ * @type {ImportPattern[]}
+ */
+const VIEW_IMPORTS = [
+	layer(['services'], 'A view gets data and actions through its props.'),
+	componentsOf(['session'], 'Views never import the runner that mounts them.'),
+	{
+		regex: '^#lib/stores/(?!(locale|haptics)\\.store\\.js$)',
+		message:
+			'A view reads locale.store (the footer also sets locale and vibration); the route owns every other store. See docs/ai/structure.md.'
+	}
+];
+
 export default ts.config(
 	js.configs.recommended,
 	...ts.configs.recommended,
@@ -143,15 +157,16 @@ export default ts.config(
 		// The views and the surface registries. index.ts is not a view: it reads the look store.
 		files: ['src/lib/components/looks/**'],
 		ignores: ['src/lib/components/looks/index.ts'],
-		rules: restrictImports(
-			layer(['services'], 'A view gets data and actions through its props.'),
-			componentsOf(['session'], 'Views never import the runner that mounts them.'),
-			{
-				regex: '^#lib/stores/(?!(locale|haptics)\\.store\\.js$)',
-				message:
-					'A view reads locale.store (the footer also sets locale and vibration); the route owns every other store. See docs/ai/structure.md.'
-			}
-		)
+		rules: restrictImports(...VIEW_IMPORTS)
+	},
+	{
+		// The pieces every look shares belong to none: they never reach one look's own files.
+		files: ['src/lib/components/looks/common/**'],
+		rules: restrictImports(...VIEW_IMPORTS, {
+			regex: '^#lib/components/looks/(?!common/|game-parts\\.js$)',
+			message:
+				"A shared piece imports only ui/, other shared pieces and game-parts, never one look's files. See docs/ai/structure.md."
+		})
 	},
 	{
 		files: ['src/routes/**'],

@@ -1,10 +1,8 @@
 <script lang="ts">
 	import '#lib/components/looks/sprint/ui/slant.css';
 	import '#lib/components/looks/sprint/ui/checker.css';
-	import HapticsToggle from '#lib/components/ui/HapticsToggle.svelte';
+	import DeviceSettings from '#lib/components/looks/common/DeviceSettings.svelte';
 	import LegalLinks from '#lib/components/ui/LegalLinks.svelte';
-	import LocaleSelect from '#lib/components/ui/LocaleSelect.svelte';
-	import LookSelect from '#lib/components/ui/LookSelect.svelte';
 	import { localeStore } from '#lib/stores/locale.store.js';
 	import type { ShellProps } from '#lib/types/look.js';
 	import { t } from '#lib/utils/i18n.utils.js';
@@ -56,16 +54,13 @@
 		<div class="checker h-2.5 [--square:5px]" aria-hidden="true"></div>
 		<!-- This device's settings: language, look, vibration. -->
 		<div class="flex flex-wrap items-center gap-2 pt-1">
-			<LocaleSelect class={PICKER} />
-			<LookSelect
-				class={PICKER}
-				aria-label={t({ locale: $localeStore, key: 'look.label' })}
-				data-tid="look-select"
-				bind:value={() => look, onLook}
+			<DeviceSettings
+				{hapticsSupported}
+				{look}
+				{onLook}
+				pickerClass={PICKER}
+				toggleClass="{PLATE} accent-accent flex cursor-pointer items-center gap-2"
 			/>
-			{#if hapticsSupported}
-				<HapticsToggle class="{PLATE} accent-accent flex cursor-pointer items-center gap-2" />
-			{/if}
 		</div>
 		<div class="text-fg-2 flex flex-wrap items-center gap-x-4 text-xs">
 			<LegalLinks class="hover:text-fg py-2 underline underline-offset-4" />
