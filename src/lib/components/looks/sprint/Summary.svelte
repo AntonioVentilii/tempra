@@ -1,5 +1,6 @@
 <script lang="ts">
 	import GoButton from '#lib/components/looks/sprint/ui/GoButton.svelte';
+	import { revealSteps } from '#lib/components/ui/steps.svelte.js';
 	import { localeStore } from '#lib/stores/locale.store.js';
 	import type { SummaryProps } from '#lib/types/look.js';
 	import { blockKpis } from '#lib/utils/format.utils.js';
@@ -8,7 +9,6 @@
 	import { nonNullish } from '#lib/utils/nullish.utils.js';
 	import { isNewBest } from '#lib/utils/progress.utils.js';
 	import { verdictOf } from '#lib/utils/scoring.utils.js';
-	import { onMount } from 'svelte';
 	import { cubicOut } from 'svelte/easing';
 	import { fly } from 'svelte/transition';
 
@@ -20,7 +20,8 @@
 
 	let { result, nextDifficulty, history, progress, onBack }: SummaryProps = $props();
 
-	let revealed = $state(false);
+	const reveal = revealSteps([REVEAL_AT_MS]);
+	const revealed = $derived(reveal.current > 0);
 
 	const previous = $derived(history[0]?.index);
 	const record = $derived(isNewBest({ index: result.index, best: progress.best }));
@@ -28,12 +29,6 @@
 	const bestGame = $derived(Math.max(1, ...result.games.map((g) => g.score)));
 	const laps = $derived([...history.slice(0, LAPS).map((b) => b.index), result.index].reverse());
 	const tallest = $derived(Math.max(1, ...laps));
-
-	onMount(() => {
-		const timer = setTimeout(() => (revealed = true), motionMs(REVEAL_AT_MS));
-
-		return () => clearTimeout(timer);
-	});
 </script>
 
 <!-- The finish of a race: a chequered line, the title running in, the index on a stadium
