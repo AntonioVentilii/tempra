@@ -33,6 +33,11 @@ export const athleteSlotOf = ({ name, slots }: { name: string; slots: number }):
 export const inBlockCount = (roster: readonly AthleteSummary[]): number =>
 	roster.filter(({ status }) => status === 'block').length;
 
+/** The squad as a ranking: the highest latest index first, athletes without a block yet last, in roster order. */
+export const rankedByIndex = (roster: readonly AthleteSummary[]): AthleteSummary[] =>
+	// A copy sorted, not `toSorted`: the iOS 15 web view of the app has no `toSorted`.
+	[...roster].sort((a, b) => (b.lastIndex ?? -Infinity) - (a.lastIndex ?? -Infinity));
+
 /** Where an athlete is, in words: in a block names the game being played. */
 export const statusTextOf = ({
 	athlete: { status, presence },
