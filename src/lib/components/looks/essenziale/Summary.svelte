@@ -10,6 +10,7 @@
 	import { t } from '#lib/utils/i18n.utils.js';
 	import { motionMs } from '#lib/utils/motion.utils.js';
 	import { nonNullish } from '#lib/utils/nullish.utils.js';
+	import { indexTrendOf } from '#lib/utils/progress.utils.js';
 	import { verdictOf } from '#lib/utils/scoring.utils.js';
 	import { onMount } from 'svelte';
 	import { cubicOut } from 'svelte/easing';
@@ -27,14 +28,7 @@
 	const steps = revealSteps(STEP_AT_MS);
 
 	const previous = $derived(history.at(0));
-	// The trend ends with `result`, so it takes one block fewer from before it.
-	const trend = $derived([
-		...history
-			.slice(0, RECENT_BLOCKS - 1)
-			.map((b) => b.index)
-			.reverse(),
-		result.index
-	]);
+	const trend = $derived(indexTrendOf({ blocks: history, latest: result, size: RECENT_BLOCKS }));
 
 	onMount(() => void index.set(result.index, { duration: motionMs(COUNT_MS) }));
 </script>
