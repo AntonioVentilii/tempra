@@ -1,5 +1,5 @@
 <script lang="ts">
-	import DurationSelect from '#lib/components/looks/essenziale/DurationSelect.svelte';
+	import DurationSelect from '#lib/components/ui/DurationSelect.svelte';
 	import ActionBar from '#lib/components/looks/essenziale/ui/ActionBar.svelte';
 	import BigNumber from '#lib/components/looks/essenziale/ui/BigNumber.svelte';
 	import Field from '#lib/components/looks/essenziale/ui/Field.svelte';
@@ -11,9 +11,9 @@
 		GAME_DURATIONS_S
 	} from '#lib/constants/config.constants.js';
 	import { localeStore } from '#lib/stores/locale.store.js';
-	import { GAME_KEYS, type ConfigSwitch, type SquadConfig } from '#lib/types/config.js';
+	import { GAME_KEYS, type SquadConfig } from '#lib/types/config.js';
 	import type { ConfigFormProps } from '#lib/types/look.js';
-	import { toggleGame } from '#lib/utils/config.utils.js';
+	import { CONFIG_SWITCHES, CONFIG_SWITCH_FIELDS, toggleGame } from '#lib/utils/config.utils.js';
 	import { t, type I18nKey } from '#lib/utils/i18n.utils.js';
 	import { formatDuration } from '#lib/utils/time.utils.js';
 	import { untrack } from 'svelte';
@@ -23,16 +23,6 @@
 	// Local draft: edits stay here until the coach publishes. The route remounts this view
 	// whenever the published config changes, so a publish from any device resets it.
 	let draft = $state<SquadConfig>(untrack(() => ({ ...config, games: [...config.games] })));
-
-	// The on/off parameters; the form lists them in this key order. A new switch in the
-	// config does not compile until it has its row here.
-	const SWITCHES: Record<ConfigSwitch, { label: I18nKey; hint: I18nKey }> = {
-		time_pressure: { label: 'coach.pressure', hint: 'coach.pressure.hint' },
-		distractors: { label: 'coach.distractors', hint: 'coach.distractors.hint' },
-		penalty_on_error: { label: 'coach.penalty', hint: 'coach.penalty.hint' },
-		auto_adapt: { label: 'coach.adapt', hint: 'coach.adapt.hint' }
-	};
-	const SWITCH_FIELDS = Object.keys(SWITCHES) as ConfigSwitch[];
 </script>
 
 <div class="flex flex-col gap-10 pt-12">
@@ -103,8 +93,8 @@
 	</fieldset>
 
 	<div>
-		{#each SWITCH_FIELDS as field (field)}
-			{@const { label, hint } = SWITCHES[field]}
+		{#each CONFIG_SWITCH_FIELDS as field (field)}
+			{@const { label, hint } = CONFIG_SWITCHES[field]}
 			{@const id = `c-${field}`}
 			<div class="toggle-row">
 				<span class="flex items-center gap-2">
