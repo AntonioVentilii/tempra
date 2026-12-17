@@ -1,10 +1,18 @@
 <script lang="ts">
 	import { FIELD_KIND, type FieldProps } from '#lib/components/ui/controls.js';
+	import { nonNullish } from '#lib/utils/nullish.utils.js';
+	import type { Snippet } from 'svelte';
 
-	let { id, label, value = $bindable(), kind, ...rest }: FieldProps = $props();
+	interface Props extends FieldProps {
+		/** A line under the input that describes it, read with it. */
+		hint?: Snippet;
+	}
+
+	let { id, label, value = $bindable(), kind, hint, ...rest }: Props = $props();
 </script>
 
-<!-- A labelled input on the asphalt with a thick base line that turns volt while it has the focus. -->
+<!-- A labelled input on the asphalt with a thick base line that turns volt while it has the focus,
+     and the line that describes it, if any. -->
 <p class="flex flex-col gap-1.5">
 	<label class="label" for={id}>{label}</label>
 	<input
@@ -12,10 +20,14 @@
 		type="text"
 		data-kind={kind}
 		class="bg-bg-2 border-line focus:border-accent text-fg w-full border-0 border-b-4 px-4 py-3 outline-none"
+		aria-describedby={nonNullish(hint) ? `${id}-hint` : undefined}
 		{...FIELD_KIND[kind]}
 		{...rest}
 		bind:value
 	/>
+	{#if nonNullish(hint)}
+		<span id="{id}-hint" class="text-fg-2 text-sm">{@render hint()}</span>
+	{/if}
 </p>
 
 <style>

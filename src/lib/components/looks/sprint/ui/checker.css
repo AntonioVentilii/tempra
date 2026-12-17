@@ -1,0 +1,7 @@
+/* Sprint's chequered flag: a board of chalk and asphalt squares in any strip, a finish line or the
+   top of the scoreboard. `--square` sets the size of a square. */
+.checker {
+	--square: 10px;
+	background: repeating-conic-gradient(var(--fg) 0 25%, var(--bg) 0 50%) 0 0 /
+		calc(2 * var(--square)) calc(2 * var(--square));
+}
