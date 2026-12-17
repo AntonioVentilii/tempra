@@ -1,5 +1,39 @@
 # Changelog
 
+## [0.1.13](https://github.com/AntonioVentilii/tempra/compare/v0.1.12...v0.1.13) (2026-12-17)
+
+
+### Features
+
+* **accounts:** Google sign-in inside the Android and iOS apps ([#117](https://github.com/AntonioVentilii/tempra/issues/117)) ([c29087d](https://github.com/AntonioVentilii/tempra/commit/c29087d8f5d838171ee06ba57a0538e7a0044106))
+* **accounts:** invite athletes and coaches by link, within the squad's seats ([#115](https://github.com/AntonioVentilii/tempra/issues/115)) ([802ea97](https://github.com/AntonioVentilii/tempra/commit/802ea970d4640928195c030d209f3489f130748f))
+* **looks:** Spogliatoio athlete screens ([#122](https://github.com/AntonioVentilii/tempra/issues/122)) ([55fa22e](https://github.com/AntonioVentilii/tempra/commit/55fa22e9d116e3956693502056b6119d98a5b9f5))
+* **looks:** Spogliatoio coach screens ([#124](https://github.com/AntonioVentilii/tempra/issues/124)) ([fb8e698](https://github.com/AntonioVentilii/tempra/commit/fb8e6986fdca8cc78d838cb69aaa6f1332a7bc05))
+* **looks:** Spogliatoio games ([#125](https://github.com/AntonioVentilii/tempra/issues/125)) ([a91b565](https://github.com/AntonioVentilii/tempra/commit/a91b565fa396360f509cbc05671764b9bf4333bb))
+* **looks:** Spogliatoio scaffold ([#120](https://github.com/AntonioVentilii/tempra/issues/120)) ([59d151f](https://github.com/AntonioVentilii/tempra/commit/59d151fdd7ab4b64004fc47c22501f7cfd554f98))
+* **looks:** Spogliatoio shell and pages ([#126](https://github.com/AntonioVentilii/tempra/issues/126)) ([5cfc33e](https://github.com/AntonioVentilii/tempra/commit/5cfc33e5178d845170beb822abfeaeda10d51b40))
+* **looks:** Sprint athlete ([#123](https://github.com/AntonioVentilii/tempra/issues/123)) ([259670d](https://github.com/AntonioVentilii/tempra/commit/259670d819e3e52fe700228f487d939cfe7d616a))
+* **looks:** Sprint coach ([#127](https://github.com/AntonioVentilii/tempra/issues/127)) ([aa8df40](https://github.com/AntonioVentilii/tempra/commit/aa8df4025eac48e08d099e13d9afbed961ef49a7))
+* **looks:** Sprint games ([#121](https://github.com/AntonioVentilii/tempra/issues/121)) ([a5614e4](https://github.com/AntonioVentilii/tempra/commit/a5614e47559355edb92084bbcd89a4ddb8f1ca68))
+* **looks:** Sprint scaffold ([#118](https://github.com/AntonioVentilii/tempra/issues/118)) ([b1cec24](https://github.com/AntonioVentilii/tempra/commit/b1cec244f0d89e9221b29e92c8c9f541abf9f7c6))
+* **looks:** Sprint shell and pages ([#131](https://github.com/AntonioVentilii/tempra/issues/131)) ([67b7f02](https://github.com/AntonioVentilii/tempra/commit/67b7f023e26504295747cf02d043e38271d59960))
+* **supabase:** results and progress follow the signed-in athlete ([#114](https://github.com/AntonioVentilii/tempra/issues/114)) ([c66fbbf](https://github.com/AntonioVentilii/tempra/commit/c66fbbf86fbc7c8b9108f44978109feb42473c36))
+
+
+### Documentation
+
+* **ai:** the target model of accounts, coaches, athletes and plans ([#128](https://github.com/AntonioVentilii/tempra/issues/128)) ([d4fdec3](https://github.com/AntonioVentilii/tempra/commit/d4fdec3a56ed6164c85bc7a0c5ec5ddccb2d8832))
+
+
+### Miscellaneous Chores
+
+* **npm-deps:** bump semver from 7.8.5 to 7.8.6 ([#119](https://github.com/AntonioVentilii/tempra/issues/119)) ([8751e53](https://github.com/AntonioVentilii/tempra/commit/8751e5375edb647ddd4bfef1ebb845116f75ced9))
+
+
+### Code Refactoring
+
+* **looks:** one view per game, drawn with each look's stage and answer ([#129](https://github.com/AntonioVentilii/tempra/issues/129)) ([4f3107e](https://github.com/AntonioVentilii/tempra/commit/4f3107e1b2b5642c08e05d9ad5fff98e11bdc86b))
+
 ## [0.1.12](https://github.com/AntonioVentilii/tempra/compare/v0.1.11...v0.1.12) (2026-12-15)
 
 
