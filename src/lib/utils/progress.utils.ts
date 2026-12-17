@@ -132,3 +132,21 @@ export const RUN_SHOWN_FROM = 2;
 /** The run of right answers after one more answer: one longer on a right one, broken by a wrong one. */
 export const runAfter = ({ run, correct }: { run: number; correct: boolean }): number =>
 	correct ? run + 1 : 0;
+
+/**
+ * The Tempra index over the latest `size` blocks, oldest first, for a trend: `blocks` newest first,
+ * and `latest`, when given, the block just played that ends it.
+ */
+export const indexTrendOf = ({
+	blocks,
+	latest,
+	size
+}: {
+	blocks: readonly Pick<BlockResult, 'index'>[];
+	latest?: Pick<BlockResult, 'index'>;
+	size: number;
+}): number[] =>
+	[...(nonNullish(latest) ? [latest] : []), ...blocks]
+		.slice(0, size)
+		.map((block) => block.index)
+		.reverse();
