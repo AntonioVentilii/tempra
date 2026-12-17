@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { GoNoGoModel } from '#lib/components/games/GoNoGo.model.svelte.js';
 	import { mountWithFeedback } from '#lib/components/games/feedback.svelte.js';
-	import Stage from '#lib/components/looks/gioco/games/Stage.svelte';
+	import { GAME_PARTS } from '#lib/components/looks/game-parts.js';
 	import { localeStore } from '#lib/stores/locale.store.js';
 	import type { GameProps } from '#lib/types/game.js';
 	import { t } from '#lib/utils/i18n.utils.js';
@@ -12,8 +12,9 @@
 	const { game, feedback } = mountWithFeedback(GoNoGoModel, () => props);
 </script>
 
-<!-- One big target: the disc is the stimulus and the answer; between stimuli it sinks into the card. -->
-<Stage feedback={feedback.last}>
+<!-- One big target, for the looks that draw Go/No-Go as a disc: the disc is the stimulus and the
+     answer, in the look's ok and bad colours; between stimuli it sinks into the card. -->
+<GAME_PARTS.stage feedback={feedback.last}>
 	{#snippet stimulus()}
 		<button
 			class={[
@@ -32,4 +33,4 @@
 			{isNullish(game.word) ? '' : t({ locale: $localeStore, key: `game.${game.word}` })}
 		</button>
 	{/snippet}
-</Stage>
+</GAME_PARTS.stage>
