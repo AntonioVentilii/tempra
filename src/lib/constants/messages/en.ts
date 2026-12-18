@@ -336,6 +336,8 @@ export const en: Record<I18nKey, string> = {
 		'To delete it: on the Account page, whenever you like. Login, profile, squad memberships, progress and the results you sent signed in go at once, and so do the squads you own, with their results. Only what the law requires for payments would stay, for the time it requires; there are no payments today.',
 	'privacy.account.7':
 		'Apple and Google, if you sign in with them, know that you use Tempra, under their own privacy rules.',
+	'privacy.account.8':
+		'A record of the invitations, requests and permissions you give or answer: who, what and when, with ids and no names. It is never changed or deleted. [TO CONFIRM: what stays after the account is deleted]',
 	'privacy.why.title': 'Why',
 	'privacy.why.text':
 		'To train with the coach parameters and show the coach your results. No ads, no profiling. Legal basis: [TO COMPLETE].',

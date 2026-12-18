@@ -339,6 +339,8 @@ export const ptBR: Record<I18nKey, string> = {
 		'Para excluí-la: na página Conta, quando quiser. Acesso, perfil, participação nas equipes, progresso e resultados enviados com a conta somem na hora, junto com as equipes de que você é titular e os resultados delas. Só ficaria o que a lei exige sobre pagamentos, pelo tempo que exige; hoje não há pagamentos.',
 	'privacy.account.7':
 		'A Apple e o Google, se você entrar com eles, sabem que você usa o Tempra, segundo as regras de privacidade deles.',
+	'privacy.account.8':
+		'Um registro dos convites, pedidos e permissões que você dá ou responde: quem, o quê e quando, com identificadores e sem nomes. Nunca é alterado nem apagado. [A CONFIRMAR: o que fica depois que a conta é apagada]',
 	'privacy.why.title': 'Por quê',
 	'privacy.why.text':
 		'Para você treinar com os parâmetros do treinador e mostrar a ele os seus resultados. Sem anúncios nem criação de perfis. Base legal: [A COMPLETAR].',

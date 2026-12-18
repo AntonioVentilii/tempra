@@ -335,6 +335,8 @@ export const it = {
 		'Per cancellarlo: dalla pagina Account, quando vuoi. Accesso, profilo, iscrizioni alle squadre, progressi e risultati inviati con l’account se ne vanno subito, e con loro le squadre di cui sei titolare e i loro risultati. Resterebbe solo ciò che la legge impone per i pagamenti, per il tempo che impone; oggi non ci sono pagamenti.',
 	'privacy.account.7':
 		'Apple e Google, se entri con loro, sanno che usi Tempra, secondo le loro regole sulla privacy.',
+	'privacy.account.8':
+		'Un registro degli inviti, delle richieste e dei permessi che dai o a cui rispondi: chi, cosa e quando, con identificativi e senza nomi. Non viene mai modificato né cancellato. [DA CONFERMARE: cosa resta dopo la cancellazione dell’account]',
 	'privacy.why.title': 'Perché',
 	'privacy.why.text':
 		'Per allenarti con i parametri del coach e mostrargli i risultati. Niente pubblicità né profilazione. Base giuridica: [DA COMPLETARE].',
