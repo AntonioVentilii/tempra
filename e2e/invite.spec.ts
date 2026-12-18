@@ -1,6 +1,13 @@
-import { expect } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 import { test } from './look';
-import { COACH_KEY, mockSupabase, signIn, SQUAD_CODE, SQUAD_NAME } from './supabase-mock';
+import {
+	COACH_KEY,
+	mockSupabase,
+	signIn,
+	SQUAD_CODE,
+	SQUAD_NAME,
+	type MockState
+} from './supabase-mock';
 
 const request = { user_id: 'user-2', name: 'Bea', since: '2026-12-15T10:00:00Z' };
 const member = {
@@ -11,10 +18,22 @@ const member = {
 	owner: false
 };
 
+// A coach signed in opens the squad they belong to from their squads.
+const openOwnSquad = async (page: Page, state: MockState) => {
+	await signIn(page);
+	state.mine = [{ code: SQUAD_CODE, name: SQUAD_NAME, role: 'coach' }];
+	await page.goto('/coach');
+	await page
+		.getByTestId('my-squads')
+		.getByRole('button', { name: new RegExp(SQUAD_NAME) })
+		.click();
+};
+
 test('the coach makes, copies and revokes the athletes link, with its QR code', async ({
 	page
 }) => {
 	const state = await mockSupabase(page);
+	await signIn(page);
 	await page.goto('/coach');
 	await page.fill('#squad-name', 'Velocisti U20');
 	await page.getByTestId('create-submit').click();
@@ -25,7 +44,7 @@ test('the coach makes, copies and revokes the athletes link, with its QR code', 
 	await expect(invites.getByTestId('qr-code')).toBeVisible();
 	expect(state.calls.find((c) => c.fn === 'create_squad_invite')?.body).toMatchObject({
 		p_code: SQUAD_CODE,
-		p_coach_key: COACH_KEY,
+		p_coach_key: null,
 		p_role: 'athlete'
 	});
 
@@ -37,9 +56,21 @@ test('the coach makes, copies and revokes the athletes link, with its QR code', 
 	await expect(invites.getByTestId('qr-code')).toHaveCount(0);
 	await expect(invites.getByTestId('invite-create-athlete')).toBeVisible();
 
-	// The owner (here, the key) also invites coaches and deletes the squad.
+	// The owner also invites coaches and deletes the squad.
 	await expect(invites.getByTestId('invite-create-coach')).toBeVisible();
 	await expect(page.getByTestId('squad-delete')).toBeVisible();
+});
+
+test('a squad without owner has no athletes link, only the coach link of its key', async ({
+	page
+}) => {
+	await mockSupabase(page);
+	await page.goto(`/coach?code=${SQUAD_CODE}&key=${COACH_KEY}`);
+
+	const invites = page.getByTestId('squad-invites');
+	await expect(invites.getByTestId('invite-create-coach')).toBeVisible();
+	await expect(invites.getByTestId('invite-create-athlete')).toHaveCount(0);
+	await expect(invites.getByTestId('qr-code')).toHaveCount(0);
 });
 
 test('an athlete opens the link, signs in, chooses a name and is in', async ({ page }) => {
@@ -86,7 +117,7 @@ test('a link that no longer works says so', async ({ page }) => {
 test('the coach lets a request in and removes an athlete', async ({ page }) => {
 	const state = await mockSupabase(page);
 	state.people = { ...state.people, seats: 2, members: [member], requests: [request] };
-	await page.goto(`/coach?code=${SQUAD_CODE}&key=${COACH_KEY}`);
+	await openOwnSquad(page, state);
 
 	const people = page.getByTestId('squad-members');
 	await expect(page.getByTestId('members-seats')).toHaveText('1 di 2 posti atleta');
@@ -120,13 +151,7 @@ test('a second coach does not invite coaches, remove them or delete the squad', 
 			{ ...member, user_id: 'user-4', name: 'Pia', role: 'coach' }
 		]
 	};
-	await signIn(page);
-	state.mine = [{ code: SQUAD_CODE, name: SQUAD_NAME, role: 'coach' }];
-	await page.goto('/coach');
-	await page
-		.getByTestId('my-squads')
-		.getByRole('button', { name: new RegExp(SQUAD_NAME) })
-		.click();
+	await openOwnSquad(page, state);
 
 	await expect(page.getByTestId('squad-members')).toContainText('Pia');
 	await expect(page.getByTestId('member-remove')).toHaveCount(0);

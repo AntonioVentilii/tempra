@@ -67,7 +67,7 @@
 
 <SquadInvites
 	{links}
-	owner={people.owner}
+	invitable={people.invitable}
 	{busy}
 	onCreate={(role) => change(() => createSquadInvite({ session, role }))}
 	onCopy={copy}

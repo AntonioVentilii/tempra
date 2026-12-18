@@ -88,18 +88,17 @@ A coach may have a coach of their own (one or none), in a squad or avulso, and t
 
 ## What changes in the merged code
 
-Correction PRs before E (B, C and D built per-squad membership). Every production migration still needs Antonio's yes. Done: the audit log (`audit_log`, [`backend/README.md`](./backend/README.md#audit-log)).
+Correction PRs before E (B, C and D built per-squad membership). Every production migration still needs Antonio's yes. Done: the audit log (`audit_log`, [`backend/README.md`](./backend/README.md#audit-log)); the coaching link (`coaching_links`, with `squad_members` for coaches only and removal ending the link with its grace; [`backend/README.md`](./backend/README.md#squads-and-accounts)).
 
-1. **Coaching link.** A new table holding: coach, athlete, an optional squad, status, start, end, end reason, grace end, the avulso program or the per-athlete overrides, and the earlier-history permission. `squad_members` keeps coaches only (owner and assistants).
-2. **Seats per coach.** The seat function and trigger move onto the links.
-3. **Invites.** `join_squad` becomes an explicit accept that ends the previous link. Invites by handle are added, and join requests become "waiting". Removing an athlete ends the link with grace.
-4. **Results of the person.**
+1. **Seats per coach.** The seat function and trigger, already on the links, count per coach instead of per squad.
+2. **Invites.** `join_squad` becomes an explicit accept that ends the previous link. Invites by handle are added, and join requests become "waiting".
+3. **Results of the person.**
    - `results.squad_id` becomes optional, `on delete set null` for results with an account, and every result records the link it was played in.
    - `submit_result` works without a squad.
    - `delete_squad` and `delete_athlete_results` touch only anonymous results, which are stored by name.
    - `squad_progress` serves anonymous names only.
-5. **One visibility rule** (above), used by every read RPC.
-6. **The program per athlete** on the link.
+4. **One visibility rule** (above), used by every read RPC.
+5. **The program per athlete** on the link.
 
 Outside accounts, a small PR of its own: game order and block by rounds.
 

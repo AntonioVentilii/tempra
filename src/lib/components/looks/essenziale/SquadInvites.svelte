@@ -8,7 +8,7 @@
 	import { t } from '#lib/utils/i18n.utils.js';
 	import { isNullish, nonNullish } from '#lib/utils/nullish.utils.js';
 
-	let { links, owner, busy, onCreate, onCopy, onRevoke }: SquadInvitesProps = $props();
+	let { links, invitable, busy, onCreate, onCopy, onRevoke }: SquadInvitesProps = $props();
 </script>
 
 <!-- A role's link: made on demand, then copied or revoked. -->
@@ -37,24 +37,28 @@
 	</div>
 {/snippet}
 
-<Section title={t({ locale: $localeStore, key: 'coach.invite.title' })} data-tid="squad-invites">
-	<p class="text-fg-2 max-w-prose text-sm">
-		{t({ locale: $localeStore, key: 'coach.invite.athletes.text' })}
-	</p>
-	{#if nonNullish(links.athlete)}
-		<QrCode
-			text={links.athlete}
-			label={t({ locale: $localeStore, key: 'coach.invite.qr' })}
-			class="w-48"
-		/>
-	{/if}
-	{@render controls('athlete')}
+{#if invitable.length > 0}
+	<Section title={t({ locale: $localeStore, key: 'coach.invite.title' })} data-tid="squad-invites">
+		{#if invitable.includes('athlete')}
+			<p class="text-fg-2 max-w-prose text-sm">
+				{t({ locale: $localeStore, key: 'coach.invite.athletes.text' })}
+			</p>
+			{#if nonNullish(links.athlete)}
+				<QrCode
+					text={links.athlete}
+					label={t({ locale: $localeStore, key: 'coach.invite.qr' })}
+					class="w-48"
+				/>
+			{/if}
+			{@render controls('athlete')}
+		{/if}
 
-	{#if owner}
-		<h3 class="pt-6 text-xl">{t({ locale: $localeStore, key: 'coach.invite.coach.title' })}</h3>
-		<p class="text-fg-2 max-w-prose text-sm">
-			{t({ locale: $localeStore, key: 'coach.invite.coach.text' })}
-		</p>
-		{@render controls('coach')}
-	{/if}
-</Section>
+		{#if invitable.includes('coach')}
+			<h3 class="pt-6 text-xl">{t({ locale: $localeStore, key: 'coach.invite.coach.title' })}</h3>
+			<p class="text-fg-2 max-w-prose text-sm">
+				{t({ locale: $localeStore, key: 'coach.invite.coach.text' })}
+			</p>
+			{@render controls('coach')}
+		{/if}
+	</Section>
+{/if}
