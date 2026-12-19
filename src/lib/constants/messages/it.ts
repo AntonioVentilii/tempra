@@ -45,10 +45,10 @@ export const it = {
 	'account.invites.decline': 'Rifiuta',
 	'account.invites.joined': 'Ora ti alleni con {coach}',
 	'account.delete.text':
-		'Se ne vanno per sempre l’accesso, il profilo, le iscrizioni alle squadre, i tuoi progressi e i risultati inviati con l’account. Anche le squadre che alleni se ne vanno, con i parametri e tutti i risultati. I risultati inviati senza account restano finché il coach non li cancella.',
+		'Se ne vanno per sempre l’accesso, il profilo, le iscrizioni alle squadre, i tuoi progressi e i risultati inviati con l’account. Anche le squadre di cui sei titolare se ne vanno, con i parametri e i risultati inviati senza account; quelli che altri hanno inviato con il loro account restano loro.',
 	'account.delete': 'Elimina il mio account',
 	'account.delete.confirm':
-		'Eliminare il tuo account per sempre? Se ne vanno anche le squadre che alleni e i loro risultati. Non si può recuperare.',
+		'Eliminare il tuo account per sempre? Se ne vanno anche le squadre di cui sei titolare e i risultati inviati lì senza account. Non si può recuperare.',
 	'account.deleted': 'Account eliminato',
 	'account.error.send': 'Non riusciamo a mandare il codice. Controlla l’email e riprova.',
 	'account.error.code': 'Codice sbagliato o scaduto.',
@@ -184,7 +184,7 @@ export const it = {
 	'coach.members.unnamed': 'Senza nome',
 	'coach.members.remove': 'Togli',
 	'coach.members.remove.confirm':
-		'Togliere {name} dalla squadra? Il posto si libera; i suoi risultati restano finché non li cancelli.',
+		'Togliere {name} dalla squadra? Il posto si libera; i suoi risultati restano suoi.',
 	'coach.members.removed': '{name} non è più nella squadra',
 	'coach.requests.title': 'Aspettano un posto',
 	'coach.requests.full':
@@ -326,14 +326,14 @@ export const it = {
 	'coach.athlete.back': 'Chiudi',
 	'coach.athlete.delete': 'Cancella i dati di questo atleta',
 	'coach.athlete.delete.confirm':
-		'Cancellare tutti i risultati di {name}? Non si possono recuperare.',
+		'Cancellare i risultati di {name} inviati senza account? Quelli inviati con un account restano di chi li ha fatti. Non si possono recuperare.',
 	'coach.athlete.deleted': 'Risultati di {name} cancellati',
 	'coach.squad.delete.title': 'Elimina la squadra',
 	'coach.squad.delete.text':
-		'Cancella la squadra, i parametri e tutti i risultati degli atleti. Il codice smette di funzionare.',
+		'Cancella la squadra, i parametri e i risultati inviati senza account; quelli inviati con un account restano di chi li ha fatti. Il codice smette di funzionare.',
 	'coach.squad.delete': 'Elimina squadra e dati',
 	'coach.squad.delete.confirm':
-		'Eliminare la squadra e tutti i risultati? Non si possono recuperare.',
+		'Eliminare la squadra e i risultati inviati senza account? Non si possono recuperare.',
 	'coach.squad.deleted': 'Squadra e dati eliminati',
 	'coach.delete.error': 'Cancellazione non riuscita. Controlla la connessione.',
 	'coach.recent': 'Ultimi blocchi della squadra',
@@ -369,7 +369,7 @@ export const it = {
 		'Chi lo vede: i coach delle tue squadre, e di quelle in cui chiedi di entrare, vedono soprannome e nome, mai l’email.',
 	'privacy.account.5': 'Per quanto: finché tieni l’account. [DA CONFERMARE: account inutilizzati]',
 	'privacy.account.6':
-		'Per cancellarlo: dalla pagina Account, quando vuoi. Accesso, profilo, iscrizioni alle squadre, progressi e risultati inviati con l’account se ne vanno subito, e con loro le squadre di cui sei titolare e i loro risultati. Resterebbe solo ciò che la legge impone per i pagamenti, per il tempo che impone; oggi non ci sono pagamenti.',
+		'Per cancellarlo: dalla pagina Account, quando vuoi. Accesso, profilo, iscrizioni alle squadre, progressi e risultati inviati con l’account se ne vanno subito, e con loro le squadre di cui sei titolare e i risultati inviati lì senza account. Resterebbe solo ciò che la legge impone per i pagamenti, per il tempo che impone; oggi non ci sono pagamenti.',
 	'privacy.account.7':
 		'Apple e Google, se entri con loro, sanno che usi Tempra, secondo le loro regole sulla privacy.',
 	'privacy.account.8':
@@ -386,7 +386,7 @@ export const it = {
 	'privacy.where.3': 'Sul telefono: squadra, nome e ultimi risultati.',
 	'privacy.keep.title': 'Per quanto',
 	'privacy.keep.text':
-		'Finché il coach non li cancella: puoi chiederglielo tu. Per i risultati non c’è una scadenza automatica.',
+		'I risultati inviati con l’account sono tuoi: restano finché tieni l’account, ti seguono da un coach all’altro e nessun altro li cancella. Quelli inviati solo con un nome restano finché il coach non li cancella: puoi chiederglielo tu. Per i risultati non c’è una scadenza automatica.',
 	'privacy.analytics.title': 'Statistiche d’uso',
 	'privacy.analytics.1':
 		'Cosa: schermate e funzioni usate, parametri dei blocchi, lingua, tipo di dispositivo e versione dell’app, con un codice casuale di questo telefono e il codice squadra. Mai nomi, testi, punteggi o il tuo account.',

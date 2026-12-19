@@ -49,10 +49,10 @@ export const ptBR: Record<I18nKey, string> = {
 	'account.invites.decline': 'Recusar',
 	'account.invites.joined': 'Agora você treina com {coach}',
 	'account.delete.text':
-		'Somem para sempre o acesso, o perfil, a sua participação nas equipes, o seu progresso e os resultados enviados com a conta. As equipes que você treina também somem, com os parâmetros e todos os resultados. Os resultados enviados sem conta ficam até o treinador apagá-los.',
+		'Somem para sempre o acesso, o perfil, a sua participação nas equipes, o seu progresso e os resultados enviados com a conta. As equipes de que você é titular também somem, com os parâmetros e os resultados enviados sem conta; os que outros enviaram com a própria conta continuam deles.',
 	'account.delete': 'Excluir minha conta',
 	'account.delete.confirm':
-		'Excluir a sua conta para sempre? As equipes que você treina e os resultados delas também somem. Não será possível recuperar.',
+		'Excluir a sua conta para sempre? As equipes de que você é titular e os resultados enviados nelas sem conta também somem. Não será possível recuperar.',
 	'account.deleted': 'Conta excluída',
 	'account.error.send': 'Não conseguimos enviar o código. Confira o e-mail e tente de novo.',
 	'account.error.code': 'Código errado ou expirado.',
@@ -188,7 +188,7 @@ export const ptBR: Record<I18nKey, string> = {
 	'coach.members.unnamed': 'Sem nome',
 	'coach.members.remove': 'Remover',
 	'coach.members.remove.confirm':
-		'Remover {name} da equipe? A vaga fica livre; os resultados ficam até você apagá-los.',
+		'Remover {name} da equipe? A vaga fica livre; os resultados continuam dele.',
 	'coach.members.removed': '{name} não está mais na equipe',
 	'coach.requests.title': 'Esperam uma vaga',
 	'coach.requests.full':
@@ -330,14 +330,14 @@ export const ptBR: Record<I18nKey, string> = {
 	'coach.athlete.back': 'Fechar',
 	'coach.athlete.delete': 'Apagar os dados deste atleta',
 	'coach.athlete.delete.confirm':
-		'Apagar todos os resultados de {name}? Não será possível recuperar.',
+		'Apagar os resultados que {name} enviou sem conta? Os enviados com uma conta continuam de quem os fez. Não será possível recuperar.',
 	'coach.athlete.deleted': 'Resultados de {name} apagados',
 	'coach.squad.delete.title': 'Excluir a equipe',
 	'coach.squad.delete.text':
-		'Apaga a equipe, os parâmetros e todos os resultados dos atletas. O código para de funcionar.',
+		'Apaga a equipe, os parâmetros e os resultados enviados sem conta; os enviados com uma conta continuam de quem os fez. O código deixa de funcionar.',
 	'coach.squad.delete': 'Excluir equipe e dados',
 	'coach.squad.delete.confirm':
-		'Excluir a equipe e todos os resultados? Não será possível recuperar.',
+		'Apagar a equipe e os resultados enviados sem conta? Não será possível recuperar.',
 	'coach.squad.deleted': 'Equipe e dados excluídos',
 	'coach.delete.error': 'Não foi possível apagar. Verifique a conexão.',
 	'coach.recent': 'Últimos blocos da equipe',
@@ -374,7 +374,7 @@ export const ptBR: Record<I18nKey, string> = {
 	'privacy.account.5':
 		'Por quanto tempo: enquanto você mantiver a conta. [A CONFIRMAR: contas sem uso]',
 	'privacy.account.6':
-		'Para excluí-la: na página Conta, quando quiser. Acesso, perfil, participação nas equipes, progresso e resultados enviados com a conta somem na hora, junto com as equipes de que você é titular e os resultados delas. Só ficaria o que a lei exige sobre pagamentos, pelo tempo que exige; hoje não há pagamentos.',
+		'Para excluí-la: na página Conta, quando quiser. Acesso, perfil, participação nas equipes, progresso e resultados enviados com a conta somem na hora, junto com as equipes de que você é titular e os resultados enviados nelas sem conta. Só ficaria o que a lei exige sobre pagamentos, pelo tempo que exige; hoje não há pagamentos.',
 	'privacy.account.7':
 		'A Apple e o Google, se você entrar com eles, sabem que você usa o Tempra, segundo as regras de privacidade deles.',
 	'privacy.account.8':
@@ -391,7 +391,7 @@ export const ptBR: Record<I18nKey, string> = {
 	'privacy.where.3': 'No seu celular: equipe, nome e últimos resultados.',
 	'privacy.keep.title': 'Por quanto tempo',
 	'privacy.keep.text':
-		'Até o treinador apagar, o que você pode pedir a ele. Os resultados não têm prazo automático.',
+		'Os resultados enviados com a sua conta são seus: ficam enquanto você mantiver a conta, seguem você de um treinador para outro e ninguém mais os apaga. Os enviados só com um nome ficam até o treinador apagá-los, o que você pode pedir a ele. Os resultados não têm prazo automático.',
 	'privacy.analytics.title': 'Estatísticas de uso',
 	'privacy.analytics.1':
 		'O quê: telas e funções usadas, parâmetros dos blocos, idioma, tipo de aparelho e versão do app, com um código aleatório deste celular e o código da equipe. Nunca nomes, textos, pontuações ou a sua conta.',

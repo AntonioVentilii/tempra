@@ -48,10 +48,10 @@ export const en: Record<I18nKey, string> = {
 	'account.invites.decline': 'Decline',
 	'account.invites.joined': 'You now train with {coach}',
 	'account.delete.text':
-		'Your login, your profile, your place in your squads, your progress and the results you sent signed in go for good. Squads you coach go too, with their settings and every result. Results sent without an account stay until the coach deletes them.',
+		'Your login, your profile, your place in your squads, your progress and the results you sent signed in go for good. Squads you own go too, with their settings and the results sent there without an account; results others sent with their own account stay theirs.',
 	'account.delete': 'Delete my account',
 	'account.delete.confirm':
-		'Delete your account for good? Squads you coach and their results go too. It cannot be recovered.',
+		'Delete your account for good? Squads you own and the results sent there without an account go too. It cannot be recovered.',
 	'account.deleted': 'Account deleted',
 	'account.error.send': 'We could not send the code. Check the email and try again.',
 	'account.error.code': 'Wrong or expired code.',
@@ -187,7 +187,7 @@ export const en: Record<I18nKey, string> = {
 	'coach.members.unnamed': 'No name',
 	'coach.members.remove': 'Remove',
 	'coach.members.remove.confirm':
-		'Remove {name} from the squad? The seat frees up; their results stay until you delete them.',
+		'Remove {name} from the squad? The seat frees up; their results stay theirs.',
 	'coach.members.removed': '{name} is no longer in the squad',
 	'coach.requests.title': 'Waiting for a seat',
 	'coach.requests.full':
@@ -328,13 +328,15 @@ export const en: Record<I18nKey, string> = {
 	'coach.athlete.chart': 'Tempra index and accuracy over time',
 	'coach.athlete.back': 'Close',
 	'coach.athlete.delete': "Delete this athlete's data",
-	'coach.athlete.delete.confirm': "Delete all of {name}'s results? They cannot be recovered.",
+	'coach.athlete.delete.confirm':
+		'Delete the results {name} sent without an account? Those sent with an account stay with whoever made them. They cannot be recovered.',
 	'coach.athlete.deleted': "{name}'s results deleted",
 	'coach.squad.delete.title': 'Delete the squad',
 	'coach.squad.delete.text':
-		'Deletes the squad, its parameters and every athlete result. The code stops working.',
+		'Deletes the squad, its settings and the results sent without an account; those sent with an account stay with whoever made them. The code stops working.',
 	'coach.squad.delete': 'Delete squad and data',
-	'coach.squad.delete.confirm': 'Delete the squad and every result? They cannot be recovered.',
+	'coach.squad.delete.confirm':
+		'Delete the squad and the results sent without an account? They cannot be recovered.',
 	'coach.squad.deleted': 'Squad and data deleted',
 	'coach.delete.error': 'Deletion failed. Check your connection.',
 	'coach.recent': 'Latest squad blocks',
@@ -371,7 +373,7 @@ export const en: Record<I18nKey, string> = {
 	'privacy.account.5':
 		'How long: as long as you keep the account. [TO CONFIRM: accounts left unused]',
 	'privacy.account.6':
-		'To delete it: on the Account page, whenever you like. Login, profile, squad memberships, progress and the results you sent signed in go at once, and so do the squads you own, with their results. Only what the law requires for payments would stay, for the time it requires; there are no payments today.',
+		'To delete it: on the Account page, whenever you like. Login, profile, squad memberships, progress and the results you sent signed in go at once, and so do the squads you own, with the results sent there without an account. Only what the law requires for payments would stay, for the time it requires; there are no payments today.',
 	'privacy.account.7':
 		'Apple and Google, if you sign in with them, know that you use Tempra, under their own privacy rules.',
 	'privacy.account.8':
@@ -388,7 +390,7 @@ export const en: Record<I18nKey, string> = {
 	'privacy.where.3': 'On your phone: squad, name and latest results.',
 	'privacy.keep.title': 'How long',
 	'privacy.keep.text':
-		'Until the coach deletes it, which you can ask for. Results have no automatic expiry.',
+		'Results sent with your account are yours: they stay while you keep the account, follow you from coach to coach, and nobody else deletes them. Those sent with only a name stay until the coach deletes them, which you can ask for. Results have no automatic expiry.',
 	'privacy.analytics.title': 'Usage statistics',
 	'privacy.analytics.1':
 		'What: screens and features used, block parameters, language, device type and app version, with a random code of this phone and the squad code. Never names, text, scores or your account.',
