@@ -11,15 +11,15 @@
 -- Not applied yet: to project znhomweyvdkkhvgcnvdc as `one_visibility_rule`, after Antonio's yes,
 -- and after `results_of_the_person`.
 
--- Which of a person's results a link of theirs shows: those played in it, and the earlier ones when
--- the athlete shares them. The one rule, which may_see_result and squad_results apply.
+-- Which of a person's results a link of theirs shows: those played in it, and the ones played
+-- before it when the athlete shares them. Both go by when the block was played, not when it arrived. The one rule, which may_see_result and squad_results apply.
 create or replace function public.link_shows(p_link public.coaching_links, p_result public.results)
 returns boolean
 language sql set search_path = public immutable
 as $$
   select p_link.athlete_id = p_result.user_id
     and p_link.status <> 'ended'
-    and (p_link.id = p_result.link_id or (p_link.shares_history and p_result.created_at < p_link.started_at));
+    and (p_link.id = p_result.link_id or (p_link.shares_history and p_result.played_at < p_link.started_at));
 $$;
 
 -- Whether a coach may see a person's result: a live link of the athlete with them, or in a squad
