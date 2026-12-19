@@ -8,6 +8,7 @@ import type {
 	SquadInvite,
 	SquadMember,
 	SquadPeople,
+	SquadPerson,
 	SquadRole
 } from '#lib/types/config.js';
 import type { ProgressRow } from '#lib/types/result.js';
@@ -64,7 +65,7 @@ export interface MockState {
 		elsewhere: number;
 	};
 	/** What `invite_squad` says beyond the squad and the role: its coach, and the test person's current one. */
-	invite: Pick<SquadInvite, 'coach' | 'current_coach'>;
+	invite: Pick<SquadInvite, 'coach' | 'switches' | 'current_coach'>;
 	/** The test person's coach and wait, as `my_coach` answers them; joining, sharing and leaving change them. */
 	coaches: MyCoach[];
 	/** The handles `invite_by_handle` knows, with the name each profile shows. */
@@ -334,9 +335,15 @@ const inviteHandle = (state: MockState, body: Record<string, unknown>) => {
 		return 'unknown';
 	}
 
+	// One invite per coach and person: a second one replaces the first.
 	const invite = { user_id: `user-${handle}`, name, since: new Date().toISOString() };
-	const list = isNullish(body.p_code) ? state.athletes.invites : state.people.handle_invites;
-	list.push(invite);
+	const others = (list: SquadPerson[]) => list.filter((one) => one.user_id !== invite.user_id);
+
+	if (isNullish(body.p_code)) {
+		state.athletes.invites = [...others(state.athletes.invites), invite];
+	} else {
+		state.people.handle_invites = [...others(state.people.handle_invites), invite];
+	}
 
 	return 'sent';
 };
@@ -442,7 +449,7 @@ export const mockSupabase = async (
 		handles: {},
 		athletes: { seats: 30, athletes: 0, full: false, avulso: [], invites: [], waiting: [] },
 		myInvites: [],
-		invite: { coach: 'Olga', current_coach: null },
+		invite: { coach: 'Olga', switches: false, current_coach: null },
 		coaches: [],
 		joined: [],
 		sent: [],
@@ -654,7 +661,12 @@ export const mockSupabase = async (
 
 				return;
 			case 'leave_coach':
-				state.coaches = [];
+				state.coaches = state.coaches.filter((one) => one.status === 'waiting');
+				await json(route, null);
+
+				return;
+			case 'stop_waiting':
+				state.coaches = state.coaches.filter((one) => one.status !== 'waiting');
 				await json(route, null);
 
 				return;

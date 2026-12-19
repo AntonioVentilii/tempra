@@ -127,8 +127,8 @@ where r.user_id is null
 group by r.squad_id, r.athlete;
 
 -- A block: by name in a squad without an account; with one, the person's, in the squad of the code
--- if any (none for someone training without a squad) and in the link they had active, when it is
--- the squad's or they played without one. A second send of the same block answers the first row.
+-- if any (none for someone training without a squad) and in the link they had active there: the
+-- squad's link, or an avulso link for a block played without a squad. A second send of the same block answers the first row.
 create or replace function public.submit_result(
   p_code text, p_athlete text, p_game text, p_difficulty int, p_score int,
   p_accuracy numeric, p_mean_rt_ms int, p_trials int, p_duration_ms int, p_params jsonb
@@ -165,8 +165,7 @@ begin
   end if;
   if auth.uid() is not null then
     select l.id into v_link from public.coaching_links l
-    where l.athlete_id = auth.uid() and l.status = 'active'
-      and (v_squad is null or l.squad_id is not distinct from v_squad);
+    where l.athlete_id = auth.uid() and l.status = 'active' and l.squad_id is not distinct from v_squad;
   end if;
   -- A second send of the block hits one of the two `results_once_*` indexes and stores nothing.
   insert into public.results (squad_id, code, athlete, game, difficulty, score, accuracy, mean_rt_ms, trials, duration_ms, params, user_id, link_id)
@@ -214,13 +213,17 @@ create or replace function public.athlete_totals(p_code text, p_coach_key text)
 returns table (athlete text, xp int, blocks int)
 language sql security definer set search_path = public stable
 as $$
-  with squad as (select public.coached_squad_id(p_code, p_coach_key) as id)
-  select p.athlete, p.xp, p.blocks
-  from public.squad_progress p, squad
-  where p.squad_id = squad.id
-  union all
-  select r.athlete, least(sum(r.score), 2147483647)::int, count(*)::int
-  from public.results r, squad
-  where r.squad_id = squad.id and r.user_id is not null
-  group by r.athlete;
+  -- A name sent both with and without an account is one row of the roster, as the app groups it.
+  with squad as (select public.coached_squad_id(p_code, p_coach_key) as id),
+  parts as (
+    select p.athlete, p.xp::bigint as xp, p.blocks
+    from public.squad_progress p, squad
+    where p.squad_id = squad.id
+    union all
+    select r.athlete, sum(r.score), count(*)::int
+    from public.results r, squad
+    where r.squad_id = squad.id and r.user_id is not null
+    group by r.athlete
+  )
+  select athlete, least(sum(xp), 2147483647)::int, sum(blocks)::int from parts group by athlete;
 $$;

@@ -44,6 +44,8 @@ export const ptBR: Record<I18nKey, string> = {
 	'account.coach.leave': 'Deixar o treinador',
 	'account.coach.leave.confirm': 'Parar de treinar com {coach}? Seus resultados continuam seus.',
 	'account.coach.left': 'Você não treina mais com {coach}',
+	'account.coach.stop': 'Parar de esperar',
+	'account.coach.stopped': 'Você não espera mais por {coach}',
 	'account.invites.title': 'Convites',
 	'account.invites.solo': '{coach} quer treinar você.',
 	'account.invites.decline': 'Recusar',
