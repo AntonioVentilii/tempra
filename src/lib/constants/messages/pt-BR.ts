@@ -384,7 +384,7 @@ export const ptBR: Record<I18nKey, string> = {
 		'Para você treinar com os parâmetros do treinador e mostrar a ele os seus resultados. Sem anúncios nem criação de perfis. Base legal: [A COMPLETAR].',
 	'privacy.see.title': 'Quem vê',
 	'privacy.see.text':
-		'O treinador vê nomes e resultados. Quem tem só o código vê quem está online, não os resultados.',
+		'O treinador vê os resultados enviados com um nome na equipe dele; com a sua conta, os feitos enquanto ele treina você, e os de antes só se você permitir. Quando você deixa de treinar com ele, ele não vê mais nada. Quem tem só o código vê quem está online, não os resultados.',
 	'privacy.where.title': 'Onde ficam',
 	'privacy.where.1': 'Banco de dados: Supabase, Zurique (Suíça, adequada para a UE).',
 	'privacy.where.2': 'Site: GitHub Pages (EUA), vê o endereço IP.',

@@ -383,7 +383,7 @@ export const en: Record<I18nKey, string> = {
 		'To train with the coach parameters and show the coach your results. No ads, no profiling. Legal basis: [TO COMPLETE].',
 	'privacy.see.title': 'Who sees it',
 	'privacy.see.text':
-		'The coach sees names and results. Whoever has only the code sees who is online, not results.',
+		'The coach sees the results sent with a name in their squad; with your account, those made while they train you, and earlier ones only if you allow it. Once you stop training with them they see nothing more. Whoever has only the code sees who is online, not results.',
 	'privacy.where.title': 'Where it lives',
 	'privacy.where.1': 'Database: Supabase, Zurich (Switzerland, adequate for the EU).',
 	'privacy.where.2': 'Website: GitHub Pages (US), sees the IP address.',

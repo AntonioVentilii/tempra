@@ -379,7 +379,7 @@ export const it = {
 		'Per allenarti con i parametri del coach e mostrargli i risultati. Niente pubblicità né profilazione. Base giuridica: [DA COMPLETARE].',
 	'privacy.see.title': 'Chi li vede',
 	'privacy.see.text':
-		'Il coach vede nomi e risultati. Chi ha solo il codice vede chi è online, non i risultati.',
+		'Il coach vede i risultati inviati con un nome nella sua squadra; con l’account, quelli fatti mentre ti allena, e quelli di prima solo se glielo permetti. Quando smetti di allenarti con lui non vede più nulla. Chi ha solo il codice vede chi è online, non i risultati.',
 	'privacy.where.title': 'Dove sono',
 	'privacy.where.1': 'Database: Supabase, Zurigo (Svizzera, adeguata per l’UE).',
 	'privacy.where.2': 'Sito: GitHub Pages (USA), vede l’indirizzo IP.',
