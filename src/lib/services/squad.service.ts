@@ -277,10 +277,10 @@ export const getSquadPeople = async ({
 
 	throwIfError(error);
 
-	const people = data as Partial<SquadPeople> & Omit<SquadPeople, 'invitable'>;
+	const people = data as Partial<SquadPeople> & Omit<SquadPeople, 'invitable' | 'left'>;
 
-	// A database not yet migrated sends no `invitable`: no link is offered then, and nothing breaks.
-	return { ...people, invitable: people.invitable ?? [] };
+	// A database not yet migrated sends none of the newer lists: they are empty then, and nothing breaks.
+	return { ...people, invitable: people.invitable ?? [], left: people.left ?? [] };
 };
 
 interface InviteParams {
