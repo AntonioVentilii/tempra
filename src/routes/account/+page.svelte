@@ -40,6 +40,7 @@
 	import { t, type I18nKey } from '#lib/utils/i18n.utils.js';
 	import { nonNullish } from '#lib/utils/nullish.utils.js';
 	import { onMount, tick } from 'svelte';
+	import CoachPanel from './CoachPanel.svelte';
 
 	const {
 		signIn: SignInView,
@@ -252,6 +253,9 @@
 		onSignOut={() => void run(signOut, 'account.error.generic')}
 		onDelete={deleteAccount}
 	/>
+	{#if nonNullish(profile)}
+		<CoachPanel />
+	{/if}
 {:else if $signInStore.status === 'signed-out' && nonNullish(codeSentTo)}
 	<EmailCodeView
 		email={codeSentTo}

@@ -1,4 +1,4 @@
-import { expect } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 import { test } from './look';
 import {
 	COACH_KEY,
@@ -6,7 +6,8 @@ import {
 	mockSupabase,
 	signIn,
 	SQUAD_CODE,
-	SQUAD_NAME
+	SQUAD_NAME,
+	type MockState
 } from './supabase-mock';
 
 const request = { user_id: 'user-2', name: 'Bea', since: '2026-12-15T10:00:00Z' };
@@ -18,19 +19,33 @@ const member = {
 	owner: false
 };
 
+// A coach signed in opens the squad they belong to from their squads.
+const openOwnSquad = async (page: Page, state: MockState) => {
+	await signIn(page);
+	state.mine = [{ code: SQUAD_CODE, name: SQUAD_NAME, role: 'coach' }];
+	await page.goto('/coach');
+	await page
+		.getByTestId('my-squads')
+		.getByRole('button', { name: new RegExp(SQUAD_NAME) })
+		.click();
+};
+
 test('the coach makes, copies and revokes the athletes link, with its QR code', async ({
 	page
 }) => {
 	const state = await mockSupabase(page);
+	await signIn(page);
 	await createSquad(page);
 
 	const invites = page.getByTestId('squad-invites');
-	await expect(page.getByTestId('members-seats')).toHaveText('0 di 30 posti atleta');
+	await expect(page.getByTestId('members-seats')).toHaveText(
+		'0 di 30 posti atleta del titolare, in tutte le sue squadre'
+	);
 	await invites.getByTestId('invite-create-athlete').click();
 	await expect(invites.getByTestId('qr-code')).toBeVisible();
 	expect(state.calls.find((c) => c.fn === 'create_squad_invite')?.body).toMatchObject({
 		p_code: SQUAD_CODE,
-		p_coach_key: COACH_KEY,
+		p_coach_key: null,
 		p_role: 'athlete'
 	});
 
@@ -42,9 +57,21 @@ test('the coach makes, copies and revokes the athletes link, with its QR code', 
 	await expect(invites.getByTestId('qr-code')).toHaveCount(0);
 	await expect(invites.getByTestId('invite-create-athlete')).toBeVisible();
 
-	// The owner (here, the key) also invites coaches and deletes the squad.
+	// The owner also invites coaches and deletes the squad.
 	await expect(invites.getByTestId('invite-create-coach')).toBeVisible();
 	await expect(page.getByTestId('squad-delete')).toBeVisible();
+});
+
+test('a squad without owner has no athletes link, only the coach link of its key', async ({
+	page
+}) => {
+	await mockSupabase(page);
+	await page.goto(`/coach?code=${SQUAD_CODE}&key=${COACH_KEY}`);
+
+	const invites = page.getByTestId('squad-invites');
+	await expect(invites.getByTestId('invite-create-coach')).toBeVisible();
+	await expect(invites.getByTestId('invite-create-athlete')).toHaveCount(0);
+	await expect(invites.getByTestId('qr-code')).toHaveCount(0);
 });
 
 test('an athlete opens the link, signs in, chooses a name and is in', async ({ page }) => {
@@ -61,15 +88,37 @@ test('an athlete opens the link, signs in, chooses a name and is in', async ({ p
 	await page.getByRole('button', { name: 'Salva' }).click();
 	await expect(page).toHaveURL(/\/join\?invite=tok-athlete$/);
 
-	// Straight into the squad, under the name the coaches see.
-	await page.getByTestId('invite-join').click();
+	// Straight into the squad, under the name the coaches see, after answering about earlier results.
+	await expect(page.getByTestId('invite')).toContainText('Olga ti invita');
+	await expect(page.getByTestId('invite-switch')).toHaveCount(0);
+	await page.getByTestId('invite-join-fresh').click();
 	await expect(page.getByTestId('athlete-home')).toBeVisible();
 	await expect(page.getByTestId('squad-code')).toHaveText(SQUAD_CODE);
 	expect(await page.evaluate(() => localStorage.getItem('tempra.athlete.name'))).toBe('"giulia_r"');
 	expect(state.people.members.map((one) => one.role)).toEqual(['athlete']);
+	expect(state.calls.find((c) => c.fn === 'join_squad')?.body).toMatchObject({
+		p_token: 'tok-athlete',
+		p_shares_history: false,
+		p_shown: 'invite.history@1'
+	});
 });
 
-test('a full squad keeps the request for the coach', async ({ page }) => {
+test('an athlete who trains with another coach is told that joining ends it', async ({ page }) => {
+	const state = await mockSupabase(page);
+	state.people.invites.athlete = 'tok-athlete';
+	state.invite = { coach: 'Olga', switches: true, current_coach: 'Marco' };
+	await signIn(page);
+	await page.fill('#account-handle', 'giulia_r');
+	await page.getByRole('button', { name: 'Salva' }).click();
+
+	await page.goto('/join?invite=tok-athlete');
+	await expect(page.getByTestId('invite-switch')).toContainText('Ora ti alleni con Marco');
+	await page.getByTestId('invite-join-share').click();
+	await expect(page.getByTestId('athlete-home')).toBeVisible();
+	expect(state.calls.find((c) => c.fn === 'join_squad')?.body.p_shares_history).toBe(true);
+});
+
+test('an athlete waits when the coach has no seat left', async ({ page }) => {
 	const state = await mockSupabase(page);
 	state.people = { ...state.people, seats: 0, invites: { athlete: 'tok-athlete' } };
 	await signIn(page);
@@ -77,9 +126,16 @@ test('a full squad keeps the request for the coach', async ({ page }) => {
 	await page.getByRole('button', { name: 'Salva' }).click();
 
 	await page.goto('/join?invite=tok-athlete');
-	await page.getByTestId('invite-join').click();
-	await expect(page.getByTestId('invite-requested')).toBeVisible();
+	await page.getByTestId('invite-join-share').click();
+	await expect(page.getByTestId('invite-waiting')).toBeVisible();
 	expect(state.people.requests).toHaveLength(1);
+
+	// The profile says what they wait for, and they can stop waiting.
+	await page.goto('/account');
+	await expect(page.getByTestId('my-coach-waiting')).toBeVisible();
+	await page.getByTestId('my-coach-stop').click();
+	await expect(page.getByRole('status')).toContainText('Non aspetti più Olga');
+	await expect(page.getByTestId('my-coach')).toHaveCount(0);
 });
 
 test('a link that no longer works says so', async ({ page }) => {
@@ -91,12 +147,16 @@ test('a link that no longer works says so', async ({ page }) => {
 test('the coach lets a request in and removes an athlete', async ({ page }) => {
 	const state = await mockSupabase(page);
 	state.people = { ...state.people, seats: 2, members: [member], requests: [request] };
-	await page.goto(`/coach?code=${SQUAD_CODE}&key=${COACH_KEY}`);
+	await openOwnSquad(page, state);
 
 	const people = page.getByTestId('squad-members');
-	await expect(page.getByTestId('members-seats')).toHaveText('1 di 2 posti atleta');
+	await expect(page.getByTestId('members-seats')).toHaveText(
+		'1 di 2 posti atleta del titolare, in tutte le sue squadre'
+	);
 	await people.getByTestId('request-accept').click();
-	await expect(page.getByTestId('members-seats')).toHaveText('2 di 2 posti atleta');
+	await expect(page.getByTestId('members-seats')).toHaveText(
+		'2 di 2 posti atleta del titolare, in tutte le sue squadre'
+	);
 	await expect(page.getByTestId('join-requests')).toHaveCount(0);
 
 	page.once('dialog', (dialog) => void dialog.accept());
@@ -107,10 +167,72 @@ test('the coach lets a request in and removes an athlete', async ({ page }) => {
 		.getByTestId('member-remove')
 		.click();
 	await expect(page.getByRole('status')).toContainText('Carla non è più nella squadra');
-	await expect(page.getByTestId('members-seats')).toHaveText('1 di 2 posti atleta');
+	await expect(page.getByTestId('members-seats')).toHaveText(
+		'1 di 2 posti atleta del titolare, in tutte le sue squadre'
+	);
 	expect(state.calls.find((c) => c.fn === 'remove_squad_member')?.body).toMatchObject({
 		p_user: 'user-3'
 	});
+});
+
+test('the seats count the athletes of the owner in their other squads', async ({ page }) => {
+	const state = await mockSupabase(page);
+	state.people = {
+		...state.people,
+		seats: 2,
+		members: [member],
+		requests: [request],
+		elsewhere: 1
+	};
+	await openOwnSquad(page, state);
+
+	await expect(page.getByTestId('members-seats')).toHaveText(
+		'2 di 2 posti atleta del titolare, in tutte le sue squadre'
+	);
+	await expect(page.getByTestId('squad-members')).toContainText('Posti finiti');
+});
+
+test('the coach sees who left or moved to another coach', async ({ page }) => {
+	const state = await mockSupabase(page);
+	state.people = {
+		...state.people,
+		left: [{ user_id: 'user-5', name: 'Dora', since: '2026-12-18T10:00:00Z', reason: 'switched' }]
+	};
+	await openOwnSquad(page, state);
+
+	await expect(page.getByTestId('left-athletes')).toContainText('Dora');
+	await expect(page.getByTestId('left-athletes')).toContainText('È passato a un altro coach');
+});
+
+test('an athlete sees their coach, answers about earlier results and leaves', async ({ page }) => {
+	const state = await mockSupabase(page);
+	state.coaches = [
+		{
+			coach: 'Olga',
+			squad: SQUAD_NAME,
+			since: '2026-12-01T10:00:00Z',
+			shares_history: null,
+			status: 'active'
+		}
+	];
+	await signIn(page);
+	await page.fill('#account-handle', 'giulia_r');
+	await page.getByRole('button', { name: 'Salva' }).click();
+
+	const coach = page.getByTestId('my-coach');
+	await expect(coach).toContainText('Olga');
+	await expect(coach.getByTestId('my-coach-history-yes')).toHaveAttribute('aria-pressed', 'false');
+	await coach.getByTestId('my-coach-history-yes').click();
+	await expect(coach.getByTestId('my-coach-history-yes')).toHaveAttribute('aria-pressed', 'true');
+	expect(state.calls.find((c) => c.fn === 'share_history')?.body).toMatchObject({
+		p_share: true,
+		p_shown: 'account.coach.history@1'
+	});
+
+	page.once('dialog', (dialog) => void dialog.accept());
+	await coach.getByTestId('my-coach-leave').click();
+	await expect(page.getByRole('status')).toContainText('Non ti alleni più con Olga');
+	await expect(page.getByTestId('my-coach')).toHaveCount(0);
 });
 
 test('a second coach does not invite coaches, remove them or delete the squad', async ({
@@ -125,13 +247,7 @@ test('a second coach does not invite coaches, remove them or delete the squad', 
 			{ ...member, user_id: 'user-4', name: 'Pia', role: 'coach' }
 		]
 	};
-	await signIn(page);
-	state.mine = [{ code: SQUAD_CODE, name: SQUAD_NAME, role: 'coach' }];
-	await page.goto('/coach');
-	await page
-		.getByTestId('my-squads')
-		.getByRole('button', { name: new RegExp(SQUAD_NAME) })
-		.click();
+	await openOwnSquad(page, state);
 
 	await expect(page.getByTestId('squad-members')).toContainText('Pia');
 	await expect(page.getByTestId('member-remove')).toHaveCount(0);

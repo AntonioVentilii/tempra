@@ -1,3 +1,4 @@
+import type { I18nKey } from '#lib/constants/messages/it.js';
 import type { SignInProvider } from '#lib/types/account.js';
 
 /** A handle: 3 to 20 lowercase letters, digits, dots or underscores. Mirrored in the profiles migration. */
@@ -30,3 +31,12 @@ export const GOOGLE_WEB_CLIENT_ID =
 	'702656720332-7uqof0gentlg57hc6nuu22cg2mpg5qsu.apps.googleusercontent.com';
 export const GOOGLE_IOS_CLIENT_ID =
 	'702656720332-91clllbkseihes4k0uabm1t960f6o29l.apps.googleusercontent.com';
+
+/**
+ * The questions whose answers the database logs, with the version of their text: a new wording is a
+ * new version. The log keeps `key@version`, which `check_shown` in the migrations accepts.
+ */
+export const LOGGED_QUESTIONS = {
+	'invite.history': 1,
+	'account.coach.history': 1
+} as const satisfies Partial<Record<I18nKey, number>>;
