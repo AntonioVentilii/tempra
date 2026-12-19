@@ -40,6 +40,8 @@ export const it = {
 	'account.coach.leave': 'Lascia il coach',
 	'account.coach.leave.confirm': 'Smetti di allenarti con {coach}? I tuoi risultati restano tuoi.',
 	'account.coach.left': 'Non ti alleni più con {coach}',
+	'account.coach.stop': 'Smetti di aspettare',
+	'account.coach.stopped': 'Non aspetti più {coach}',
 	'account.invites.title': 'Inviti',
 	'account.invites.solo': '{coach} vuole allenarti.',
 	'account.invites.decline': 'Rifiuta',

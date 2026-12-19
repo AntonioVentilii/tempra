@@ -123,13 +123,14 @@ $$;
 revoke all on function public.person_name(uuid) from public, anon, authenticated;
 
 -- What a link opens: the squad, the role it gives and its coach (the owner); for someone signed in
--- who trains with another coach, that coach, since accepting ends it. No code.
+-- who trains with another coach, that accepting ends it (`switches`) and that coach's name, if
+-- they have one. No code.
 drop function if exists public.invite_squad(text);
 create function public.invite_squad(p_token text)
-returns table (name text, role text, coach text, current_coach text)
+returns table (name text, role text, coach text, switches boolean, current_coach text)
 language sql security definer set search_path = public stable
 as $$
-  select s.name, i.role, public.person_name(s.owner_id), public.person_name(l.coach_id)
+  select s.name, i.role, public.person_name(s.owner_id), l.id is not null, public.person_name(l.coach_id)
   from public.squad_invites i
   join public.squads s on s.id = i.squad_id
   left join public.coaching_links l
@@ -188,6 +189,14 @@ begin
   where l.athlete_id = auth.uid() and l.status <> 'ended';
   if v_link.squad_id = v_invite.squad_id then
     return query select v_invite.code, v_invite.name, 'athlete'::text, 'member'::text;
+    return;
+  end if;
+  -- Already waiting for this squad: a second accept changes nothing.
+  if exists (
+    select 1 from public.coaching_waits w
+    where w.athlete_id = auth.uid() and w.coach_id = v_invite.owner_id and w.squad_id = v_invite.squad_id
+  ) then
+    return query select null::text, v_invite.name, 'athlete'::text, 'waiting'::text;
     return;
   end if;
   if p_shares_history is null then
@@ -307,8 +316,10 @@ begin
   if v_id is null then
     raise exception 'unauthorized';
   end if;
+  -- Locked while it is used: a second acceptance waits, then finds the wait gone.
   select w.coach_id, w.shares_history into v_wait from public.coaching_waits w
-  where w.squad_id = v_id and w.athlete_id = p_user;
+  where w.squad_id = v_id and w.athlete_id = p_user
+  for update;
   if not found then
     if not exists (
       select 1 from public.coaching_links l where l.squad_id = v_id and l.athlete_id = p_user and l.status <> 'ended'
@@ -380,7 +391,7 @@ begin
 end;
 $$;
 
--- The athlete leaves their coach, or stops waiting for one; nobody's permission is needed.
+-- The athlete leaves their coach; nobody's permission is needed. A wait for another coach stays.
 create or replace function public.leave_coach()
 returns void
 language plpgsql security definer set search_path = public
@@ -392,6 +403,18 @@ begin
   perform public.end_link(l.id, 'left')
   from public.coaching_links l
   where l.athlete_id = auth.uid() and l.status <> 'ended';
+end;
+$$;
+
+-- The athlete stops waiting for a coach's seat; the coach they have, if any, stays.
+create or replace function public.stop_waiting()
+returns void
+language plpgsql security definer set search_path = public
+as $$
+begin
+  if auth.uid() is null then
+    raise exception 'not signed in';
+  end if;
   delete from public.coaching_waits where athlete_id = auth.uid();
 end;
 $$;
@@ -403,7 +426,9 @@ revoke all on function public.join_squad(text, boolean, text) from public, anon;
 revoke all on function public.my_coach() from public, anon;
 revoke all on function public.share_history(boolean, text) from public, anon;
 revoke all on function public.leave_coach() from public, anon;
+revoke all on function public.stop_waiting() from public, anon;
 grant execute on function public.join_squad(text, boolean, text) to authenticated;
 grant execute on function public.my_coach() to authenticated;
 grant execute on function public.share_history(boolean, text) to authenticated;
 grant execute on function public.leave_coach() to authenticated;
+grant execute on function public.stop_waiting() to authenticated;

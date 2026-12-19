@@ -8,7 +8,7 @@
 	import { memberName } from '#lib/utils/invite.utils.js';
 	import { formatDay } from '#lib/utils/time.utils.js';
 
-	let { coaches, busy, onShare, onLeave }: AccountCoachProps = $props();
+	let { coaches, busy, onShare, onLeave, onStopWaiting }: AccountCoachProps = $props();
 
 	// The two answers about earlier results; the one given is marked, none before the athlete answers.
 	const ANSWERS: { share: boolean; label: I18nKey; tid: string }[] = [
@@ -33,6 +33,12 @@
 			<p class="text-fg-2" data-tid="my-coach-waiting">
 				{t({ locale: $localeStore, key: 'account.coach.waiting' })}
 			</p>
+			<TextButton
+				label={t({ locale: $localeStore, key: 'account.coach.stop' })}
+				data-tid="my-coach-stop"
+				disabled={busy}
+				onclick={() => onStopWaiting(name)}
+			/>
 		{:else}
 			<p>{t({ locale: $localeStore, key: 'account.coach.history' })}</p>
 			<div class="flex flex-wrap gap-x-6 gap-y-3">

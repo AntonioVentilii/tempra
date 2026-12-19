@@ -35,6 +35,7 @@ describe('inviteStep', () => {
 		name: 'Velocisti',
 		role: 'athlete',
 		coach: 'Olga',
+		switches: false,
 		current_coach: null
 	} as const;
 	const profile: Profile = { handle: 'giulia', displayName: undefined, birthYear: undefined };

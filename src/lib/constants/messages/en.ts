@@ -43,6 +43,8 @@ export const en: Record<I18nKey, string> = {
 	'account.coach.leave': 'Leave the coach',
 	'account.coach.leave.confirm': 'Stop training with {coach}? Your results stay yours.',
 	'account.coach.left': 'You no longer train with {coach}',
+	'account.coach.stop': 'Stop waiting',
+	'account.coach.stopped': 'You no longer wait for {coach}',
 	'account.invites.title': 'Invites',
 	'account.invites.solo': '{coach} wants to train you.',
 	'account.invites.decline': 'Decline',
