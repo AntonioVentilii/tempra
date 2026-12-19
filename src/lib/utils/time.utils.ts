@@ -22,5 +22,9 @@ export const formatWhen = (iso: string, locale: string): string => {
 	return `${d.toLocaleDateString(locale, { day: '2-digit', month: '2-digit' })} ${d.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' })}`;
 };
 
+/** A day in the locale's short form, for "since" lines. */
+export const formatDay = (iso: string, locale: string): string =>
+	new Date(iso).toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric' });
+
 /** Whole milliseconds since a `performance.now()` reading: how every reaction time is measured. */
 export const elapsedMs = (since: number): number => Math.round(performance.now() - since);

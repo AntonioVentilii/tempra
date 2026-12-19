@@ -31,11 +31,17 @@ describe('memberName', () => {
 });
 
 describe('inviteStep', () => {
-	const invite = { name: 'Velocisti', role: 'athlete' } as const;
+	const invite = {
+		name: 'Velocisti',
+		role: 'athlete',
+		coach: 'Olga',
+		switches: false,
+		current_coach: null
+	} as const;
 	const profile: Profile = { handle: 'giulia', displayName: undefined, birthYear: undefined };
 	const signedIn: SignIn = { status: 'signed-in', userId: 'u', email: undefined };
 	const read = { invite: true, profile: true };
-	const ready = { invite, signIn: signedIn, profile, read, requested: false };
+	const ready = { invite, signIn: signedIn, profile, read, waiting: false };
 
 	it('waits while the link or who is signed in is read', () => {
 		assert.equal(inviteStep({ ...ready, read: { invite: false, profile: true } }), 'reading');
@@ -58,7 +64,7 @@ describe('inviteStep', () => {
 	});
 
 	it('waits for the coach once a full squad has the request', () => {
-		assert.equal(inviteStep({ ...ready, requested: true }), 'requested');
+		assert.equal(inviteStep({ ...ready, waiting: true }), 'waiting');
 	});
 });
 

@@ -4,6 +4,7 @@ import type {
 	GameKey,
 	InviteStep,
 	JoinRequest,
+	MyCoach,
 	MySquad,
 	Squad,
 	SquadConfig,
@@ -121,7 +122,20 @@ export interface InviteProps extends AccountFormProps {
 	invite: SquadInvite | undefined;
 	/** Signed out or with no name yet: to the account page, which sends the person back here. */
 	onAccount: () => void;
-	onJoin: () => void;
+	/** Joins: an athlete with their answer about earlier results, a coach with none. */
+	onJoin: (sharesHistory?: boolean) => void;
+}
+
+/** Signed in: the athlete's coach and the one they wait for, if any (`my_coach`). */
+export interface AccountCoachProps {
+	coaches: MyCoach[];
+	busy: boolean;
+	/** The athlete's answer about earlier results. */
+	onShare: (share: boolean) => void;
+	/** Leaves the coach, after asking; takes the name the question uses. */
+	onLeave: (coach: string) => void;
+	/** Stops waiting for a coach's seat; takes the coach's name. */
+	onStopWaiting: (coach: string) => void;
 }
 
 export interface PrivacyProps {
@@ -291,6 +305,7 @@ export interface AccountViews {
 	signIn: Component<SignInProps>;
 	emailCode: Component<EmailCodeProps>;
 	profile: Component<ProfileProps>;
+	coach: Component<AccountCoachProps>;
 	invite: Component<InviteProps>;
 }
 

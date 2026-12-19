@@ -1,6 +1,13 @@
 import { expect, type Page, type Route, type WebSocketRoute } from '@playwright/test';
 import type { ProfileRow, SignInProvider } from '#lib/types/account.js';
-import type { MySquad, SquadMember, SquadPeople, SquadRole } from '#lib/types/config.js';
+import type {
+	MyCoach,
+	MySquad,
+	SquadInvite,
+	SquadMember,
+	SquadPeople,
+	SquadRole
+} from '#lib/types/config.js';
 import type { ProgressRow } from '#lib/types/result.js';
 import { isNullish, nonNullish } from '#lib/utils/nullish.utils.js';
 import { skipLookOffer } from './look';
@@ -54,6 +61,10 @@ export interface MockState {
 		/** The owner's athletes in their other squads, who take seats too. */
 		elsewhere: number;
 	};
+	/** What `invite_squad` says beyond the squad and the role: its coach, and the test person's current one. */
+	invite: Pick<SquadInvite, 'coach' | 'switches' | 'current_coach'>;
+	/** The test person's coach and wait, as `my_coach` answers them; joining, sharing and leaving change them. */
+	coaches: MyCoach[];
 	/** Set by `delete_my_account`. */
 	accountDeleted: boolean;
 	/** The providers Auth's settings say are switched on. */
@@ -252,30 +263,55 @@ const inviteRole = (state: MockState, token: unknown): SquadRole | undefined =>
 		([, live]) => live === token
 	)?.[0];
 
+// The test person's coach once an athlete's link is accepted: active, or waited for when the seats
+// are taken; a new wait replaces the one there was, a new coach the one they had.
+const takeCoach = (state: MockState, status: MyCoach['status'], sharesHistory: boolean) => {
+	const coach = {
+		coach: state.invite.coach,
+		squad: SQUAD_NAME,
+		since: new Date().toISOString(),
+		shares_history: sharesHistory,
+		status
+	};
+
+	state.coaches =
+		status === 'waiting'
+			? [...state.coaches.filter((one) => one.status !== 'waiting'), coach]
+			: [coach];
+};
+
 /**
  * `join_squad` for the test person, as the SQL function decides: a coach's link lets them in and
- * goes, an athlete's lets them in while a seat is free and leaves a request otherwise.
+ * goes; an athlete's needs their answer about earlier results, ends the coach they had and lets
+ * them in while a seat is free, or leaves them waiting.
  */
-const joinSquadRpc = (route: Route, state: MockState, token: unknown) => {
-	const role = inviteRole(state, token);
+const joinSquadRpc = (route: Route, state: MockState, body: Record<string, unknown>) => {
+	const role = inviteRole(state, body.p_token);
+	const sharesHistory = body.p_shares_history;
 
 	if (isNullish(role)) {
 		return json(route, { message: 'unknown invite' }, 400);
 	}
 
-	const person = { user_id: TEST_USER_ID, name: state.profile?.display_name ?? null };
-
-	if (role === 'athlete' && peopleOf(state).full) {
-		state.people.requests.push({ ...person, since: new Date().toISOString() });
-
-		return json(route, [{ code: null, name: SQUAD_NAME, role, status: 'requested' }]);
+	if (role === 'athlete' && typeof sharesHistory !== 'boolean') {
+		return json(route, { message: 'history answer required' }, 400);
 	}
+
+	const person = { user_id: TEST_USER_ID, name: state.profile?.display_name ?? null };
+	const since = new Date().toISOString();
 
 	if (role === 'coach') {
 		delete state.people.invites.coach;
+	} else if (peopleOf(state).full) {
+		state.people.requests.push({ ...person, since });
+		takeCoach(state, 'waiting', sharesHistory === true);
+
+		return json(route, [{ code: null, name: SQUAD_NAME, role, status: 'waiting' }]);
+	} else {
+		takeCoach(state, 'active', sharesHistory === true);
 	}
 
-	state.people.members.push({ ...person, role, owner: false, since: new Date().toISOString() });
+	state.people.members.push({ ...person, role, owner: false, since });
 	state.mine.unshift({ code: SQUAD_CODE, name: SQUAD_NAME, role });
 
 	return json(route, [{ code: SQUAD_CODE, name: SQUAD_NAME, role, status: 'member' }]);
@@ -338,7 +374,17 @@ export const mockSupabase = async (
 		],
 		events: [],
 		mine: [],
-		people: { seats: 30, owner: true, invites: {}, members: [], requests: [], elsewhere: 0 },
+		people: {
+			seats: 30,
+			owner: true,
+			invites: {},
+			members: [],
+			requests: [],
+			left: [],
+			elsewhere: 0
+		},
+		invite: { coach: 'Olga', switches: false, current_coach: null },
+		coaches: [],
 		joined: [],
 		sent: [],
 		signal: (event) => {
@@ -432,13 +478,13 @@ export const mockSupabase = async (
 		switch (fn) {
 			case 'invite_squad': {
 				const role = inviteRole(state, body.p_token);
-				await json(route, nonNullish(role) ? [{ name: SQUAD_NAME, role }] : []);
+				await json(route, nonNullish(role) ? [{ name: SQUAD_NAME, role, ...state.invite }] : []);
 
 				return;
 			}
 			case 'join_squad':
 				await (signedIn
-					? joinSquadRpc(route, state, body.p_token)
+					? joinSquadRpc(route, state, body)
 					: json(route, { message: 'not signed in' }, 400));
 
 				return;
@@ -527,6 +573,27 @@ export const mockSupabase = async (
 					};
 				}
 				await json(route, 'd3b07384-d9a0-4c2e-9f3a-000000000001');
+
+				return;
+			case 'my_coach':
+				await json(route, state.coaches);
+
+				return;
+			case 'share_history':
+				state.coaches = state.coaches.map((one) =>
+					one.status === 'waiting' ? one : { ...one, shares_history: Boolean(body.p_share) }
+				);
+				await json(route, null);
+
+				return;
+			case 'leave_coach':
+				state.coaches = state.coaches.filter((one) => one.status === 'waiting');
+				await json(route, null);
+
+				return;
+			case 'stop_waiting':
+				state.coaches = state.coaches.filter((one) => one.status !== 'waiting');
+				await json(route, null);
 
 				return;
 			case 'my_profile':

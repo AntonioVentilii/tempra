@@ -8,6 +8,7 @@ import {
 import type {
 	CoachSession,
 	InviteAnswer,
+	MyCoach,
 	MySquad,
 	Squad,
 	SquadConfig,
@@ -22,6 +23,7 @@ import type {
 	ProgressRow,
 	RemoteResult
 } from '#lib/types/result.js';
+import { shownQuestion } from '#lib/utils/account.utils.js';
 import { knownLook } from '#lib/utils/look.utils.js';
 import { isNullish } from '#lib/utils/nullish.utils.js';
 import { NO_PROGRESS } from '#lib/utils/progress.utils.js';
@@ -220,9 +222,50 @@ export const getInvite = async ({ token }: { token: string }): Promise<SquadInvi
 	return (data as SquadInvite[] | null)?.at(0);
 };
 
-/** Signed in with a profile: into the squad by its link, or a request when the squad is full. */
-export const joinByInvite = ({ token }: { token: string }): Promise<InviteAnswer> =>
-	rpcRow<InviteAnswer>('join_squad', { p_token: token });
+/**
+ * Signed in with a profile: into the squad by its link, or waiting when the coach has no seat left.
+ * An athlete answers whether the coach also sees their earlier results; a coach's link asks nothing.
+ */
+export const joinByInvite = ({
+	token,
+	sharesHistory
+}: {
+	token: string;
+	sharesHistory?: boolean;
+}): Promise<InviteAnswer> =>
+	rpcRow<InviteAnswer>('join_squad', {
+		p_token: token,
+		p_shares_history: sharesHistory ?? null,
+		p_shown: shownQuestion('invite.history')
+	});
+
+/** The signed-in athlete's coach, and the one they wait for if any: none, one or both. */
+export const listMyCoach = async (): Promise<MyCoach[]> => {
+	const { data, error } = await supabase().rpc('my_coach');
+
+	throwIfError(error);
+
+	return (data ?? []) as MyCoach[];
+};
+
+/** The athlete's answer about earlier results, changed from their profile. */
+export const shareHistory = async ({ share }: { share: boolean }): Promise<void> =>
+	throwIfError(
+		(
+			await supabase().rpc('share_history', {
+				p_share: share,
+				p_shown: shownQuestion('account.coach.history')
+			})
+		).error
+	);
+
+/** The athlete leaves their coach; a wait for another stays. */
+export const leaveCoach = async (): Promise<void> =>
+	throwIfError((await supabase().rpc('leave_coach')).error);
+
+/** The athlete stops waiting for a coach's seat; the coach they have stays. */
+export const stopWaiting = async (): Promise<void> =>
+	throwIfError((await supabase().rpc('stop_waiting')).error);
 
 /** Who is in the squad and who asks to be, with the seats and the live links. */
 export const getSquadPeople = async ({
@@ -234,10 +277,10 @@ export const getSquadPeople = async ({
 
 	throwIfError(error);
 
-	const people = data as Partial<SquadPeople> & Omit<SquadPeople, 'invitable'>;
+	const people = data as Partial<SquadPeople> & Omit<SquadPeople, 'invitable' | 'left'>;
 
-	// A database not yet migrated sends no `invitable`: no link is offered then, and nothing breaks.
-	return { ...people, invitable: people.invitable ?? [] };
+	// A database not yet migrated sends none of the newer lists: they are empty then, and nothing breaks.
+	return { ...people, invitable: people.invitable ?? [], left: people.left ?? [] };
 };
 
 interface InviteParams {
