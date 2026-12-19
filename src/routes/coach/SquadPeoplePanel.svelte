@@ -7,11 +7,12 @@
 		removeSquadMember,
 		revokeSquadInvite
 	} from '#lib/services/squad.service.js';
+	import { cancelHandleInvite, inviteByHandle } from '#lib/services/coaching.service.js';
 	import { localeStore } from '#lib/stores/locale.store.js';
 	import { copyText, toast } from '#lib/stores/toast.store.js';
 	import type { CoachSession, SquadMember, SquadPeople, SquadRole } from '#lib/types/config.js';
 	import { t, type I18nKey } from '#lib/utils/i18n.utils.js';
-	import { inviteLinks, memberName } from '#lib/utils/invite.utils.js';
+	import { handleInviteText, inviteLinks, memberName } from '#lib/utils/invite.utils.js';
 	import { nonNullish } from '#lib/utils/nullish.utils.js';
 
 	/*
@@ -50,6 +51,13 @@
 		}
 	};
 
+	const invite = (handle: string) =>
+		void run(async () => {
+			const outcome = await inviteByHandle({ session, handle });
+			toast(handleInviteText({ outcome, handle, locale: $localeStore }));
+			await onChanged();
+		}, 'account.error.generic');
+
 	// The seat frees up and the results stay: the browser's confirm says so.
 	const remove = (member: SquadMember) => {
 		const name = memberName({ name: member.name, locale: $localeStore });
@@ -68,6 +76,9 @@
 <SquadInvites
 	{links}
 	invitable={people.invitable}
+	handleInvites={people.handle_invites}
+	onInviteHandle={invite}
+	onCancelInvite={({ user_id }) => change(() => cancelHandleInvite({ session, userId: user_id }))}
 	{busy}
 	onCreate={(role) => change(() => createSquadInvite({ session, role }))}
 	onCopy={copy}

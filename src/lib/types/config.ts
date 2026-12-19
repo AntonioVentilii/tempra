@@ -71,8 +71,11 @@ export interface SquadMember {
 	since: string;
 }
 
+/** Someone in a coach's lists: who, by their profile's name, and since when. */
+export type SquadPerson = Pick<SquadMember, 'user_id' | 'name' | 'since'>;
+
 /** Someone who accepted while the coach had no seat left: they wait until a coach lets them in or says no. */
-export type JoinRequest = Pick<SquadMember, 'user_id' | 'name' | 'since'>;
+export type JoinRequest = SquadPerson;
 
 /** An athlete who left the squad's coach, or switched to another, still within their grace. */
 export interface LeftAthlete extends JoinRequest {
@@ -97,6 +100,34 @@ export interface SquadPeople {
 	members: SquadMember[];
 	requests: JoinRequest[];
 	left: LeftAthlete[];
+	/** The people invited by handle into the squad who have not answered yet. */
+	handle_invites: SquadPerson[];
+}
+
+/** What inviting by handle did: sent, no such handle, the coach's own, or already trained there by that coach. */
+export type HandleInviteOutcome = 'sent' | 'unknown' | 'own' | 'already';
+
+/** The signed-in coach's people outside any squad (`my_athletes`): their seats and lists. */
+export interface MyAthletes extends Pick<SquadPeople, 'seats' | 'athletes' | 'full'> {
+	/** Avulso athletes: linked to the coach with no squad. */
+	avulso: SquadPerson[];
+	/** Invites by handle with no squad, not answered yet. */
+	invites: SquadPerson[];
+	/** Athletes who accepted with no squad and wait for a seat. */
+	waiting: JoinRequest[];
+}
+
+/** An invite by handle waiting for the signed-in athlete (`my_invites`). */
+export interface MyInvite {
+	id: string;
+	coach: string | null;
+	/** The squad it invites into; none for an avulso athlete. */
+	squad: string | null;
+	since: string;
+	/** Whether accepting ends a link with another coach. */
+	switches: boolean;
+	/** That coach's name, if they have one. */
+	current_coach: string | null;
 }
 
 /** What a link opens, as `invite_squad` tells whoever holds it. */
@@ -113,6 +144,9 @@ export interface SquadInvite {
 
 /** Joining by a link: in, with the squad, or waiting because the coach has no seat left. */
 export type InviteAnswer = ({ status: 'member' } & MySquad) | { status: 'waiting' };
+
+/** An athlete's answer to an invite by handle, as the database tells it back. */
+export type InviteReply = InviteAnswer['status'] | 'declined';
 
 /** The signed-in athlete's coach (`my_coach`), or the coach they wait for. */
 export interface MyCoach {
