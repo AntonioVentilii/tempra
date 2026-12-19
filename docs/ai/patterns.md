@@ -33,7 +33,7 @@ The patterns Tempra really uses, each with an example to copy. When the code hol
 
 - **One lazy Supabase client:** `supabase()` (`src/lib/services/supabase.service.ts:8`), created on first use so prerendering never opens a connection.
 - **One typed wrapper per RPC** in `squad.service.ts`, taking a single named-object argument and returning a domain type: `getSquad({ code })` (`src/lib/services/squad.service.ts:24`). A failed call throws `new Error(error.message)`; an empty result is `undefined`, not an error.
-- **Stored config is merged over the defaults** (`normaliseConfig`, `src/lib/services/squad.service.ts:7`), so rows written before a parameter existed keep working.
+- **Stored config is merged over the defaults** (`normaliseConfig`, `src/lib/services/squad.service.ts:32`), so rows written before a parameter existed keep working.
 - **Routes catch and tell the user.** A service error becomes a translated toast (`src/routes/coach/+page.svelte:73`); a transient poll failure is swallowed with a comment saying the poll retries (`src/routes/coach/+page.svelte:130`).
 - **Never lose a result.** A block that fails to submit goes to the outbox (`src/routes/athlete/+page.svelte:217`), flushed in order on load and on `online` (`src/lib/stores/outbox.store.ts`); the outbox is a `storedList`, like the analytics queue.
 - **Guard against stale loads.** A generation counter bumped on every hand-over (`src/routes/coach/+page.svelte:43`, checked at `:119`) stops an in-flight load from restoring deleted data.

@@ -24,6 +24,7 @@ import type {
 	RemoteResult
 } from '#lib/types/result.js';
 import { shownQuestion } from '#lib/utils/account.utils.js';
+import { knownProgram } from '#lib/utils/config.utils.js';
 import { knownLook } from '#lib/utils/look.utils.js';
 import { isNullish } from '#lib/utils/nullish.utils.js';
 import { NO_PROGRESS } from '#lib/utils/progress.utils.js';
@@ -38,7 +39,7 @@ const normaliseConfig = (raw: unknown): SquadConfig => {
 	// A look this version does not know (retired, or newer than the app) starts from the default.
 	config.look = knownLook(config.look) ?? DEFAULT_SQUAD_CONFIG.look;
 
-	return config;
+	return { ...config, ...knownProgram(config) };
 };
 
 // Who acts on the squad: its key, or none for a squad the signed-in coach owns (the database asks

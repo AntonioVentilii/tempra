@@ -1,10 +1,12 @@
+import { DEFAULT_SQUAD_CONFIG, ROUNDS } from '#lib/constants/config.constants.js';
 import { LOCALE_TAG, type Locale } from '#lib/constants/locale.constants.js';
 import {
 	GAME_KEYS,
 	type BlockMode,
 	type ConfigSwitch,
 	type GameKey,
-	type GameOrder
+	type GameOrder,
+	type SquadConfig
 } from '#lib/types/config.js';
 import { t, type I18nKey } from '#lib/utils/i18n.utils.js';
 import { isNullish } from '#lib/utils/nullish.utils.js';
@@ -58,3 +60,20 @@ export const BLOCK_MODE_LABELS: Record<BlockMode, I18nKey> = {
 	time: 'coach.mode.time',
 	rounds: 'coach.mode.rounds'
 };
+
+type Program = Pick<SquadConfig, 'game_order' | 'block_mode' | 'rounds'>;
+
+/**
+ * The block's program as the app can run it: a value it does not know (written by hand through
+ * `update_squad_config`, or by a newer app) falls back to the default, so a block never ends
+ * before its first game nor runs for hours.
+ */
+export const knownProgram = ({ game_order, block_mode, rounds }: Program): Program => ({
+	game_order: Object.hasOwn(GAME_ORDER_LABELS, game_order)
+		? game_order
+		: DEFAULT_SQUAD_CONFIG.game_order,
+	block_mode: Object.hasOwn(BLOCK_MODE_LABELS, block_mode)
+		? block_mode
+		: DEFAULT_SQUAD_CONFIG.block_mode,
+	rounds: (ROUNDS as readonly number[]).includes(rounds) ? rounds : DEFAULT_SQUAD_CONFIG.rounds
+});
