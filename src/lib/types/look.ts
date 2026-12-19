@@ -4,13 +4,16 @@ import type {
 	GameKey,
 	InviteStep,
 	JoinRequest,
+	MyAthletes,
 	MyCoach,
+	MyInvite,
 	MySquad,
 	Squad,
 	SquadConfig,
 	SquadInvite,
 	SquadMember,
 	SquadPeople,
+	SquadPerson,
 	SquadRole
 } from '#lib/types/config.js';
 import type { GameProps, TrialFeedback } from '#lib/types/game.js';
@@ -126,6 +129,14 @@ export interface InviteProps extends AccountFormProps {
 	onJoin: (sharesHistory?: boolean) => void;
 }
 
+/** Signed in: the invites by handle waiting for the athlete (`my_invites`). */
+export interface AccountInvitesProps {
+	invites: MyInvite[];
+	busy: boolean;
+	/** Accepts with the athlete's answer about earlier results, or declines with none. */
+	onAnswer: (invite: MyInvite, sharesHistory?: boolean) => void;
+}
+
 /** Signed in: the athlete's coach and the one they wait for, if any (`my_coach`). */
 export interface AccountCoachProps {
 	coaches: MyCoach[];
@@ -236,7 +247,12 @@ export interface SquadInvitesProps {
 	links: Partial<Record<SquadRole, string>>;
 	/** The links the coach looking may make (`SquadPeople['invitable']`). */
 	invitable: SquadRole[];
+	/** The people invited by handle into the squad who have not answered yet. */
+	handleInvites: SquadPerson[];
 	busy: boolean;
+	/** Invites one person by handle into the squad; the outcome is said by the page. */
+	onInviteHandle: (handle: string) => void;
+	onCancelInvite: (person: SquadPerson) => void;
 	onCreate: (role: SquadRole) => void;
 	onCopy: (role: SquadRole) => void;
 	onRevoke: (role: SquadRole) => void;
@@ -250,6 +266,18 @@ export interface SquadMembersProps {
 	onDecline: (request: JoinRequest) => void;
 	/** After asking: the seat frees up, the member's results stay. */
 	onRemove: (member: SquadMember) => void;
+}
+
+/** The signed-in coach's athletes outside any squad: invite by handle, the avulso, the waiting. */
+export interface MyAthletesProps {
+	athletes: MyAthletes;
+	busy: boolean;
+	onInviteHandle: (handle: string) => void;
+	onCancelInvite: (person: SquadPerson) => void;
+	onAccept: (request: JoinRequest) => void;
+	onDecline: (request: JoinRequest) => void;
+	/** After asking: the seat frees up, their results stay theirs. */
+	onRemove: (person: SquadPerson) => void;
 }
 
 export interface RosterProps {
@@ -306,6 +334,7 @@ export interface AccountViews {
 	emailCode: Component<EmailCodeProps>;
 	profile: Component<ProfileProps>;
 	coach: Component<AccountCoachProps>;
+	invites: Component<AccountInvitesProps>;
 	invite: Component<InviteProps>;
 }
 
@@ -319,6 +348,7 @@ export interface AthleteViews {
 export interface CoachViews {
 	coachStart: Component<CoachStartProps>;
 	mySquads: Component<MySquadsProps>;
+	myAthletes: Component<MyAthletesProps>;
 	squadCard: Component<SquadCardProps>;
 	squadInvites: Component<SquadInvitesProps>;
 	squadMembers: Component<SquadMembersProps>;

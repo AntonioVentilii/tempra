@@ -5,7 +5,7 @@
 	import type { InviteStep } from '#lib/types/config.js';
 	import type { InviteProps } from '#lib/types/look.js';
 	import { t, type I18nKey } from '#lib/utils/i18n.utils.js';
-	import { memberName } from '#lib/utils/invite.utils.js';
+	import { HISTORY_ANSWERS, memberName } from '#lib/utils/invite.utils.js';
 	import { nonNullish } from '#lib/utils/nullish.utils.js';
 
 	let { step, invite, busy, error, onAccount, onJoin }: InviteProps = $props();
@@ -15,22 +15,6 @@
 		'sign-in': { text: 'invite.signin.text', label: 'invite.signin' },
 		profile: { text: 'invite.profile.text', label: 'invite.profile' }
 	};
-
-	// An athlete joins with an answer about earlier results: two answers of the same weight, none chosen for them.
-	const ANSWERS: { share: boolean; label: I18nKey; detail: I18nKey; tid: string }[] = [
-		{
-			share: true,
-			label: 'invite.join.share',
-			detail: 'invite.join.share.detail',
-			tid: 'invite-join-share'
-		},
-		{
-			share: false,
-			label: 'invite.join.fresh',
-			detail: 'invite.join.fresh.detail',
-			tid: 'invite-join-fresh'
-		}
-	];
 
 	const toAccount = $derived(ACCOUNT_STEPS[step]);
 	const athlete = $derived(invite?.role === 'athlete');
@@ -91,11 +75,11 @@
 		/>
 	{:else if step === 'ready' && athlete}
 		<div class="divide-on-accent/20 flex flex-col divide-y">
-			{#each ANSWERS as answer (answer.tid)}
+			{#each HISTORY_ANSWERS as answer (answer.id)}
 				<ActionBar
 					label={t({ locale: $localeStore, key: answer.label })}
 					detail={t({ locale: $localeStore, key: answer.detail })}
-					data-tid={answer.tid}
+					data-tid="invite-join-{answer.id}"
 					disabled={busy}
 					onclick={() => onJoin(answer.share)}
 				/>

@@ -254,3 +254,101 @@ test('a second coach does not invite coaches, remove them or delete the squad', 
 	await expect(page.getByTestId('invite-create-coach')).toHaveCount(0);
 	await expect(page.getByTestId('squad-delete')).toHaveCount(0);
 });
+
+test('the coach invites someone by handle into the squad and takes it back', async ({ page }) => {
+	const state = await mockSupabase(page);
+	state.handles = { giulia_r: 'Giulia' };
+	await openOwnSquad(page, state);
+
+	const invites = page.getByTestId('squad-invites');
+	await invites.locator('#squad-handle').fill('nessuno');
+	await invites.getByTestId('handle-invite-send').click();
+	await expect(page.getByRole('status')).toContainText('Nessuno ha il nome utente nessuno');
+
+	await invites.locator('#squad-handle').fill('Giulia_R');
+	await invites.getByTestId('handle-invite-send').click();
+	await expect(invites.getByTestId('handle-invites')).toContainText('Giulia');
+	expect(
+		state.calls.find((c) => c.fn === 'invite_by_handle' && c.body.p_handle === 'Giulia_R')?.body
+	).toMatchObject({
+		p_code: SQUAD_CODE,
+		p_coach_key: null
+	});
+
+	await invites.getByTestId('handle-invite-cancel').click();
+	await expect(invites.getByTestId('handle-invites')).toHaveCount(0);
+});
+
+test('a coach invites a client with no squad and sees their athletes outside squads', async ({
+	page
+}) => {
+	const state = await mockSupabase(page);
+	state.handles = { marta_p: 'Marta' };
+	state.athletes.avulso = [{ user_id: 'user-9', name: 'Ugo', since: '2026-12-10T10:00:00Z' }];
+	await signIn(page);
+	await page.goto('/coach');
+
+	const mine = page.getByTestId('my-athletes');
+	await expect(mine.getByTestId('avulso-athletes')).toContainText('Ugo');
+	await mine.locator('#avulso-handle').fill('marta_p');
+	await mine.getByTestId('handle-invite-send').click();
+	await expect(mine.getByTestId('handle-invites')).toContainText('Marta');
+	expect(state.calls.find((c) => c.fn === 'invite_by_handle')?.body).toMatchObject({
+		p_code: null,
+		p_coach_key: null,
+		p_handle: 'marta_p'
+	});
+
+	page.once('dialog', (dialog) => void dialog.accept());
+	await mine.getByTestId('avulso-remove').click();
+	await expect(page.getByRole('status')).toContainText('Non alleni più Ugo');
+	await expect(mine.getByTestId('avulso-athletes')).toHaveCount(0);
+});
+
+test('an athlete accepts an invite by handle with an answer, and declines another', async ({
+	page
+}) => {
+	const state = await mockSupabase(page);
+	state.myInvites = [
+		{
+			id: 'inv-1',
+			coach: 'Olga',
+			squad: null,
+			since: '2026-12-18T10:00:00Z',
+			switches: true,
+			current_coach: 'Marco'
+		},
+		{
+			id: 'inv-2',
+			coach: 'Piero',
+			squad: 'Junior',
+			since: '2026-12-17T10:00:00Z',
+			switches: false,
+			current_coach: null
+		}
+	];
+	await signIn(page);
+	await page.fill('#account-handle', 'giulia_r');
+	await page.getByRole('button', { name: 'Salva' }).click();
+
+	const invites = page.getByTestId('my-invites');
+	await expect(invites).toContainText('Olga vuole allenarti');
+	await expect(invites).toContainText('Ora ti alleni con Marco');
+	await expect(invites).toContainText('Piero ti invita ad allenarti con Junior');
+
+	await invites.getByTestId('my-invite-fresh').first().click();
+	await expect(page.getByRole('status')).toContainText('Ora ti alleni con Olga');
+	expect(state.calls.find((c) => c.fn === 'answer_invite')?.body).toMatchObject({
+		p_invite: 'inv-1',
+		p_accept: true,
+		p_shares_history: false,
+		p_shown: 'invite.history@1'
+	});
+
+	await invites.getByTestId('my-invite-decline').click();
+	await expect(page.getByTestId('my-invites')).toHaveCount(0);
+	expect(state.calls.filter((c) => c.fn === 'answer_invite').at(-1)?.body).toMatchObject({
+		p_invite: 'inv-2',
+		p_accept: false
+	});
+});

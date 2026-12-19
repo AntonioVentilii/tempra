@@ -16,6 +16,7 @@ src/
     athlete/+page.svelte      wiring (squad, realtime, outbox, presence, results) → join, home, BlockRunner, summary views
     coach/+page.svelte        wiring (session, the signed-in person's squads, realtime, polls, publish, erasure) → my squads, start, squad card, roster, history, config, results, delete views
     coach/SquadPeoplePanel.svelte the actions on who is in the open squad (links, members, requests), with the page's `run`, `erase` and load; the page reads the people with the rest of the squad → squad invites, squad members views
+    coach/MyAthletesPanel.svelte the signed-in coach's athletes outside any squad (invite by handle, avulso, waiting), read and acted on by itself
     account/CoachPanel.svelte  the signed-in athlete's coach on the profile: earlier results and leaving, read and acted on by itself
     join/+page.svelte         a squad's link (`/join?invite=…`): what it opens, sign-in and name through /account and back, joining → invite view
     account/+page.svelte      wiring (sign-in by e-mail code or provider, a provider's return, profile, connections, deleting the account) → sign-in, code, profile views; in the menu once `ACCOUNTS_LEGAL.inMenu` is on
@@ -31,7 +32,7 @@ src/
       session/                BlockRunner (the block clock; mounts the active look's block and game views)
       ui/                     Toast, Sparkline, QrCode, InfoTip ("i" button that shows a detail on demand), TrialTimer, Distractors: pieces with no look of their own, drawn from the tokens
     constants/                analytics (event catalog), config, legal, locale, looks, privacy, site, storage, stroop, supabase, messages/{it,en,pt-BR}.ts
-    services/                 supabase.service (lazy client), squad.service (RPC wrappers), realtime.service (channel: config and result signals, presence), haptics.service (fire-and-forget vibration), analytics.service (track, device queue, batches, erasure)
+    services/                 supabase.service (lazy client), squad.service (RPC wrappers), coaching.service (the coaching link's RPCs), realtime.service (channel: config and result signals, presence), haptics.service (fire-and-forget vibration), analytics.service (track, device queue, batches, erasure)
     stores/                   locale, haptics, squad (athlete side), coach, results (local history), outbox (unsent results), toast
     types/                    analytics (role, platform, screen, entry), config, result, game, look (the look contract), presence, roster
     utils/                    analytics, config, i18n, invite, legal, look, nullish, paths, qr, random, scoring, roster, share, storage, time, device
@@ -89,6 +90,6 @@ routes
 - `looks/common/games/` holds the game views every look may register: they import only `looks/game-parts.ts`, the registry of each look's stage and answer, and the game models. A look's `games.ts` may register them; a look's `game-parts.ts` imports only its own stage and answer, so the registry never reaches back to a game view.
 - `looks/index.ts` is not a view: it reads `look.store`, so every surface registry built with its `viewsOf` follows the look on screen.
 - Only routes and `BlockRunner` reach views, and only through the registry of their surface (`looks/shell.ts`, `pages.ts`, `athlete.ts`, `coach.ts`, `games.ts`), so each route loads only its own views. Only `BlockRunner` mounts game views and plays the haptics.
-- `ui/` components import no other component; they may read `locale.store` and `toast.store`. A rune helper every look shares (`steps.svelte.ts`) sits beside them under the same rule.
+- `ui/` components import no other component; they may read `locale.store` and `toast.store`. A rune helper every look shares (`steps.svelte.ts`), or that route panels share (`runner.svelte.ts`), sits beside them under the same rule.
 
 The code follows this today and `eslint.config.js` enforces it; keep it that way.

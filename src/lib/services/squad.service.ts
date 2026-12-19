@@ -8,7 +8,6 @@ import {
 import type {
 	CoachSession,
 	InviteAnswer,
-	MyCoach,
 	MySquad,
 	Squad,
 	SquadConfig,
@@ -44,7 +43,7 @@ const normaliseConfig = (raw: unknown): SquadConfig => {
 
 // Who acts on the squad: its key, or none for a squad the signed-in coach owns (the database asks
 // the account then). A missing key goes as null, so the call keeps its signature.
-const coachArgs = (session: CoachSession) => ({
+export const coachArgs = (session: CoachSession) => ({
 	p_code: session.code,
 	p_coach_key: session.coach_key ?? null
 });
@@ -240,34 +239,6 @@ export const joinByInvite = ({
 		p_shown: shownQuestion('invite.history')
 	});
 
-/** The signed-in athlete's coach, and the one they wait for if any: none, one or both. */
-export const listMyCoach = async (): Promise<MyCoach[]> => {
-	const { data, error } = await supabase().rpc('my_coach');
-
-	throwIfError(error);
-
-	return (data ?? []) as MyCoach[];
-};
-
-/** The athlete's answer about earlier results, changed from their profile. */
-export const shareHistory = async ({ share }: { share: boolean }): Promise<void> =>
-	throwIfError(
-		(
-			await supabase().rpc('share_history', {
-				p_share: share,
-				p_shown: shownQuestion('account.coach.history')
-			})
-		).error
-	);
-
-/** The athlete leaves their coach; a wait for another stays. */
-export const leaveCoach = async (): Promise<void> =>
-	throwIfError((await supabase().rpc('leave_coach')).error);
-
-/** The athlete stops waiting for a coach's seat; the coach they have stays. */
-export const stopWaiting = async (): Promise<void> =>
-	throwIfError((await supabase().rpc('stop_waiting')).error);
-
 /** Who is in the squad and who asks to be, with the seats and the live links. */
 export const getSquadPeople = async ({
 	session
@@ -278,10 +249,16 @@ export const getSquadPeople = async ({
 
 	throwIfError(error);
 
-	const people = data as Partial<SquadPeople> & Omit<SquadPeople, 'invitable' | 'left'>;
+	const people = data as Partial<SquadPeople> &
+		Omit<SquadPeople, 'invitable' | 'left' | 'handle_invites'>;
 
 	// A database not yet migrated sends none of the newer lists: they are empty then, and nothing breaks.
-	return { ...people, invitable: people.invitable ?? [], left: people.left ?? [] };
+	return {
+		...people,
+		invitable: people.invitable ?? [],
+		left: people.left ?? [],
+		handle_invites: people.handle_invites ?? []
+	};
 };
 
 interface InviteParams {
