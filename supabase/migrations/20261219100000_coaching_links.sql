@@ -470,9 +470,11 @@ begin
     raise exception 'unauthorized';
   end if;
   delete from public.squad_members where squad_id = v_id and user_id = p_user;
-  perform public.audit(
-    'member_removed', p_squad => v_id, p_subject => p_user, p_details => jsonb_build_object('role', 'coach')
-  );
+  if found then
+    perform public.audit(
+      'member_removed', p_squad => v_id, p_subject => p_user, p_details => jsonb_build_object('role', 'coach')
+    );
+  end if;
 end;
 $$;
 
