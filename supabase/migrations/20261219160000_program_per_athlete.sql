@@ -10,8 +10,9 @@
 alter table public.coaching_links add column if not exists program jsonb not null default '{}'::jsonb;
 alter table public.coaching_links add column if not exists program_updated_at timestamptz;
 
--- What a program may be, the squad's or an athlete's: a JSON object of a bounded size. The one
--- place the rule lives; update_squad_config and set_athlete_program ask it.
+-- What a program may be, the squad's or an athlete's: a JSON object of a bounded size, with at
+-- least one game when it names the games. The one place the rule lives; update_squad_config and
+-- set_athlete_program ask it.
 create or replace function public.check_config(p_config jsonb)
 returns void
 language plpgsql immutable set search_path = public
@@ -22,6 +23,10 @@ begin
   end if;
   if pg_column_size(p_config) > 32768 then
     raise exception 'config too large';
+  end if;
+  if p_config ? 'games'
+    and (jsonb_typeof(p_config->'games') <> 'array' or jsonb_array_length(p_config->'games') = 0) then
+    raise exception 'no games';
   end if;
 end;
 $$;
@@ -95,6 +100,50 @@ begin
   end if;
 end;
 $$;
+
+-- The `config` signal on a squad's channel, which tells its athletes to read their program again.
+-- The one place its topic and event live, mirroring joinSquadChannel and CONFIG_EVENT in
+-- src/lib/services/realtime.service.ts: change them together.
+create or replace function public.signal_squad_config(p_code text, p_at timestamptz)
+returns void
+language sql security definer set search_path = public
+as $$
+  select realtime.send(jsonb_build_object('updated_at', p_at), 'config', 'squad:' || p_code, false);
+$$;
+
+revoke all on function public.signal_squad_config(text, timestamptz) from public, anon, authenticated;
+
+-- As in 20261213120000_squad_config_by_code_only.sql, through signal_squad_config.
+create or replace function public.broadcast_squad_config()
+returns trigger
+language plpgsql security definer set search_path = public
+as $$
+begin
+  perform public.signal_squad_config(new.code, new.updated_at);
+  return null;
+end;
+$$;
+
+-- An athlete's program changed: the same signal on their squad's channel, so a signed-in athlete
+-- gets it live as they get the squad's. An avulso link has no channel and reads it at its next poll.
+create or replace function public.broadcast_link_program()
+returns trigger
+language plpgsql security definer set search_path = public
+as $$
+begin
+  perform public.signal_squad_config(s.code, new.program_updated_at)
+  from public.squads s where s.id = new.squad_id;
+  return null;
+end;
+$$;
+
+revoke all on function public.broadcast_link_program() from public, anon, authenticated;
+
+drop trigger if exists coaching_links_program_broadcast on public.coaching_links;
+create trigger coaching_links_program_broadcast
+  after update of program on public.coaching_links
+  for each row when (new.squad_id is not null and new.program is distinct from old.program)
+  execute function public.broadcast_link_program();
 
 -- As in 20261024090000_core.sql, and for a signed-in athlete linked in the squad their own program:
 -- the squad's with their fields over it, changed whenever either changes.

@@ -364,6 +364,15 @@ test("the coach sets one athlete's own program, keeping only what differs from t
 	await page.getByTestId('members').getByTestId('member-program').click();
 	const program = page.getByTestId('athlete-program');
 	await expect(program).toContainText('Programma di Carla');
+	const games = program.getByRole('group', { name: 'Giochi nel blocco' }).getByRole('checkbox');
+	for (const game of await games.all()) {
+		await game.uncheck();
+	}
+	await program.getByRole('button', { name: 'Salva il programma' }).click();
+	await expect(page.getByRole('status')).toContainText('Seleziona almeno un gioco');
+	expect(state.calls.some((c) => c.fn === 'set_athlete_program')).toBe(false);
+	await games.first().check();
+
 	await program.locator('#p-diff').fill('5');
 	await program.getByRole('button', { name: 'Salva il programma' }).click();
 	await expect(page.getByRole('status')).toContainText('Programma di Carla salvato');

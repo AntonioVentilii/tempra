@@ -54,7 +54,10 @@
 			inSquad={nonNullish(session)}
 			config={{ ...base, ...overrides }}
 			busy={runner.busy}
-			onSave={(program) => save(programOverrides({ base, program }))}
+			onSave={(program) =>
+				program.games.length === 0
+					? toast(t({ locale: $localeStore, key: 'coach.games.min' }))
+					: save(programOverrides({ base, program }))}
 			onReset={() => save({})}
 			{onClose}
 		/>

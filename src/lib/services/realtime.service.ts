@@ -6,8 +6,8 @@ import { nonNullish } from '#lib/utils/nullish.utils.js';
 // code can send one, so a listener only reads again through an RPC.
 // Why: docs/ai/backend/README.md, Realtime.
 const RESULT_EVENT = 'result';
-// Sent by broadcast_squad_config() (supabase/migrations/) on the same `squad:<code>`
-// topic: change both together.
+// Sent by signal_squad_config() (supabase/migrations/), when the squad's program or an
+// athlete's own changes, on the same `squad:<code>` topic: change both together.
 const CONFIG_EVENT = 'config';
 
 export interface SquadChannel {
