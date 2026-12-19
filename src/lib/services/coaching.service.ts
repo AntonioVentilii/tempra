@@ -24,8 +24,11 @@ export const listMyCoach = async (): Promise<MyCoach[]> =>
 export const shareHistory = ({ share }: { share: boolean }): Promise<void> =>
 	rpcData('share_history', { p_share: share, p_shown: shownQuestion('account.coach.history') });
 
-/** The athlete leaves their coach, or stops waiting for one. */
+/** The athlete leaves their coach; a wait for another stays. */
 export const leaveCoach = (): Promise<void> => rpcData('leave_coach');
+
+/** The athlete stops waiting for a coach's seat; the coach they have stays. */
+export const stopWaiting = (): Promise<void> => rpcData('stop_waiting');
 
 /** Invites one person by handle, into the session's squad or, with none, as an avulso athlete. */
 export const inviteByHandle = ({

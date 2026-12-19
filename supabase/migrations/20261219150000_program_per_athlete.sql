@@ -9,9 +9,42 @@
 
 alter table public.coaching_links add column if not exists program jsonb not null default '{}'::jsonb;
 alter table public.coaching_links add column if not exists program_updated_at timestamptz;
-alter table public.coaching_links drop constraint if exists coaching_links_program_object;
-alter table public.coaching_links add constraint coaching_links_program_object
-  check (jsonb_typeof(program) = 'object' and pg_column_size(program) <= 32768);
+
+-- What a program may be, the squad's or an athlete's: a JSON object of a bounded size. The one
+-- place the rule lives; update_squad_config and set_athlete_program ask it.
+create or replace function public.check_config(p_config jsonb)
+returns void
+language plpgsql immutable set search_path = public
+as $$
+begin
+  if p_config is null or jsonb_typeof(p_config) <> 'object' then
+    raise exception 'invalid config';
+  end if;
+  if pg_column_size(p_config) > 32768 then
+    raise exception 'config too large';
+  end if;
+end;
+$$;
+
+revoke all on function public.check_config(jsonb) from public, anon, authenticated;
+
+-- As in 20261215100000_squad_members.sql, with the check in check_config.
+create or replace function public.update_squad_config(p_code text, p_coach_key text, p_config jsonb)
+returns table (config jsonb, updated_at timestamptz)
+language plpgsql security definer set search_path = public
+as $$
+declare
+  v_id uuid;
+begin
+  perform public.check_config(p_config);
+  v_id := public.coached_squad_id(p_code, p_coach_key);
+  if v_id is null then
+    raise exception 'unauthorized';
+  end if;
+  update public.squad_config set config = p_config, updated_at = now() where squad_id = v_id;
+  return query select c.config, c.updated_at from public.squad_config c where c.squad_id = v_id;
+end;
+$$;
 
 -- The link a coach acts on for one athlete: in a squad of theirs by its code (any coach of it, or the
 -- key), or, with no code, the signed-in coach's own link with an avulso athlete.
@@ -54,12 +87,7 @@ returns void
 language plpgsql security definer set search_path = public
 as $$
 begin
-  if p_program is null or jsonb_typeof(p_program) <> 'object' then
-    raise exception 'invalid config';
-  end if;
-  if pg_column_size(p_program) > 32768 then
-    raise exception 'config too large';
-  end if;
+  perform public.check_config(p_program);
   update public.coaching_links set program = p_program, program_updated_at = now()
   where id = public.coached_link_id(p_code, p_coach_key, p_user);
   if not found then

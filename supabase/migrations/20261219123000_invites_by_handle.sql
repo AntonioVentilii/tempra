@@ -51,6 +51,13 @@ begin
   if v_link.coach_id = p_coach and v_link.squad_id is not distinct from p_squad then
     return 'member';
   end if;
+  -- Already waiting for this coach there: a second accept changes nothing.
+  if exists (
+    select 1 from public.coaching_waits w
+    where w.athlete_id = auth.uid() and w.coach_id = p_coach and w.squad_id is not distinct from p_squad
+  ) then
+    return 'waiting';
+  end if;
   if p_shares is null then
     raise exception 'history answer required';
   end if;
@@ -201,13 +208,15 @@ begin
 end;
 $$;
 
--- The invites waiting for the signed-in athlete: who, into which squad, and the coach accepting
--- ends, if they have another one.
-create or replace function public.my_invites()
-returns table (id uuid, coach text, squad text, since timestamptz, current_coach text)
+-- The invites waiting for the signed-in athlete: who, into which squad, and whether accepting ends
+-- a link with another coach (`switches`), with that coach's name if they have one.
+drop function if exists public.my_invites();
+create function public.my_invites()
+returns table (id uuid, coach text, squad text, since timestamptz, switches boolean, current_coach text)
 language sql security definer set search_path = public stable
 as $$
-  select i.id, public.person_name(i.coach_id), s.name, i.created_at, public.person_name(l.coach_id)
+  select i.id, public.person_name(i.coach_id), s.name, i.created_at, l.id is not null,
+    public.person_name(l.coach_id)
   from public.coach_invites i
   left join public.squads s on s.id = i.squad_id
   left join public.coaching_links l
