@@ -264,6 +264,8 @@ export interface SquadMembersProps {
 	onDecline: (request: JoinRequest) => void;
 	/** After asking: the seat frees up, the member's results stay. */
 	onRemove: (member: SquadMember) => void;
+	/** Opens an athlete's own program. */
+	onProgram: (member: SquadMember) => void;
 }
 
 /** The signed-in coach's athletes outside any squad: invite by handle, the avulso, the waiting. */
@@ -276,6 +278,8 @@ export interface MyAthletesProps {
 	onDecline: (request: JoinRequest) => void;
 	/** After asking: the seat frees up, their results stay theirs. */
 	onRemove: (person: SquadPerson) => void;
+	/** Opens the athlete's program. */
+	onProgram: (person: SquadPerson) => void;
 }
 
 export interface RosterProps {
@@ -297,6 +301,25 @@ export interface ConfigFormProps {
 	config: SquadConfig;
 	busy: boolean;
 	onPublish: (config: SquadConfig) => void;
+	/** What the action says, already in the person's language: publishing to the squad by default. */
+	action?: string;
+	/** The start of the form's field ids, when another form is on the same page: `c` by default. */
+	idPrefix?: string;
+}
+
+/** One athlete's program: the squad's (or the default) with what the coach changed for them. */
+export interface AthleteProgramProps {
+	/** The athlete's name, as the coach's lists show it. */
+	name: string;
+	/** Whether the athlete is in a squad, whose program the fields left alone follow. */
+	inSquad: boolean;
+	/** The program the athlete plays now. */
+	config: SquadConfig;
+	busy: boolean;
+	onSave: (config: SquadConfig) => void;
+	/** Back to the squad's program, or the default one. */
+	onReset: () => void;
+	onClose: () => void;
 }
 
 export interface ResultsTableProps {
@@ -353,6 +376,7 @@ export interface CoachViews {
 	roster: Component<RosterProps>;
 	athleteHistory: Component<AthleteHistoryProps>;
 	configForm: Component<ConfigFormProps>;
+	athleteProgram: Component<AthleteProgramProps>;
 	resultsTable: Component<ResultsTableProps>;
 	squadDelete: Component<SquadDeleteProps>;
 }

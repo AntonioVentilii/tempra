@@ -332,7 +332,7 @@
 	/>
 
 	{#if nonNullish(people)}
-		<SquadPeoplePanel {session} {people} {busy} {run} {erase} onChanged={load} />
+		<SquadPeoplePanel {session} {people} {busy} {run} {erase} onChanged={load} {config} />
 	{/if}
 
 	<Roster {roster} {selected} onSelect={selectAthlete} />

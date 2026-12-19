@@ -348,3 +348,26 @@ test('an athlete accepts an invite by handle with an answer, and declines anothe
 		p_accept: false
 	});
 });
+
+test("the coach sets one athlete's own program, keeping only what differs from the squad", async ({
+	page
+}) => {
+	const state = await mockSupabase(page);
+	state.people = { ...state.people, members: [member] };
+	await openOwnSquad(page, state);
+
+	await page.getByTestId('members').getByTestId('member-program').click();
+	const program = page.getByTestId('athlete-program');
+	await expect(program).toContainText('Programma di Carla');
+	await program.locator('#p-diff').fill('5');
+	await program.getByRole('button', { name: 'Salva il programma' }).click();
+	await expect(page.getByRole('status')).toContainText('Programma di Carla salvato');
+	expect(state.calls.find((c) => c.fn === 'set_athlete_program')?.body).toMatchObject({
+		p_code: SQUAD_CODE,
+		p_user: 'user-3',
+		p_program: { difficulty: 5 }
+	});
+
+	await program.getByTestId('athlete-program-reset').click();
+	await expect.poll(() => state.programs['user-3']).toEqual({});
+});

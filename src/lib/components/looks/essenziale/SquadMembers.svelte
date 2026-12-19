@@ -8,7 +8,7 @@
 	import type { SquadMembersProps } from '#lib/types/look.js';
 	import { t } from '#lib/utils/i18n.utils.js';
 
-	let { people, busy, onAccept, onDecline, onRemove }: SquadMembersProps = $props();
+	let { people, busy, onAccept, onDecline, onRemove, onProgram }: SquadMembersProps = $props();
 </script>
 
 <Section title={t({ locale: $localeStore, key: 'coach.members.title' })} data-tid="squad-members">
@@ -30,6 +30,13 @@
 						? `${role} · ${t({ locale: $localeStore, key: 'coach.members.owner' })}`
 						: role}
 				>
+					{#if member.role === 'athlete'}
+						<TextButton
+							label={t({ locale: $localeStore, key: 'coach.program.open' })}
+							data-tid="member-program"
+							onclick={() => onProgram(member)}
+						/>
+					{/if}
 					{#if member.removable}
 						<TextButton
 							label={t({ locale: $localeStore, key: 'coach.members.remove' })}

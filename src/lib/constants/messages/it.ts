@@ -208,6 +208,16 @@ export const it = {
 	'coach.athletes.remove.confirm':
 		'Smetti di allenare {name}? Il posto si libera; i suoi risultati restano suoi.',
 	'coach.athletes.removed': 'Non alleni più {name}',
+	'coach.program.open': 'Programma',
+	'coach.program.title': 'Programma di {name}',
+	'coach.program.close': 'Chiudi',
+	'coach.program.squad':
+		'Parte da quello della squadra: i campi che lasci uguali la seguono quando cambia.',
+	'coach.program.avulso': 'Il suo programma, a partire da quello di base.',
+	'coach.program.reset.squad': 'Torna al programma della squadra',
+	'coach.program.reset.avulso': 'Torna al programma di base',
+	'coach.program.save': 'Salva il programma',
+	'coach.program.saved': 'Programma di {name} salvato',
 	'invite.title': 'Invito',
 	'invite.athlete': 'Ti invitano ad allenarti con {squad}.',
 	'invite.coach': 'Ti invitano ad allenare {squad}.',

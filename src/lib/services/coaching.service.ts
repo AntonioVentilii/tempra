@@ -6,13 +6,14 @@ import type {
 	InviteReply,
 	MyAthletes,
 	MyCoach,
-	MyInvite
+	MyInvite,
+	SquadConfig
 } from '#lib/types/config.js';
 import { shownQuestion } from '#lib/utils/account.utils.js';
 import { isNullish, nonNullish } from '#lib/utils/nullish.utils.js';
 
-// Who invites by handle: a squad's coach by its session, or the signed-in coach with no squad.
-const inviterArgs = (session: CoachSession | undefined) =>
+// Who acts as coach: a squad's coach by its session, or the signed-in coach themselves, with no squad.
+const actingArgs = (session: CoachSession | undefined) =>
 	isNullish(session) ? { p_code: null, p_coach_key: null } : coachArgs(session);
 
 /** The signed-in athlete's coach, and the one they wait for if any: none, one or both. */
@@ -34,7 +35,7 @@ export const inviteByHandle = ({
 	session?: CoachSession;
 	handle: string;
 }): Promise<HandleInviteOutcome> =>
-	rpcData('invite_by_handle', { ...inviterArgs(session), p_handle: handle });
+	rpcData('invite_by_handle', { ...actingArgs(session), p_handle: handle });
 
 /** Takes back an invite by handle not answered yet. */
 export const cancelHandleInvite = ({
@@ -43,7 +44,7 @@ export const cancelHandleInvite = ({
 }: {
 	session?: CoachSession;
 	userId: string;
-}): Promise<void> => rpcData('cancel_handle_invite', { ...inviterArgs(session), p_user: userId });
+}): Promise<void> => rpcData('cancel_handle_invite', { ...actingArgs(session), p_user: userId });
 
 /** The invites by handle waiting for the signed-in athlete. */
 export const listMyInvites = async (): Promise<MyInvite[]> =>
@@ -85,3 +86,24 @@ export const declineWaiting = ({ userId }: PersonParams): Promise<void> =>
 /** Ends the coach's link with an athlete outside any squad; their results stay theirs. */
 export const removeAvulso = ({ userId }: PersonParams): Promise<void> =>
 	rpcData('remove_avulso', { p_user: userId });
+
+interface ProgramParams {
+	/** The squad the athlete is in; none for an avulso athlete of the signed-in coach. */
+	session?: CoachSession;
+	userId: string;
+}
+
+/** What the coach set for one athlete: the fields that differ from where their program starts. */
+export const getAthleteProgram = ({
+	session,
+	userId
+}: ProgramParams): Promise<Partial<SquadConfig>> =>
+	rpcData('athlete_program', { ...actingArgs(session), p_user: userId });
+
+/** Sets one athlete's program, as the fields that differ; none makes them follow it again. */
+export const setAthleteProgram = ({
+	session,
+	userId,
+	program
+}: ProgramParams & { program: Partial<SquadConfig> }): Promise<void> =>
+	rpcData('set_athlete_program', { ...actingArgs(session), p_user: userId, p_program: program });

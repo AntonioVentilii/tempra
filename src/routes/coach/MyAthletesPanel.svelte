@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { COACH_VIEWS } from '#lib/components/looks/coach.js';
+	import { DEFAULT_SQUAD_CONFIG } from '#lib/constants/config.constants.js';
 	import { actionRunner } from '#lib/components/ui/runner.svelte.js';
 	import {
 		admitWaiting,
@@ -16,6 +17,7 @@
 	import { handleInviteText, memberName } from '#lib/utils/invite.utils.js';
 	import { nonNullish } from '#lib/utils/nullish.utils.js';
 	import { onMount } from 'svelte';
+	import AthleteProgramPanel from './AthleteProgramPanel.svelte';
 
 	/*
 	 * The signed-in coach's athletes outside any squad, beside their squads: inviting by handle, the
@@ -25,6 +27,8 @@
 	const { myAthletes: MyAthletesView } = $derived(COACH_VIEWS);
 
 	let athletes = $state<MyAthletes | undefined>(undefined);
+	// The athlete whose program is open, if any.
+	let programOf = $state<SquadPerson | undefined>(undefined);
 
 	const load = async () => {
 		athletes = await getMyAthletes();
@@ -70,5 +74,13 @@
 		onAccept={({ user_id }) => void runner.run(() => admitWaiting({ userId: user_id }))}
 		onDecline={({ user_id }) => void runner.run(() => declineWaiting({ userId: user_id }))}
 		onRemove={remove}
+		onProgram={(person) => (programOf = person)}
+	/>
+{/if}
+{#if nonNullish(programOf)}
+	<AthleteProgramPanel
+		person={programOf}
+		base={DEFAULT_SQUAD_CONFIG}
+		onClose={() => (programOf = undefined)}
 	/>
 {/if}

@@ -18,7 +18,7 @@
 	import { formatDuration } from '#lib/utils/time.utils.js';
 	import { untrack } from 'svelte';
 
-	let { config, busy, onPublish }: ConfigFormProps = $props();
+	let { config, busy, onPublish, action, idPrefix = 'c' }: ConfigFormProps = $props();
 
 	// Local draft: edits stay here until the coach publishes. The route remounts this view
 	// whenever the published config changes, so a publish from any device resets it.
@@ -28,12 +28,12 @@
 <div class="flex flex-col gap-10 pt-12">
 	<div class="grid gap-10 sm:grid-cols-2">
 		<div class="flex flex-col gap-2">
-			<label class="label" for="c-diff">
+			<label class="label" for="{idPrefix}-diff">
 				{t({ locale: $localeStore, key: 'coach.difficulty' })}
 			</label>
 			<BigNumber value={draft.difficulty} size="mid" />
 			<input
-				id="c-diff"
+				id="{idPrefix}-diff"
 				type="range"
 				min="1"
 				max="5"
@@ -46,25 +46,25 @@
 		</div>
 
 		<div class="flex flex-col gap-2">
-			<label class="label" for="c-block">
+			<label class="label" for="{idPrefix}-block">
 				{t({ locale: $localeStore, key: 'coach.block' })}
 			</label>
 			<!-- The length reads big; the real select lies on top of it, so a tap opens the native picker. -->
 			<div class="focus-within:outline-cool relative self-start focus-within:outline-2">
 				<BigNumber value={formatDuration(draft.block_duration_s)} size="mid" />
 				<DurationSelect
-					id="c-block"
+					id="{idPrefix}-block"
 					class="absolute inset-0 cursor-pointer opacity-0"
 					durations={BLOCK_DURATIONS_S}
 					bind:value={draft.block_duration_s}
 				/>
 			</div>
 			<span class="flex items-center gap-3 text-sm">
-				<label class="label" for="c-game">
+				<label class="label" for="{idPrefix}-game">
 					{t({ locale: $localeStore, key: 'coach.game' })}
 				</label>
 				<DurationSelect
-					id="c-game"
+					id="{idPrefix}-game"
 					class="border-line border-b bg-transparent py-1"
 					durations={GAME_DURATIONS_S}
 					bind:value={draft.game_duration_s}
@@ -95,7 +95,7 @@
 	<div>
 		{#each CONFIG_SWITCH_FIELDS as field (field)}
 			{@const { label, hint } = CONFIG_SWITCHES[field]}
-			{@const id = `c-${field}`}
+			{@const id = `${idPrefix}-${field}`}
 			<div class="toggle-row">
 				<span class="flex items-center gap-2">
 					<label for={id}>{t({ locale: $localeStore, key: label })}</label>
@@ -111,21 +111,23 @@
 
 	<div class="flex flex-col gap-2">
 		<span class="flex items-center gap-2">
-			<label class="label" for="c-look">{t({ locale: $localeStore, key: 'coach.look' })}</label>
+			<label class="label" for="{idPrefix}-look">
+				{t({ locale: $localeStore, key: 'coach.look' })}
+			</label>
 			<InfoTip
 				label={t({ locale: $localeStore, key: 'coach.look' })}
 				text={t({ locale: $localeStore, key: 'coach.look.hint' })}
 			/>
 		</span>
 		<LookSelect
-			id="c-look"
+			id="{idPrefix}-look"
 			class="border-line self-start border-b bg-transparent py-1 text-lg"
 			bind:value={draft.look}
 		/>
 	</div>
 
 	<Field
-		id="c-msg"
+		id="{idPrefix}-msg"
 		kind="text"
 		label={t({ locale: $localeStore, key: 'coach.message' })}
 		maxlength={COACH_MESSAGE_MAX}
@@ -134,7 +136,7 @@
 	/>
 
 	<ActionBar
-		label={t({ locale: $localeStore, key: 'coach.publish' })}
+		label={action ?? t({ locale: $localeStore, key: 'coach.publish' })}
 		disabled={busy}
 		onclick={() => onPublish(draft)}
 	/>

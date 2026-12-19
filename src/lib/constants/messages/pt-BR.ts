@@ -212,6 +212,16 @@ export const ptBR: Record<I18nKey, string> = {
 	'coach.athletes.remove.confirm':
 		'Parar de treinar {name}? A vaga se libera; os resultados continuam dele.',
 	'coach.athletes.removed': 'Você não treina mais {name}',
+	'coach.program.open': 'Programa',
+	'coach.program.title': 'Programa de {name}',
+	'coach.program.close': 'Fechar',
+	'coach.program.squad':
+		'Parte do programa da equipe: os campos que você deixa iguais o seguem quando ele muda.',
+	'coach.program.avulso': 'O programa dele, a partir do básico.',
+	'coach.program.reset.squad': 'Voltar ao programa da equipe',
+	'coach.program.reset.avulso': 'Voltar ao programa básico',
+	'coach.program.save': 'Salvar o programa',
+	'coach.program.saved': 'Programa de {name} salvo',
 	'invite.title': 'Convite',
 	'invite.athlete': 'Você foi convidado para treinar com {squad}.',
 	'invite.coach': 'Você foi convidado para ser treinador de {squad}.',

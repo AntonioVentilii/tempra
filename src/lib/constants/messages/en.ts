@@ -211,6 +211,16 @@ export const en: Record<I18nKey, string> = {
 	'coach.athletes.remove.confirm':
 		'Stop training {name}? The seat frees up; their results stay theirs.',
 	'coach.athletes.removed': 'You no longer train {name}',
+	'coach.program.open': 'Program',
+	'coach.program.title': '{name}’s program',
+	'coach.program.close': 'Close',
+	'coach.program.squad':
+		'It starts from the squad’s: the fields you leave the same follow it when it changes.',
+	'coach.program.avulso': 'Their own program, starting from the basic one.',
+	'coach.program.reset.squad': 'Back to the squad’s program',
+	'coach.program.reset.avulso': 'Back to the basic program',
+	'coach.program.save': 'Save the program',
+	'coach.program.saved': '{name}’s program saved',
 	'invite.title': 'Invite',
 	'invite.athlete': 'You are invited to train with {squad}.',
 	'invite.coach': 'You are invited to coach {squad}.',
