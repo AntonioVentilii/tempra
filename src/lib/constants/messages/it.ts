@@ -165,7 +165,7 @@ export const it = {
 	'coach.invite.revoke': 'Revoca',
 	'coach.invite.qr': 'QR del link per gli atleti',
 	'coach.members.title': 'Nella squadra',
-	'coach.members.seats': '{used} di {seats} posti atleta',
+	'coach.members.seats': '{used} di {seats} posti atleta del titolare, in tutte le sue squadre',
 	'coach.members.empty': 'Ancora nessuno con un account. Condividi il link.',
 	'coach.members.owner': 'titolare',
 	'coach.members.unnamed': 'Senza nome',
@@ -174,7 +174,8 @@ export const it = {
 		'Togliere {name} dalla squadra? Il posto si libera; i suoi risultati restano finché non li cancelli.',
 	'coach.members.removed': '{name} non è più nella squadra',
 	'coach.requests.title': 'Chiedono di entrare',
-	'coach.requests.full': 'La squadra è piena: togli qualcuno per far entrare una richiesta.',
+	'coach.requests.full':
+		'Posti finiti: togli qualcuno, da questa o da un’altra squadra del titolare, per far entrare una richiesta.',
 	'coach.requests.accept': 'Fai entrare',
 	'coach.requests.decline': 'Rifiuta',
 	'invite.title': 'Invito',

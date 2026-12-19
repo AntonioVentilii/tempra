@@ -167,7 +167,7 @@ export const en: Record<I18nKey, string> = {
 	'coach.invite.revoke': 'Revoke',
 	'coach.invite.qr': 'QR code of the athlete link',
 	'coach.members.title': 'In the squad',
-	'coach.members.seats': '{used} of {seats} athlete seats',
+	'coach.members.seats': '{used} of {seats} athlete seats of the owner, across all their squads',
 	'coach.members.empty': 'Nobody with an account yet. Share the link.',
 	'coach.members.owner': 'owner',
 	'coach.members.unnamed': 'No name',
@@ -176,7 +176,8 @@ export const en: Record<I18nKey, string> = {
 		'Remove {name} from the squad? The seat frees up; their results stay until you delete them.',
 	'coach.members.removed': '{name} is no longer in the squad',
 	'coach.requests.title': 'Asking to join',
-	'coach.requests.full': 'The squad is full: remove someone to let a request in.',
+	'coach.requests.full':
+		'No seats left: remove someone, from this squad or another of the owner’s, to let a request in.',
 	'coach.requests.accept': 'Let in',
 	'coach.requests.decline': 'Decline',
 	'invite.title': 'Invite',
