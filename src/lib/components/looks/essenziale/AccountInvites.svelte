@@ -26,12 +26,12 @@
 								})
 							: t({ locale: $localeStore, key: 'account.invites.solo', values: { coach } })}
 					</p>
-					{#if nonNullish(invite.current_coach)}
+					{#if invite.switches}
 						<p class="text-fg-2 text-sm">
 							{t({
 								locale: $localeStore,
 								key: 'invite.switch',
-								values: { coach: invite.current_coach }
+								values: { coach: memberName({ name: invite.current_coach, locale: $localeStore }) }
 							})}
 						</p>
 					{/if}

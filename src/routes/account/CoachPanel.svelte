@@ -6,7 +6,8 @@
 		leaveCoach,
 		listMyCoach,
 		listMyInvites,
-		shareHistory
+		shareHistory,
+		stopWaiting
 	} from '#lib/services/coaching.service.js';
 	import { localeStore } from '#lib/stores/locale.store.js';
 	import { toast } from '#lib/stores/toast.store.js';
@@ -70,4 +71,9 @@
 	busy={runner.busy}
 	onShare={(share) => void runner.run(() => shareHistory({ share }))}
 	onLeave={leave}
+	onStopWaiting={(coach) =>
+		void runner.run(async () => {
+			await stopWaiting();
+			toast(t({ locale: $localeStore, key: 'account.coach.stopped', values: { coach } }));
+		})}
 />
