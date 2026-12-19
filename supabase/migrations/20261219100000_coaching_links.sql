@@ -200,6 +200,8 @@ create trigger coaching_links_seats before insert or update of status, squad_id 
 drop trigger if exists squad_members_seats on public.squad_members;
 drop function if exists public.squad_members_seat_check();
 do $$
+declare
+  v_link record;
 begin
   if not exists (
     select 1 from information_schema.columns
@@ -207,13 +209,22 @@ begin
   ) then
     return;
   end if;
-  insert into public.coaching_links (coach_id, athlete_id, squad_id, started_at)
-  select distinct on (m.user_id) s.owner_id, m.user_id, m.squad_id, m.joined_at
-  from public.squad_members m
-  join public.squads s on s.id = m.squad_id
-  where m.role = 'athlete' and s.owner_id is not null and s.owner_id <> m.user_id
-    and not exists (select 1 from public.coaching_links l where l.athlete_id = m.user_id and l.status <> 'ended')
-  order by m.user_id, m.joined_at desc;
+  -- Each link logged as start_link logs it.
+  for v_link in
+    insert into public.coaching_links (coach_id, athlete_id, squad_id, started_at)
+    select distinct on (m.user_id) s.owner_id, m.user_id, m.squad_id, m.joined_at
+    from public.squad_members m
+    join public.squads s on s.id = m.squad_id
+    where m.role = 'athlete' and s.owner_id is not null and s.owner_id <> m.user_id
+      and not exists (select 1 from public.coaching_links l where l.athlete_id = m.user_id and l.status <> 'ended')
+    order by m.user_id, m.joined_at desc
+    returning id, athlete_id, squad_id
+  loop
+    perform public.audit(
+      'link_started', p_squad => v_link.squad_id, p_subject => v_link.athlete_id,
+      p_details => jsonb_build_object('link', v_link.id, 'from', 'squad_members')
+    );
+  end loop;
   delete from public.squad_members where role = 'athlete';
   alter table public.squad_members drop column role;
 end;
@@ -423,6 +434,9 @@ declare
 begin
   if v_id is null then
     raise exception 'unauthorized';
+  end if;
+  if not exists (select 1 from public.squads s where s.id = v_id and s.owner_id is not null) then
+    raise exception 'squad without owner';
   end if;
   delete from public.squad_join_requests where squad_id = v_id and user_id = p_user;
   if not found then
