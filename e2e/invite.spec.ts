@@ -39,7 +39,9 @@ test('the coach makes, copies and revokes the athletes link, with its QR code', 
 	await page.getByTestId('create-submit').click();
 
 	const invites = page.getByTestId('squad-invites');
-	await expect(page.getByTestId('members-seats')).toHaveText('0 di 30 posti atleta');
+	await expect(page.getByTestId('members-seats')).toHaveText(
+		'0 di 30 posti atleta del titolare, in tutte le sue squadre'
+	);
 	await invites.getByTestId('invite-create-athlete').click();
 	await expect(invites.getByTestId('qr-code')).toBeVisible();
 	expect(state.calls.find((c) => c.fn === 'create_squad_invite')?.body).toMatchObject({
@@ -120,9 +122,13 @@ test('the coach lets a request in and removes an athlete', async ({ page }) => {
 	await openOwnSquad(page, state);
 
 	const people = page.getByTestId('squad-members');
-	await expect(page.getByTestId('members-seats')).toHaveText('1 di 2 posti atleta');
+	await expect(page.getByTestId('members-seats')).toHaveText(
+		'1 di 2 posti atleta del titolare, in tutte le sue squadre'
+	);
 	await people.getByTestId('request-accept').click();
-	await expect(page.getByTestId('members-seats')).toHaveText('2 di 2 posti atleta');
+	await expect(page.getByTestId('members-seats')).toHaveText(
+		'2 di 2 posti atleta del titolare, in tutte le sue squadre'
+	);
 	await expect(page.getByTestId('join-requests')).toHaveCount(0);
 
 	page.once('dialog', (dialog) => void dialog.accept());
@@ -133,10 +139,29 @@ test('the coach lets a request in and removes an athlete', async ({ page }) => {
 		.getByTestId('member-remove')
 		.click();
 	await expect(page.getByRole('status')).toContainText('Carla non è più nella squadra');
-	await expect(page.getByTestId('members-seats')).toHaveText('1 di 2 posti atleta');
+	await expect(page.getByTestId('members-seats')).toHaveText(
+		'1 di 2 posti atleta del titolare, in tutte le sue squadre'
+	);
 	expect(state.calls.find((c) => c.fn === 'remove_squad_member')?.body).toMatchObject({
 		p_user: 'user-3'
 	});
+});
+
+test('the seats count the athletes of the owner in their other squads', async ({ page }) => {
+	const state = await mockSupabase(page);
+	state.people = {
+		...state.people,
+		seats: 2,
+		members: [member],
+		requests: [request],
+		elsewhere: 1
+	};
+	await openOwnSquad(page, state);
+
+	await expect(page.getByTestId('members-seats')).toHaveText(
+		'2 di 2 posti atleta del titolare, in tutte le sue squadre'
+	);
+	await expect(page.getByTestId('squad-members')).toContainText('Posti finiti');
 });
 
 test('a second coach does not invite coaches, remove them or delete the squad', async ({

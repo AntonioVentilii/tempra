@@ -168,7 +168,7 @@ export const ptBR: Record<I18nKey, string> = {
 	'coach.invite.revoke': 'Revogar',
 	'coach.invite.qr': 'QR do link dos atletas',
 	'coach.members.title': 'Na equipe',
-	'coach.members.seats': '{used} de {seats} vagas de atleta',
+	'coach.members.seats': '{used} de {seats} vagas de atleta do titular, somando todas as equipes',
 	'coach.members.empty': 'Ninguém com conta ainda. Compartilhe o link.',
 	'coach.members.owner': 'titular',
 	'coach.members.unnamed': 'Sem nome',
@@ -177,7 +177,8 @@ export const ptBR: Record<I18nKey, string> = {
 		'Remover {name} da equipe? A vaga fica livre; os resultados ficam até você apagá-los.',
 	'coach.members.removed': '{name} não está mais na equipe',
 	'coach.requests.title': 'Pedem para entrar',
-	'coach.requests.full': 'A equipe está cheia: remova alguém para deixar um pedido entrar.',
+	'coach.requests.full':
+		'Acabaram as vagas: remova alguém, desta ou de outra equipe do titular, para deixar um pedido entrar.',
 	'coach.requests.accept': 'Deixar entrar',
 	'coach.requests.decline': 'Recusar',
 	'invite.title': 'Convite',

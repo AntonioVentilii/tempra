@@ -51,6 +51,8 @@ export interface MockState {
 	 */
 	people: Omit<SquadPeople, 'athletes' | 'full' | 'members' | 'invitable'> & {
 		members: Omit<SquadMember, 'removable'>[];
+		/** The owner's athletes in their other squads, who take seats too. */
+		elsewhere: number;
 	};
 	/** Set by `delete_my_account`. */
 	accountDeleted: boolean;
@@ -226,10 +228,11 @@ const mockAuth = (route: Route, url: URL, state: MockState) => {
 // caller may remove, which links they may make (athletes' only in a squad with an owner, which a
 // squad opened by its key has not).
 const peopleOf = ({ people }: MockState, coachKey?: unknown): SquadPeople => {
-	const athletes = people.members.filter((member) => member.role === 'athlete').length;
+	const { elsewhere, ...shown } = people;
+	const athletes = elsewhere + people.members.filter((member) => member.role === 'athlete').length;
 
 	return {
-		...people,
+		...shown,
 		athletes,
 		full: athletes >= people.seats,
 		invitable: [
@@ -335,7 +338,7 @@ export const mockSupabase = async (
 		],
 		events: [],
 		mine: [],
-		people: { seats: 30, owner: true, invites: {}, members: [], requests: [] },
+		people: { seats: 30, owner: true, invites: {}, members: [], requests: [], elsewhere: 0 },
 		joined: [],
 		sent: [],
 		signal: (event) => {
