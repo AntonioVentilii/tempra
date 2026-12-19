@@ -134,6 +134,8 @@ export interface AccountCoachProps {
 	onShare: (share: boolean) => void;
 	/** Leaves the coach, after asking; takes the name the question uses. */
 	onLeave: (coach: string) => void;
+	/** Stops waiting for a coach's seat; takes the coach's name. */
+	onStopWaiting: (coach: string) => void;
 }
 
 export interface PrivacyProps {

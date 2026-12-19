@@ -107,7 +107,7 @@ test('an athlete opens the link, signs in, chooses a name and is in', async ({ p
 test('an athlete who trains with another coach is told that joining ends it', async ({ page }) => {
 	const state = await mockSupabase(page);
 	state.people.invites.athlete = 'tok-athlete';
-	state.invite = { coach: 'Olga', current_coach: 'Marco' };
+	state.invite = { coach: 'Olga', switches: true, current_coach: 'Marco' };
 	await signIn(page);
 	await page.fill('#account-handle', 'giulia_r');
 	await page.getByRole('button', { name: 'Salva' }).click();
@@ -131,9 +131,12 @@ test('an athlete waits when the coach has no seat left', async ({ page }) => {
 	await expect(page.getByTestId('invite-waiting')).toBeVisible();
 	expect(state.people.requests).toHaveLength(1);
 
-	// The profile says what they wait for.
+	// The profile says what they wait for, and they can stop waiting.
 	await page.goto('/account');
 	await expect(page.getByTestId('my-coach-waiting')).toBeVisible();
+	await page.getByTestId('my-coach-stop').click();
+	await expect(page.getByRole('status')).toContainText('Non aspetti più Olga');
+	await expect(page.getByTestId('my-coach')).toHaveCount(0);
 });
 
 test('a link that no longer works says so', async ({ page }) => {

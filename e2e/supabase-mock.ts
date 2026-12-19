@@ -62,7 +62,7 @@ export interface MockState {
 		elsewhere: number;
 	};
 	/** What `invite_squad` says beyond the squad and the role: its coach, and the test person's current one. */
-	invite: Pick<SquadInvite, 'coach' | 'current_coach'>;
+	invite: Pick<SquadInvite, 'coach' | 'switches' | 'current_coach'>;
 	/** The test person's coach and wait, as `my_coach` answers them; joining, sharing and leaving change them. */
 	coaches: MyCoach[];
 	/** Set by `delete_my_account`. */
@@ -383,7 +383,7 @@ export const mockSupabase = async (
 			left: [],
 			elsewhere: 0
 		},
-		invite: { coach: 'Olga', current_coach: null },
+		invite: { coach: 'Olga', switches: false, current_coach: null },
 		coaches: [],
 		joined: [],
 		sent: [],
@@ -587,7 +587,12 @@ export const mockSupabase = async (
 
 				return;
 			case 'leave_coach':
-				state.coaches = [];
+				state.coaches = state.coaches.filter((one) => one.status === 'waiting');
+				await json(route, null);
+
+				return;
+			case 'stop_waiting':
+				state.coaches = state.coaches.filter((one) => one.status !== 'waiting');
 				await json(route, null);
 
 				return;

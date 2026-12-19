@@ -259,9 +259,13 @@ export const shareHistory = async ({ share }: { share: boolean }): Promise<void>
 		).error
 	);
 
-/** The athlete leaves their coach, or stops waiting for one. */
+/** The athlete leaves their coach; a wait for another stays. */
 export const leaveCoach = async (): Promise<void> =>
 	throwIfError((await supabase().rpc('leave_coach')).error);
+
+/** The athlete stops waiting for a coach's seat; the coach they have stays. */
+export const stopWaiting = async (): Promise<void> =>
+	throwIfError((await supabase().rpc('stop_waiting')).error);
 
 /** Who is in the squad and who asks to be, with the seats and the live links. */
 export const getSquadPeople = async ({

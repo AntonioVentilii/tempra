@@ -1,6 +1,11 @@
 <script lang="ts">
 	import { ACCOUNT_VIEWS } from '#lib/components/looks/account.js';
-	import { leaveCoach, listMyCoach, shareHistory } from '#lib/services/squad.service.js';
+	import {
+		leaveCoach,
+		listMyCoach,
+		shareHistory,
+		stopWaiting
+	} from '#lib/services/squad.service.js';
 	import { localeStore } from '#lib/stores/locale.store.js';
 	import { toast } from '#lib/stores/toast.store.js';
 	import type { MyCoach } from '#lib/types/config.js';
@@ -62,4 +67,9 @@
 	{busy}
 	onShare={(share) => void run(() => shareHistory({ share }))}
 	onLeave={leave}
+	onStopWaiting={(coach) =>
+		void run(async () => {
+			await stopWaiting();
+			toast(t({ locale: $localeStore, key: 'account.coach.stopped', values: { coach } }));
+		})}
 />

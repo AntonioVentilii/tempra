@@ -40,6 +40,8 @@ export const it = {
 	'account.coach.leave': 'Lascia il coach',
 	'account.coach.leave.confirm': 'Smetti di allenarti con {coach}? I tuoi risultati restano tuoi.',
 	'account.coach.left': 'Non ti alleni più con {coach}',
+	'account.coach.stop': 'Smetti di aspettare',
+	'account.coach.stopped': 'Non aspetti più {coach}',
 	'account.delete.text':
 		'Se ne vanno per sempre l’accesso, il profilo, le iscrizioni alle squadre, i tuoi progressi e i risultati inviati con l’account. Anche le squadre che alleni se ne vanno, con i parametri e tutti i risultati. I risultati inviati senza account restano finché il coach non li cancella.',
 	'account.delete': 'Elimina il mio account',

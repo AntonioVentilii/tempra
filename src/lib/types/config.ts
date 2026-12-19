@@ -105,7 +105,9 @@ export interface SquadInvite {
 	role: SquadRole;
 	/** The squad's owner, who becomes the coach of an athlete who joins; none without a profile. */
 	coach: string | null;
-	/** For an athlete who trains with another coach: that coach, since joining ends it. */
+	/** For an athlete who trains with another coach: joining ends it. */
+	switches: boolean;
+	/** That coach's name, if they have one. */
 	current_coach: string | null;
 }
 

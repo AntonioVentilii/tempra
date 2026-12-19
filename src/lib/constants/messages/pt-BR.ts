@@ -44,6 +44,8 @@ export const ptBR: Record<I18nKey, string> = {
 	'account.coach.leave': 'Deixar o treinador',
 	'account.coach.leave.confirm': 'Parar de treinar com {coach}? Seus resultados continuam seus.',
 	'account.coach.left': 'Você não treina mais com {coach}',
+	'account.coach.stop': 'Parar de esperar',
+	'account.coach.stopped': 'Você não espera mais por {coach}',
 	'account.delete.text':
 		'Somem para sempre o acesso, o perfil, a sua participação nas equipes, o seu progresso e os resultados enviados com a conta. As equipes que você treina também somem, com os parâmetros e todos os resultados. Os resultados enviados sem conta ficam até o treinador apagá-los.',
 	'account.delete': 'Excluir minha conta',

@@ -5,6 +5,7 @@
 	import type { InviteStep } from '#lib/types/config.js';
 	import type { InviteProps } from '#lib/types/look.js';
 	import { t, type I18nKey } from '#lib/utils/i18n.utils.js';
+	import { memberName } from '#lib/utils/invite.utils.js';
 	import { nonNullish } from '#lib/utils/nullish.utils.js';
 
 	let { step, invite, busy, error, onAccount, onJoin }: InviteProps = $props();
@@ -59,12 +60,12 @@
 					})}
 				{/if}
 			</p>
-			{#if nonNullish(invite.current_coach)}
+			{#if invite.switches}
 				<p class="text-fg-2" data-tid="invite-switch">
 					{t({
 						locale: $localeStore,
 						key: 'invite.switch',
-						values: { coach: invite.current_coach }
+						values: { coach: memberName({ name: invite.current_coach, locale: $localeStore }) }
 					})}
 				</p>
 			{/if}

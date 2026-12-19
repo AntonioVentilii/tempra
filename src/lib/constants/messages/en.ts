@@ -43,6 +43,8 @@ export const en: Record<I18nKey, string> = {
 	'account.coach.leave': 'Leave the coach',
 	'account.coach.leave.confirm': 'Stop training with {coach}? Your results stay yours.',
 	'account.coach.left': 'You no longer train with {coach}',
+	'account.coach.stop': 'Stop waiting',
+	'account.coach.stopped': 'You no longer wait for {coach}',
 	'account.delete.text':
 		'Your login, your profile, your place in your squads, your progress and the results you sent signed in go for good. Squads you coach go too, with their settings and every result. Results sent without an account stay until the coach deletes them.',
 	'account.delete': 'Delete my account',
