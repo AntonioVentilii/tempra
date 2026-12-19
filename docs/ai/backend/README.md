@@ -144,7 +144,7 @@ Accounts correction 6 (migration `20261219140000_one_visibility_rule.sql`). One 
 
 ### The program per athlete
 
-Accounts correction 7 (migration `20261219150000_program_per_athlete.sql`). A coaching link holds the athlete's own program as the fields that differ from where it starts: the squad's program for an athlete in a squad, the default (`default_squad_config()`, the coach's template until templates exist) for an avulso athlete. The coach's form stores only what differs (`programOverrides`), so the fields left alone keep following the squad. An athlete in a squad reads theirs through `get_squad` with nothing to change in the app; an avulso athlete's is `my_program`, which waits for a way to play without a squad's code. A program, the squad's or an athlete's, is checked in one place (`check_config`).
+Accounts correction 7 (migration `20261219160000_program_per_athlete.sql`). A coaching link holds the athlete's own program as the fields that differ from where it starts: the squad's program for an athlete in a squad, the default (`default_squad_config()`, the coach's template until templates exist) for an avulso athlete. The coach's form stores only what differs (`programOverrides`), so the fields left alone keep following the squad. An athlete in a squad reads theirs through `get_squad` with nothing to change in the app; an avulso athlete's is `my_program`, which waits for a way to play without a squad's code. A program, the squad's or an athlete's, is checked in one place (`check_config`).
 
 ### Audit log
 
