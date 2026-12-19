@@ -1,6 +1,13 @@
 import { expect } from '@playwright/test';
 import { test } from './look';
-import { COACH_KEY, mockSupabase, signIn, SQUAD_CODE, SQUAD_NAME } from './supabase-mock';
+import {
+	COACH_KEY,
+	createSquad,
+	mockSupabase,
+	signIn,
+	SQUAD_CODE,
+	SQUAD_NAME
+} from './supabase-mock';
 
 const request = { user_id: 'user-2', name: 'Bea', since: '2026-12-15T10:00:00Z' };
 const member = {
@@ -15,9 +22,7 @@ test('the coach makes, copies and revokes the athletes link, with its QR code', 
 	page
 }) => {
 	const state = await mockSupabase(page);
-	await page.goto('/coach');
-	await page.fill('#squad-name', 'Velocisti U20');
-	await page.getByTestId('create-submit').click();
+	await createSquad(page);
 
 	const invites = page.getByTestId('squad-invites');
 	await expect(page.getByTestId('members-seats')).toHaveText('0 di 30 posti atleta');

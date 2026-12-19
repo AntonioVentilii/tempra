@@ -50,6 +50,7 @@ export default defineConfig<LookOptions>({
 				'outbox.spec.ts',
 				'haptics.spec.ts',
 				'coach.spec.ts',
+				'program.spec.ts',
 				'invite.spec.ts',
 				'games.spec.ts',
 				'stroop.spec.ts'

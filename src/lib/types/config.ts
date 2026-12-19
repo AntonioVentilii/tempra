@@ -6,6 +6,12 @@ export type GameKey = (typeof GAME_KEYS)[number];
 
 export type Difficulty = 1 | 2 | 3 | 4 | 5;
 
+/** The order of a block's games: the one the coach set, or shuffled again for every block. */
+export type GameOrder = 'set' | 'random';
+
+/** How a block ends: when its time is up, or when every game has had its rounds. */
+export type BlockMode = 'time' | 'rounds';
+
 /**
  * The parameters a coach controls remotely. Stored as JSON in
  * `squad_config.config` and pushed to athletes over realtime.
@@ -13,7 +19,12 @@ export type Difficulty = 1 | 2 | 3 | 4 | 5;
 export interface SquadConfig {
 	difficulty: Difficulty;
 	games: GameKey[];
+	game_order: GameOrder;
+	block_mode: BlockMode;
+	/** By time only: how long the block lasts. */
 	block_duration_s: number;
+	/** By rounds only: how many times each game is played. */
+	rounds: number;
 	game_duration_s: number;
 	time_pressure: boolean;
 	distractors: boolean;

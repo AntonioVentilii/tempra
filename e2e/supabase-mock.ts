@@ -19,7 +19,10 @@ export const COACH_KEY = 'test-coach-key';
 export const defaultConfig = {
 	difficulty: 3,
 	games: ['stroop', 'gonogo', 'nback', 'flanker', 'math', 'trail'],
+	game_order: 'set',
+	block_mode: 'time',
 	block_duration_s: 60,
+	rounds: 2,
 	game_duration_s: 20,
 	time_pressure: true,
 	distractors: false,
@@ -652,6 +655,23 @@ export const joinSquad = async (page: Page, { name }: { name: string }) => {
 	await page.fill('#join-name', name);
 	await page.getByTestId('join-submit').click();
 	await expect(page.getByTestId('athlete-home')).toBeVisible();
+};
+
+/** Creates a squad from the coach page, as a coach with no account. */
+export const createSquad = async (page: Page) => {
+	await page.goto('/coach');
+	await page.fill('#squad-name', 'Velocisti U20');
+	await page.getByTestId('create-submit').click();
+	await expect(page.getByTestId('squad-code')).toHaveText(SQUAD_CODE);
+};
+
+/** Publishes the coach's form and gives back the call, with the config it sent. */
+export const publishConfig = async ({ page, state }: { page: Page; state: MockState }) => {
+	await page.getByRole('button', { name: 'Pubblica alla squadra' }).click();
+	await expect(page.getByRole('status')).toContainText('Parametri pubblicati');
+	const publish = state.calls.find((c) => c.fn === 'update_squad_config');
+
+	return { publish, config: publish?.body.p_config as Record<string, unknown> };
 };
 
 /** Joins with `config` over the mock's, starts a block and waits for the first trial's answers. */

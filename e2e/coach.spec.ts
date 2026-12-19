@@ -1,6 +1,13 @@
 import { expect } from '@playwright/test';
 import { test } from './look';
-import { COACH_KEY, mockSupabase, signIn, SQUAD_CODE } from './supabase-mock';
+import {
+	COACH_KEY,
+	createSquad,
+	mockSupabase,
+	publishConfig,
+	signIn,
+	SQUAD_CODE
+} from './supabase-mock';
 
 test('coach creates a squad, publishes parameters and sees the roster fill', async ({
 	page,
@@ -8,11 +15,7 @@ test('coach creates a squad, publishes parameters and sees the roster fill', asy
 }) => {
 	const state = await mockSupabase(page);
 
-	await page.goto('/coach');
-	await page.fill('#squad-name', 'Velocisti U20');
-	await page.getByTestId('create-submit').click();
-
-	await expect(page.getByTestId('squad-code')).toHaveText(SQUAD_CODE);
+	await createSquad(page);
 	await expect(page.getByTestId('roster')).toContainText('Nessun atleta ancora');
 
 	// Spogliatoio keeps the level and the lengths under "Altro", behind its three presets.
@@ -23,12 +26,8 @@ test('coach creates a squad, publishes parameters and sees the roster fill', asy
 	await page.selectOption('#c-block', '120');
 	await page.getByLabel('Distrattori visivi', { exact: true }).check();
 	await page.fill('#c-msg', 'Oggi si soffre');
-	await page.getByRole('button', { name: 'Pubblica alla squadra' }).click();
-	await expect(page.getByRole('status')).toContainText('Parametri pubblicati');
-
-	const publish = state.calls.find((c) => c.fn === 'update_squad_config');
+	const { publish, config } = await publishConfig({ page, state });
 	expect(publish?.body.p_coach_key).toBe(COACH_KEY);
-	const config = publish?.body.p_config as Record<string, unknown>;
 	expect(config.difficulty).toBe(5);
 	expect(config.block_duration_s).toBe(120);
 	expect(config.distractors).toBe(true);
@@ -162,16 +161,13 @@ test('a signed-in coach owns the squad they create and finds it in their squads'
 	await page.goto('/coach');
 	await expect(page.getByTestId('my-squads')).toContainText('nessun link da conservare');
 
-	await page.fill('#squad-name', 'Velocisti U20');
-	await page.getByTestId('create-submit').click();
-	await expect(page.getByTestId('squad-code')).toHaveText(SQUAD_CODE);
+	await createSquad(page);
 	expect(state.calls.some((c) => c.fn === 'create_squad')).toBe(false);
 	await expect(page.getByRole('button', { name: 'Copia link coach' })).toHaveCount(0);
 
 	// The account opens the squad: the coach calls carry no key.
-	await page.getByRole('button', { name: 'Pubblica alla squadra' }).click();
-	await expect(page.getByRole('status')).toContainText('Parametri pubblicati');
-	expect(state.calls.find((c) => c.fn === 'update_squad_config')?.body.p_coach_key).toBeNull();
+	const { publish } = await publishConfig({ page, state });
+	expect(publish?.body.p_coach_key).toBeNull();
 
 	await page.getByTestId('coach-leave').click();
 	await page

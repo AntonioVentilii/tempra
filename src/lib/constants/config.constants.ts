@@ -9,7 +9,10 @@ import type { Difficulty, SquadConfig } from '#lib/types/config.js';
 export const DEFAULT_SQUAD_CONFIG: SquadConfig = {
 	difficulty: 3,
 	games: ['stroop', 'gonogo', 'nback', 'flanker', 'math', 'trail'],
+	game_order: 'set',
+	block_mode: 'time',
 	block_duration_s: 90,
+	rounds: 2,
 	game_duration_s: 30,
 	time_pressure: true,
 	distractors: false,
@@ -21,6 +24,8 @@ export const DEFAULT_SQUAD_CONFIG: SquadConfig = {
 
 export const BLOCK_DURATIONS_S = [60, 90, 120, 180, 240] as const;
 export const GAME_DURATIONS_S = [20, 30, 45, 60] as const;
+/** How many times each game can be played in a block by rounds. */
+export const ROUNDS = [1, 2, 3, 4, 5] as const;
 
 /** Seconds of block left under which no new game is started. */
 export const BLOCK_TAIL_S = 3;

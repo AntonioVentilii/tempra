@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { joinSquad, mockSupabase, SQUAD_CODE } from './supabase-mock';
+import { createSquad, joinSquad, mockSupabase, publishConfig, SQUAD_CODE } from './supabase-mock';
 
 const lookOnScreen = (page: Page) => page.locator('html').getAttribute('data-look');
 
@@ -60,17 +60,10 @@ test("the coach's new squad look waits for the end of a running block", async ({
 test('the coach sets the look the squad starts from', async ({ page }) => {
 	const state = await mockSupabase(page);
 
-	await page.goto('/coach');
-	await page.fill('#squad-name', 'Velocisti U20');
-	await page.getByTestId('create-submit').click();
-	await expect(page.getByTestId('squad-code')).toHaveText(SQUAD_CODE);
-
+	await createSquad(page);
 	await page.selectOption('#c-look', 'gioco');
-	await page.getByRole('button', { name: 'Pubblica alla squadra' }).click();
-	await expect(page.getByRole('status')).toContainText('Parametri pubblicati');
-
-	const publish = state.calls.find((c) => c.fn === 'update_squad_config');
-	expect((publish?.body.p_config as Record<string, unknown>).look).toBe('gioco');
+	const { config } = await publishConfig({ page, state });
+	expect(config.look).toBe('gioco');
 	// The squad's look is for its athletes: the coach's own screen stays as it was.
 	expect(await lookOnScreen(page)).toBe('essenziale');
 });
@@ -80,9 +73,7 @@ test('"Ti piace così?" comes once, on the first visit, and switching from it st
 }) => {
 	await mockSupabase(page, { lookOffer: true });
 
-	await page.goto('/coach');
-	await page.fill('#squad-name', 'Velocisti U20');
-	await page.getByTestId('create-submit').click();
+	await createSquad(page);
 
 	const offer = page.getByTestId('look-offer');
 	await expect(offer).toBeVisible();
@@ -100,9 +91,7 @@ test('"Ti piace così?" comes once, on the first visit, and switching from it st
 test('keeping the look closes the offer and saves no choice', async ({ page }) => {
 	await mockSupabase(page, { lookOffer: true });
 
-	await page.goto('/coach');
-	await page.fill('#squad-name', 'Velocisti U20');
-	await page.getByTestId('create-submit').click();
+	await createSquad(page);
 
 	await page.getByTestId('look-offer-keep').click();
 	await expect(page.getByTestId('look-offer')).toBeHidden();

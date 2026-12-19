@@ -1,5 +1,11 @@
 import { LOCALE_TAG, type Locale } from '#lib/constants/locale.constants.js';
-import { GAME_KEYS, type ConfigSwitch, type GameKey } from '#lib/types/config.js';
+import {
+	GAME_KEYS,
+	type BlockMode,
+	type ConfigSwitch,
+	type GameKey,
+	type GameOrder
+} from '#lib/types/config.js';
 import { t, type I18nKey } from '#lib/utils/i18n.utils.js';
 import { isNullish } from '#lib/utils/nullish.utils.js';
 import { formatWhen } from '#lib/utils/time.utils.js';
@@ -38,3 +44,17 @@ export const CONFIG_SWITCHES: Record<ConfigSwitch, { label: I18nKey; hint: I18nK
 };
 
 export const CONFIG_SWITCH_FIELDS = Object.keys(CONFIG_SWITCHES) as ConfigSwitch[];
+
+/**
+ * Every game order and every way a block ends, in the order a coach's form lists them, with what
+ * each reads as. A new value of the type does not compile until it has its entry here.
+ */
+export const GAME_ORDER_LABELS: Record<GameOrder, I18nKey> = {
+	set: 'coach.order.set',
+	random: 'coach.order.random'
+};
+
+export const BLOCK_MODE_LABELS: Record<BlockMode, I18nKey> = {
+	time: 'coach.mode.time',
+	rounds: 'coach.mode.rounds'
+};

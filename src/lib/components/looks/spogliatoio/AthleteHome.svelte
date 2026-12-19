@@ -17,6 +17,7 @@
 	import { localeStore } from '#lib/stores/locale.store.js';
 	import type { AthleteHomeProps } from '#lib/types/look.js';
 	import { blockInfo } from '#lib/utils/block-info.utils.js';
+	import { blockLengthS } from '#lib/utils/block.utils.js';
 	import { t } from '#lib/utils/i18n.utils.js';
 	import { indexTrendOf } from '#lib/utils/progress.utils.js';
 	import { formatDuration, formatWhen } from '#lib/utils/time.utils.js';
@@ -89,7 +90,7 @@
 					<b class="tnum" data-kpi-value>{squad.config.difficulty}</b>
 				</Chip>
 				<Chip class="tnum">
-					{formatDuration(squad.config.block_duration_s)}
+					{formatDuration(blockLengthS(squad.config))}
 				</Chip>
 				<Chip>
 					{t({ locale: $localeStore, key: 'athlete.games' })}

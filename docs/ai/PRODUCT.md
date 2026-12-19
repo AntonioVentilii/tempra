@@ -23,7 +23,10 @@ No accounts, passwords or payments for now: anyone with the code can play, anyon
 | ------------------ | --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `difficulty`       | 1 to 5                      | Selects a value from each game's five-entry ladder (stimulus windows, interference, N, grid).                                                                                                               |
 | `games`            | subset of the six game keys | Rotation order inside a block; at least one.                                                                                                                                                                |
-| `block_duration_s` | 60, 90, 120, 180, 240       | Length of one recovery block.                                                                                                                                                                               |
+| `game_order`       | `set`, `random`             | The games in the list's order, or shuffled once at the start of every block; the block keeps that order to its end.                                                                                         |
+| `block_mode`       | `time`, `rounds`            | How a block ends: by time when `block_duration_s` is up, by rounds when every game has been played `rounds` times. The coach's form shows the control of the mode chosen.                                   |
+| `block_duration_s` | 60, 90, 120, 180, 240       | Length of one recovery block, by time only.                                                                                                                                                                 |
+| `rounds`           | 1 to 5                      | By rounds only: how many times each game is played, each for its full `game_duration_s`. The athlete home shows the length that makes (games and their 1.5 s pauses).                                       |
 | `game_duration_s`  | 20, 30, 45, 60              | Slot per game inside the block (last slot shrinks to fit, never below 8 s).                                                                                                                                 |
 | `time_pressure`    | boolean                     | Each trial gets a countdown bar; expiry counts as an error.                                                                                                                                                 |
 | `distractors`      | boolean                     | Random colour flashes and moving blobs over the stage while a game runs.                                                                                                                                    |
@@ -32,7 +35,7 @@ No accounts, passwords or payments for now: anyone with the code can play, anyon
 | `message`          | text, up to 120 chars       | Shown on the athlete's home card.                                                                                                                                                                           |
 | `look`             | an id in `LOOKS`            | The look the squad's athletes start from until they pick their own. Kept out of the database default: a new squad starts from the app's default look; the coach's first publish keeps the look then chosen. |
 
-Defaults: difficulty 3, all six games, 90 s block, 30 s per game, time pressure on, distractors off, penalty on, auto-adapt off.
+Defaults: difficulty 3, all six games in the list's order, by time, 90 s block (2 rounds when switched to rounds), 30 s per game, time pressure on, distractors off, penalty on, auto-adapt off.
 
 ## Games
 
@@ -50,7 +53,7 @@ Defaults: difficulty 3, all six games, 90 s block, 30 s per game, time pressure 
 1. Athlete taps start. The block clock counts down; the progress bar fills. The device announces "in a block" (and the current game) on the squad channel.
 2. For each slot: 1.5 s interstitial with the game's name and rule, then the game runs for the slot length.
 3. Points: 10 per correct trial, minus 5 per error when the penalty is on, never below zero per game.
-4. When under 3 s remain no new slot starts; the block ends. Aborting discards the block.
+4. By time, when under 3 s remain no new slot starts; the block ends. By rounds, it ends when the last game of the last round does, and its clock counts down the length the rounds make. Aborting discards the block.
 5. Haptics: a light tick on a correct tap, a stronger one on any error (a wrong tap or a missed trial), a distinct pattern when the block ends. Nothing on a correct withhold, since no tap happened. The Abort button ticks too. The apps use the phone's haptics; the website uses the browser's vibration API where one exists, so iOS Safari stays silent. The Vibration switch in the footer turns all of it off on that device: it is on by default, remembered on the device, and hidden where the browser cannot vibrate.
 6. Summary: points, accuracy, mean reaction time (correct trials only), Tempra index = round((0.6 · accuracy + 0.4 · speed) · 100 · (0.8 + 0.08 · difficulty)) where speed maps mean RT from 2200 ms (0) to 400 ms (1), 0.5 when no RT exists. A verdict line keys off accuracy (≥ 90%, ≥ 60%, below).
 7. The result is stored on the device and sent to the squad (`submit_result`), then signalled on the channel so the coach's roster reads it at once. If the send fails it goes into an outbox and is retried on reload and when the device comes back online; a badge on the home card shows how many are pending. A result for a squad the coach has deleted is dropped, since it can never arrive.

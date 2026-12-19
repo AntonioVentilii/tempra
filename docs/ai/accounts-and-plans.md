@@ -53,9 +53,9 @@ The athlete sees all of their own results, within their history window. When an 
 - **Squad.** A squad has one program. The coach can override some of its fields for a single athlete; the fields not overridden follow the squad.
 - **Avulso athlete.** The program lives on the link and starts from a template of the coach.
 - **No coach.** The athlete sets their own program.
-- **Fields.** Those of `SquadConfig`, with the allowed values in `config.constants` (`GAME_DURATIONS_S`, `BLOCK_DURATIONS_S`, the difficulty ladder). A new field follows [`workflows/add-a-remote-parameter.md`](./workflows/add-a-remote-parameter.md).
-- **New field: game order.** Either the order the coach set, or random for every block. Today `BlockRunner` always goes round the list in order.
-- **New field: block by time or by rounds** (a proposal, to check with Enrica). By time, the block lasts `block_duration_s` and the games repeat until it ends, as today. By rounds, each game is played the number of times the coach sets, and the block ends when the rounds are done.
+- **Fields.** Those of `SquadConfig`, with the allowed values in `config.constants` (`GAME_DURATIONS_S`, `BLOCK_DURATIONS_S`, `ROUNDS`, the difficulty ladder) and, for the named choices, the label maps in `config.utils` (`GAME_ORDER_LABELS`, `BLOCK_MODE_LABELS`). A new field follows [`workflows/add-a-remote-parameter.md`](./workflows/add-a-remote-parameter.md).
+- **Game order** (built). `game_order`: the order the coach set, or random for every block; a random block shuffles the list once and keeps that order to its end.
+- **Block by time or by rounds** (built, still a proposal to check with Enrica). `block_mode`: by time, the block lasts `block_duration_s` and the games repeat until it ends; by rounds, each game is played `rounds` times and the block ends when the rounds are done.
 
 ## Which plan applies
 
