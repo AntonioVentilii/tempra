@@ -38,13 +38,13 @@ export const inviteStep = ({
 	signIn,
 	profile,
 	read,
-	requested
+	waiting
 }: {
 	invite: SquadInvite | undefined;
 	signIn: SignIn;
 	profile: Profile | undefined;
 	read: { invite: boolean; profile: boolean };
-	requested: boolean;
+	waiting: boolean;
 }): InviteStep => {
 	if (!read.invite || signIn.status === 'unknown') {
 		return 'reading';
@@ -66,5 +66,5 @@ export const inviteStep = ({
 		return 'profile';
 	}
 
-	return requested ? 'requested' : 'ready';
+	return waiting ? 'waiting' : 'ready';
 };

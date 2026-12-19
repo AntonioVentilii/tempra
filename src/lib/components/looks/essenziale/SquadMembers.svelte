@@ -11,13 +11,15 @@
 </script>
 
 <!-- A person's line: the name, a quiet second line, the actions on the right. -->
-{#snippet person(name: string | null, detail: string, actions: Snippet)}
+{#snippet person(name: string | null, detail: string, actions?: Snippet)}
 	<li class="border-line flex items-center gap-4 border-t py-4">
 		<span class="min-w-0 flex-1">
 			<span class="block truncate text-2xl">{memberName({ name, locale: $localeStore })}</span>
 			<span class="text-fg-2 block text-sm">{detail}</span>
 		</span>
-		<span class="flex gap-4">{@render actions()}</span>
+		{#if actions}
+			<span class="flex gap-4">{@render actions()}</span>
+		{/if}
 	</li>
 {/snippet}
 
@@ -81,6 +83,15 @@
 						: role,
 					remove
 				)}
+			{/each}
+		</ul>
+	{/if}
+
+	{#if people.left.length > 0}
+		<h3 class="label">{t({ locale: $localeStore, key: 'coach.left.title' })}</h3>
+		<ul data-tid="left-athletes">
+			{#each people.left as gone (gone.user_id)}
+				{@render person(gone.name, t({ locale: $localeStore, key: `coach.left.${gone.reason}` }))}
 			{/each}
 		</ul>
 	{/if}

@@ -1,4 +1,4 @@
-import { HANDLE_PATTERN } from '#lib/constants/account.constants.js';
+import { HANDLE_PATTERN, LOGGED_QUESTIONS } from '#lib/constants/account.constants.js';
 import {
 	NATIVE_SIGN_IN_PROVIDERS,
 	type NativeSignInProvider,
@@ -74,3 +74,7 @@ export const reachableCoachSession = ({
 	signedInUserId(signIn) === session.account
 		? session
 		: undefined;
+
+/** A logged question as the database records what was shown: its catalog key and its version. */
+export const shownQuestion = (key: keyof typeof LOGGED_QUESTIONS): string =>
+	`${key}@${LOGGED_QUESTIONS[key]}`;

@@ -88,9 +88,9 @@ A coach may have a coach of their own (one or none), in a squad or avulso, and t
 
 ## What changes in the merged code
 
-Correction PRs before E (B, C and D built per-squad membership). Every production migration still needs Antonio's yes. Done: the audit log (`audit_log`, [`backend/README.md`](./backend/README.md#audit-log)); the coaching link (`coaching_links`, with `squad_members` for coaches only and removal ending the link with its grace; [`backend/README.md`](./backend/README.md#squads-and-accounts)); seats per coach (`coach_seats()`, checked on the links).
+Correction PRs before E (B, C and D built per-squad membership). Every production migration still needs Antonio's yes. Done: the audit log (`audit_log`, [`backend/README.md`](./backend/README.md#audit-log)); the coaching link (`coaching_links`, with `squad_members` for coaches only and removal ending the link with its grace; [`backend/README.md`](./backend/README.md#squads-and-accounts)); seats per coach (`coach_seats()`, checked on the links); joining as an explicit accept that ends the previous link, asks about earlier results and waits when the coach is full (`coaching_waits`), with `my_coach`, `share_history` and `leave_coach` for the athlete.
 
-1. **Invites.** `join_squad` becomes an explicit accept that ends the previous link. Invites by handle are added, and join requests become "waiting".
+1. **Invites by handle**, for avulso athletes and clients.
 2. **Results of the person.**
    - `results.squad_id` becomes optional, `on delete set null` for results with an account, and every result records the link it was played in.
    - `submit_result` works without a squad.

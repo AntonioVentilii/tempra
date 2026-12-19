@@ -71,8 +71,13 @@ export interface SquadMember {
 	since: string;
 }
 
-/** Someone who asked to join while the squad was full; a coach lets them in or says no. */
+/** Someone who accepted while the coach had no seat left: they wait until a coach lets them in or says no. */
 export type JoinRequest = Pick<SquadMember, 'user_id' | 'name' | 'since'>;
+
+/** An athlete who left the squad's coach, or switched to another, still within their grace. */
+export interface LeftAthlete extends JoinRequest {
+	reason: 'left' | 'switched';
+}
 
 /** Who is in a squad and who asks to be, for its coaches (`squad_people`). */
 export interface SquadPeople {
@@ -91,19 +96,34 @@ export interface SquadPeople {
 	invites: Partial<Record<SquadRole, string>>;
 	members: SquadMember[];
 	requests: JoinRequest[];
+	left: LeftAthlete[];
 }
 
 /** What a link opens, as `invite_squad` tells whoever holds it. */
 export interface SquadInvite {
 	name: string;
 	role: SquadRole;
+	/** The squad's owner, who becomes the coach of an athlete who joins; none without a profile. */
+	coach: string | null;
+	/** For an athlete who trains with another coach: that coach, since joining ends it. */
+	current_coach: string | null;
 }
 
-/** Joining by a link: in, with the squad, or waiting for a coach because the squad is full. */
-export type InviteAnswer = ({ status: 'member' } & MySquad) | { status: 'requested' };
+/** Joining by a link: in, with the squad, or waiting because the coach has no seat left. */
+export type InviteAnswer = ({ status: 'member' } & MySquad) | { status: 'waiting' };
+
+/** The signed-in athlete's coach (`my_coach`), or the coach they wait for. */
+export interface MyCoach {
+	coach: string | null;
+	squad: string | null;
+	since: string;
+	/** Whether the coach also sees the results from before the link; none until the athlete answers. */
+	shares_history: boolean | null;
+	status: 'active' | 'paused' | 'waiting';
+}
 
 /**
  * Where someone who opened a squad's link stands: the link being read (or who is signed in), a link
- * that no longer works, signed out, signed in with no name yet, ready to join, or waiting for a coach.
+ * that no longer works, signed out, signed in with no name yet, ready to join, or waiting for a seat.
  */
-export type InviteStep = 'reading' | 'gone' | 'sign-in' | 'profile' | 'ready' | 'requested';
+export type InviteStep = 'reading' | 'gone' | 'sign-in' | 'profile' | 'ready' | 'waiting';

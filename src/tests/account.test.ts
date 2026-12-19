@@ -9,6 +9,7 @@ import {
 	providerReturnError,
 	providerState,
 	reachableCoachSession,
+	shownQuestion,
 	signedInUserId
 } from '#lib/utils/account.utils.js';
 
@@ -111,5 +112,12 @@ describe('nativeSignIn', () => {
 	it('always leaves for the provider page on the web', () => {
 		assert.equal(nativeSignIn({ provider: 'google', platform: 'web' }), undefined);
 		assert.equal(nativeSignIn({ provider: 'apple', platform: 'web' }), undefined);
+	});
+});
+
+describe('shownQuestion', () => {
+	it('records a logged question as its key and version, the shape check_shown accepts', () => {
+		assert.equal(shownQuestion('invite.history'), 'invite.history@1');
+		assert.match(shownQuestion('account.coach.history'), /^[a-z0-9._-]{1,72}@[0-9]{1,4}$/);
 	});
 });

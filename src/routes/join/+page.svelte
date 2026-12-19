@@ -25,7 +25,7 @@
 	let profile = $state<Profile | undefined>(undefined);
 	let inviteRead = $state(false);
 	let profileRead = $state(false);
-	let requested = $state(false);
+	let waiting = $state(false);
 	let busy = $state(false);
 	let error = $state<string | undefined>(undefined);
 
@@ -36,7 +36,7 @@
 			signIn: $signInStore,
 			profile,
 			read: { invite: inviteRead, profile: profileRead },
-			requested
+			waiting
 		})
 	);
 
@@ -84,15 +84,16 @@
 		void goto('/account');
 	};
 
-	const join = async () => {
+	// An athlete's answer about earlier results goes with the accept; a coach's link asks nothing.
+	const join = async (sharesHistory?: boolean) => {
 		busy = true;
 		error = undefined;
 
 		try {
-			const answer = await joinByInvite({ token });
+			const answer = await joinByInvite({ token, sharesHistory });
 
-			if (answer.status === 'requested') {
-				requested = true;
+			if (answer.status === 'waiting') {
+				waiting = true;
 
 				return;
 			}
@@ -126,4 +127,11 @@
 	</title>
 </svelte:head>
 
-<InviteView {step} {invite} {busy} {error} onAccount={toAccount} onJoin={() => void join()} />
+<InviteView
+	{step}
+	{invite}
+	{busy}
+	{error}
+	onAccount={toAccount}
+	onJoin={(sharesHistory) => void join(sharesHistory)}
+/>
