@@ -47,9 +47,9 @@ export interface MockState {
 	mine: MySquad[];
 	/**
 	 * The open squad's people; `squad_people` adds what the database works out (athletes, full,
-	 * removable). The link and answer functions change them.
+	 * removable, invitable). The link and answer functions change them.
 	 */
-	people: Omit<SquadPeople, 'athletes' | 'full' | 'members'> & {
+	people: Omit<SquadPeople, 'athletes' | 'full' | 'members' | 'invitable'> & {
 		members: Omit<SquadMember, 'removable'>[];
 	};
 	/** Set by `delete_my_account`. */
@@ -223,14 +223,19 @@ const mockAuth = (route: Route, url: URL, state: MockState) => {
 };
 
 // `squad_people` as the SQL function answers it: the seats taken, whether that is all, who the
-// caller may remove.
-const peopleOf = ({ people }: MockState): SquadPeople => {
+// caller may remove, which links they may make (athletes' only in a squad with an owner, which a
+// squad opened by its key has not).
+const peopleOf = ({ people }: MockState, coachKey?: unknown): SquadPeople => {
 	const athletes = people.members.filter((member) => member.role === 'athlete').length;
 
 	return {
 		...people,
 		athletes,
 		full: athletes >= people.seats,
+		invitable: [
+			...(isNullish(coachKey) ? (['athlete'] as const) : []),
+			...(people.owner ? (['coach'] as const) : [])
+		],
 		members: people.members.map((member) => ({
 			...member,
 			removable: !member.owner && (member.role === 'athlete' || people.owner)
@@ -275,7 +280,7 @@ const joinSquadRpc = (route: Route, state: MockState, token: unknown) => {
 
 // The coach functions of PR C over the mock's people: links, answers to requests, removals.
 const PEOPLE_RPCS: Record<string, (state: MockState, body: Record<string, unknown>) => unknown> = {
-	squad_people: peopleOf,
+	squad_people: (state, body) => peopleOf(state, body.p_coach_key),
 	create_squad_invite: (state, body) => {
 		state.people.invites[body.p_role as SquadRole] ??= `tok-${String(body.p_role)}`;
 

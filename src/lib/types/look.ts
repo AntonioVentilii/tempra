@@ -220,8 +220,8 @@ export interface SquadCardProps {
 export interface SquadInvitesProps {
 	/** The whole address of each live link. */
 	links: Partial<Record<SquadRole, string>>;
-	/** Whether the coach looking owns the squad: only the owner invites coaches. */
-	owner: boolean;
+	/** The links the coach looking may make (`SquadPeople['invitable']`). */
+	invitable: SquadRole[];
 	busy: boolean;
 	onCreate: (role: SquadRole) => void;
 	onCopy: (role: SquadRole) => void;

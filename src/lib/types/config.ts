@@ -82,6 +82,11 @@ export interface SquadPeople {
 	full: boolean;
 	/** Whether the caller owns the squad: only the owner invites and removes coaches and deletes it. */
 	owner: boolean;
+	/**
+	 * The links the caller may make, as the database decides: athletes' only in a squad with an owner
+	 * (who becomes their coach), coaches' only for the owner.
+	 */
+	invitable: SquadRole[];
 	/** The live link token of each role; a coach's only for the owner. */
 	invites: Partial<Record<SquadRole, string>>;
 	members: SquadMember[];
