@@ -1,41 +1,35 @@
 <script lang="ts">
+	import { actionRunner } from '#lib/components/ui/runner.svelte.js';
 	import { ACCOUNT_VIEWS } from '#lib/components/looks/account.js';
-	import { leaveCoach, listMyCoach, shareHistory } from '#lib/services/squad.service.js';
+	import {
+		answerInvite,
+		leaveCoach,
+		listMyCoach,
+		listMyInvites,
+		shareHistory
+	} from '#lib/services/coaching.service.js';
 	import { localeStore } from '#lib/stores/locale.store.js';
 	import { toast } from '#lib/stores/toast.store.js';
-	import type { MyCoach } from '#lib/types/config.js';
+	import type { MyCoach, MyInvite } from '#lib/types/config.js';
 	import { t } from '#lib/utils/i18n.utils.js';
+	import { memberName } from '#lib/utils/invite.utils.js';
 	import { onMount } from 'svelte';
 
 	/*
-	 * The signed-in athlete's coach on their profile: whether the coach sees their earlier results,
-	 * and leaving, which needs nobody's permission. It reads and acts on its own, so the account page
-	 * stays within its size.
+	 * The signed-in athlete's coach and invites on their profile: whether the coach sees their
+	 * earlier results, leaving (nobody's permission needed) and answering an invite by handle. It
+	 * reads and acts on its own, so the account page stays within its size.
 	 */
-	const { coach: CoachView } = $derived(ACCOUNT_VIEWS);
+	const { coach: CoachView, invites: InvitesView } = $derived(ACCOUNT_VIEWS);
 
 	let coaches = $state<MyCoach[]>([]);
-	let busy = $state(false);
-
-	const fail = () => toast(t({ locale: $localeStore, key: 'account.error.generic' }));
+	let invites = $state<MyInvite[]>([]);
 
 	const load = async () => {
-		coaches = await listMyCoach();
+		[coaches, invites] = await Promise.all([listMyCoach(), listMyInvites()]);
 	};
 
-	// One action at a time, then the coach read again; a failure says so.
-	const run = async (action: () => Promise<void>) => {
-		busy = true;
-
-		try {
-			await action();
-			await load();
-		} catch {
-			fail();
-		} finally {
-			busy = false;
-		}
-	};
+	const runner = actionRunner(load);
 
 	const leave = (coach: string) => {
 		if (
@@ -46,20 +40,34 @@
 			return;
 		}
 
-		void run(async () => {
+		void runner.run(async () => {
 			await leaveCoach();
 			toast(t({ locale: $localeStore, key: 'account.coach.left', values: { coach } }));
 		});
 	};
 
+	// Accepted with an answer about earlier results (in, or waiting for a seat), or declined with none.
+	const answer = (invite: MyInvite, sharesHistory?: boolean) =>
+		void runner.run(async () => {
+			const status = await answerInvite({ id: invite.id, sharesHistory });
+			const coach = memberName({ name: invite.coach, locale: $localeStore });
+
+			if (status === 'member') {
+				toast(t({ locale: $localeStore, key: 'account.invites.joined', values: { coach } }));
+			} else if (status === 'waiting') {
+				toast(t({ locale: $localeStore, key: 'invite.waiting' }));
+			}
+		});
+
 	onMount(() => {
-		load().catch(fail);
+		void runner.reload();
 	});
 </script>
 
+<InvitesView {invites} busy={runner.busy} onAnswer={answer} />
 <CoachView
 	{coaches}
-	{busy}
-	onShare={(share) => void run(() => shareHistory({ share }))}
+	busy={runner.busy}
+	onShare={(share) => void runner.run(() => shareHistory({ share }))}
 	onLeave={leave}
 />

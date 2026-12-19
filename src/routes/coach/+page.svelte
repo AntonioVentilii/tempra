@@ -42,6 +42,7 @@
 	import { athletePath } from '#lib/utils/paths.utils.js';
 	import { buildRoster } from '#lib/utils/roster.utils.js';
 	import { onMount, tick } from 'svelte';
+	import MyAthletesPanel from './MyAthletesPanel.svelte';
 	import SquadPeoplePanel from './SquadPeoplePanel.svelte';
 
 	const HISTORY_LIMIT = 1000;
@@ -302,6 +303,7 @@
 {#if isNullish(session)}
 	{#if nonNullish(account)}
 		<MySquads squads={$mySquadsStore} onOpen={openSquad} />
+		<MyAthletesPanel />
 	{/if}
 	<!-- While the sign-in is still read, whose a new squad would be is not known: it waits. -->
 	<CoachStart

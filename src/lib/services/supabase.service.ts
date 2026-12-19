@@ -38,6 +38,14 @@ export const throwIfError = (error: { message: string } | null) => {
 };
 
 /** Calls a function that answers with one row: its failure, or no row at all, thrown. */
+/** What a function answers, as it answers it; its failure thrown. */
+export const rpcData = async <Data>(fn: string, args?: Record<string, unknown>): Promise<Data> => {
+	const { data, error } = await supabase().rpc(fn, args);
+	throwIfError(error);
+
+	return data as Data;
+};
+
 export const rpcRow = async <Row>(fn: string, args: Record<string, unknown>): Promise<Row> => {
 	const { data, error } = await supabase().rpc(fn, args);
 	throwIfError(error);

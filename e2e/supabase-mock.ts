@@ -1,7 +1,9 @@
 import { expect, type Page, type Route, type WebSocketRoute } from '@playwright/test';
 import type { ProfileRow, SignInProvider } from '#lib/types/account.js';
 import type {
+	MyAthletes,
 	MyCoach,
+	MyInvite,
 	MySquad,
 	SquadInvite,
 	SquadMember,
@@ -65,6 +67,12 @@ export interface MockState {
 	invite: Pick<SquadInvite, 'coach' | 'current_coach'>;
 	/** The test person's coach and wait, as `my_coach` answers them; joining, sharing and leaving change them. */
 	coaches: MyCoach[];
+	/** The handles `invite_by_handle` knows, with the name each profile shows. */
+	handles: Record<string, string>;
+	/** The signed-in coach's people outside any squad, as `my_athletes` answers them. */
+	athletes: MyAthletes;
+	/** The invites by handle waiting for the test person, as `my_invites` answers them. */
+	myInvites: MyInvite[];
 	/** Set by `delete_my_account`. */
 	accountDeleted: boolean;
 	/** The providers Auth's settings say are switched on. */
@@ -317,6 +325,53 @@ const joinSquadRpc = (route: Route, state: MockState, body: Record<string, unkno
 	return json(route, [{ code: SQUAD_CODE, name: SQUAD_NAME, role, status: 'member' }]);
 };
 
+// The person a handle names, invited into the open squad (a code) or with none.
+const inviteHandle = (state: MockState, body: Record<string, unknown>) => {
+	const handle = String(body.p_handle).trim().toLowerCase();
+	const name = state.handles[handle];
+
+	if (isNullish(name)) {
+		return 'unknown';
+	}
+
+	const invite = { user_id: `user-${handle}`, name, since: new Date().toISOString() };
+	const list = isNullish(body.p_code) ? state.athletes.invites : state.people.handle_invites;
+	list.push(invite);
+
+	return 'sent';
+};
+
+// Without a code the coach acts on their people outside any squad; with one, on the squad's.
+const dropInvite = (state: MockState, body: Record<string, unknown>) => {
+	const keep = (one: { user_id: string }) => one.user_id !== body.p_user;
+
+	if (isNullish(body.p_code)) {
+		state.athletes.invites = state.athletes.invites.filter(keep);
+	} else {
+		state.people.handle_invites = state.people.handle_invites.filter(keep);
+	}
+
+	return null;
+};
+
+// The invites by handle and the coach's people outside any squad.
+const HANDLE_RPCS: Record<string, (state: MockState, body: Record<string, unknown>) => unknown> = {
+	invite_by_handle: inviteHandle,
+	cancel_handle_invite: dropInvite,
+	my_athletes: (state) => state.athletes,
+	remove_avulso: (state, body) => {
+		state.athletes.avulso = state.athletes.avulso.filter((one) => one.user_id !== body.p_user);
+
+		return null;
+	},
+	my_invites: (state) => state.myInvites,
+	answer_invite: (state, body) => {
+		state.myInvites = state.myInvites.filter((one) => one.id !== body.p_invite);
+
+		return body.p_accept === true ? 'member' : 'declined';
+	}
+};
+
 // The coach functions of PR C over the mock's people: links, answers to requests, removals.
 const PEOPLE_RPCS: Record<string, (state: MockState, body: Record<string, unknown>) => unknown> = {
 	squad_people: (state, body) => peopleOf(state, body.p_coach_key),
@@ -381,8 +436,12 @@ export const mockSupabase = async (
 			members: [],
 			requests: [],
 			left: [],
+			handle_invites: [],
 			elsewhere: 0
 		},
+		handles: {},
+		athletes: { seats: 30, athletes: 0, full: false, avulso: [], invites: [], waiting: [] },
+		myInvites: [],
 		invite: { coach: 'Olga', current_coach: null },
 		coaches: [],
 		joined: [],
@@ -464,6 +523,14 @@ export const mockSupabase = async (
 		const body = (route.request().postDataJSON() ?? {}) as Record<string, unknown>;
 		const signedIn = signedInRequest(route);
 		state.calls.push({ fn, body, signedIn });
+
+		const handleRpc = HANDLE_RPCS[fn];
+
+		if (nonNullish(handleRpc)) {
+			await json(route, handleRpc(state, body));
+
+			return;
+		}
 
 		const peopleRpc = PEOPLE_RPCS[fn];
 

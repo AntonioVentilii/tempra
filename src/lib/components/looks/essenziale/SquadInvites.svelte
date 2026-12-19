@@ -1,4 +1,6 @@
 <script lang="ts">
+	import HandleInvite from '#lib/components/looks/essenziale/ui/HandleInvite.svelte';
+	import PendingInvites from '#lib/components/looks/essenziale/ui/PendingInvites.svelte';
 	import Section from '#lib/components/looks/essenziale/ui/Section.svelte';
 	import TextButton from '#lib/components/looks/essenziale/ui/TextButton.svelte';
 	import QrCode from '#lib/components/ui/QrCode.svelte';
@@ -8,7 +10,17 @@
 	import { t } from '#lib/utils/i18n.utils.js';
 	import { isNullish, nonNullish } from '#lib/utils/nullish.utils.js';
 
-	let { links, invitable, busy, onCreate, onCopy, onRevoke }: SquadInvitesProps = $props();
+	let {
+		links,
+		invitable,
+		handleInvites,
+		busy,
+		onCreate,
+		onCopy,
+		onRevoke,
+		onInviteHandle,
+		onCancelInvite
+	}: SquadInvitesProps = $props();
 </script>
 
 <!-- A role's link: made on demand, then copied or revoked. -->
@@ -51,6 +63,8 @@
 				/>
 			{/if}
 			{@render controls('athlete')}
+			<HandleInvite id="squad-handle" {busy} onInvite={onInviteHandle} />
+			<PendingInvites invites={handleInvites} {busy} onCancel={onCancelInvite} />
 		{/if}
 
 		{#if invitable.includes('coach')}

@@ -8,7 +8,6 @@ import {
 import type {
 	CoachSession,
 	InviteAnswer,
-	MyCoach,
 	MySquad,
 	Squad,
 	SquadConfig,
@@ -43,7 +42,7 @@ const normaliseConfig = (raw: unknown): SquadConfig => {
 
 // Who acts on the squad: its key, or none for a squad the signed-in coach owns (the database asks
 // the account then). A missing key goes as null, so the call keeps its signature.
-const coachArgs = (session: CoachSession) => ({
+export const coachArgs = (session: CoachSession) => ({
 	p_code: session.code,
 	p_coach_key: session.coach_key ?? null
 });
@@ -238,30 +237,6 @@ export const joinByInvite = ({
 		p_shares_history: sharesHistory ?? null,
 		p_shown: shownQuestion('invite.history')
 	});
-
-/** The signed-in athlete's coach, and the one they wait for if any: none, one or both. */
-export const listMyCoach = async (): Promise<MyCoach[]> => {
-	const { data, error } = await supabase().rpc('my_coach');
-
-	throwIfError(error);
-
-	return (data ?? []) as MyCoach[];
-};
-
-/** The athlete's answer about earlier results, changed from their profile. */
-export const shareHistory = async ({ share }: { share: boolean }): Promise<void> =>
-	throwIfError(
-		(
-			await supabase().rpc('share_history', {
-				p_share: share,
-				p_shown: shownQuestion('account.coach.history')
-			})
-		).error
-	);
-
-/** The athlete leaves their coach, or stops waiting for one. */
-export const leaveCoach = async (): Promise<void> =>
-	throwIfError((await supabase().rpc('leave_coach')).error);
 
 /** Who is in the squad and who asks to be, with the seats and the live links. */
 export const getSquadPeople = async ({
