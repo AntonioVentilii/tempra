@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.1.14](https://github.com/AntonioVentilii/tempra/compare/v0.1.13...v0.1.14) (2026-12-19)
+
+
+### Features
+
+* **supabase:** append-only audit log written by the invite RPCs ([#132](https://github.com/AntonioVentilii/tempra/issues/132)) ([99fd3d8](https://github.com/AntonioVentilii/tempra/commit/99fd3d8ab56b70ed823452db2b3c3693e0b464a9))
+* **supabase:** coaching links, with squad_members for coaches only ([#133](https://github.com/AntonioVentilii/tempra/issues/133)) ([e6ee3ec](https://github.com/AntonioVentilii/tempra/commit/e6ee3ec1dbb6e8798d6450394303b2a131a9bddd))
+* **supabase:** invites by handle, into a squad or with none ([#137](https://github.com/AntonioVentilii/tempra/issues/137)) ([30c2086](https://github.com/AntonioVentilii/tempra/commit/30c20868ba78484d7b3bfe99ad7bd166f04b1828))
+* **supabase:** joining a coach is an explicit accept ([#136](https://github.com/AntonioVentilii/tempra/issues/136)) ([a0a9e48](https://github.com/AntonioVentilii/tempra/commit/a0a9e486efd90598630507b7e0bba151af52c70b))
+* **supabase:** seats counted per coach, over every link ([#134](https://github.com/AntonioVentilii/tempra/issues/134)) ([8efb31c](https://github.com/AntonioVentilii/tempra/commit/8efb31cf98e7220f236c9c235bb07da26353c99f))
+
 ## [0.1.13](https://github.com/AntonioVentilii/tempra/compare/v0.1.12...v0.1.13) (2026-12-17)
 
 
