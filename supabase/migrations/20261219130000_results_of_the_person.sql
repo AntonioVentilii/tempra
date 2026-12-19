@@ -3,7 +3,7 @@
 -- deletes it, the coach included; it goes only with the account. So its squad is optional: deleting
 -- the squad leaves it without one (`on delete set null`), and a person may train with no squad at
 -- all (an avulso athlete, or nobody's athlete). Every result records the coaching link it was played
--- in, when the person had an active one. Results sent without an account stay as they are, a name
+-- in, when the person had one then. Results sent without an account stay as they are, a name
 -- in a squad: deleting the squad or the athlete's name deletes them, and they are the only ones the
 -- coach's roster by name (`squad_progress`) counts.
 -- A block sent twice is still stored once: by name in its squad without an account, by the person
@@ -23,6 +23,12 @@ alter table public.results add constraint results_owned check (user_id is not nu
 alter table public.results add column if not exists link_id uuid
   references public.coaching_links (id) on delete set null;
 create index if not exists results_link_idx on public.results (link_id) where link_id is not null;
+-- When the block was played, by the device's clock and never later than its arrival: a block played
+-- offline arrives later, and the link it belongs to is the one of that time.
+alter table public.results add column if not exists played_at timestamptz;
+update public.results set played_at = created_at where played_at is null;
+alter table public.results alter column played_at set default now();
+alter table public.results alter column played_at set not null;
 -- A squad's results: its roster, and what a squad's deletion leaves without it.
 create index if not exists results_squad_idx on public.results (squad_id) where squad_id is not null;
 
@@ -126,9 +132,31 @@ from public.results r
 where r.user_id is null
 group by r.squad_id, r.athlete;
 
+-- The person's link in that squad (or with no squad) at a moment: the one that had started and not
+-- yet ended, the latest if two touch. Ended links count, so a block played before a switch and sent
+-- after it still belongs to the link it was played in.
+create or replace function public.link_at(p_athlete uuid, p_squad uuid, p_at timestamptz)
+returns uuid
+language sql set search_path = public stable
+as $$
+  select l.id from public.coaching_links l
+  where l.athlete_id = p_athlete and l.squad_id is not distinct from p_squad
+    and l.started_at <= p_at and (l.ended_at is null or l.ended_at > p_at)
+  order by l.started_at desc
+  limit 1;
+$$;
+
+revoke all on function public.link_at(uuid, uuid, timestamptz) from public, anon, authenticated;
+
+-- The person's results stored before this: the link they were played in, from the links made of
+-- the squads' members.
+update public.results r
+set link_id = public.link_at(r.user_id, r.squad_id, r.played_at)
+where r.user_id is not null and r.link_id is null;
+
 -- A block: by name in a squad without an account; with one, the person's, in the squad of the code
--- if any (none for someone training without a squad) and in the link they had active there: the
--- squad's link, or an avulso link for a block played without a squad. A second send of the same block answers the first row.
+-- if any (none for someone training without a squad) and in the link they had there when they
+-- played it: the squad's link, or an avulso link for a block played without a squad. A second send of the same block answers the first row.
 create or replace function public.submit_result(
   p_code text, p_athlete text, p_game text, p_difficulty int, p_score int,
   p_accuracy numeric, p_mean_rt_ms int, p_trials int, p_duration_ms int, p_params jsonb
@@ -139,9 +167,13 @@ as $$
 declare
   v_squad uuid;
   v_code text := upper(trim(p_code));
+  v_played timestamptz := now();
   v_link uuid;
   v_result uuid;
 begin
+  if pg_input_is_valid(p_params->>'at', 'timestamptz') then
+    v_played := least((p_params->>'at')::timestamptz, now());
+  end if;
   if p_code is null and auth.uid() is null then
     raise exception 'unknown squad';
   end if;
@@ -164,12 +196,11 @@ begin
     raise exception 'params too large';
   end if;
   if auth.uid() is not null then
-    select l.id into v_link from public.coaching_links l
-    where l.athlete_id = auth.uid() and l.status = 'active' and l.squad_id is not distinct from v_squad;
+    v_link := public.link_at(auth.uid(), v_squad, v_played);
   end if;
   -- A second send of the block hits one of the two `results_once_*` indexes and stores nothing.
-  insert into public.results (squad_id, code, athlete, game, difficulty, score, accuracy, mean_rt_ms, trials, duration_ms, params, user_id, link_id)
-  values (v_squad, v_code, trim(p_athlete), p_game, p_difficulty, p_score, p_accuracy, p_mean_rt_ms, p_trials, p_duration_ms, coalesce(p_params, '{}'::jsonb), auth.uid(), v_link)
+  insert into public.results (squad_id, code, athlete, game, difficulty, score, accuracy, mean_rt_ms, trials, duration_ms, params, user_id, link_id, played_at)
+  values (v_squad, v_code, trim(p_athlete), p_game, p_difficulty, p_score, p_accuracy, p_mean_rt_ms, p_trials, p_duration_ms, coalesce(p_params, '{}'::jsonb), auth.uid(), v_link, v_played)
   on conflict do nothing
   returning id into v_result;
   -- Already stored by an earlier send: answer with that row, as the first send would have.
