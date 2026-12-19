@@ -1,5 +1,5 @@
 import { LOCALE_TAG, type Locale } from '#lib/constants/locale.constants.js';
-import { GAME_KEYS, type ConfigSwitch, type GameKey } from '#lib/types/config.js';
+import { GAME_KEYS, type ConfigSwitch, type GameKey, type SquadConfig } from '#lib/types/config.js';
 import { t, type I18nKey } from '#lib/utils/i18n.utils.js';
 import { isNullish } from '#lib/utils/nullish.utils.js';
 import { formatWhen } from '#lib/utils/time.utils.js';
@@ -38,3 +38,20 @@ export const CONFIG_SWITCHES: Record<ConfigSwitch, { label: I18nKey; hint: I18nK
 };
 
 export const CONFIG_SWITCH_FIELDS = Object.keys(CONFIG_SWITCHES) as ConfigSwitch[];
+
+/**
+ * What an athlete's program changes from the program it starts from (the squad's, or the default
+ * for an avulso athlete): only the fields that differ, so the others keep following it.
+ */
+export const programOverrides = ({
+	base,
+	program
+}: {
+	base: SquadConfig;
+	program: SquadConfig;
+}): Partial<SquadConfig> =>
+	Object.fromEntries(
+		Object.entries(program).filter(
+			([key, value]) => JSON.stringify(value) !== JSON.stringify(base[key as keyof SquadConfig])
+		)
+	);

@@ -5,6 +5,7 @@ import type {
 	MyCoach,
 	MyInvite,
 	MySquad,
+	SquadConfig,
 	SquadInvite,
 	SquadMember,
 	SquadPeople,
@@ -72,6 +73,8 @@ export interface MockState {
 	handles: Record<string, string>;
 	/** The signed-in coach's people outside any squad, as `my_athletes` answers them. */
 	athletes: MyAthletes;
+	/** What the coach set for each athlete, by user id, as `athlete_program` answers it. */
+	programs: Record<string, Partial<SquadConfig>>;
 	/** The invites by handle waiting for the test person, as `my_invites` answers them. */
 	myInvites: MyInvite[];
 	/** Set by `delete_my_account`. */
@@ -372,6 +375,12 @@ const HANDLE_RPCS: Record<string, (state: MockState, body: Record<string, unknow
 		return null;
 	},
 	my_invites: (state) => state.myInvites,
+	athlete_program: (state, body) => state.programs[String(body.p_user)] ?? {},
+	set_athlete_program: (state, body) => {
+		state.programs[String(body.p_user)] = body.p_program as Partial<SquadConfig>;
+
+		return null;
+	},
 	answer_invite: (state, body) => {
 		state.myInvites = state.myInvites.filter((one) => one.id !== body.p_invite);
 
@@ -449,6 +458,7 @@ export const mockSupabase = async (
 		handles: {},
 		athletes: { seats: 30, athletes: 0, full: false, avulso: [], invites: [], waiting: [] },
 		myInvites: [],
+		programs: {},
 		invite: { coach: 'Olga', switches: false, current_coach: null },
 		coaches: [],
 		joined: [],
