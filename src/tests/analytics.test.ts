@@ -114,6 +114,18 @@ describe('blockSetupOf', () => {
 		assert.equal(setup.games, DEFAULT_SQUAD_CONFIG.games.length);
 		assert.equal(JSON.stringify(setup).includes('Giulia'), false);
 	});
+
+	it('gives the length a block by rounds is set to last', () => {
+		const setup = blockSetupOf({
+			...DEFAULT_SQUAD_CONFIG,
+			games: ['stroop'],
+			block_mode: 'rounds',
+			rounds: 3,
+			game_duration_s: 20
+		});
+
+		assert.equal(setup.block_duration_s, Math.round(3 * (20 + 1.5)));
+	});
 });
 
 describe('knownEvents', () => {

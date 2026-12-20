@@ -11,6 +11,7 @@
 	import { localeStore } from '#lib/stores/locale.store.js';
 	import type { AthleteHomeProps } from '#lib/types/look.js';
 	import { blockInfo } from '#lib/utils/block-info.utils.js';
+	import { blockLengthS } from '#lib/utils/block.utils.js';
 	import { t } from '#lib/utils/i18n.utils.js';
 	import { motionMs } from '#lib/utils/motion.utils.js';
 	import { nonNullish } from '#lib/utils/nullish.utils.js';
@@ -99,7 +100,7 @@
 				<b class="tnum" data-kpi-value>{squad.config.difficulty}</b>
 			</span>
 			<span class="bg-bg-3 tnum rounded-lg px-2.5 py-1">
-				{formatDuration(squad.config.block_duration_s)}
+				{formatDuration(blockLengthS(squad.config))}
 			</span>
 			<span class="bg-bg-3 rounded-lg px-2.5 py-1">
 				{t({ locale: $localeStore, key: 'athlete.games' })}

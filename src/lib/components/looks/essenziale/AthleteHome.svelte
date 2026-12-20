@@ -13,6 +13,7 @@
 	import { localeStore } from '#lib/stores/locale.store.js';
 	import type { AthleteHomeProps } from '#lib/types/look.js';
 	import { blockInfo } from '#lib/utils/block-info.utils.js';
+	import { blockLengthS } from '#lib/utils/block.utils.js';
 	import { formatPercent } from '#lib/utils/format.utils.js';
 	import { t } from '#lib/utils/i18n.utils.js';
 	import { formatDuration, formatWhen } from '#lib/utils/time.utils.js';
@@ -43,7 +44,7 @@
 				<b class="tnum font-semibold" data-kpi-value>{squad.config.difficulty}</b>
 			</span>
 			<span aria-hidden="true">·</span>
-			<span class="tnum">{formatDuration(squad.config.block_duration_s)}</span>
+			<span class="tnum">{formatDuration(blockLengthS(squad.config))}</span>
 			<InfoTip {...blockInfo({ squad, locale: $localeStore })} />
 		</p>
 		{#if squad.config.message.length > 0}
