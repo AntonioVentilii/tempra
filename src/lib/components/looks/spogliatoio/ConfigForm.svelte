@@ -6,15 +6,25 @@
 	import DurationSelect from '#lib/components/ui/DurationSelect.svelte';
 	import InfoTip from '#lib/components/ui/InfoTip.svelte';
 	import LookSelect from '#lib/components/ui/LookSelect.svelte';
+	import OptionSelect from '#lib/components/ui/OptionSelect.svelte';
+	import ChoiceSelect from '#lib/components/ui/ChoiceSelect.svelte';
 	import {
 		BLOCK_DURATIONS_S,
 		COACH_MESSAGE_MAX,
-		GAME_DURATIONS_S
+		GAME_DURATIONS_S,
+		ROUNDS
 	} from '#lib/constants/config.constants.js';
 	import { localeStore } from '#lib/stores/locale.store.js';
 	import { GAME_KEYS, type SquadConfig } from '#lib/types/config.js';
 	import type { ConfigFormProps } from '#lib/types/look.js';
-	import { CONFIG_SWITCHES, CONFIG_SWITCH_FIELDS, toggleGame } from '#lib/utils/config.utils.js';
+	import { blockLengthS } from '#lib/utils/block.utils.js';
+	import {
+		BLOCK_MODE_LABELS,
+		CONFIG_SWITCHES,
+		CONFIG_SWITCH_FIELDS,
+		GAME_ORDER_LABELS,
+		toggleGame
+	} from '#lib/utils/config.utils.js';
 	import { t, type I18nKey } from '#lib/utils/i18n.utils.js';
 	import { formatDuration } from '#lib/utils/time.utils.js';
 	import { untrack } from 'svelte';
@@ -83,7 +93,7 @@
 		</fieldset>
 		<p class="text-fg-2 tnum px-0.5 text-sm">
 			{levelText}
-			{formatDuration(draft.block_duration_s)} ·
+			{formatDuration(blockLengthS(draft))} ·
 			{t({ locale: $localeStore, key: 'athlete.games' })}
 			{draft.games.length}
 		</p>
@@ -127,14 +137,44 @@
 					</span>
 				</p>
 				<p class={ROW}>
-					<label for="{idPrefix}-block">{t({ locale: $localeStore, key: 'coach.block' })}</label>
-					<DurationSelect
-						id="{idPrefix}-block"
+					<span class="flex items-center gap-2">
+						<label for="{idPrefix}-mode">{t({ locale: $localeStore, key: 'coach.mode' })}</label>
+						<InfoTip
+							label={t({ locale: $localeStore, key: 'coach.mode' })}
+							text={t({ locale: $localeStore, key: 'coach.mode.hint' })}
+						/>
+					</span>
+					<ChoiceSelect
+						id="{idPrefix}-mode"
 						class={SELECT}
-						durations={BLOCK_DURATIONS_S}
-						bind:value={draft.block_duration_s}
+						choices={BLOCK_MODE_LABELS}
+						bind:value={draft.block_mode}
 					/>
 				</p>
+				{#if draft.block_mode === 'rounds'}
+					<p class={ROW}>
+						<label for="{idPrefix}-rounds">
+							{t({ locale: $localeStore, key: 'coach.rounds' })}
+						</label>
+						<OptionSelect
+							id="{idPrefix}-rounds"
+							class={SELECT}
+							options={ROUNDS}
+							text={String}
+							bind:value={draft.rounds}
+						/>
+					</p>
+				{:else}
+					<p class={ROW}>
+						<label for="{idPrefix}-block">{t({ locale: $localeStore, key: 'coach.block' })}</label>
+						<DurationSelect
+							id="{idPrefix}-block"
+							class={SELECT}
+							durations={BLOCK_DURATIONS_S}
+							bind:value={draft.block_duration_s}
+						/>
+					</p>
+				{/if}
 				<p class={ROW}>
 					<label for="{idPrefix}-game">{t({ locale: $localeStore, key: 'coach.game' })}</label>
 					<DurationSelect
@@ -157,6 +197,15 @@
 						{/each}
 					</div>
 				</fieldset>
+				<p class={ROW}>
+					<label for="{idPrefix}-order">{t({ locale: $localeStore, key: 'coach.order' })}</label>
+					<ChoiceSelect
+						id="{idPrefix}-order"
+						class={SELECT}
+						choices={GAME_ORDER_LABELS}
+						bind:value={draft.game_order}
+					/>
+				</p>
 				<p class={ROW}>
 					<span class="flex items-center gap-2">
 						<label for="{idPrefix}-look">{t({ locale: $localeStore, key: 'coach.look' })}</label>

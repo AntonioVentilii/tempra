@@ -2,6 +2,7 @@ import { expect, type Page } from '@playwright/test';
 import { test } from './look';
 import {
 	COACH_KEY,
+	createSquad,
 	mockSupabase,
 	signIn,
 	SQUAD_CODE,
@@ -34,9 +35,7 @@ test('the coach makes, copies and revokes the athletes link, with its QR code', 
 }) => {
 	const state = await mockSupabase(page);
 	await signIn(page);
-	await page.goto('/coach');
-	await page.fill('#squad-name', 'Velocisti U20');
-	await page.getByTestId('create-submit').click();
+	await createSquad(page);
 
 	const invites = page.getByTestId('squad-invites');
 	await expect(page.getByTestId('members-seats')).toHaveText(

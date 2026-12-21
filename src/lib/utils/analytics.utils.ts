@@ -12,6 +12,7 @@ import {
 	type ScreenClass
 } from '#lib/types/analytics.js';
 import type { SquadConfig } from '#lib/types/config.js';
+import { blockLengthS } from '#lib/utils/block.utils.js';
 import { nonNullish } from '#lib/utils/nullish.utils.js';
 
 /** A fine pointer is a computer; a touch screen is a phone or a tablet by its shortest side. */
@@ -85,7 +86,8 @@ const changedConfigKeys = ({
 /** The props of `block_started`: the setup, never the coach's message. */
 export const blockSetupOf = (config: SquadConfig): AnalyticsEventProps['block_started'] => ({
 	difficulty: config.difficulty,
-	block_duration_s: config.block_duration_s,
+	// The length the block is set to last, by time or by rounds.
+	block_duration_s: blockLengthS(config),
 	game_duration_s: config.game_duration_s,
 	games: config.games.length,
 	time_pressure: config.time_pressure,

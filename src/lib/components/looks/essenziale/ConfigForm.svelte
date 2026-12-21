@@ -5,15 +5,24 @@
 	import Field from '#lib/components/looks/essenziale/ui/Field.svelte';
 	import InfoTip from '#lib/components/ui/InfoTip.svelte';
 	import LookSelect from '#lib/components/ui/LookSelect.svelte';
+	import OptionSelect from '#lib/components/ui/OptionSelect.svelte';
+	import ChoiceSelect from '#lib/components/ui/ChoiceSelect.svelte';
 	import {
 		BLOCK_DURATIONS_S,
 		COACH_MESSAGE_MAX,
-		GAME_DURATIONS_S
+		GAME_DURATIONS_S,
+		ROUNDS
 	} from '#lib/constants/config.constants.js';
 	import { localeStore } from '#lib/stores/locale.store.js';
 	import { GAME_KEYS, type SquadConfig } from '#lib/types/config.js';
 	import type { ConfigFormProps } from '#lib/types/look.js';
-	import { CONFIG_SWITCHES, CONFIG_SWITCH_FIELDS, toggleGame } from '#lib/utils/config.utils.js';
+	import {
+		BLOCK_MODE_LABELS,
+		CONFIG_SWITCHES,
+		CONFIG_SWITCH_FIELDS,
+		GAME_ORDER_LABELS,
+		toggleGame
+	} from '#lib/utils/config.utils.js';
 	import { t, type I18nKey } from '#lib/utils/i18n.utils.js';
 	import { formatDuration } from '#lib/utils/time.utils.js';
 	import { untrack } from 'svelte';
@@ -23,6 +32,11 @@
 	// Local draft: edits stay here until the coach publishes. The route remounts this view
 	// whenever the published config changes, so a publish from any device resets it.
 	let draft = $state<SquadConfig>(untrack(() => ({ ...config, games: [...config.games] })));
+
+	const byRounds = $derived(draft.block_mode === 'rounds');
+
+	// A select laid over its big number: invisible, but it takes the tap.
+	const OVERLAY = 'absolute inset-0 cursor-pointer opacity-0';
 </script>
 
 <div class="flex flex-col gap-10 pt-12">
@@ -46,19 +60,47 @@
 		</div>
 
 		<div class="flex flex-col gap-2">
-			<label class="label" for="{idPrefix}-block">
-				{t({ locale: $localeStore, key: 'coach.block' })}
+			<!-- The length or the rounds read big; the real select lies on top, so a tap opens the native picker. -->
+			<label class="label" for={byRounds ? `${idPrefix}-rounds` : `${idPrefix}-block`}>
+				{t({ locale: $localeStore, key: byRounds ? 'coach.rounds' : 'coach.block' })}
 			</label>
-			<!-- The length reads big; the real select lies on top of it, so a tap opens the native picker. -->
 			<div class="focus-within:outline-cool relative self-start focus-within:outline-2">
-				<BigNumber value={formatDuration(draft.block_duration_s)} size="mid" />
-				<DurationSelect
-					id="{idPrefix}-block"
-					class="absolute inset-0 cursor-pointer opacity-0"
-					durations={BLOCK_DURATIONS_S}
-					bind:value={draft.block_duration_s}
+				<BigNumber
+					value={byRounds ? draft.rounds : formatDuration(draft.block_duration_s)}
+					size="mid"
 				/>
+				{#if byRounds}
+					<OptionSelect
+						id="{idPrefix}-rounds"
+						class={OVERLAY}
+						options={ROUNDS}
+						text={String}
+						bind:value={draft.rounds}
+					/>
+				{:else}
+					<DurationSelect
+						id="{idPrefix}-block"
+						class={OVERLAY}
+						durations={BLOCK_DURATIONS_S}
+						bind:value={draft.block_duration_s}
+					/>
+				{/if}
 			</div>
+			<span class="flex items-center gap-3 text-sm">
+				<label class="label" for="{idPrefix}-mode">
+					{t({ locale: $localeStore, key: 'coach.mode' })}
+				</label>
+				<InfoTip
+					label={t({ locale: $localeStore, key: 'coach.mode' })}
+					text={t({ locale: $localeStore, key: 'coach.mode.hint' })}
+				/>
+				<ChoiceSelect
+					id="{idPrefix}-mode"
+					class="border-line border-b bg-transparent py-1"
+					choices={BLOCK_MODE_LABELS}
+					bind:value={draft.block_mode}
+				/>
+			</span>
 			<span class="flex items-center gap-3 text-sm">
 				<label class="label" for="{idPrefix}-game">
 					{t({ locale: $localeStore, key: 'coach.game' })}
@@ -90,6 +132,17 @@
 				</label>
 			{/each}
 		</div>
+		<span class="mt-2 flex items-center gap-3 text-sm">
+			<label class="label" for="{idPrefix}-order">
+				{t({ locale: $localeStore, key: 'coach.order' })}
+			</label>
+			<ChoiceSelect
+				id="{idPrefix}-order"
+				class="border-line border-b bg-transparent py-1"
+				choices={GAME_ORDER_LABELS}
+				bind:value={draft.game_order}
+			/>
+		</span>
 	</fieldset>
 
 	<div>

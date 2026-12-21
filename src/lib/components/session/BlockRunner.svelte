@@ -3,10 +3,8 @@
 	import { GAME_VIEWS } from '#lib/components/looks/games.js';
 	import {
 		BLOCK_ENDING_S,
-		BLOCK_TAIL_S,
 		INTERSTITIAL_MS,
 		ladder,
-		MIN_GAME_SLOT_S,
 		NBACK_N
 	} from '#lib/constants/config.constants.js';
 	import { hapticBlockEnd, hapticTap, hapticTrial } from '#lib/services/haptics.service.js';
@@ -14,8 +12,9 @@
 	import { holdLook } from '#lib/stores/look.store.js';
 	import type { Difficulty, GameKey, SquadConfig } from '#lib/types/config.js';
 	import type { GameStats, TrialOutcome } from '#lib/types/result.js';
+	import { blockLengthS, blockOrder, nextSlotS } from '#lib/utils/block.utils.js';
 	import { t, type I18nKey } from '#lib/utils/i18n.utils.js';
-	import { nonNullish } from '#lib/utils/nullish.utils.js';
+	import { isNullish, nonNullish } from '#lib/utils/nullish.utils.js';
 	import { sleep } from '#lib/utils/random.utils.js';
 	import { gameScore } from '#lib/utils/scoring.utils.js';
 	import { onMount } from 'svelte';
@@ -31,8 +30,7 @@
 
 	let { config, difficulty, onDone, onAbort, onGameChange }: Props = $props();
 
-	const total = $derived(config.block_duration_s);
-	const games = $derived<GameKey[]>(config.games.length > 0 ? config.games : ['stroop']);
+	const total = $derived(blockLengthS(config));
 
 	let elapsedS = $state(0);
 	let gameLeftS = $state(0);
@@ -84,16 +82,19 @@
 		}, 250);
 
 		const run = async () => {
-			let index = 0;
+			// Drawn once: a random order holds for the whole block.
+			const order = blockOrder(config);
+			let played = 0;
 
-			while (!aborted && (Date.now() - startedAt) / 1000 < total - BLOCK_TAIL_S) {
-				const key = games[index % games.length];
-				index++;
-				const remaining = total - (Date.now() - startedAt) / 1000;
-				const slotS = Math.max(
-					MIN_GAME_SLOT_S,
-					Math.min(config.game_duration_s, Math.floor(remaining))
-				);
+			while (!aborted) {
+				const slotS = nextSlotS({ config, played, elapsedS: (Date.now() - startedAt) / 1000 });
+
+				if (isNullish(slotS)) {
+					break;
+				}
+
+				const key = order[played % order.length];
+				played++;
 
 				currentGame = key;
 				onGameChange?.(key);
