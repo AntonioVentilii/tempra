@@ -88,10 +88,10 @@ A coach may have a coach of their own (one or none), in a squad or avulso, and t
 
 ## What changes in the merged code
 
-Correction PRs before E (B, C and D built per-squad membership). Every production migration still needs Antonio's yes. Done: the audit log (`audit_log`, [`backend/README.md`](./backend/README.md#audit-log)); the coaching link (`coaching_links`, with `squad_members` for coaches only and removal ending the link with its grace; [`backend/README.md`](./backend/README.md#squads-and-accounts)); seats per coach (`coach_seats()`, checked on the links); joining as an explicit accept that ends the previous link, asks about earlier results and waits when the coach is full (`coaching_waits`), with `my_coach`, `share_history` and `leave_coach` for the athlete; invites by handle, into a squad or with none (`coach_invites`, `my_athletes`); results of the person (`results.squad_id` optional, `results.link_id`, the coach deletes only results without an account, `squad_progress` counts names only).
+Correction PRs before E (B, C and D built per-squad membership). Every production migration still needs Antonio's yes. Done: the audit log (`audit_log`, [`backend/README.md`](./backend/README.md#audit-log)); the coaching link (`coaching_links`, with `squad_members` for coaches only and removal ending the link with its grace; [`backend/README.md`](./backend/README.md#squads-and-accounts)); seats per coach (`coach_seats()`, checked on the links); joining as an explicit accept that ends the previous link, asks about earlier results and waits when the coach is full (`coaching_waits`), with `my_coach`, `share_history` and `leave_coach` for the athlete; invites by handle, into a squad or with none (`coach_invites`, `my_athletes`); results of the person (`results.squad_id` optional, `results.link_id`, the coach deletes only results without an account, `squad_progress` counts names only); one visibility rule (`may_see_result`, [`backend/README.md`](./backend/README.md#who-sees-a-persons-results)) used by every read of results, without the archive yet.
 
-1. **One visibility rule** (above), used by every read RPC.
-2. **The program per athlete** on the link.
+1. **The program per athlete** on the link.
+2. **The archive permission**: an athlete grants a former coach the results made together, and revokes it; the visibility rule gains its third case then.
 
 Outside accounts, a small PR of its own: game order and block by rounds.
 
