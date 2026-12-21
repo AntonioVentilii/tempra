@@ -9,6 +9,7 @@
 	import { localeStore } from '#lib/stores/locale.store.js';
 	import type { AthleteHomeProps } from '#lib/types/look.js';
 	import { blockInfo } from '#lib/utils/block-info.utils.js';
+	import { blockLengthS } from '#lib/utils/block.utils.js';
 	import { MISSING_VALUE } from '#lib/utils/format.utils.js';
 	import { t } from '#lib/utils/i18n.utils.js';
 	import { motionMs } from '#lib/utils/motion.utils.js';
@@ -114,7 +115,7 @@
 			{t({ locale: $localeStore, key: 'athlete.difficulty' })}
 			<b class="tnum text-accent" data-kpi-value>{squad.config.difficulty}</b>
 		</Chip>
-		<Chip><span class="tnum">{formatDuration(squad.config.block_duration_s)}</span></Chip>
+		<Chip><span class="tnum">{formatDuration(blockLengthS(squad.config))}</span></Chip>
 		<Chip>
 			{t({ locale: $localeStore, key: 'athlete.games' })}
 			<b class="tnum text-accent">{squad.config.games.length}</b>
