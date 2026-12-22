@@ -1,7 +1,13 @@
+import { DEFAULT_SQUAD_CONFIG } from '#lib/constants/config.constants.js';
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import type { SquadConfig } from '#lib/types/config.js';
-import { knownProgram, lastPublishedText, toggleGame } from '#lib/utils/config.utils.js';
+import {
+	knownProgram,
+	lastPublishedText,
+	programOverrides,
+	toggleGame
+} from '#lib/utils/config.utils.js';
 
 type Program = Pick<SquadConfig, 'game_order' | 'block_mode' | 'rounds'>;
 
@@ -28,6 +34,29 @@ describe('lastPublishedText', () => {
 		assert.match(
 			lastPublishedText({ at: '2026-12-13T10:00:00Z', locale: 'en' }) ?? '',
 			/^Last published 13\/12 \d\d:00$/
+		);
+	});
+});
+
+describe('programOverrides', () => {
+	it("keeps only the fields an athlete's program changes, games compared by their list", () => {
+		const program = {
+			...DEFAULT_SQUAD_CONFIG,
+			difficulty: 5 as const,
+			games: [...DEFAULT_SQUAD_CONFIG.games]
+		};
+
+		assert.deepEqual(programOverrides({ base: DEFAULT_SQUAD_CONFIG, program }), { difficulty: 5 });
+		assert.deepEqual(
+			programOverrides({ base: DEFAULT_SQUAD_CONFIG, program: DEFAULT_SQUAD_CONFIG }),
+			{}
+		);
+		assert.deepEqual(
+			programOverrides({
+				base: DEFAULT_SQUAD_CONFIG,
+				program: { ...DEFAULT_SQUAD_CONFIG, games: ['stroop'] }
+			}),
+			{ games: ['stroop'] }
 		);
 	});
 });

@@ -1,4 +1,5 @@
 import AthleteHistory from '#lib/components/looks/essenziale/AthleteHistory.svelte';
+import AthleteProgram from '#lib/components/looks/essenziale/AthleteProgram.svelte';
 import CoachStart from '#lib/components/looks/essenziale/CoachStart.svelte';
 import MyAthletes from '#lib/components/looks/essenziale/MyAthletes.svelte';
 import MySquads from '#lib/components/looks/essenziale/MySquads.svelte';
@@ -22,6 +23,7 @@ export const ESSENZIALE_COACH_VIEWS: CoachViews = {
 	roster: Roster,
 	athleteHistory: AthleteHistory,
 	configForm: ConfigForm,
+	athleteProgram: AthleteProgram,
 	resultsTable: ResultsTable,
 	squadDelete: SquadDelete
 };

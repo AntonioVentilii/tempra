@@ -17,7 +17,8 @@
 		onCancelInvite,
 		onAccept,
 		onDecline,
-		onRemove
+		onRemove,
+		onProgram
 	}: MyAthletesProps = $props();
 </script>
 
@@ -36,6 +37,11 @@
 		<ul data-tid="avulso-athletes">
 			{#each athletes.avulso as athlete (athlete.user_id)}
 				<PersonLine name={athlete.name}>
+					<TextButton
+						label={t({ locale: $localeStore, key: 'coach.program.open' })}
+						data-tid="avulso-program"
+						onclick={() => onProgram(athlete)}
+					/>
 					<TextButton
 						label={t({ locale: $localeStore, key: 'coach.members.remove' })}
 						data-tid="avulso-remove"

@@ -8,9 +8,16 @@
 		revokeSquadInvite
 	} from '#lib/services/squad.service.js';
 	import { cancelHandleInvite, inviteByHandle } from '#lib/services/coaching.service.js';
+	import AthleteProgramPanel from './AthleteProgramPanel.svelte';
 	import { localeStore } from '#lib/stores/locale.store.js';
 	import { copyText, toast } from '#lib/stores/toast.store.js';
-	import type { CoachSession, SquadMember, SquadPeople, SquadRole } from '#lib/types/config.js';
+	import type {
+		CoachSession,
+		SquadConfig,
+		SquadMember,
+		SquadPeople,
+		SquadRole
+	} from '#lib/types/config.js';
 	import { t, type I18nKey } from '#lib/utils/i18n.utils.js';
 	import { handleInviteText, inviteLinks, memberName } from '#lib/utils/invite.utils.js';
 	import { nonNullish } from '#lib/utils/nullish.utils.js';
@@ -29,9 +36,14 @@
 		erase: (question: string, action: (current: CoachSession) => Promise<void>) => Promise<void>;
 		/** Reads the squad again, its people included. */
 		onChanged: () => Promise<void>;
+		/** The squad's program, where its athletes' own programs start. */
+		config: SquadConfig;
 	}
 
-	let { session, people, busy, run, erase, onChanged }: Props = $props();
+	let { session, people, busy, run, erase, onChanged, config }: Props = $props();
+
+	// The athlete whose own program is open, if any.
+	let programOf = $state<SquadMember | undefined>(undefined);
 
 	const { squadInvites: SquadInvites, squadMembers: SquadMembers } = $derived(COACH_VIEWS);
 	const links = $derived(inviteLinks({ origin: location.origin, invites: people.invites }));
@@ -90,4 +102,13 @@
 	onAccept={({ user_id }) => change(() => acceptJoinRequest({ session, userId: user_id }))}
 	onDecline={({ user_id }) => change(() => declineJoinRequest({ session, userId: user_id }))}
 	onRemove={remove}
+	onProgram={(member) => (programOf = member)}
 />
+{#if nonNullish(programOf)}
+	<AthleteProgramPanel
+		{session}
+		person={programOf}
+		base={config}
+		onClose={() => (programOf = undefined)}
+	/>
+{/if}

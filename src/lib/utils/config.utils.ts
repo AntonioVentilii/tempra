@@ -48,6 +48,23 @@ export const CONFIG_SWITCHES: Record<ConfigSwitch, { label: I18nKey; hint: I18nK
 export const CONFIG_SWITCH_FIELDS = Object.keys(CONFIG_SWITCHES) as ConfigSwitch[];
 
 /**
+ * What an athlete's program changes from the program it starts from (the squad's, or the default
+ * for an avulso athlete): only the fields that differ, so the others keep following it.
+ */
+export const programOverrides = ({
+	base,
+	program
+}: {
+	base: SquadConfig;
+	program: SquadConfig;
+}): Partial<SquadConfig> =>
+	Object.fromEntries(
+		Object.entries(program).filter(
+			([key, value]) => JSON.stringify(value) !== JSON.stringify(base[key as keyof SquadConfig])
+		)
+	);
+
+/**
  * Every game order and every way a block ends, in the order a coach's form lists them, with what
  * each reads as. A new value of the type does not compile until it has its entry here.
  */

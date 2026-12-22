@@ -31,7 +31,7 @@
 	import { slide } from 'svelte/transition';
 	import { motionMs } from '#lib/utils/motion.utils.js';
 
-	let { config, busy, onPublish }: ConfigFormProps = $props();
+	let { config, busy, onPublish, action, idPrefix = 'c' }: ConfigFormProps = $props();
 
 	// Local draft: edits stay here until the coach publishes. The route remounts this view
 	// whenever the published config changes, so a publish from any device resets it.
@@ -119,13 +119,15 @@
 				transition:slide={{ duration: motionMs(240) }}
 			>
 				<p class={ROW}>
-					<label for="c-diff">{t({ locale: $localeStore, key: 'coach.difficulty' })}</label>
+					<label for="{idPrefix}-diff">
+						{t({ locale: $localeStore, key: 'coach.difficulty' })}
+					</label>
 					<span class="flex items-center gap-2">
 						<span class="text-fg-2 text-sm">
 							{levelText}
 						</span>
 						<input
-							id="c-diff"
+							id="{idPrefix}-diff"
 							type="range"
 							min="1"
 							max="5"
@@ -136,14 +138,14 @@
 				</p>
 				<p class={ROW}>
 					<span class="flex items-center gap-2">
-						<label for="c-mode">{t({ locale: $localeStore, key: 'coach.mode' })}</label>
+						<label for="{idPrefix}-mode">{t({ locale: $localeStore, key: 'coach.mode' })}</label>
 						<InfoTip
 							label={t({ locale: $localeStore, key: 'coach.mode' })}
 							text={t({ locale: $localeStore, key: 'coach.mode.hint' })}
 						/>
 					</span>
 					<ChoiceSelect
-						id="c-mode"
+						id="{idPrefix}-mode"
 						class={SELECT}
 						choices={BLOCK_MODE_LABELS}
 						bind:value={draft.block_mode}
@@ -151,9 +153,11 @@
 				</p>
 				{#if draft.block_mode === 'rounds'}
 					<p class={ROW}>
-						<label for="c-rounds">{t({ locale: $localeStore, key: 'coach.rounds' })}</label>
+						<label for="{idPrefix}-rounds">
+							{t({ locale: $localeStore, key: 'coach.rounds' })}
+						</label>
 						<OptionSelect
-							id="c-rounds"
+							id="{idPrefix}-rounds"
 							class={SELECT}
 							options={ROUNDS}
 							text={String}
@@ -162,9 +166,9 @@
 					</p>
 				{:else}
 					<p class={ROW}>
-						<label for="c-block">{t({ locale: $localeStore, key: 'coach.block' })}</label>
+						<label for="{idPrefix}-block">{t({ locale: $localeStore, key: 'coach.block' })}</label>
 						<DurationSelect
-							id="c-block"
+							id="{idPrefix}-block"
 							class={SELECT}
 							durations={BLOCK_DURATIONS_S}
 							bind:value={draft.block_duration_s}
@@ -172,9 +176,9 @@
 					</p>
 				{/if}
 				<p class={ROW}>
-					<label for="c-game">{t({ locale: $localeStore, key: 'coach.game' })}</label>
+					<label for="{idPrefix}-game">{t({ locale: $localeStore, key: 'coach.game' })}</label>
 					<DurationSelect
-						id="c-game"
+						id="{idPrefix}-game"
 						class={SELECT}
 						durations={GAME_DURATIONS_S}
 						bind:value={draft.game_duration_s}
@@ -194,9 +198,9 @@
 					</div>
 				</fieldset>
 				<p class={ROW}>
-					<label for="c-order">{t({ locale: $localeStore, key: 'coach.order' })}</label>
+					<label for="{idPrefix}-order">{t({ locale: $localeStore, key: 'coach.order' })}</label>
 					<ChoiceSelect
-						id="c-order"
+						id="{idPrefix}-order"
 						class={SELECT}
 						choices={GAME_ORDER_LABELS}
 						bind:value={draft.game_order}
@@ -204,22 +208,24 @@
 				</p>
 				<p class={ROW}>
 					<span class="flex items-center gap-2">
-						<label for="c-look">{t({ locale: $localeStore, key: 'coach.look' })}</label>
+						<label for="{idPrefix}-look">{t({ locale: $localeStore, key: 'coach.look' })}</label>
 						<InfoTip
 							label={t({ locale: $localeStore, key: 'coach.look' })}
 							text={t({ locale: $localeStore, key: 'coach.look.hint' })}
 						/>
 					</span>
-					<LookSelect id="c-look" class={SELECT} bind:value={draft.look} />
+					<LookSelect id="{idPrefix}-look" class={SELECT} bind:value={draft.look} />
 				</p>
 			</div>
 		{/if}
 	</div>
 
 	<div class="flex items-center gap-2.5">
-		<label class="sr-only" for="c-msg">{t({ locale: $localeStore, key: 'coach.message' })}</label>
+		<label class="sr-only" for="{idPrefix}-msg">
+			{t({ locale: $localeStore, key: 'coach.message' })}
+		</label>
 		<input
-			id="c-msg"
+			id="{idPrefix}-msg"
 			type="text"
 			class="bg-bg-2 text-fg placeholder:text-fg-2 focus:border-accent h-[52px] min-w-0 flex-1 rounded-full border-2 border-transparent px-5 outline-none"
 			maxlength={COACH_MESSAGE_MAX}
@@ -228,7 +234,7 @@
 		/>
 		<button
 			class="bg-accent text-on-accent grid size-[52px] shrink-0 cursor-pointer place-items-center rounded-full disabled:cursor-default disabled:opacity-50"
-			aria-label={t({ locale: $localeStore, key: 'coach.publish' })}
+			aria-label={action ?? t({ locale: $localeStore, key: 'coach.publish' })}
 			disabled={busy}
 			onclick={() => onPublish(draft)}
 		>
