@@ -1,5 +1,31 @@
 # Changelog
 
+## [0.1.14](https://github.com/AntonioVentilii/tempra/compare/v0.1.13...v0.1.14) (2026-12-22)
+
+
+### Features
+
+* **coach:** game order and block by rounds ([#138](https://github.com/AntonioVentilii/tempra/issues/138)) ([5339b64](https://github.com/AntonioVentilii/tempra/commit/5339b64f3219825783a8d746b2ea71cb8a6631ea))
+* **supabase:** append-only audit log written by the invite RPCs ([#132](https://github.com/AntonioVentilii/tempra/issues/132)) ([99fd3d8](https://github.com/AntonioVentilii/tempra/commit/99fd3d8ab56b70ed823452db2b3c3693e0b464a9))
+* **supabase:** coaching links, with squad_members for coaches only ([#133](https://github.com/AntonioVentilii/tempra/issues/133)) ([e6ee3ec](https://github.com/AntonioVentilii/tempra/commit/e6ee3ec1dbb6e8798d6450394303b2a131a9bddd))
+* **supabase:** invites by handle, into a squad or with none ([#137](https://github.com/AntonioVentilii/tempra/issues/137)) ([30c2086](https://github.com/AntonioVentilii/tempra/commit/30c20868ba78484d7b3bfe99ad7bd166f04b1828))
+* **supabase:** joining a coach is an explicit accept ([#136](https://github.com/AntonioVentilii/tempra/issues/136)) ([a0a9e48](https://github.com/AntonioVentilii/tempra/commit/a0a9e486efd90598630507b7e0bba151af52c70b))
+* **supabase:** one rule for who sees a person's results ([#140](https://github.com/AntonioVentilii/tempra/issues/140)) ([9101abb](https://github.com/AntonioVentilii/tempra/commit/9101abb8ee9eff50b5eef2cb4eeab7e391e0351f))
+* **supabase:** results belong to the person ([#139](https://github.com/AntonioVentilii/tempra/issues/139)) ([537a965](https://github.com/AntonioVentilii/tempra/commit/537a965819feaea9846fe2b7e704c7cda4dab673))
+* **supabase:** seats counted per coach, over every link ([#134](https://github.com/AntonioVentilii/tempra/issues/134)) ([8efb31c](https://github.com/AntonioVentilii/tempra/commit/8efb31cf98e7220f236c9c235bb07da26353c99f))
+* **supabase:** the program per athlete on the coaching link ([#141](https://github.com/AntonioVentilii/tempra/issues/141)) ([6763bb2](https://github.com/AntonioVentilii/tempra/commit/6763bb221930044728b93d60e80dab0fcf556dab))
+
+
+### Miscellaneous Chores
+
+* **npm-deps:** bump the npm-deps group with 12 updates ([#144](https://github.com/AntonioVentilii/tempra/issues/144)) ([43ae5d0](https://github.com/AntonioVentilii/tempra/commit/43ae5d05eacc82e1aa28581493875b10742d1f13))
+
+
+### Continuous Integration
+
+* **actions:** bump actions/upload-pages-artifact from 5.0.0 to 5.0.1 ([#143](https://github.com/AntonioVentilii/tempra/issues/143)) ([fe30552](https://github.com/AntonioVentilii/tempra/commit/fe3055208478e7a31ae999a3dd9a4046c57b3b72))
+* **actions:** bump gradle/actions/setup-gradle from 6.4.1 to 6.5.0 ([#142](https://github.com/AntonioVentilii/tempra/issues/142)) ([575272b](https://github.com/AntonioVentilii/tempra/commit/575272b3a15c86cc7ff841ee0c7293ce271cae65))
+
 ## [0.1.13](https://github.com/AntonioVentilii/tempra/compare/v0.1.12...v0.1.13) (2026-12-17)
 
 
