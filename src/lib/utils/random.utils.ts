@@ -39,6 +39,3 @@ export const createNonce = async (): Promise<{ raw: string; hashed: string }> =>
 
 	return { raw, hashed: toHex(new Uint8Array(digest)) };
 };
-
-export const sleep = (ms: number): Promise<void> =>
-	new Promise((resolve) => setTimeout(resolve, ms));

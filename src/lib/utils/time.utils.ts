@@ -28,3 +28,6 @@ export const formatDay = (iso: string, locale: string): string =>
 
 /** Whole milliseconds since a `performance.now()` reading: how every reaction time is measured. */
 export const elapsedMs = (since: number): number => Math.round(performance.now() - since);
+
+export const sleep = (ms: number): Promise<void> =>
+	new Promise((resolve) => setTimeout(resolve, ms));

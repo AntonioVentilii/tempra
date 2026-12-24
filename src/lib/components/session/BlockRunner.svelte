@@ -15,8 +15,8 @@
 	import { blockLengthS, blockOrder, nextSlotS } from '#lib/utils/block.utils.js';
 	import { t, type I18nKey } from '#lib/utils/i18n.utils.js';
 	import { isNullish, nonNullish } from '#lib/utils/nullish.utils.js';
-	import { sleep } from '#lib/utils/random.utils.js';
 	import { gameScore } from '#lib/utils/scoring.utils.js';
+	import { sleep } from '#lib/utils/time.utils.js';
 	import { onMount } from 'svelte';
 
 	interface Props {
