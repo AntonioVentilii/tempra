@@ -10,7 +10,7 @@
 import { version } from '$app/env';
 import { assets, immutable, prerendered } from '$app/manifest';
 
-const sw = self as unknown as ServiceWorkerGlobalScope;
+declare const self: ServiceWorkerGlobalScope;
 
 const CACHE = `tempra-${version}`;
 // Manifest paths are relative to the base path, which is the domain root here.
@@ -20,25 +20,25 @@ const ASSETS = [...immutable, ...assets, ...prerendered]
 	.map(({ path }) => `/${path}`)
 	.filter((path) => !path.includes('/.'));
 
-sw.addEventListener('install', (event) => {
+self.addEventListener('install', (event) => {
 	event.waitUntil(
 		caches
 			.open(CACHE)
 			.then((cache) => cache.addAll(ASSETS))
-			.then(() => sw.skipWaiting())
+			.then(() => self.skipWaiting())
 	);
 });
 
-sw.addEventListener('activate', (event) => {
+self.addEventListener('activate', (event) => {
 	event.waitUntil(
 		caches
 			.keys()
 			.then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
-			.then(() => sw.clients.claim())
+			.then(() => self.clients.claim())
 	);
 });
 
-sw.addEventListener('fetch', (event) => {
+self.addEventListener('fetch', (event) => {
 	const { request } = event;
 
 	if (request.method !== 'GET') {
@@ -47,7 +47,7 @@ sw.addEventListener('fetch', (event) => {
 
 	const url = new URL(request.url);
 
-	if (url.origin !== sw.location.origin) {
+	if (url.origin !== self.location.origin) {
 		return;
 	}
 
