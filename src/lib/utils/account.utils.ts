@@ -59,19 +59,20 @@ export const signedInUserId = (signIn: SignIn): string | undefined =>
 
 /**
  * The coach's squad on this device, as it may be shown: one opened with an account only while that
- * account is signed in (or still being read), so signing out or switching account never leaves a
+ * account is signed in (or may still be: `pending`), so signing out or switching account never leaves a
  * squad the person can no longer reach.
  */
 export const reachableCoachSession = ({
 	session,
-	signIn
+	signIn,
+	pending
 }: {
 	session: CoachSession | undefined;
 	signIn: SignIn;
+	/** Who is signed in is still to be known (`signInPendingStore`). */
+	pending: boolean;
 }): CoachSession | undefined =>
-	isNullish(session?.account) ||
-	signIn.status === 'unknown' ||
-	signedInUserId(signIn) === session.account
+	isNullish(session?.account) || pending || signedInUserId(signIn) === session.account
 		? session
 		: undefined;
 

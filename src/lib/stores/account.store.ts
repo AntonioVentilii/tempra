@@ -1,13 +1,27 @@
-import { getProviderAvailability, watchSignIn } from '#lib/services/account.service.js';
+import {
+	accountOnDevice,
+	getProviderAvailability,
+	watchSignIn
+} from '#lib/services/account.service.js';
 import type { ProviderAvailability, SignIn } from '#lib/types/account.js';
+import { nonNullish } from '#lib/utils/nullish.utils.js';
 import { readLocal, removeLocal, writeLocal } from '#lib/utils/storage.utils.js';
-import { readable, writable } from 'svelte/store';
+import { derived, readable, writable } from 'svelte/store';
 
 /**
  * Who is signed in on this device. The auth work starts with the first page that reads it and
  * stops with the last, so pages that never ask do none.
  */
 export const signInStore = readable<SignIn>({ status: 'unknown' }, (set) => watchSignIn(set));
+
+/**
+ * Whether who is signed in is still to be known: not read yet, or an account on the device whose
+ * session only the signal can bring back. What belongs to that account waits instead of going.
+ */
+export const signInPendingStore = derived(
+	signInStore,
+	({ status }) => status === 'unknown' || (status === 'signed-out' && nonNullish(accountOnDevice()))
+);
 
 // Project-wide and nearly never changed: read once per app load; a failed read is tried again on
 // the next page that asks.

@@ -194,6 +194,7 @@ export const watchSignIn = (onChange: (signIn: SignIn) => void) => {
 				.then((found) => {
 					if (isNullish(found.data.session) && isNullish(found.error)) {
 						removeLocal(HOLDER_KEY);
+						onChange({ status: 'signed-out' });
 					}
 				});
 		}
