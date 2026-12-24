@@ -175,6 +175,32 @@ test('the coach lets a request in and removes an athlete', async ({ page }) => {
 	});
 });
 
+test('a coach’s link takes whoever joins to the panel of the squad', async ({ page }) => {
+	const state = await mockSupabase(page);
+	state.people.invites.coach = 'tok-coach';
+	state.profile = { handle: 'dario', display_name: 'Dario', birth_year: null };
+	await signIn(page);
+	await page.goto('/join?invite=tok-coach');
+	await page.getByTestId('invite-join').click();
+	await expect(page).toHaveURL(/\/coach$/);
+	await expect(page.getByTestId('squad-code')).toHaveText(SQUAD_CODE);
+	await expect(page.getByTestId('members')).toContainText('Dario');
+	// The account opens it, with no key to keep, and the link is spent.
+	expect(state.calls.findLast((c) => c.fn === 'squad_people')?.body.p_coach_key).toBeNull();
+	expect(state.people.invites).toEqual({});
+});
+
+test('the coach says no to who asks to join', async ({ page }) => {
+	const state = await mockSupabase(page);
+	state.people = { ...state.people, members: [member], requests: [request] };
+	await openOwnSquad(page, state);
+	await page.getByTestId('request-decline').click();
+	await expect(page.getByTestId('join-requests')).toHaveCount(0);
+	expect(state.calls.find((c) => c.fn === 'decline_join_request')?.body).toMatchObject({
+		p_user: request.user_id
+	});
+});
+
 test('the seats count the athletes of the owner in their other squads', async ({ page }) => {
 	const state = await mockSupabase(page);
 	state.people = {
