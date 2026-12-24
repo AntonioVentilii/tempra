@@ -107,7 +107,10 @@ export const normaliseConfig = (stored: Partial<SquadConfig>): SquadConfig => {
 	return {
 		...config,
 		...knownProgram(config),
-		games: config.games.filter((game) => GAME_KEYS.includes(game)),
+		// A row written before the database checked it may hold something other than a list.
+		games: Array.isArray(config.games)
+			? config.games.filter((game) => GAME_KEYS.includes(game))
+			: DEFAULT_SQUAD_CONFIG.games,
 		look: knownLook(config.look) ?? DEFAULT_SQUAD_CONFIG.look
 	};
 };

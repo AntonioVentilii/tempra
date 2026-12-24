@@ -108,6 +108,13 @@ describe('normaliseConfig', () => {
 		]);
 	});
 
+	it('plays the default games when the row holds no list', () => {
+		assert.deepEqual(
+			normaliseConfig(stored('{"games":"stroop"}')).games,
+			DEFAULT_SQUAD_CONFIG.games
+		);
+	});
+
 	it('starts from the default look when it does not know the one stored', () => {
 		assert.equal(normaliseConfig(stored('{"look":"retro"}')).look, DEFAULT_SQUAD_CONFIG.look);
 	});
