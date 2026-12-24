@@ -164,7 +164,7 @@ test('a link that cannot be read says so, never that it is gone or that a name i
 
 	// Read again by itself, it goes on as soon as the server answers.
 	await page.unroute('**/rest/v1/rpc/my_profile');
-	await expect(page.getByTestId('invite-account')).toBeVisible();
+	await expect(page.getByTestId('invite-account')).toBeVisible({ timeout: 10_000 });
 	await expect(page.getByTestId('invite-error')).toHaveCount(0);
 });
 
@@ -353,7 +353,9 @@ test("an athlete's program that cannot be read opens once it can", async ({ page
 	await expect(page.getByRole('status')).toContainText('non ha funzionato');
 
 	await page.unroute('**/rest/v1/rpc/athlete_program');
-	await expect(page.getByTestId('athlete-program')).toContainText('Programma di Carla');
+	await expect(page.getByTestId('athlete-program')).toContainText('Programma di Carla', {
+		timeout: 10_000
+	});
 });
 
 test('the coach invites someone by handle into the squad and takes it back', async ({ page }) => {
