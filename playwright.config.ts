@@ -3,7 +3,8 @@ import type { LookOptions } from './e2e/look';
 
 const isCI = process.env.CI === 'true';
 
-const BASE_URL = 'http://localhost:5173';
+const PORT = 5173;
+const BASE_URL = `http://localhost:${PORT}`;
 
 const PHONE = { ...devices['Pixel 7'], defaultBrowserType: 'chromium' } as const;
 
@@ -74,7 +75,7 @@ export default defineConfig<LookOptions>({
 		}
 	],
 	webServer: {
-		command: 'npm run dev -- --port 5173 --strictPort',
+		command: `npm run dev -- --port ${PORT} --strictPort`,
 		url: BASE_URL,
 		reuseExistingServer: !isCI,
 		timeout: 120_000
