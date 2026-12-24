@@ -8,7 +8,7 @@
 	import { programOverrides } from '#lib/utils/config.utils.js';
 	import { t } from '#lib/utils/i18n.utils.js';
 	import { memberName } from '#lib/utils/invite.utils.js';
-	import { nonNullish } from '#lib/utils/nullish.utils.js';
+	import { isNullish, nonNullish } from '#lib/utils/nullish.utils.js';
 	import { onMount } from 'svelte';
 
 	/*
@@ -29,10 +29,26 @@
 	const { athleteProgram: AthleteProgramView } = $derived(COACH_VIEWS);
 	const name = $derived(memberName({ name: person.name, locale: $localeStore }));
 
-	let overrides = $state<Partial<SquadConfig> | undefined>(undefined);
+	// What was read, with the program it differs from as it was then: a publish while the panel is
+	// open must not turn the fields it changed into the athlete's own.
+	let read = $state<{ base: SquadConfig; overrides: Partial<SquadConfig> } | undefined>(undefined);
 
 	const load = async () => {
-		overrides = await getAthleteProgram({ session, userId: person.user_id });
+		const start = base;
+
+		try {
+			read = {
+				base: start,
+				overrides: await getAthleteProgram({ session, userId: person.user_id })
+			};
+		} catch (error) {
+			// Nothing to show yet: the panel closes, so it can be opened again.
+			if (isNullish(read)) {
+				onClose();
+			}
+
+			throw error;
+		}
 	};
 
 	const runner = actionRunner(load);
@@ -46,18 +62,19 @@
 	onMount(() => void runner.reload());
 </script>
 
-{#if nonNullish(overrides)}
+{#if nonNullish(read)}
+	{@const { base: start, overrides } = read}
 	<!-- Keyed on what is stored, so a save remounts the form from it. -->
-	{#key overrides}
+	{#key read}
 		<AthleteProgramView
 			{name}
 			inSquad={nonNullish(session)}
-			config={{ ...base, ...overrides }}
+			config={{ ...start, ...overrides }}
 			busy={runner.busy}
 			onSave={(program) =>
 				program.games.length === 0
 					? toast(t({ locale: $localeStore, key: 'coach.games.min' }))
-					: save(programOverrides({ base, program }))}
+					: save(programOverrides({ base: start, program }))}
 			onReset={() => save({})}
 			{onClose}
 		/>
