@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { COACH_VIEWS } from '#lib/components/looks/coach.js';
-	import { actionRunner } from '#lib/components/ui/runner.svelte.js';
+	import { formRunner } from '#lib/components/ui/runner.svelte.js';
 	import { getAthleteProgram, setAthleteProgram } from '#lib/services/coaching.service.js';
 	import { localeStore } from '#lib/stores/locale.store.js';
 	import { toast } from '#lib/stores/toast.store.js';
@@ -40,7 +40,7 @@
 		read = { base: start, overrides };
 	};
 
-	const runner = actionRunner(load);
+	const runner = formRunner(load);
 
 	const save = (program: Partial<SquadConfig>) =>
 		void runner.run(async () => {
