@@ -379,9 +379,10 @@ test("the coach sets one athlete's own program, keeping only what differs from t
 	await expect(page.getByRole('status')).toContainText('Programma di Carla salvato');
 	expect(state.calls.find((c) => c.fn === 'set_athlete_program')?.body).toMatchObject({
 		p_code: SQUAD_CODE,
-		p_user: 'user-3',
-		p_program: { difficulty: 5 }
+		p_user: 'user-3'
 	});
+	// Nothing the squad already says is written for the athlete.
+	expect(state.programs['user-3']).toEqual({ difficulty: 5, games: ['stroop'] });
 
 	await program.getByTestId('athlete-program-reset').click();
 	await expect.poll(() => state.programs['user-3']).toEqual({});
