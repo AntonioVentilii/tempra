@@ -6,6 +6,8 @@ import {
 	joinSquad,
 	loseSignal,
 	mockSupabase,
+	playBlock,
+	SHORT_BLOCK,
 	signIn,
 	SQUAD_CODE,
 	TEST_USER_ID
@@ -37,15 +39,6 @@ const outbox = (page: Page): Promise<string[]> =>
 			(item: { result: { athlete: string } }) => item.result.athlete
 		)
 	);
-
-// Shorter than any length a coach can pick, and played to its end without an answer.
-const SHORT_BLOCK = { block_duration_s: 12, game_duration_s: 8, games: ['trail'] };
-const playBlock = async (page: Page) => {
-	await page.getByTestId('start-block').click();
-	await expect(page.getByRole('heading', { name: 'Blocco completato' })).toBeVisible({
-		timeout: 30_000
-	});
-};
 
 test('queued results for a deleted squad are all dropped, not retried forever', async ({
 	page
