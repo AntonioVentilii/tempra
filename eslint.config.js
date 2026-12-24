@@ -12,7 +12,7 @@ import ts from 'typescript-eslint';
 
 /** @type {ImportPattern} */
 const NO_RELATIVE_ACROSS_FOLDERS = {
-	regex: '^\\.\\./',
+	regex: '^(\\.\\./|\\./.*/)',
 	message: 'Import through #lib/... (AGENTS.md section 4).'
 };
 
@@ -231,7 +231,7 @@ export default ts.config(
 		// The game views read this file through the registry: reaching back to one would close a circle.
 		files: [`src/lib/components/looks/${look}/game-parts.ts`],
 		rules: restrictAppImports(...VIEW_IMPORTS, {
-			regex: `^#lib/components/(?!looks/${look}/games/)`,
+			regex: `^#lib/components/(?!looks/${look}/games/(Stage|Zone|Pad)\\.svelte$)`,
 			message:
 				"A look's game-parts imports only its own stage and answer. See docs/ai/structure.md."
 		})
@@ -265,7 +265,7 @@ export default ts.config(
 				'error',
 				{
 					patterns: [
-						{ ...NO_RELATIVE_ACROSS_FOLDERS, regex: '^\\.\\./(?!app\\.css$)' },
+						{ ...NO_RELATIVE_ACROSS_FOLDERS, regex: '^(\\.\\./(?!app\\.css$)|\\./.*/)' },
 						PACKAGES_THROUGH_SERVICES,
 						VIEWS_THROUGH_REGISTRY
 					]
