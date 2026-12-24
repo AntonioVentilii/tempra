@@ -117,7 +117,13 @@
 		}
 
 		try {
-			const fresh = await getSquad({ code: squad.code });
+			const asked = squad.code;
+			const fresh = await getSquad({ code: asked });
+
+			// Left meanwhile, or in another squad: a late answer must not bring this one back.
+			if (squad?.code !== asked) {
+				return false;
+			}
 
 			// Compared whole: signing in or losing one's own program changes it, and not its date.
 			if (nonNullish(fresh) && JSON.stringify(fresh) !== JSON.stringify(squad)) {

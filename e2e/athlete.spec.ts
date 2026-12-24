@@ -169,3 +169,27 @@ test('a change that keeps the date of the program still reaches the athlete', as
 	await page.reload();
 	await expect(level).toHaveText('5');
 });
+
+test('a read in flight cannot bring back a squad the athlete has left', async ({ page }) => {
+	const state = await mockSupabase(page);
+	await joinSquad(page, { name: 'Giulia' });
+	await expect.poll(() => state.joined).toContain(`realtime:squad:${SQUAD_CODE}`);
+
+	let release = () => {};
+	const held = new Promise<void>((resolve) => (release = resolve));
+	await page.route('**/rest/v1/rpc/get_squad', async (route) => {
+		await held;
+		await route.fallback();
+	});
+	const asked = page.waitForRequest(/get_squad/);
+	state.signal('config');
+	await asked;
+	await page.getByTestId('leave-squad').click();
+	await expect(page.locator('#join-code')).toBeVisible();
+
+	const late = page.waitForResponse(/get_squad/);
+	release();
+	await late;
+	await page.evaluate(() => new Promise((resolve) => setTimeout(resolve, 100)));
+	await expect(page.locator('#join-code')).toBeVisible();
+});
