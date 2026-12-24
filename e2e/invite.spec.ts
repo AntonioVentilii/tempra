@@ -103,6 +103,34 @@ test('an athlete opens the link, signs in, chooses a name and is in', async ({ p
 	});
 });
 
+test('accepting an invite by handle takes the device into the squad', async ({ page }) => {
+	const state = await mockSupabase(page);
+	state.myInvites = [
+		{
+			id: 'inv-1',
+			coach: 'Olga',
+			squad: SQUAD_NAME,
+			since: '2026-12-18T10:00:00Z',
+			switches: true,
+			current_coach: 'Marco'
+		}
+	];
+	await signIn(page);
+	await page.fill('#account-handle', 'giulia_r');
+	await page.getByRole('button', { name: 'Salva' }).click();
+	// Until now the device was in the squad of the coach before.
+	await page.evaluate(() =>
+		localStorage.setItem('tempra.squad', JSON.stringify({ code: 'OTHERS', name: 'x', config: {} }))
+	);
+
+	state.mine = [{ code: SQUAD_CODE, name: SQUAD_NAME, role: 'athlete' }];
+	await page.getByTestId('my-invite-fresh').click();
+	await expect(page.getByRole('status')).toContainText('Ora ti alleni con Olga');
+	await page.goto('/athlete');
+	await expect(page.getByTestId('squad-code')).toHaveText(SQUAD_CODE);
+	expect(await page.evaluate(() => localStorage.getItem('tempra.athlete.name'))).toBe('"giulia_r"');
+});
+
 test('an athlete who trains with another coach is told that joining ends it', async ({ page }) => {
 	const state = await mockSupabase(page);
 	state.people.invites.athlete = 'tok-athlete';

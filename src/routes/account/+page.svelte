@@ -34,6 +34,7 @@
 	import {
 		isValidHandle,
 		normaliseHandle,
+		profileName,
 		providerReturnError,
 		signedInUserId
 	} from '#lib/utils/account.utils.js';
@@ -254,7 +255,7 @@
 		onDelete={deleteAccount}
 	/>
 	{#if nonNullish(profile)}
-		<CoachPanel />
+		<CoachPanel name={profileName(profile)} />
 	{/if}
 {:else if $signInStore.status === 'signed-out' && nonNullish(codeSentTo)}
 	<EmailCodeView
