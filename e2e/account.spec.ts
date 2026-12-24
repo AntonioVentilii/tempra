@@ -142,7 +142,7 @@ test('a session ended elsewhere, found out once the signal is back, frees the co
 	}).toPass();
 	await page.getByRole('link', { name: 'Coach' }).first().click();
 	await page.fill('#squad-name', 'Junior');
-	const create = page.getByTestId('create-squad');
+	const create = page.getByTestId('create-squad').getByRole('button').first();
 	await expect(create).toBeDisabled();
 
 	await page.unroute('**/*.supabase.co/**', offline);
