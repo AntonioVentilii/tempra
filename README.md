@@ -10,12 +10,12 @@ Live at https://tempra.training (GitHub Pages), plus Android and iOS apps built 
 - **Recovery blocks** of 60 to 240 seconds. The athlete taps start when the rest begins; games rotate every 20 to 60 seconds until the block ends on its own.
 - **Remote parameters**: difficulty, which games, block and game duration, time pressure, visual distractors, error penalty, auto-adaptation, and a message to the squad. Published by the coach, delivered live.
 - **Live roster**: the coach sees who is online, who is in a block and which game they are playing, as it happens.
-- **Track record**: every block is scored (points, accuracy, mean reaction time, a composite Tempra index); the coach reads each athlete's latest index, trend and every block.
+- **Track record**: every block is scored (points, accuracy, mean reaction time, a composite Tempra index); the coach reads each athlete's latest index, trend and blocks (the latest thousand of the squad).
 - **Works offline**: the app shell is cached, results that cannot be sent wait in an outbox.
 
 ## How it is used
 
-1. The coach opens `/coach`, creates a squad and gets a six-character code plus a coach link (the link holds the squad's only credential: keep it).
+1. The coach opens `/coach`, creates a squad and gets a six-character code. Without an account there is also a coach link, which holds the squad's only credential: keep it. Signed in, the account opens the squad on any device.
 2. Athletes open `/athlete`, type the code and their name. The join link `/athlete?code=XXXXXX` does the typing for them.
 3. During training the coach adjusts parameters and publishes; the athlete's screen updates within a second.
 
