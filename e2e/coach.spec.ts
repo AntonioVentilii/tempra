@@ -105,9 +105,11 @@ test('a load already in flight cannot bring deleted results back', async ({ page
 
 	let release = () => {};
 	state.holdListResults = new Promise((resolve) => (release = resolve));
-	const asked = page.waitForRequest(/list_results/);
+	const asked = state.calls.length;
 	await page.getByRole('button', { name: 'Aggiorna' }).click();
-	await asked;
+	await expect.poll(() => state.calls.slice(asked).some((c) => c.fn === 'list_results')).toBe(true);
+	// Only that load is held: the one after the delete answers at once, so the stale one comes last.
+	state.holdListResults = undefined;
 
 	await deleteGiulia(page);
 	await expect(page.getByTestId('roster')).not.toContainText('Giulia');
