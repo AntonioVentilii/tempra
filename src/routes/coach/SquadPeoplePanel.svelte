@@ -105,10 +105,13 @@
 	onProgram={(member) => (programOf = member)}
 />
 {#if nonNullish(programOf)}
-	<AthleteProgramPanel
-		{session}
-		person={programOf}
-		base={config}
-		onClose={() => (programOf = undefined)}
-	/>
+	<!-- Keyed on the person: the panel reads a program once, so another athlete needs a panel of their own. -->
+	{#key programOf.user_id}
+		<AthleteProgramPanel
+			{session}
+			person={programOf}
+			base={config}
+			onClose={() => (programOf = undefined)}
+		/>
+	{/key}
 {/if}

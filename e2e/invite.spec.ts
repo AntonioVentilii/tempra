@@ -384,3 +384,28 @@ test("the coach sets one athlete's own program, keeping only what differs from t
 	await program.getByTestId('athlete-program-reset').click();
 	await expect.poll(() => state.programs['user-3']).toEqual({});
 });
+
+test("another athlete's program opens with their own values, not the last one's", async ({
+	page
+}) => {
+	const state = await mockSupabase(page);
+	state.people = {
+		...state.people,
+		members: [member, { ...member, user_id: 'user-4', name: 'Dario' }]
+	};
+	state.programs = { 'user-3': { difficulty: 5 } };
+	await openOwnSquad(page, state);
+
+	const programs = page.getByTestId('members').getByTestId('member-program');
+	const program = page.getByTestId('athlete-program');
+	await programs.first().click();
+	await expect(program).toContainText('Programma di Carla');
+	await expect(program.locator('#p-diff')).toHaveValue('5');
+
+	await programs.last().click();
+	await expect(program).toContainText('Programma di Dario');
+	await expect(program.locator('#p-diff')).toHaveValue('3');
+	await program.getByRole('button', { name: 'Salva il programma' }).click();
+	await expect(page.getByRole('status')).toContainText('Programma di Dario salvato');
+	expect(state.programs['user-4']).toEqual({});
+});

@@ -78,9 +78,12 @@
 	/>
 {/if}
 {#if nonNullish(programOf)}
-	<AthleteProgramPanel
-		person={programOf}
-		base={DEFAULT_SQUAD_CONFIG}
-		onClose={() => (programOf = undefined)}
-	/>
+	<!-- Keyed on the person: the panel reads a program once, so another athlete needs a panel of their own. -->
+	{#key programOf.user_id}
+		<AthleteProgramPanel
+			person={programOf}
+			base={DEFAULT_SQUAD_CONFIG}
+			onClose={() => (programOf = undefined)}
+		/>
+	{/key}
 {/if}
