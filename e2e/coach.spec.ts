@@ -144,6 +144,24 @@ test('an info note stays on screen, even from the right edge', async ({ page }) 
 	expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(viewport);
 });
 
+test('the squad is not left while it is being published', async ({ page }) => {
+	const state = await mockSupabase(page);
+	await page.goto(`/coach?code=${SQUAD_CODE}&key=${COACH_KEY}`);
+	await expect(page.locator('#c-msg')).toBeVisible();
+
+	let release = () => {};
+	const held = new Promise<void>((resolve) => (release = resolve));
+	await page.route('**/rpc/update_squad_config', async (route) => {
+		await held;
+		await route.fallback();
+	});
+	await page.getByRole('button', { name: 'Pubblica' }).click();
+	await expect(page.getByTestId('coach-leave')).toBeDisabled();
+	release();
+	await expect(page.getByTestId('coach-leave')).toBeEnabled();
+	expect(state.calls.some((c) => c.fn === 'update_squad_config')).toBe(true);
+});
+
 test('coach link restores the session on a new device', async ({ page }) => {
 	await mockSupabase(page);
 	await page.goto(`/coach?code=${SQUAD_CODE.toLowerCase()}&key=${COACH_KEY}`);

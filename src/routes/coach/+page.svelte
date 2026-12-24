@@ -316,6 +316,7 @@
 		{session}
 		{realtimeLive}
 		{updatedAt}
+		{busy}
 		onCopyAthleteLink={() =>
 			void copyText({
 				text: `${page.url.origin}${athletePath(session.code)}`,
