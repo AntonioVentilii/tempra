@@ -132,6 +132,22 @@ test('the coach deletes the results sent without an account, never the person’
 	await expect(page.getByTestId('athlete-delete')).toHaveCount(0);
 });
 
+test('results older than the ones read can still be deleted', async ({ page }) => {
+	const state = await mockSupabase(page);
+	state.results.unshift(giuliaResult());
+	// The database counts every result and gives only the latest of the squad: none here is hers.
+	await page.route('**/rpc/list_results', (route) => route.fulfill({ json: [] }));
+	await page.goto(`/coach?code=${SQUAD_CODE}&key=${COACH_KEY}`);
+	await page
+		.getByTestId('roster')
+		.getByRole('button', { name: /Giulia/ })
+		.click();
+	page.once('dialog', (dialog) => void dialog.accept());
+	await page.getByTestId('athlete-delete').click();
+	await expect(page.getByRole('status')).toContainText('Risultati di Giulia cancellati');
+	expect(state.results.some((r) => r.athlete === 'Giulia')).toBe(false);
+});
+
 test('the delete button waits while the results are being deleted', async ({ page }) => {
 	const state = await mockSupabase(page);
 	state.results.unshift(giuliaResult());

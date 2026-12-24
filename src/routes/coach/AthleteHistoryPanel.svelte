@@ -28,6 +28,8 @@
 
 	const { athleteHistory: AthleteHistory } = $derived(COACH_VIEWS);
 	const own = $derived(results.filter((r) => r.athlete === name));
+	// Older than the results read, none show here, but the squad may still hold some to delete.
+	const deletable = $derived(own.length === 0 || own.some((r) => isNullish(r.user_id)));
 
 	const remove = () => {
 		const athlete = name;
@@ -35,7 +37,12 @@
 		void erase(
 			t({ locale: $localeStore, key: 'coach.athlete.delete.confirm', values: { name: athlete } }),
 			async (session) => {
-				await deleteAthleteResults({ session, athlete });
+				if ((await deleteAthleteResults({ session, athlete })) === 0) {
+					toast(t({ locale: $localeStore, key: 'coach.delete.error' }));
+
+					return;
+				}
+
 				track('athlete_results_deleted', {});
 				onDeleted(athlete);
 				toast(t({ locale: $localeStore, key: 'coach.athlete.deleted', values: { name: athlete } }));
@@ -44,10 +51,4 @@
 	};
 </script>
 
-<AthleteHistory
-	{name}
-	results={own}
-	{busy}
-	{onClose}
-	onDelete={own.some((r) => isNullish(r.user_id)) ? remove : undefined}
-/>
+<AthleteHistory {name} results={own} {busy} {onClose} onDelete={deletable ? remove : undefined} />
