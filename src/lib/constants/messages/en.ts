@@ -86,10 +86,8 @@ export const en: Record<I18nKey, string> = {
 	'home.title': 'Clear head while the legs are burning.',
 	'home.lead':
 		'Cognitive games for the rest between sets. The coach tunes everything from their phone, live.',
-	'home.athlete.title': 'I am an athlete',
 	'home.athlete.text': 'Squad code and go.',
 	'home.athlete.cta': 'Join the squad',
-	'home.coach.title': 'I am the coach',
 	'home.coach.text': 'Create a squad and tune it live.',
 	'home.coach.cta': 'Open the coach panel',
 	'home.how.title': 'How it works',
@@ -115,14 +113,12 @@ export const en: Record<I18nKey, string> = {
 	'athlete.yes': 'Yes',
 	'athlete.no': 'No',
 	'athlete.coach.message': 'Coach',
-	'athlete.config.default': 'Default parameters.',
 	'athlete.config.live': 'Parameters updated by the coach',
 	'athlete.start': 'Start recovery',
 	'athlete.ready': 'Ready?',
 	'athlete.history': 'Recent blocks',
 	'athlete.realtime.on': 'Live',
 	'athlete.realtime.off': 'Every 20 s',
-	'athlete.adapted': 'Your level: {level}',
 	'athlete.info':
 		'Time pressure: {pressure}. Parameters from {when}. Start when your rest starts: the block ends on its own.',
 
@@ -146,7 +142,6 @@ export const en: Record<I18nKey, string> = {
 	'summary.verdict.low': 'Too many errors: slow down, aim for the right answer.',
 	'summary.next.level': 'Next: level {level}.',
 	'summary.saved': 'Sent to the coach',
-	'summary.save.failed': 'Saved on the phone, upload failed',
 	'summary.back': 'Ready for the next one',
 	'summary.delta': 'since the last block',
 	'progress.level': 'Level {level}',
@@ -159,7 +154,6 @@ export const en: Record<I18nKey, string> = {
 	'progress.record.gap': '{n} off your best',
 	'progress.stars': 'Stars: {n} of {max}',
 
-	'coach.title': 'Coach panel',
 	'coach.create.title': 'Create a squad',
 	'coach.create.name': 'Squad name',
 	'coach.create.name.placeholder': 'e.g. U20 sprinters',
@@ -285,7 +279,6 @@ export const en: Record<I18nKey, string> = {
 	'coach.preset.race': 'Race',
 	'coach.preset.max': 'Max',
 	'coach.games.min': 'Select at least one game',
-	'coach.results': 'Squad results',
 	'coach.results.empty': 'No blocks yet.',
 	'coach.results.athlete': 'Athlete',
 	'coach.results.when': 'When',
@@ -330,10 +323,6 @@ export const en: Record<I18nKey, string> = {
 	'color.green': 'Green',
 	'color.blue': 'Blue',
 	'color.yellow': 'Yellow',
-	'color.red.short': 'R',
-	'color.green.short': 'G',
-	'color.blue.short': 'B',
-	'color.yellow.short': 'Y',
 
 	'coach.roster': 'Athletes',
 	'coach.roster.empty': 'No athletes yet. Share the code.',
@@ -346,7 +335,6 @@ export const en: Record<I18nKey, string> = {
 	'coach.trend.down': 'Falling',
 	'coach.trend.flat': 'Steady',
 	'coach.athlete.history': 'History of {name}',
-	'coach.athlete.chart': 'Tempra index and accuracy over time',
 	'coach.athlete.back': 'Close',
 	'coach.athlete.delete': "Delete this athlete's data",
 	'coach.athlete.delete.confirm':
