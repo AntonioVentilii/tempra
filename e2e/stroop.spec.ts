@@ -66,3 +66,15 @@ test('from level 4 the button painted in the ink colour is correct', async ({ pa
 	await buttons.nth(target).click();
 	await expect.poll(() => vibrations(page)).toEqual([15]);
 });
+
+test('under reduced motion the time left still shows, in steps', async ({ page }) => {
+	await page.emulateMedia({ reducedMotion: 'reduce' });
+	await startBlock(page, { config: { difficulty: 1, games: ['math'], time_pressure: true } });
+	const bar = page.getByTestId('trial-timer');
+	const share = () => bar.evaluate((el) => new DOMMatrixReadOnly(getComputedStyle(el).transform).a);
+
+	// Seven seconds a trial: after one the bar is neither full nor empty.
+	await page.waitForTimeout(1000);
+	expect(await share()).toBeGreaterThan(0.5);
+	await expect.poll(share).toBeLessThan(0.9);
+});
