@@ -68,6 +68,17 @@ test('coach creates a squad, publishes parameters and sees the roster fill', asy
 	await expect(page.getByTestId('roster')).not.toContainText('Giulia');
 });
 
+test('"Ti piace così?" is answered in the look on screen', async ({ page, look }) => {
+	await mockSupabase(page, { lookOffer: true });
+	await createSquad(page);
+	const offer = page.getByTestId('look-offer');
+	await expect(offer).toBeVisible();
+	const other = look === 'gioco' ? 'sprint' : 'gioco';
+	await offer.locator(`[data-look-option="${other}"]`).click();
+	await expect(offer).toBeHidden();
+	expect(await page.evaluate(() => localStorage.getItem('tempra.look'))).toBe(`"${other}"`);
+});
+
 const giuliaResult = () => ({
 	id: 'r-giulia',
 	code: SQUAD_CODE,
@@ -142,17 +153,6 @@ test('an info note stays on screen, even from the right edge', async ({ page }) 
 	const viewport = await page.evaluate(() => document.documentElement.clientWidth);
 	expect(box?.x).toBeGreaterThanOrEqual(0);
 	expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(viewport);
-});
-
-test('"Ti piace così?" is answered in the look on screen', async ({ page, look }) => {
-	await mockSupabase(page, { lookOffer: true });
-	await createSquad(page);
-	const offer = page.getByTestId('look-offer');
-	await expect(offer).toBeVisible();
-	const other = look === 'gioco' ? 'sprint' : 'gioco';
-	await offer.locator(`[data-look-option="${other}"]`).click();
-	await expect(offer).toBeHidden();
-	expect(await page.evaluate(() => localStorage.getItem('tempra.look'))).toBe(`"${other}"`);
 });
 
 test('coach link restores the session on a new device', async ({ page }) => {
