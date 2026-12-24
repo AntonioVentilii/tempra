@@ -105,10 +105,9 @@ test('a load already in flight cannot bring deleted results back', async ({ page
 
 	let release = () => {};
 	state.holdListResults = new Promise((resolve) => (release = resolve));
-	const loads = () => state.calls.filter((c) => c.fn === 'list_results').length;
-	const before = loads();
+	const asked = page.waitForRequest(/list_results/);
 	await page.getByRole('button', { name: 'Aggiorna' }).click();
-	await expect.poll(loads).toBeGreaterThan(before);
+	await asked;
 
 	await deleteGiulia(page);
 	await expect(page.getByTestId('roster')).not.toContainText('Giulia');
