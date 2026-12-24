@@ -3,10 +3,12 @@ import { describe, it } from 'node:test';
 import {
 	accuracyOf,
 	adaptDifficulty,
+	blockResultOf,
 	gameScore,
 	indexBand,
 	meanRtOf,
 	tempraIndex,
+	trialsOf,
 	verdictOf
 } from '#lib/utils/scoring.utils.js';
 
@@ -34,6 +36,7 @@ describe('accuracyOf / meanRtOf', () => {
 	it('pools trials across games', () => {
 		assert.equal(accuracyOf(games), 4 / 6);
 		assert.equal(meanRtOf(games), 700);
+		assert.equal(trialsOf(games), 6);
 	});
 
 	it('handles an empty block', () => {
@@ -51,6 +54,26 @@ describe('tempraIndex', () => {
 
 	it('falls back to a neutral speed when no reaction time exists', () => {
 		assert.equal(tempraIndex({ accuracy: 0.5, meanRt: null, difficulty: 3 }), 52);
+	});
+});
+
+describe('blockResultOf', () => {
+	it('adds the games of a block up into its result', () => {
+		const games = [
+			{ game: 'stroop' as const, correct: 3, wrong: 0, rts_ms: [400, 400, 400], score: 30 },
+			{ game: 'math' as const, correct: 0, wrong: 1, rts_ms: [], score: 0 }
+		];
+		const block = { at: '2026-12-13T10:00:00Z', athlete: 'Giulia', difficulty: 3 as const, games };
+
+		assert.deepEqual(blockResultOf({ ...block, durationMs: 60_000 }), {
+			...block,
+			score: 30,
+			accuracy: 0.75,
+			mean_rt_ms: 400,
+			// 60% of the accuracy and 40% of the speed, at level 3.
+			index: Math.round((0.75 * 0.6 + 0.4) * 100 * 1.04),
+			duration_ms: 60_000
+		});
 	});
 });
 

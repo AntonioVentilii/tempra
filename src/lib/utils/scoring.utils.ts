@@ -1,5 +1,5 @@
 import type { Difficulty } from '#lib/types/config.js';
-import type { GameStats } from '#lib/types/result.js';
+import type { BlockResult, GameStats } from '#lib/types/result.js';
 import { isNullish } from '#lib/utils/nullish.utils.js';
 
 export const POINTS_PER_CORRECT = 10;
@@ -19,17 +19,27 @@ export const gameScore = ({
 	penalty: boolean;
 }): number => Math.max(0, correct * POINTS_PER_CORRECT - (penalty ? wrong * PENALTY_PER_ERROR : 0));
 
-export const accuracyOf = (games: GameStats[]): number => {
-	const correct = games.reduce((s, g) => s + g.correct, 0);
-	const wrong = games.reduce((s, g) => s + g.wrong, 0);
+const sum = (values: readonly number[]): number =>
+	values.reduce((total, value) => total + value, 0);
 
-	return correct + wrong > 0 ? correct / (correct + wrong) : 0;
+/** The mean of some numbers, or 0 when there are none. */
+export const meanOf = (values: readonly number[]): number =>
+	values.length > 0 ? sum(values) / values.length : 0;
+
+/** How many trials a block answered, right or wrong. */
+export const trialsOf = (games: readonly GameStats[]): number =>
+	sum(games.map(({ correct, wrong }) => correct + wrong));
+
+export const accuracyOf = (games: readonly GameStats[]): number => {
+	const trials = trialsOf(games);
+
+	return trials > 0 ? sum(games.map(({ correct }) => correct)) / trials : 0;
 };
 
-export const meanRtOf = (games: GameStats[]): number | null => {
+export const meanRtOf = (games: readonly GameStats[]): number | null => {
 	const rts = games.flatMap((g) => g.rts_ms);
 
-	return rts.length > 0 ? Math.round(rts.reduce((a, b) => a + b, 0) / rts.length) : null;
+	return rts.length > 0 ? Math.round(meanOf(rts)) : null;
 };
 
 /**
@@ -50,6 +60,32 @@ export const tempraIndex = ({
 		: Math.max(0, Math.min(1, (RT_SLOW_MS - meanRt) / (RT_SLOW_MS - RT_FAST_MS)));
 
 	return Math.round((accuracy * 0.6 + speed * 0.4) * 100 * (0.8 + difficulty * 0.08));
+};
+
+/** The result of a finished block, from the games it played. */
+export const blockResultOf = ({
+	at,
+	athlete,
+	difficulty,
+	games,
+	durationMs
+}: Pick<BlockResult, 'at' | 'athlete' | 'difficulty' | 'games'> & {
+	durationMs: number;
+}): BlockResult => {
+	const accuracy = accuracyOf(games);
+	const meanRt = meanRtOf(games);
+
+	return {
+		at,
+		athlete,
+		difficulty,
+		score: sum(games.map(({ score }) => score)),
+		accuracy,
+		mean_rt_ms: meanRt,
+		index: tempraIndex({ accuracy, meanRt, difficulty }),
+		duration_ms: durationMs,
+		games
+	};
 };
 
 export const ADAPT_UP_ACCURACY = 0.9;
