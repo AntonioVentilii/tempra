@@ -142,6 +142,21 @@ const signedInRequest = (route: Route) => {
 	);
 };
 
+// The functions granted to a signed-in person alone, refused before they run to anybody else.
+const SIGNED_IN_ONLY = [
+	'create_my_squad',
+	'my_squads',
+	'join_squad',
+	'my_coach',
+	'share_history',
+	'leave_coach',
+	'stop_waiting',
+	'my_profile',
+	'save_profile',
+	'my_progress',
+	'delete_my_account'
+];
+
 // A token shaped like Supabase's (header.payload.signature), valid for an hour from now.
 const fakeJwt = () => {
 	const part = (value: object) => Buffer.from(JSON.stringify(value)).toString('base64url');
@@ -573,6 +588,7 @@ export const mockSupabase = async (
 		const coach =
 			body.p_coach_key === COACH_KEY ||
 			(isNullish(body.p_coach_key) &&
+				signedInRequest(route) &&
 				state.mine.some((squad) => squad.code === body.p_code && squad.role === 'coach'));
 
 		if (coach) {
@@ -604,6 +620,12 @@ export const mockSupabase = async (
 		const body = (route.request().postDataJSON() ?? {}) as Record<string, unknown>;
 		const signedIn = signedInRequest(route);
 		state.calls.push({ fn, body, signedIn });
+
+		if (!signedIn && SIGNED_IN_ONLY.includes(fn)) {
+			await json(route, { message: `permission denied for function ${fn}` }, 401);
+
+			return;
+		}
 
 		const handleRpc = HANDLE_RPCS[fn];
 
@@ -642,9 +664,7 @@ export const mockSupabase = async (
 				return;
 			}
 			case 'join_squad':
-				await (signedIn
-					? joinSquadRpc(route, state, body)
-					: json(route, { message: 'not signed in' }, 400));
+				await joinSquadRpc(route, state, body);
 
 				return;
 			case 'get_squad':
@@ -760,12 +780,6 @@ export const mockSupabase = async (
 
 				return;
 			case 'my_progress':
-				if (!signedIn) {
-					await json(route, { message: 'permission denied for function my_progress' }, 401);
-
-					return;
-				}
-
 				await json(route, nonNullish(state.progress) ? [state.progress] : []);
 
 				return;
@@ -779,12 +793,6 @@ export const mockSupabase = async (
 
 				return;
 			case 'delete_my_account':
-				if (!signedIn) {
-					await json(route, { message: 'not signed in' }, 400);
-
-					return;
-				}
-
 				// The account's squads go with it, as the foreign keys do.
 				state.profile = undefined;
 				state.mine = [];
