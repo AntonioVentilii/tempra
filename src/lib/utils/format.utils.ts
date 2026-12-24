@@ -16,9 +16,10 @@ export const initialsOf = (name: string): string =>
 	name
 		.trim()
 		.split(/\s+/)
-		.map((word) => word.charAt(0))
-		.join('')
 		.slice(0, 2)
+		// Spread, a word gives whole code points: half of an emoji would draw as a broken box.
+		.map((word) => [...word][0] ?? '')
+		.join('')
 		.toUpperCase();
 
 /** The three numbers of a block every look shows beside its index, each with its catalog label. */
