@@ -155,7 +155,8 @@ describe('the migration mirrors the catalog', () => {
 	const newestFirst = readdirSync(migrations)
 		.sort()
 		.reverse()
-		.map((file) => readFileSync(new URL(file, migrations), 'utf8'));
+		.map((file) => readFileSync(new URL(file, migrations), 'utf8'))
+		.filter((text) => text.includes('public.analytics_events'));
 	// The last word on each point: a migration that adds an event says nothing about the others.
 	const lastWith = (marker: string) =>
 		newestFirst.find((text) => text.includes(marker)) ??
