@@ -3,14 +3,13 @@
 // enforces this for `en` via `Record<I18nKey, string>`; this guard keeps the
 // check runnable from `npm run lint` without a TS build.
 import { readFileSync, readdirSync } from 'node:fs';
-import { join } from 'node:path';
 
 const dir = new URL('../src/lib/constants/messages/', import.meta.url);
 const files = readdirSync(dir).filter((f) => f.endsWith('.ts'));
 
 /** @type {(file: string) => Set<string>} */
 const keysOf = (file) => {
-	const src = readFileSync(join(dir.pathname, file), 'utf8');
+	const src = readFileSync(new URL(file, dir), 'utf8');
 	const keys = new Set();
 
 	for (const m of src.matchAll(/^\s*'([a-z0-9_.-]+)':/gim)) {
