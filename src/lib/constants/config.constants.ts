@@ -35,6 +35,9 @@ export const MIN_GAME_SLOT_S = 8;
 export const INTERSTITIAL_MS = 1500;
 
 export const SQUAD_CODE_LENGTH = 6;
+/** The query parameters of a squad's code and of the key that opens it as its coach. */
+export const CODE_PARAM = 'code';
+export const KEY_PARAM = 'key';
 /** The page a squad's link opens, and the query parameter that carries its token. */
 export const INVITE_PATH = '/join';
 export const INVITE_PARAM = 'invite';

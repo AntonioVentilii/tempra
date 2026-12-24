@@ -3,7 +3,9 @@
 	import { page } from '$app/state';
 	import { COACH_VIEWS } from '#lib/components/looks/coach.js';
 	import {
+		CODE_PARAM,
 		DEFAULT_SQUAD_CONFIG,
+		KEY_PARAM,
 		RESULTS_POLL_MS,
 		SQUAD_CODE_LENGTH
 	} from '#lib/constants/config.constants.js';
@@ -39,7 +41,7 @@
 	import { signedInUserId } from '#lib/utils/account.utils.js';
 	import { t, type I18nKey } from '#lib/utils/i18n.utils.js';
 	import { isNullish, nonNullish } from '#lib/utils/nullish.utils.js';
-	import { athletePath } from '#lib/utils/paths.utils.js';
+	import { athletePath, coachPath } from '#lib/utils/paths.utils.js';
 	import { buildRoster } from '#lib/utils/roster.utils.js';
 	import { onMount, tick } from 'svelte';
 	import MyAthletesPanel from './MyAthletesPanel.svelte';
@@ -232,8 +234,8 @@
 
 	// Coach link: /coach?code=XXXXXX&key=… restores the session on a new device.
 	onMount(() => {
-		const code = page.url.searchParams.get('code');
-		const key = page.url.searchParams.get('key');
+		const code = page.url.searchParams.get(CODE_PARAM);
+		const key = page.url.searchParams.get(KEY_PARAM);
 
 		// The key is a password: keep it out of the address bar, history and screenshots.
 		// replaceState needs the router, which starts right after this first mount.
@@ -325,7 +327,7 @@
 			? undefined
 			: () =>
 					void copyText({
-						text: `${page.url.origin}/coach?code=${session.code}&key=${session.coach_key}`,
+						text: `${page.url.origin}${coachPath({ code: session.code, key: session.coach_key ?? '' })}`,
 						done: 'coach.link.copied'
 					})}
 		onLeave={clearCoachSession}

@@ -2,7 +2,11 @@
 	import { page } from '$app/state';
 	import { ATHLETE_VIEWS } from '#lib/components/looks/athlete.js';
 	import BlockRunner from '#lib/components/session/BlockRunner.svelte';
-	import { CONFIG_POLL_MS, SQUAD_CODE_LENGTH } from '#lib/constants/config.constants.js';
+	import {
+		CODE_PARAM,
+		CONFIG_POLL_MS,
+		SQUAD_CODE_LENGTH
+	} from '#lib/constants/config.constants.js';
 	import { track } from '#lib/services/analytics.service.js';
 	import { joinSquadChannel, type SquadChannel } from '#lib/services/realtime.service.js';
 	import { getSquad, submitResult } from '#lib/services/squad.service.js';
@@ -249,7 +253,7 @@
 
 {#if isNullish(squad)}
 	<AthleteJoin
-		code={page.url.searchParams.get('code')?.toUpperCase() ?? ''}
+		code={page.url.searchParams.get(CODE_PARAM)?.toUpperCase() ?? ''}
 		name={$athleteNameStore}
 		{joining}
 		error={joinError}
