@@ -22,7 +22,7 @@ Two layers, nothing in between: unit specs for pure modules (plus `haptics.servi
 
 ## Static checks that act as tests
 
-- `npm run check`: `svelte-check`, zero errors and zero warnings.
+- `npm run check`: `svelte-check` over the app and its unit specs, then `tsc` over the service worker and over `e2e/` and `scripts/` (`e2e/tsconfig.json`), zero errors and zero warnings.
 - `npm run lint` includes `scripts/check-locale-catalogs.mjs`: every catalog has exactly the Italian keys.
 - CI's `site` job asserts the static export (`build/index.html`, `build/404.html`, `build/athlete.html`, `build/coach.html`, `build/CNAME`), see [`pr-and-ci.md`](./pr-and-ci.md#5-what-ci-runs).
 - Haptics: the iOS Simulator has no vibration, so real feedback can only be confirmed on a physical phone.

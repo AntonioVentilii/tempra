@@ -8,6 +8,7 @@ import { join } from 'node:path';
 const dir = new URL('../src/lib/constants/messages/', import.meta.url);
 const files = readdirSync(dir).filter((f) => f.endsWith('.ts'));
 
+/** @type {(file: string) => Set<string>} */
 const keysOf = (file) => {
 	const src = readFileSync(join(dir.pathname, file), 'utf8');
 	const keys = new Set();

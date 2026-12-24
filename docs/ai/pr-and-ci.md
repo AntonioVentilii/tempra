@@ -22,7 +22,7 @@ Follow [`.github/pull_request_template.md`](../../.github/pull_request_template.
 
 ```bash
 npm run quality   # format (prettier --write, eslint --fix) then lint (prettier --check, eslint --max-warnings 0, i18n catalogs, knip, jscpd)
-npm run check     # svelte-check against tsconfig.json
+npm run check     # svelte-check against tsconfig.json, then tsc over the service worker, e2e/ and scripts/
 npm test          # node --test, TypeScript via --experimental-strip-types
 npm run e2e       # Playwright, mocked Supabase (npm run e2e:install once)
 npm run build     # vite build, static export to build/
