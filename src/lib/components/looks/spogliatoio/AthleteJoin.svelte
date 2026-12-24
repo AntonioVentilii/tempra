@@ -29,7 +29,7 @@
 	<Thread>
 		<Message from="app">
 			<h2 class="text-3xl leading-none">{t({ locale: $localeStore, key: 'join.title' })}</h2>
-			<p class="text-fg-2 mt-1.5">
+			<p id="join-name-hint" class="text-fg-2 mt-1.5">
 				{t({ locale: $localeStore, key: 'join.name.hint' })}
 				<a class="text-fg underline underline-offset-4" href="/privacy">
 					{t({ locale: $localeStore, key: 'footer.privacy' })}
@@ -55,6 +55,7 @@
 			kind="name"
 			label={t({ locale: $localeStore, key: 'join.name' })}
 			placeholder={t({ locale: $localeStore, key: 'join.name.placeholder' })}
+			aria-describedby="join-name-hint"
 			bind:value={nameInput}
 			required
 		/>
