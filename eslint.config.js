@@ -223,6 +223,15 @@ export default ts.config(
 			message: "A look never imports another look's files. See docs/ai/structure.md."
 		})
 	})),
+	...LOOK_FOLDERS.map((look) => ({
+		// The game views read this file through the registry: reaching back to one would close a circle.
+		files: [`src/lib/components/looks/${look}/game-parts.ts`],
+		rules: restrictAppImports(...VIEW_IMPORTS, {
+			regex: `^#lib/components/(?!looks/${look}/games/)`,
+			message:
+				"A look's game-parts imports only its own stage and answer. See docs/ai/structure.md."
+		})
+	})),
 	{
 		// The pieces every look shares belong to none: they never reach one look's own files.
 		files: ['src/lib/components/looks/common/**'],
