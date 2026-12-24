@@ -101,7 +101,11 @@
 
 		if (nonNullish(id)) {
 			codeSentTo = undefined;
-			const fail = () => toast(t({ locale: $localeStore, key: 'account.error.generic' }));
+			const fail = () => {
+				if (id === userId) {
+					toast(t({ locale: $localeStore, key: 'account.error.generic' }));
+				}
+			};
 			getMyProfile()
 				.then((loaded) => {
 					if (id === userId) {
