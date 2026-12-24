@@ -36,8 +36,9 @@ test('events go out in one batch with their context, and never a name', async ({
 	expect(JSON.stringify(state.events)).not.toContain('Test squad');
 
 	// Sent means gone from the device queue.
-	const queued = await page.evaluate(() => localStorage.getItem('tempra.analytics.queue'));
-	expect(JSON.parse(queued ?? '[]')).toEqual([]);
+	await expect
+		.poll(() => page.evaluate(() => localStorage.getItem('tempra.analytics.queue')))
+		.toBeNull();
 });
 
 test('a language share link counts as its own way in', async ({ page }) => {
