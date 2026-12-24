@@ -210,3 +210,20 @@ test('an account whose session has ended elsewhere holds no block back', async (
 	await expect(page.getByRole('status')).toContainText('Inviato al coach');
 	expect(state.results).toHaveLength(1);
 });
+
+test('the server answers again with no word from the browser: what waits goes out', async ({
+	page
+}) => {
+	const state = await mockSupabase(page);
+	await page.clock.install();
+	await seedOutbox(page, [queued('Marco')]);
+	const offline = (route: Route) => route.abort();
+	await page.route('**/rpc/submit_result', offline);
+	await joinSquad(page, { name: 'Marco' });
+	await expect.poll(() => outbox(page)).toEqual(['Marco']);
+
+	await page.unroute('**/rpc/submit_result', offline);
+	await page.clock.fastForward('00:20');
+	await expect.poll(() => outbox(page)).toEqual([]);
+	expect(state.results).toHaveLength(1);
+});
