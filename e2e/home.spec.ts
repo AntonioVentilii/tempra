@@ -54,7 +54,6 @@ test('no horizontal overflow at phone width', async ({ page }) => {
 });
 
 test('the tab says the page on screen, and no longer the one left', async ({ page }) => {
-	await mockSupabase(page);
 	await page.goto('/privacy');
 	await expect(page).toHaveTitle('Privacy · Tempra');
 	await page.getByRole('link', { name: 'Atleta' }).first().click();
