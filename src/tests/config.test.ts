@@ -120,6 +120,17 @@ describe('normaliseConfig', () => {
 	});
 
 	it('falls back to the default for a block it cannot run', () => {
-		assert.equal(normaliseConfig(stored('{"rounds":500}')).rounds, DEFAULT_SQUAD_CONFIG.rounds);
+		for (const row of [
+			'{"rounds":500}',
+			'{"difficulty":7}',
+			'{"difficulty":2.5}',
+			'{"difficulty":"3"}',
+			'{"block_duration_s":3}',
+			'{"block_duration_s":36000}',
+			'{"game_duration_s":0}',
+			'{"game_duration_s":3600}'
+		]) {
+			assert.deepEqual(normaliseConfig(stored(row)), DEFAULT_SQUAD_CONFIG, row);
+		}
 	});
 });
