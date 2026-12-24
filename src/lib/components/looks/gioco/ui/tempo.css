@@ -23,8 +23,10 @@
 	animation-timing-function: ease-in-out;
 }
 
-.tempo .leg.back *,
-.tempo .arm.front * {
+/* The far leg and the near arm move half a cycle after the others. Not in a stumble or a jump: they
+   are one move, which every limb starts together. */
+.tempo:not(.m-oops, .m-party) .leg.back *,
+.tempo:not(.m-oops, .m-party) .arm.front * {
 	animation-delay: calc(var(--t) * -0.5);
 }
 
