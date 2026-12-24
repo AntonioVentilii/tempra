@@ -2,7 +2,7 @@
 
 ## 1. PR title
 
-Conventional Commits with a **required scope**: `type(scope): description`. The `pr-title` job rejects anything else. Verbs: `feat`, `fix`, `perf`, `refactor`, `style`, `docs`, `test`, `chore`, `build`, `ci`, `deps`, `revert`. Scopes in use: `games`, `looks`, `session`, `coach`, `athlete`, `accounts`, `home`, `site`, `i18n`, `scoring`, `supabase`, `realtime`, `analytics`, `pages`, `brand`, `repo`, `lint`, `github`, `ci`, `actions`, `deps`, `npm-deps`, `ai` (for `docs/ai/**` and the agent pointer files), `release`, `mobile`. Prefer an existing scope; a new one names the area the change lives in.
+Conventional Commits with a **required scope**: `type(scope): description`. The `pr-title` job rejects anything else. Verbs: `feat`, `fix`, `perf`, `refactor`, `style`, `docs`, `test`, `chore`, `build`, `ci`, `deps`, `revert`. The usual scopes: `games`, `looks`, `session`, `coach`, `athlete`, `accounts`, `home`, `legal`, `site`, `i18n`, `scoring`, `supabase`, `realtime`, `analytics`, `pages`, `brand`, `repo`, `lint`, `github`, `ci`, `actions`, `deps`, `npm-deps`, `ai` (for `docs/ai/**` and the agent pointer files), `release`, `mobile`. Prefer an existing scope; a new one names the area the change lives in.
 
 Examples: `feat(games): add simon sequence`, `fix(realtime): resubscribe after reconnect`, `docs(ai): document the game contract`.
 
