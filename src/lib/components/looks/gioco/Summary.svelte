@@ -49,11 +49,9 @@
 	const steps = revealSteps(STEP_AT_MS);
 	let confettiDone = $state(false);
 
-	const stars = $derived(starsOf(result.accuracy));
 	const record = $derived(isNewBest({ index: result.index, best: progress.best }));
 	const level = $derived(levelAt(xp.current));
 	const reached = $derived(level.level > levelBefore);
-	const kpis = $derived(blockKpis(result));
 
 	onMount(() => {
 		const timers = [
@@ -99,7 +97,7 @@
 
 	<div class="flex h-20 items-end justify-center">
 		{#if steps.current >= 1}
-			<Stars n={stars} class="items-end gap-2">
+			<Stars n={starsOf(result.accuracy)} class="items-end gap-2">
 				{#snippet star(s, on)}
 					<div
 						class={{ '-translate-y-3': s === 1 }}
@@ -167,7 +165,7 @@
 	</section>
 
 	<dl class="grid w-full grid-cols-3 gap-2.5">
-		{#each kpis as kpi (kpi.key)}
+		{#each blockKpis(result) as kpi (kpi.key)}
 			<div
 				class="bg-bg-2 border-line flex flex-col-reverse items-center rounded-2xl border px-1.5 py-2.5"
 			>

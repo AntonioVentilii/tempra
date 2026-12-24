@@ -38,7 +38,6 @@
 
 	let nameInput = $state(untrack(() => name));
 
-	const level = $derived(levelAt(progress.xp));
 	const streak = $derived(streakOf({ progress, now: new Date() }));
 	const listed = $derived(history.slice(0, LISTED_BLOCKS));
 </script>
@@ -110,7 +109,7 @@
 		</p>
 	</section>
 
-	<LevelBar at={level} />
+	<LevelBar at={levelAt(progress.xp)} />
 
 	<div class="flex flex-col items-center gap-3 py-2">
 		<button

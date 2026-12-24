@@ -33,14 +33,14 @@
 	<!-- The run on the left, the mark of the last answer on the right, over the card: drawn only,
 	     the line above says them. -->
 	<div class="flex h-9 items-center justify-between" aria-hidden="true">
-		{#if nonNullish(feedback) && feedback.run >= RUN_SHOWN_FROM}
-			{#key feedback.run}
-				<span class="pop heading bg-accent text-on-accent rounded-full px-3 py-1 text-lg">
-					{t({ locale: $localeStore, key: 'session.run', values: { n: feedback.run } })}
-				</span>
-			{/key}
-		{/if}
 		{#if nonNullish(feedback)}
+			{#if feedback.run >= RUN_SHOWN_FROM}
+				{#key feedback.run}
+					<span class="pop heading bg-accent text-on-accent rounded-full px-3 py-1 text-lg">
+						{t({ locale: $localeStore, key: 'session.run', values: { n: feedback.run } })}
+					</span>
+				{/key}
+			{/if}
 			{#key feedback.id}
 				<span
 					class={[

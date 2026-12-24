@@ -14,15 +14,15 @@
 	}
 
 	let { name, detail, children }: Props = $props();
-
-	const second = $derived(detail ?? t({ locale: $localeStore, key: 'nav.athlete' }));
 </script>
 
 <!-- A person in a coach's list: the name, a quiet second line, the actions on the right. -->
 <li class="border-line flex items-center gap-4 border-t py-4">
 	<span class="min-w-0 flex-1">
 		<span class="block truncate text-2xl">{memberName({ name, locale: $localeStore })}</span>
-		<span class="text-fg-2 block text-sm">{second}</span>
+		<span class="text-fg-2 block text-sm">
+			{detail ?? t({ locale: $localeStore, key: 'nav.athlete' })}
+		</span>
 	</span>
 	{#if children}
 		<span class="flex gap-4">{@render children()}</span>

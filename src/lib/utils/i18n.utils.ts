@@ -2,7 +2,7 @@ import { DEFAULT_LOCALE, type Locale } from '#lib/constants/locale.constants.js'
 import { en } from '#lib/constants/messages/en.js';
 import { it, type I18nKey } from '#lib/constants/messages/it.js';
 import { ptBR } from '#lib/constants/messages/pt-BR.js';
-import { nonNullish } from '#lib/utils/nullish.utils.js';
+import { isNullish, nonNullish } from '#lib/utils/nullish.utils.js';
 
 const CATALOGS: Record<Locale, Record<I18nKey, string>> = { it, en, 'pt-BR': ptBR };
 
@@ -27,7 +27,7 @@ export const t = ({
 }): string => {
 	const raw = CATALOGS[locale][key] ?? CATALOGS[DEFAULT_LOCALE][key] ?? key;
 
-	if (!nonNullish(values)) {
+	if (isNullish(values)) {
 		return raw;
 	}
 
