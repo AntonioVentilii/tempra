@@ -57,6 +57,10 @@ describe('look tokens', () => {
 		it(`${look}: the ink on the action reads`, () => {
 			assert.ok(contrast(tone('--on-accent'), tone('--accent')) >= MIN_CONTRAST);
 		});
+
+		it(`${look}: the ink of the notice reads`, () => {
+			assert.ok(contrast(tone('--on-accent'), tone('--cool')) >= MIN_CONTRAST);
+		});
 	}
 });
 
