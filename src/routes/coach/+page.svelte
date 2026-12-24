@@ -50,8 +50,8 @@
 
 	let busy = $state(false);
 	let config = $state<SquadConfig>(DEFAULT_SQUAD_CONFIG);
-	// Unknown until the squad is read, and the form waits for it: published, one drawn on the defaults
-	// would write over the squad's program.
+	// Unknown until the squad is read, and the form waits for it: before that it would hold the app's
+	// defaults, and publishing them would write over the squad's program.
 	let updatedAt = $state<string | undefined>(undefined);
 	let results = $state<RemoteResult[]>([]);
 	let totals = $state<AthleteTotals[]>([]);
