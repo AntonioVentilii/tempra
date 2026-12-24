@@ -4,7 +4,7 @@ import { test } from './look';
 import { startBlock } from './supabase-mock';
 import { recordVibrations, vibrations } from './vibrations';
 
-// Every look draws each game with its own view: each view must take an answer and report it. With
+// Every look draws each game, with a view of its own or the shared one: each view must take an answer and report it. With
 // no time pressure only an answer makes these games vibrate; the two that also report by
 // themselves have a test of their own below.
 for (const game of GAME_KEYS.filter((key) => key !== 'gonogo' && key !== 'nback')) {
