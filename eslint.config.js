@@ -78,18 +78,16 @@ const LOOK_FOLDERS = readdirSync(new URL('src/lib/components/looks/', import.met
 	.filter((entry) => entry.isDirectory() && entry.name !== 'common')
 	.map((entry) => entry.name);
 
-const RESTRICTED_SYNTAX = [
-	{
-		selector:
-			"BinaryExpression[operator=/^[!=]==?$/]:matches([left.type='Identifier'][left.name='undefined'], [left.type='Literal'][left.raw='null'], [right.type='Identifier'][right.name='undefined'], [right.type='Literal'][right.raw='null'])",
-		message: 'Use isNullish() / nonNullish() from #lib/utils/nullish.utils.js.'
-	},
-	{
-		selector:
-			"TSAsExpression[expression.type='TSAsExpression'][expression.typeAnnotation.type='TSUnknownKeyword']",
-		message: 'No `as unknown as`: type the value (code standard, rule 6).'
-	}
-];
+const NULLISH_BY_HAND = {
+	selector:
+		"BinaryExpression[operator=/^[!=]==?$/]:matches([left.type='Identifier'][left.name='undefined'], [left.type='Literal'][left.raw='null'], [right.type='Identifier'][right.name='undefined'], [right.type='Literal'][right.raw='null'])",
+	message: 'Use isNullish() / nonNullish() from #lib/utils/nullish.utils.js.'
+};
+const DOUBLE_CAST = {
+	selector:
+		"TSAsExpression[expression.type='TSAsExpression'][expression.typeAnnotation.type='TSUnknownKeyword']",
+	message: 'No `as unknown as`: type the value (code standard, rule 6).'
+};
 
 export default ts.config(
 	js.configs.recommended,
@@ -117,7 +115,7 @@ export default ts.config(
 		rules: {
 			// Links are plain hrefs: the site is static, served from the domain root.
 			'svelte/no-navigation-without-resolve': 'off',
-			'no-restricted-syntax': ['error', ...RESTRICTED_SYNTAX],
+			'no-restricted-syntax': ['error', NULLISH_BY_HAND, DOUBLE_CAST],
 			'@typescript-eslint/no-explicit-any': 'error',
 			// Limits for new code. What already exceeds them is listed in
 			// eslint-suppressions.json, which may only shrink (docs/ai/pr-and-ci.md).
@@ -142,13 +140,19 @@ export default ts.config(
 		rules: {
 			'no-restricted-syntax': [
 				'error',
-				...RESTRICTED_SYNTAX,
+				NULLISH_BY_HAND,
+				DOUBLE_CAST,
 				{
 					selector: 'ImportExpression',
 					message: 'Only services/ load a module on demand: the import boundaries cannot see it.'
 				}
 			]
 		}
+	},
+	{
+		// The two checks everything else uses are written here, with the comparison itself.
+		files: ['src/lib/utils/nullish.utils.ts'],
+		rules: { 'no-restricted-syntax': ['error', DOUBLE_CAST] }
 	},
 	{
 		files: ['src/lib/types/**'],
