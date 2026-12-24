@@ -41,7 +41,7 @@ const normaliseConfig = (raw: unknown): SquadConfig => {
 	return { ...config, ...knownProgram(config) };
 };
 
-// Who acts on the squad: its key, or none for a squad the signed-in coach owns (the database asks
+// Who acts on the squad: its key, or none for a squad the signed-in person coaches (the database asks
 // the account then). A missing key goes as null, so the call keeps its signature.
 export const coachArgs = (session: CoachSession) => ({
 	p_code: session.code,

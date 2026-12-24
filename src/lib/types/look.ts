@@ -236,7 +236,7 @@ export interface SquadCardProps {
 	/** When the coach last published the parameters. */
 	updatedAt: string | undefined;
 	onCopyAthleteLink: () => void;
-	/** Only for a squad reached with its key: one the coach owns opens with the account. */
+	/** Only for a squad reached with its key: one they coach with an account opens with it. */
 	onCopyCoachLink: (() => void) | undefined;
 	onLeave: () => void;
 }
