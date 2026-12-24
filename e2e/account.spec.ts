@@ -119,6 +119,18 @@ test('offers only the providers that are on, and ties and unties one in Connecti
 	expect(state.identities.map((one) => one.provider)).toEqual(['email']);
 });
 
+test('the provider buttons come on by themselves once the settings can be read', async ({
+	page
+}) => {
+	await mockSupabase(page);
+	await page.route('**/auth/v1/settings', (route) => route.abort());
+	await page.goto('/account');
+	const google = page.getByRole('button', { name: /Google/ });
+	await expect(google).toBeDisabled();
+	await page.unroute('**/auth/v1/settings');
+	await expect(google).toBeEnabled({ timeout: 10_000 });
+});
+
 test('a provider is never said to be untied while the settings are unknown', async ({ page }) => {
 	await mockSupabase(page);
 	// The settings never answer: the e-mail code still works, the providers say nothing yet.

@@ -13,8 +13,9 @@ export const untilRead = ({
 }): (() => void) => {
 	let timer: ReturnType<typeof setTimeout> | undefined;
 	let stopped = false;
+	let report = onFailure;
 
-	const attempt = async (first: boolean) => {
+	const attempt = async () => {
 		try {
 			await read();
 		} catch {
@@ -22,15 +23,13 @@ export const untilRead = ({
 				return;
 			}
 
-			if (first) {
-				onFailure?.();
-			}
-
-			timer = setTimeout(() => void attempt(false), RETRY_MS);
+			report?.();
+			report = undefined;
+			timer = setTimeout(() => void attempt(), RETRY_MS);
 		}
 	};
 
-	void attempt(true);
+	void attempt();
 
 	return () => {
 		stopped = true;
