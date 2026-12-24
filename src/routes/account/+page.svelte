@@ -90,6 +90,7 @@
 		}
 	};
 
+	// Stops the read under way; nothing to stop once the page, or who was signed in, is gone.
 	let stopReading: (() => void) | undefined;
 
 	const readConnections = (onFailure?: () => void) => {
@@ -103,7 +104,10 @@
 		try {
 			await loadConnections();
 		} catch {
-			readConnections();
+			// Gone meanwhile: nobody would stop the reads then.
+			if (nonNullish(stopReading)) {
+				readConnections();
+			}
 		}
 	};
 
@@ -144,6 +148,7 @@
 		return () => {
 			stopProfile();
 			stopReading?.();
+			stopReading = undefined;
 		};
 	});
 
