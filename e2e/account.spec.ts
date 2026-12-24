@@ -86,6 +86,13 @@ test('a refused or cancelled provider sign-in says so and leaves the address cle
 	await page.goto('/account?error=access_denied&error_description=cancelled');
 	await expect(page.getByTestId('account-error')).toContainText('Apple o Google');
 	await expect(page).toHaveURL(/\/account$/);
+
+	// Said once: coming back to the page, or another look, says nothing more.
+	await page.getByRole('link', { name: 'Coach' }).first().click();
+	await expect(page.getByTestId('create-squad')).toBeVisible();
+	await page.goBack();
+	await expect(page.locator('#account-email')).toBeVisible();
+	await expect(page.getByTestId('account-error')).toHaveCount(0);
 });
 
 test('offers only the providers that are on, and ties and unties one in Connections', async ({

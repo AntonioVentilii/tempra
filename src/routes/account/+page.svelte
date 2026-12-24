@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { goto, replaceState } from '$app/navigation';
+	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { ACCOUNT_VIEWS } from '#lib/components/looks/account.js';
 	import {
@@ -143,7 +143,9 @@
 		}
 
 		if (params.has('error') || nonNullish(code)) {
-			void tick().then(() => replaceState(page.url.pathname, {}));
+			// Said once: the page mounted again (Back, another look) starts from the clean address. It needs
+			// the router, which starts right after this first mount.
+			void tick().then(() => goto(page.url.pathname, { replace: true, reset: false }));
 		}
 	});
 
