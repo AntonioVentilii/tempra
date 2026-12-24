@@ -17,7 +17,10 @@
 	let handle = $state('');
 
 	const send = async () => {
-		if (await onInvite(handle)) {
+		const sent = handle;
+
+		// The next handle may be typed while this one goes: it stays.
+		if ((await onInvite(sent)) && handle === sent) {
 			handle = '';
 		}
 	};
