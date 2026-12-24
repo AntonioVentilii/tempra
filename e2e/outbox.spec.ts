@@ -113,6 +113,7 @@ test('two tabs keep one queue: neither loses the block the other added', async (
 
 	// The other tab queues a block of its own.
 	const other = await context.newPage();
+	await mockSupabase(other);
 	await other.goto('/terms');
 	await other.evaluate(
 		(item) => localStorage.setItem('tempra.outbox', JSON.stringify([item])),
