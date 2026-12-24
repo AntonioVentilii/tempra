@@ -103,6 +103,34 @@ test('an athlete opens the link, signs in, chooses a name and is in', async ({ p
 	});
 });
 
+test('an invite taken back while it is on screen goes once answering it fails', async ({
+	page
+}) => {
+	const state = await mockSupabase(page);
+	state.myInvites = [
+		{
+			id: 'inv-1',
+			coach: 'Olga',
+			squad: null,
+			since: '2026-12-18T10:00:00Z',
+			switches: false,
+			current_coach: null
+		}
+	];
+	await signIn(page);
+	await page.fill('#account-handle', 'giulia_r');
+	await page.getByRole('button', { name: 'Salva' }).click();
+	await expect(page.getByTestId('my-invites')).toContainText('Olga vuole allenarti');
+
+	state.myInvites = [];
+	await page.route('**/rpc/answer_invite', (route) =>
+		route.fulfill({ status: 400, json: { message: 'unknown invite' } })
+	);
+	await page.getByTestId('my-invite-fresh').click();
+	await expect(page.getByRole('status')).toContainText('non ha funzionato');
+	await expect(page.getByTestId('my-invite-fresh')).toHaveCount(0);
+});
+
 test('an athlete who trains with another coach is told that joining ends it', async ({ page }) => {
 	const state = await mockSupabase(page);
 	state.people.invites.athlete = 'tok-athlete';

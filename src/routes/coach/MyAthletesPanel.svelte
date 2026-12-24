@@ -34,7 +34,7 @@
 		athletes = await getMyAthletes();
 	};
 
-	const runner = actionRunner(load);
+	const runner = actionRunner(load, { alsoAfterFailure: true });
 
 	const invite = (handle: string) =>
 		void runner.run(async () => {

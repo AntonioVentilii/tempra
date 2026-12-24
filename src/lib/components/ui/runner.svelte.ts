@@ -5,11 +5,13 @@ import { get } from 'svelte/store';
 
 /**
  * One action at a time for a panel that acts on its own: `busy` while one runs, then `after` (the
- * panel read again), and a failure said with the generic toast; `reload` reads the panel on its own. Call it while the component
- * initialises.
+ * panel read again), and a failure said with the generic toast; `reload` reads the panel on its own.
+ * A list passes `alsoAfterFailure`: what it shows may be gone already, which is why the action
+ * failed. A form does not, or it would lose what was typed. Call it while the component initialises.
  */
 export const actionRunner = (
-	after: () => Promise<void>
+	after: () => Promise<void>,
+	{ alsoAfterFailure = false }: { alsoAfterFailure?: boolean } = {}
 ): {
 	readonly busy: boolean;
 	run: (action: () => Promise<void>) => Promise<void>;
@@ -31,6 +33,11 @@ export const actionRunner = (
 				await after();
 			} catch {
 				fail();
+
+				if (alsoAfterFailure) {
+					// Said once already.
+					await after().catch(() => undefined);
+				}
 			} finally {
 				busy = false;
 			}

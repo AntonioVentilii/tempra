@@ -30,7 +30,7 @@
 		[coaches, invites] = await Promise.all([listMyCoach(), listMyInvites()]);
 	};
 
-	const runner = actionRunner(load);
+	const runner = actionRunner(load, { alsoAfterFailure: true });
 
 	const leave = (coach: string) => {
 		if (
