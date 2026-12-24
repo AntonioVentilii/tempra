@@ -29,6 +29,15 @@ const outbox = (page: Page): Promise<string[]> =>
 		)
 	);
 
+// Shorter than any length a coach can pick, and played to its end without an answer.
+const SHORT_BLOCK = { block_duration_s: 12, game_duration_s: 8, games: ['trail'] };
+const playBlock = async (page: Page) => {
+	await page.getByTestId('start-block').click();
+	await expect(page.getByRole('heading', { name: 'Blocco completato' })).toBeVisible({
+		timeout: 30_000
+	});
+};
+
 test('queued results for a deleted squad are all dropped, not retried forever', async ({
 	page
 }) => {
@@ -44,13 +53,10 @@ test('queued results for a deleted squad are all dropped, not retried forever', 
 
 test('a block for a squad the coach has deleted is not said to go out later', async ({ page }) => {
 	const state = await mockSupabase(page);
-	state.config = { ...state.config, block_duration_s: 12, game_duration_s: 8, games: ['trail'] };
+	state.config = { ...state.config, ...SHORT_BLOCK };
 	await joinSquad(page, { name: 'Marco' });
 	state.squadDeleted = true;
-	await page.getByTestId('start-block').click();
-	await expect(page.getByRole('heading', { name: 'Blocco completato' })).toBeVisible({
-		timeout: 30_000
-	});
+	await playBlock(page);
 	await expect(page.getByRole('status')).toContainText('Codice non trovato');
 	expect(await outbox(page)).toEqual([]);
 });
@@ -105,10 +111,7 @@ test('a block queued while another result is in flight is not lost', async ({ pa
 
 	await page.reload();
 	await expect(page.getByTestId('athlete-home')).toBeVisible();
-	await page.getByTestId('start-block').click();
-	await expect(page.getByRole('heading', { name: 'Blocco completato' })).toBeVisible({
-		timeout: 30_000
-	});
+	await playBlock(page);
 	await expect.poll(() => outbox(page)).toEqual(['Giulia', 'Marco']);
 
 	release();
@@ -138,7 +141,7 @@ test('a block played offline with a session to refresh still goes out with its a
 	page
 }) => {
 	const state = await mockSupabase(page);
-	state.config = { ...state.config, block_duration_s: 12, game_duration_s: 8, games: ['trail'] };
+	state.config = { ...state.config, ...SHORT_BLOCK };
 	await signIn(page);
 	await joinSquad(page, { name: 'Marco' });
 
@@ -147,10 +150,7 @@ test('a block played offline with a session to refresh still goes out with its a
 	const offline = (route: Route) => route.abort();
 	await page.route('**/*.supabase.co/**', offline);
 	await page.reload();
-	await page.getByTestId('start-block').click();
-	await expect(page.getByRole('heading', { name: 'Blocco completato' })).toBeVisible({
-		timeout: 30_000
-	});
+	await playBlock(page);
 	await expect.poll(() => outbox(page)).toEqual(['Marco']);
 
 	await page.unroute('**/*.supabase.co/**', offline);
