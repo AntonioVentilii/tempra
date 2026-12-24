@@ -91,6 +91,13 @@ test('unknown code is rejected with a readable error', async ({ page }) => {
 	await page.fill('#join-name', 'Giulia');
 	await page.getByTestId('join-submit').click();
 	await expect(page.getByTestId('join-error')).toContainText('Codice non trovato');
+
+	// A code cut short says the same, before asking the server.
+	await page.reload();
+	await page.fill('#join-code', 'NOPE1');
+	await page.fill('#join-name', 'Giulia');
+	await page.getByTestId('join-submit').click();
+	await expect(page.getByTestId('join-error')).toContainText('Codice non trovato');
 });
 
 test('the coach publishes and the athlete reads it again at once, on the squad signal', async ({

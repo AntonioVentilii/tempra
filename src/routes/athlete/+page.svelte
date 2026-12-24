@@ -92,7 +92,13 @@
 		const code = squadCodeOf(typedCode);
 		const name = typedName.trim();
 
-		if (isNullish(code) || name.length === 0) {
+		if (name.length === 0) {
+			return;
+		}
+
+		if (isNullish(code)) {
+			joinError = t({ locale: $localeStore, key: 'join.error.notfound' });
+
 			return;
 		}
 
