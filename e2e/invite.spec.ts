@@ -305,6 +305,26 @@ test('a coach invites a client with no squad and sees their athletes outside squ
 	await expect(mine.getByTestId('avulso-athletes')).toHaveCount(0);
 });
 
+test('a coach lets one waiting athlete in outside any squad and says no to another', async ({
+	page
+}) => {
+	const state = await mockSupabase(page);
+	state.athletes.waiting = [
+		{ user_id: 'user-7', name: 'Nora', since: '2026-12-10T10:00:00Z' },
+		{ user_id: 'user-8', name: 'Ivo', since: '2026-12-11T10:00:00Z' }
+	];
+	await signIn(page);
+	await page.goto('/coach');
+
+	const mine = page.getByTestId('my-athletes');
+	await mine.getByTestId('request-accept').first().click();
+	await expect(mine.getByTestId('avulso-athletes')).toContainText('Nora');
+	await expect(mine.getByTestId('request-decline')).toHaveCount(1);
+	await mine.getByTestId('request-decline').click();
+	await expect(mine.getByTestId('join-requests')).toHaveCount(0);
+	await expect(mine).not.toContainText('Ivo');
+});
+
 test('an athlete accepts an invite by handle with an answer, and declines another', async ({
 	page
 }) => {

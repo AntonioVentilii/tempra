@@ -377,10 +377,24 @@ const HANDLE_RPCS: Record<string, (state: MockState, body: Record<string, unknow
 
 		return null;
 	},
+	admit_waiting: (state, body) => {
+		const waiting = state.athletes.waiting.filter((one) => one.user_id === body.p_user);
+		state.athletes.waiting = state.athletes.waiting.filter((one) => !waiting.includes(one));
+		state.athletes.avulso = [...state.athletes.avulso, ...waiting];
+
+		return null;
+	},
+	decline_waiting: (state, body) => {
+		state.athletes.waiting = state.athletes.waiting.filter((one) => one.user_id !== body.p_user);
+
+		return null;
+	},
 	my_invites: (state) => state.myInvites,
 	athlete_program: (state, body) => state.programs[String(body.p_user)] ?? {},
 	set_athlete_program: (state, body) => {
 		state.programs[String(body.p_user)] = body.p_program as Partial<SquadConfig>;
+		state.updated_at = new Date().toISOString();
+		state.signal('config');
 
 		return null;
 	},
@@ -547,7 +561,14 @@ export const mockSupabase = async (
 		const handleRpc = HANDLE_RPCS[fn];
 
 		if (nonNullish(handleRpc)) {
-			await json(route, handleRpc(state, body));
+			// With a squad's code the caller must coach it; with none they act as themselves, signed in.
+			if (nonNullish(body.p_code) && (await coachRefused(route, body))) {
+				return;
+			}
+
+			await (isNullish(body.p_code) && !signedIn
+				? json(route, { message: 'unauthorized' }, 400)
+				: json(route, handleRpc(state, body)));
 
 			return;
 		}
@@ -586,7 +607,8 @@ export const mockSupabase = async (
 					{
 						code: SQUAD_CODE,
 						name: SQUAD_NAME,
-						config: state.config,
+						// A signed-in athlete gets their own program over the squad's.
+						config: { ...state.config, ...(signedIn ? state.programs[TEST_USER_ID] : {}) },
 						updated_at: state.updated_at
 					}
 				]);
@@ -765,6 +787,12 @@ export const mockSupabase = async (
 			}
 			case 'delete_squad':
 				if (await coachRefused(route, body)) {
+					return;
+				}
+
+				if (!state.people.owner) {
+					await json(route, { message: 'unauthorized' }, 400);
+
 					return;
 				}
 
