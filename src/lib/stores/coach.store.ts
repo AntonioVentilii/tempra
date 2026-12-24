@@ -2,6 +2,7 @@ import { setAnalyticsContext } from '#lib/services/analytics.service.js';
 import { listMySquads } from '#lib/services/squad.service.js';
 import { signInStore } from '#lib/stores/account.store.js';
 import { localeStore } from '#lib/stores/locale.store.js';
+import { leaveSquad, squadStore } from '#lib/stores/squad.store.js';
 import { toast } from '#lib/stores/toast.store.js';
 import type { CoachSession, MySquad } from '#lib/types/config.js';
 import { reachableCoachSession, signedInUserId } from '#lib/utils/account.utils.js';
@@ -28,7 +29,8 @@ export const clearCoachSession = () => {
 
 /**
  * A squad of the signed-in person, opened where its role is used: one they coach becomes this
- * device's coach squad, one they train in opens on the athlete page. Answers the page to go to.
+ * device's coach squad, one they train in opens on the athlete page, in place of the squad the device
+ * was in. Answers the page to go to.
  */
 export const openMySquad = ({
 	squad: { code, name, role },
@@ -38,6 +40,13 @@ export const openMySquad = ({
 	account: string | undefined;
 }): string => {
 	if (role === 'athlete') {
+		const joined = get(squadStore);
+
+		// The athlete page opens the squad the device is in: another one has to go first.
+		if (nonNullish(joined) && joined.code !== code) {
+			leaveSquad();
+		}
+
 		return athletePath(code);
 	}
 

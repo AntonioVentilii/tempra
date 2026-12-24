@@ -35,6 +35,29 @@ test('athlete joins with a code, sees the coach parameters and plays a block', a
 	await expect(page.getByTestId('athlete-history')).toHaveCount(0);
 });
 
+test('a squad opened from my squads takes the place of the one the device was in', async ({
+	page
+}) => {
+	const state = await mockSupabase(page);
+	await signIn(page);
+	await joinSquad(page, { name: 'Giulia' });
+	// The device is in a squad; the account trains in this one.
+	await page.evaluate(() => {
+		const squad = JSON.parse(localStorage.getItem('tempra.squad') ?? '{}');
+		localStorage.setItem('tempra.squad', JSON.stringify({ ...squad, code: 'OTHERS' }));
+	});
+	state.mine = [{ code: SQUAD_CODE, name: 'Test squad', role: 'athlete' }];
+	await page.goto('/coach');
+	await page
+		.getByTestId('my-squads')
+		.getByRole('button', { name: /Test squad/ })
+		.click();
+
+	await expect(page.locator('#join-code')).toHaveValue(SQUAD_CODE);
+	await page.getByTestId('join-submit').click();
+	await expect(page.getByTestId('squad-code')).toHaveText(SQUAD_CODE);
+});
+
 test('a short block ends on its own, shows the summary and submits the result', async ({
 	page
 }) => {
