@@ -90,6 +90,10 @@ export interface MockState {
 	pendingTie?: string;
 	/** Realtime topics joined so far, e.g. `realtime:squad:TESTSQ`. */
 	joined: string[];
+	/** What the page said of itself on the squad's presence, in order. */
+	tracked: Record<string, unknown>[];
+	/** Closes every open socket, as a lost signal does; the page opens a new one by itself. */
+	dropSockets: () => Promise<void>;
 	/** Broadcasts the page sent on the squad topic, decoded. */
 	sent: { topic: string; event: string; payload: unknown }[];
 	/** Send an empty signal to every open socket: `config` as the database trigger does, `result` as an athlete does. */
@@ -465,6 +469,10 @@ export const mockSupabase = async (
 		invite: { coach: 'Olga', switches: false, current_coach: null },
 		coaches: [],
 		joined: [],
+		tracked: [],
+		dropSockets: async () => {
+			await Promise.all(sockets.splice(0).map((ws) => ws.close({ code: 4000 })));
+		},
 		sent: [],
 		signal: (event) => {
 			for (const ws of sockets) {
@@ -489,15 +497,20 @@ export const mockSupabase = async (
 				return;
 			}
 
-			const [joinRef, ref, topic, event] = JSON.parse(message) as [
+			const [joinRef, ref, topic, event, payload] = JSON.parse(message) as [
 				string | null,
 				string | null,
 				string,
-				string
+				string,
+				{ payload?: Record<string, unknown> }
 			];
 
 			if (event === 'phx_join') {
 				state.joined.push(topic);
+			}
+
+			if (event === 'presence' && nonNullish(payload.payload)) {
+				state.tracked.push(payload.payload);
 			}
 
 			ws.send(
