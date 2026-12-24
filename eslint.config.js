@@ -65,10 +65,7 @@ const componentsOf = (forbidden, why) => ({
 const VIEW_IMPORTS = [
 	layer(['services'], 'A view gets data and actions through its props.'),
 	componentsOf(['session'], 'Views never import the runner that mounts them.'),
-	storesOtherThan(
-		['locale', 'haptics'],
-		'A view reads locale.store (the footer also sets locale and vibration); the route owns every other store.'
-	)
+	storesOtherThan(['locale'], 'A view reads locale.store; the route owns every other store.')
 ];
 
 // Every look is a folder of views; `common` holds what they share.
