@@ -119,6 +119,29 @@ test('offers only the providers that are on, and ties and unties one in Connecti
 	expect(state.identities.map((one) => one.provider)).toEqual(['email']);
 });
 
+test('a provider untied is not said to have failed when only the list cannot be read', async ({
+	page
+}) => {
+	const state = await mockSupabase(page);
+	state.identities.push({
+		identity_id: 'google-1',
+		provider: 'google',
+		identity_data: { email: PROVIDER_EMAIL }
+	});
+	await signIn(page);
+	const google = page.getByTestId('connection-google');
+	await expect(google).toContainText(PROVIDER_EMAIL);
+
+	await page.route('**/auth/v1/user', (route) => route.abort());
+	await page.getByTestId('unlink-google').click();
+	await expect.poll(() => state.identities.map((one) => one.provider)).toEqual(['email']);
+	await expect(page.getByTestId('unlink-google')).toBeEnabled();
+	await expect(page.getByTestId('account-error')).toHaveCount(0);
+
+	await page.unroute('**/auth/v1/user');
+	await expect(google).toContainText('Non collegato', { timeout: 15_000 });
+});
+
 test('the provider buttons come on by themselves once the settings can be read', async ({
 	page
 }) => {

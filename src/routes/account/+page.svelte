@@ -90,6 +90,23 @@
 		}
 	};
 
+	let stopReading: (() => void) | undefined;
+
+	const readConnections = (onFailure?: () => void) => {
+		stopReading?.();
+		stopReading = untilRead({ read: loadConnections, onFailure });
+	};
+
+	// After a change that worked: a read that fails then is tried again in silence, never told as the
+	// failure of the change.
+	const reloadConnections = async () => {
+		try {
+			await loadConnections();
+		} catch {
+			readConnections();
+		}
+	};
+
 	const sayFailed = () => toast(t({ locale: $localeStore, key: 'account.error.generic' }));
 
 	const readProfile = async () => {
@@ -118,11 +135,16 @@
 
 		codeSentTo = undefined;
 		// Untracked: both read `userId`, written here, and the effect would run them twice.
-		const stops = untrack(() =>
-			[readProfile, loadConnections].map((read) => untilRead({ read, onFailure: sayFailed }))
-		);
+		const stopProfile = untrack(() => {
+			readConnections(sayFailed);
 
-		return () => stops.forEach((stop) => stop());
+			return untilRead({ read: readProfile, onFailure: sayFailed });
+		});
+
+		return () => {
+			stopProfile();
+			stopReading?.();
+		};
 	});
 
 	// Someone who left a page to sign in or choose a name goes back to it once both are done.
@@ -149,7 +171,7 @@
 				await completeProviderReturn({ code });
 
 				if (nonNullish(userId)) {
-					await loadConnections();
+					await reloadConnections();
 				}
 			}, 'account.error.provider');
 		}
@@ -181,13 +203,13 @@
 	const link = (name: SignInProvider) =>
 		void run(async () => {
 			await linkProvider({ provider: name });
-			await loadConnections();
+			await reloadConnections();
 		}, providerReturnError);
 
 	const unlink = (connection: Connection) =>
 		void run(async () => {
 			await unlinkProvider(connection);
-			await loadConnections();
+			await reloadConnections();
 		}, 'account.error.generic');
 
 	const save = (edits: ProfileEdits) => {
