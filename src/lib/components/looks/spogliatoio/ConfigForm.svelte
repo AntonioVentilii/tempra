@@ -11,6 +11,8 @@
 	import {
 		BLOCK_DURATIONS_S,
 		COACH_MESSAGE_MAX,
+		DIFFICULTY_MAX,
+		DIFFICULTY_MIN,
 		GAME_DURATIONS_S,
 		ROUNDS
 	} from '#lib/constants/config.constants.js';
@@ -35,7 +37,7 @@
 
 	// Local draft: edits stay here until the coach publishes. The route remounts this view
 	// whenever the published config changes, so a publish from any device resets it.
-	let draft = $state<SquadConfig>(untrack(() => ({ ...config, games: [...config.games] })));
+	let draft = $state<SquadConfig>(untrack(() => ({ ...config })));
 	let more = $state(false);
 
 	const presetIndex = $derived(presetIndexOf(draft));
@@ -129,8 +131,8 @@
 						<input
 							id="{idPrefix}-diff"
 							type="range"
-							min="1"
-							max="5"
+							min={DIFFICULTY_MIN}
+							max={DIFFICULTY_MAX}
 							class="accent-accent w-28"
 							bind:value={draft.difficulty}
 						/>
