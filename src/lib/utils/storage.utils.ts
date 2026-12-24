@@ -63,8 +63,8 @@ const listOf = <T>(raw: unknown): T[] => (Array.isArray(raw) ? (raw as T[]) : []
  * A list kept in localStorage that survives reloads and being offline, readable as a Svelte
  * store: the results outbox, the analytics queue, pending erasures. What storage gives back is
  * untrusted, so `parse` checks it (any array by default); `max` keeps only the newest items.
- * Items are removed by identity, so a sender removes exactly what it sent even if more
- * arrived meanwhile.
+ * Items are removed by what they hold, not by identity (another tab's write replaces them all), so
+ * a sender removes exactly what it sent even if more arrived meanwhile.
  */
 export const storedList = <T>({
 	key,
@@ -100,7 +100,10 @@ export const storedList = <T>({
 		subscribe: list.subscribe,
 		items: (): T[] => get(list),
 		push: (item: T) => persist([...get(list), item].slice(-max)),
-		remove: (sent: readonly T[]) => persist(get(list).filter((item) => !sent.includes(item))),
+		remove: (sent: readonly T[]) => {
+			const gone = new Set(sent.map((item) => JSON.stringify(item)));
+			persist(get(list).filter((item) => !gone.has(JSON.stringify(item))));
+		},
 		clear: () => persist([])
 	};
 };
