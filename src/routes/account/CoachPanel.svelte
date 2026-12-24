@@ -74,7 +74,8 @@
 			const coach = memberName({ name: invite.coach, locale: $localeStore });
 
 			if (status === 'member') {
-				await followSquad();
+				// In already, whatever happens here: without the squad on this device, their squads on /coach open it.
+				await followSquad().catch(() => undefined);
 				toast(t({ locale: $localeStore, key: 'account.invites.joined', values: { coach } }));
 			} else if (status === 'waiting') {
 				toast(t({ locale: $localeStore, key: 'invite.waiting' }));
