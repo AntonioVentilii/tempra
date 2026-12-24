@@ -119,6 +119,19 @@ describe('buildRoster', () => {
 		assert.equal(inBlockCount(roster), 1);
 	});
 
+	it('shows the block of an athlete with another device open', () => {
+		const devices = [
+			presence({ name: 'Sara' }),
+			presence({ name: 'Sara', status: 'block', game: 'stroop' })
+		];
+		const roster = buildRoster({ results: [], presences: devices, totals: [] });
+		assert.deepEqual(
+			roster.map((a) => [a.name, a.status, a.presence?.game]),
+			[['Sara', 'block', 'stroop']]
+		);
+		assert.equal(inBlockCount(roster), 1);
+	});
+
 	it('says where an athlete is, and which game a block is on', () => {
 		const [sara, marco, giulia] = buildRoster({
 			results,

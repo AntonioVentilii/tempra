@@ -101,7 +101,9 @@ export const buildRoster = ({
 	}
 
 	const roster = [...byName.entries()].map(([name, rows]): AthleteSummary => {
-		const presence = presences.find((p) => p.role === 'athlete' && p.name === name);
+		// One per device, so the phone in a block and a tablet left open are two: the block says more.
+		const devices = presences.filter((p) => p.role === 'athlete' && p.name === name);
+		const presence = devices.find(({ status }) => status === 'block') ?? devices[0];
 		const chronological = rows.slice().reverse();
 		const indices = chronological.map(indexOf).filter(nonNullish);
 		const accuracies = chronological.map((r) => Number(r.accuracy));
