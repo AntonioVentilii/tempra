@@ -102,7 +102,7 @@ What is measured: the app opening (and from where: home, athlete, coach, a langu
 
 ## Languages
 
-Italian (default), English and Brazilian Portuguese (pt-BR, also served to any other Portuguese browser). The first visit follows the browser languages in order of preference, falling back to Italian; the globe picker in the footer switches language and the choice is remembered on the device. Each language also has a share address, `/it`, `/en` and `/pt-br`: a link to it shows a preview (title, description, image) in that language, and opening it saves that language on the device and lands on the home. The bare `tempra.training` previews in Italian.
+Italian (default), English and Brazilian Portuguese (pt-BR, also served to any other Portuguese browser). The first visit follows the browser languages in order of preference, falling back to Italian; the language picker in the footer switches language and the choice is remembered on the device. Each language also has a share address, `/it`, `/en` and `/pt-br`: a link to it shows a preview (title, description, image) in that language, and opening it saves that language on the device and lands on the home. The bare `tempra.training` previews in Italian.
 
 ## Not in the product (yet)
 
