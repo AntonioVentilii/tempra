@@ -204,6 +204,33 @@ test('the coach sees who left or moved to another coach', async ({ page }) => {
 	await expect(page.getByTestId('left-athletes')).toContainText('È passato a un altro coach');
 });
 
+test('an invite taken back while it is on screen goes once answering it fails', async ({
+	page
+}) => {
+	const state = await mockSupabase(page);
+	state.myInvites = [
+		{
+			id: 'inv-1',
+			coach: 'Rita',
+			squad: 'Junior',
+			since: '2026-12-20T09:00:00Z',
+			switches: false,
+			current_coach: null
+		}
+	];
+	state.profile = { handle: 'giulia_r', display_name: null, birth_year: null };
+	await signIn(page);
+	await expect(page.getByTestId('my-invites')).toContainText('Rita ti invita');
+
+	state.myInvites = [];
+	await page.route('**/rpc/answer_invite', (route) =>
+		route.fulfill({ status: 400, json: { message: 'unknown invite' } })
+	);
+	await page.getByTestId('my-invite-fresh').click();
+	await expect(page.getByRole('status')).toContainText('non ha funzionato');
+	await expect(page.getByTestId('my-invite-fresh')).toHaveCount(0);
+});
+
 test('an athlete sees their coach, answers about earlier results and leaves', async ({ page }) => {
 	const state = await mockSupabase(page);
 	state.coaches = [

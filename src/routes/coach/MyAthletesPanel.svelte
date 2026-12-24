@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { COACH_VIEWS } from '#lib/components/looks/coach.js';
 	import { DEFAULT_SQUAD_CONFIG } from '#lib/constants/config.constants.js';
-	import { actionRunner } from '#lib/components/ui/runner.svelte.js';
+	import { listRunner } from '#lib/components/ui/runner.svelte.js';
 	import {
 		admitWaiting,
 		cancelHandleInvite,
@@ -34,7 +34,7 @@
 		athletes = await getMyAthletes();
 	};
 
-	const runner = actionRunner(load);
+	const runner = listRunner(load);
 
 	const invite = (handle: string) =>
 		void runner.run(async () => {
