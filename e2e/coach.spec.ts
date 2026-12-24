@@ -1,4 +1,4 @@
-import { expect } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 import { test } from './look';
 import {
 	COACH_KEY,
@@ -83,23 +83,31 @@ const giuliaResult = () => ({
 	created_at: new Date().toISOString()
 });
 
-test('a load already in flight cannot bring deleted results back', async ({ page }) => {
-	const state = await mockSupabase(page);
-	state.results.unshift(giuliaResult());
+const openGiulia = async (page: Page) => {
 	await page.goto(`/coach?code=${SQUAD_CODE}&key=${COACH_KEY}`);
 	await page
 		.getByTestId('roster')
 		.getByRole('button', { name: /Giulia/ })
 		.click();
+};
+
+const deleteGiulia = async (page: Page) => {
+	page.once('dialog', (dialog) => void dialog.accept());
+	await page.getByTestId('athlete-delete').click();
+	await expect(page.getByRole('status')).toContainText('Risultati di Giulia cancellati');
+};
+
+test('a load already in flight cannot bring deleted results back', async ({ page }) => {
+	const state = await mockSupabase(page);
+	state.results.unshift(giuliaResult());
+	await openGiulia(page);
 
 	let release = () => {};
 	state.holdListResults = new Promise((resolve) => (release = resolve));
 	await page.getByRole('button', { name: 'Aggiorna' }).click();
 	await expect.poll(() => state.calls.filter((c) => c.fn === 'list_results').length).toBe(2);
 
-	page.once('dialog', (dialog) => void dialog.accept());
-	await page.getByTestId('athlete-delete').click();
-	await expect(page.getByRole('status')).toContainText('Risultati di Giulia cancellati');
+	await deleteGiulia(page);
 	await expect(page.getByTestId('roster')).not.toContainText('Giulia');
 
 	const stale = page.waitForResponse(/list_results/);
@@ -119,15 +127,14 @@ test('the coach deletes the results sent without an account, never the person’
 		user_id: 'user-3',
 		params: { index: 91 }
 	});
-	await page.goto(`/coach?code=${SQUAD_CODE}&key=${COACH_KEY}`);
-	const giulia = page.getByTestId('roster').getByRole('button', { name: /Giulia/ });
-	await giulia.click();
-	page.once('dialog', (dialog) => void dialog.accept());
-	await page.getByTestId('athlete-delete').click();
-	await expect(page.getByRole('status')).toContainText('Risultati di Giulia cancellati');
+	await openGiulia(page);
+	await deleteGiulia(page);
 
 	// What is left is hers: still on the roster, with nothing for the coach to delete.
-	await giulia.click();
+	await page
+		.getByTestId('roster')
+		.getByRole('button', { name: /Giulia/ })
+		.click();
 	await expect(page.getByTestId('athlete-history').getByTestId('result')).toHaveCount(1);
 	await expect(page.getByTestId('athlete-delete')).toHaveCount(0);
 });
@@ -137,25 +144,15 @@ test('results older than the ones read can still be deleted', async ({ page }) =
 	state.results.unshift(giuliaResult());
 	// The database counts every result and gives only the latest of the squad: none here is hers.
 	await page.route('**/rpc/list_results', (route) => route.fulfill({ json: [] }));
-	await page.goto(`/coach?code=${SQUAD_CODE}&key=${COACH_KEY}`);
-	await page
-		.getByTestId('roster')
-		.getByRole('button', { name: /Giulia/ })
-		.click();
-	page.once('dialog', (dialog) => void dialog.accept());
-	await page.getByTestId('athlete-delete').click();
-	await expect(page.getByRole('status')).toContainText('Risultati di Giulia cancellati');
+	await openGiulia(page);
+	await deleteGiulia(page);
 	expect(state.results.some((r) => r.athlete === 'Giulia')).toBe(false);
 });
 
 test('the delete button waits while the results are being deleted', async ({ page }) => {
 	const state = await mockSupabase(page);
 	state.results.unshift(giuliaResult());
-	await page.goto(`/coach?code=${SQUAD_CODE}&key=${COACH_KEY}`);
-	await page
-		.getByTestId('roster')
-		.getByRole('button', { name: /Giulia/ })
-		.click();
+	await openGiulia(page);
 
 	let release = () => {};
 	const held = new Promise<void>((resolve) => (release = resolve));
