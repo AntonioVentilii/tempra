@@ -74,7 +74,12 @@
 	// The progress the summary adds the last block to, taken just before it counts.
 	let progressBefore = $state<AthleteProgress>(NO_PROGRESS);
 
+	// The last thing said to the squad, said again when the channel comes back after a drop.
+	let presence: { status: PresenceStatus; game?: GameKey } = { status: 'idle' };
+
 	const announce = (status: PresenceStatus, game?: GameKey) => {
+		presence = { status, game };
+
 		if (isNullish(channel) || $athleteNameStore.length === 0) {
 			return;
 		}
@@ -160,7 +165,7 @@
 				realtimeLive = live;
 
 				if (live) {
-					announce(view === 'session' ? 'block' : 'idle');
+					announce(presence.status, presence.game);
 				}
 			}
 		});
