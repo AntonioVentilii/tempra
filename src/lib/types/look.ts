@@ -258,7 +258,7 @@ export interface SquadInvitesProps {
 	onRevoke: (role: SquadRole) => void;
 }
 
-/** Who is in the squad, the seats its athletes take, and who asks to join a full squad. */
+/** Who is in the squad, the owner's seats, and who waits for one. */
 export interface SquadMembersProps {
 	people: SquadPeople;
 	busy: boolean;
