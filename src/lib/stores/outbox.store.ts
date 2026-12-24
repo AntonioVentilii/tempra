@@ -34,15 +34,15 @@ let flushing = false;
 /**
  * Sends queued results in order; stops at the first failure so order is kept, except for a deleted
  * squad. A block played with an account waits while another account, or none, is signed in, so it
- * is never counted for someone else. Returns how many were sent.
+ * is never counted for someone else.
  */
-export const flushOutbox = async (): Promise<number> => {
+export const flushOutbox = async (): Promise<void> => {
 	if (flushing) {
-		return 0;
+		return;
 	}
 
 	flushing = true;
-	let sent = 0;
+	let sent = false;
 
 	try {
 		const signedIn = await currentUserId();
@@ -62,7 +62,7 @@ export const flushOutbox = async (): Promise<number> => {
 			}
 
 			if (outcome === 'sent') {
-				sent++;
+				sent = true;
 			}
 
 			// Removed by identity: a block that ended while this one was in flight stays queued.
@@ -72,9 +72,7 @@ export const flushOutbox = async (): Promise<number> => {
 		flushing = false;
 	}
 
-	if (sent > 0) {
+	if (sent) {
 		blockSaved();
 	}
-
-	return sent;
 };
