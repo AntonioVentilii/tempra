@@ -1,6 +1,13 @@
 import { expect } from '@playwright/test';
 import { test } from './look';
-import { joinSquad, mockSupabase, signIn, SQUAD_CODE, TEST_USER_ID } from './supabase-mock';
+import {
+	joinSquad,
+	mockSupabase,
+	SHORT_BLOCK,
+	signIn,
+	SQUAD_CODE,
+	TEST_USER_ID
+} from './supabase-mock';
 
 test('athlete joins with a code, sees the coach parameters and plays a block', async ({ page }) => {
 	const state = await mockSupabase(page);
@@ -40,7 +47,7 @@ test('a short block ends on its own, shows the summary and submits the result', 
 }) => {
 	const state = await mockSupabase(page);
 	// Shorter than any length a coach can pick: the runner takes the config it is given.
-	state.config = { ...state.config, block_duration_s: 12, game_duration_s: 8, games: ['trail'] };
+	state.config = { ...state.config, ...SHORT_BLOCK };
 
 	await page.goto('/athlete');
 	await page.fill('#join-code', SQUAD_CODE.toLowerCase());

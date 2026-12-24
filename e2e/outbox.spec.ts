@@ -1,6 +1,13 @@
 import { expect, type Page } from '@playwright/test';
 import { test } from './look';
-import { joinSquad, mockSupabase, signIn, SQUAD_CODE } from './supabase-mock';
+import {
+	joinSquad,
+	mockSupabase,
+	playBlock,
+	SHORT_BLOCK,
+	signIn,
+	SQUAD_CODE
+} from './supabase-mock';
 
 const queued = (athlete: string, account?: string) => ({
 	code: SQUAD_CODE,
@@ -60,7 +67,7 @@ test('queued results stay queued, in order, while the network is down', async ({
 
 test('a block queued while another result is in flight is not lost', async ({ page }) => {
 	const state = await mockSupabase(page);
-	state.config = { ...state.config, block_duration_s: 12, game_duration_s: 8, games: ['trail'] };
+	state.config = { ...state.config, ...SHORT_BLOCK };
 	await joinSquad(page, { name: 'Marco' });
 
 	// One older result waiting to go when the page opens again.
@@ -88,10 +95,7 @@ test('a block queued while another result is in flight is not lost', async ({ pa
 
 	await page.reload();
 	await expect(page.getByTestId('athlete-home')).toBeVisible();
-	await page.getByTestId('start-block').click();
-	await expect(page.getByRole('heading', { name: 'Blocco completato' })).toBeVisible({
-		timeout: 30_000
-	});
+	await playBlock(page);
 	await expect.poll(() => outbox(page)).toEqual(['Giulia', 'Marco']);
 
 	release();
