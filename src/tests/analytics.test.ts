@@ -140,10 +140,10 @@ describe('knownEvents', () => {
 	});
 
 	it('forgets events whose name left the catalog', () => {
-		const stale = { ...event({ id: 'old' }), name: 'retired_event' } as unknown;
+		const stale = { ...event({ id: 'old' }), name: 'retired_event' };
 
 		assert.deepEqual(
-			knownEvents([event({ id: 'a' }), stale as AnalyticsEvent]).map(({ id }) => id),
+			knownEvents([event({ id: 'a' }), stale]).map(({ id }) => id),
 			['a']
 		);
 	});
@@ -152,17 +152,18 @@ describe('knownEvents', () => {
 // The database cannot import the catalog, so the migration repeats some lists: they must match.
 describe('the migration mirrors the catalog', () => {
 	const migrations = new URL('../../supabase/migrations/', import.meta.url);
-	const sql = readdirSync(migrations)
+	const newestFirst = readdirSync(migrations)
 		.sort()
 		.reverse()
-		.map((file) => readFileSync(new URL(file, migrations), 'utf8'))
-		.find((text) => text.includes('analytics_events_name_known'));
+		.map((file) => readFileSync(new URL(file, migrations), 'utf8'));
+	// The last word on each point: a migration that adds an event says nothing about the others.
+	const lastWith = (marker: string) =>
+		newestFirst.find((text) => text.includes(marker)) ??
+		assert.fail(`no ${marker} in the migrations`);
 	const listAfter = (marker: string) => {
-		const from = sql?.indexOf(marker) ?? -1;
-
-		assert.notEqual(from, -1, `no ${marker} in the migrations`);
-
-		const list = sql?.slice(from + marker.length, sql.indexOf(')', from + marker.length)) ?? '';
+		const sql = lastWith(marker);
+		const from = sql.indexOf(marker) + marker.length;
+		const list = sql.slice(from, sql.indexOf(')', from));
 
 		return [...list.matchAll(/'([^']+)'/g)].map(([, value]) => value).sort();
 	};
@@ -178,12 +179,15 @@ describe('the migration mirrors the catalog', () => {
 	});
 
 	it('keeps events as long as the privacy copy says', () => {
-		assert.match(sql ?? '', new RegExp(`interval '${ANALYTICS_RETENTION_MONTHS} months'`));
+		assert.match(
+			lastWith('delete from public.analytics_events where occurred_at'),
+			new RegExp(`interval '${ANALYTICS_RETENTION_MONTHS} months'`)
+		);
 	});
 
 	it('takes as many events per call as the client sends', () => {
 		assert.match(
-			sql ?? '',
+			lastWith('jsonb_array_length(p_events) >'),
 			new RegExp(`jsonb_array_length\\(p_events\\) > ${ANALYTICS_BATCH_MAX}\\b`)
 		);
 	});
