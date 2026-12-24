@@ -8,7 +8,6 @@
 	import { RECENT_BLOCKS } from '#lib/components/looks/essenziale/ui/recent.js';
 	import TextButton from '#lib/components/looks/essenziale/ui/TextButton.svelte';
 	import InfoTip from '#lib/components/ui/InfoTip.svelte';
-	import { ATHLETE_NAME_MAX } from '#lib/constants/config.constants.js';
 	import { LOCALE_TAG } from '#lib/constants/locale.constants.js';
 	import { localeStore } from '#lib/stores/locale.store.js';
 	import type { AthleteHomeProps } from '#lib/types/look.js';
@@ -79,9 +78,8 @@
 	<div class="flex flex-col gap-6 py-8">
 		<Field
 			id="athlete-name"
-			kind="text"
+			kind="name"
 			label={t({ locale: $localeStore, key: 'join.name' })}
-			maxlength={ATHLETE_NAME_MAX}
 			bind:value={nameInput}
 			onchange={() => onRename(nameInput)}
 		/>

@@ -1,15 +1,7 @@
 <script lang="ts">
-	import type { HTMLInputAttributes } from 'svelte/elements';
+	import { FIELD_KIND, type FieldProps } from '#lib/components/ui/controls.js';
 
-	interface Props extends Omit<HTMLInputAttributes, 'value'> {
-		id: string;
-		label: string;
-		value: string;
-		/** `code` is a squad code, huge and spaced; `text` a name. */
-		kind: 'code' | 'text';
-	}
-
-	let { id, label, value = $bindable(), kind, ...rest }: Props = $props();
+	let { id, label, value = $bindable(), kind, ...rest }: FieldProps = $props();
 </script>
 
 <!-- A labelled input with no box: a line under the text, the text as large as the screen allows. -->
@@ -19,10 +11,11 @@
 		{id}
 		class="border-fg/20 focus:border-fg w-full border-0 border-b-2 bg-transparent py-1 outline-none"
 		class:is-code={kind === 'code'}
-		class:is-text={kind === 'text'}
+		class:is-text={kind !== 'code'}
 		type="text"
-		bind:value
+		{...FIELD_KIND[kind]}
 		{...rest}
+		bind:value
 	/>
 </div>
 
