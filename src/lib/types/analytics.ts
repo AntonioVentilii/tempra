@@ -17,5 +17,5 @@ export type ScreenClass = (typeof SCREEN_CLASSES)[number];
 /** Where the app was opened: a page, or a language share link (`/it`, `/en`, `/pt-br`). */
 export type EntryPoint = 'home' | 'athlete' | 'coach' | 'share' | 'other';
 
-/** Where a look was changed from. */
+/** Where a look was changed from (stage 2). */
 export type LookChangeSource = 'offer' | 'button' | 'settings';
