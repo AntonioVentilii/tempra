@@ -148,7 +148,7 @@ test('a coach link that could not be read opens the squad by itself', async ({ p
 	await mockSupabase(page);
 	await page.route('**/rest/v1/rpc/get_squad', (route) => route.abort());
 	await page.goto(`/coach?code=${SQUAD_CODE}&key=${COACH_KEY}`);
-	await expect(page.getByRole('status')).toContainText('Impossibile contattare');
+	await expect(page.getByRole('status')).toContainText('Non riesco a raggiungere');
 	expect(new URL(page.url()).search).toBe('');
 
 	await page.unroute('**/rest/v1/rpc/get_squad');
