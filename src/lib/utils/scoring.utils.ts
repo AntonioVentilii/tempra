@@ -1,3 +1,4 @@
+import { DIFFICULTY_MAX, DIFFICULTY_MIN } from '#lib/constants/config.constants.js';
 import type { Difficulty } from '#lib/types/config.js';
 import type { GameStats } from '#lib/types/result.js';
 import { isNullish } from '#lib/utils/nullish.utils.js';
@@ -88,11 +89,11 @@ export const adaptDifficulty = ({
 	accuracy: number;
 }): Difficulty => {
 	if (accuracy >= ADAPT_UP_ACCURACY) {
-		return Math.min(5, current + 1) as Difficulty;
+		return Math.min(DIFFICULTY_MAX, current + 1) as Difficulty;
 	}
 
 	if (accuracy < ADAPT_DOWN_ACCURACY) {
-		return Math.max(1, current - 1) as Difficulty;
+		return Math.max(DIFFICULTY_MIN, current - 1) as Difficulty;
 	}
 
 	return current;

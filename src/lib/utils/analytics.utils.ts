@@ -13,6 +13,7 @@ import {
 } from '#lib/types/analytics.js';
 import type { SquadConfig } from '#lib/types/config.js';
 import { blockLengthS } from '#lib/utils/block.utils.js';
+import { programOverrides } from '#lib/utils/config.utils.js';
 import { nonNullish } from '#lib/utils/nullish.utils.js';
 
 /** A fine pointer is a computer; a touch screen is a phone or a tablet by its shortest side. */
@@ -71,18 +72,6 @@ export const roleOf = ({
 	return { role: 'visitor', squad_code: null };
 };
 
-/** The parameters a publish changed; arrays compare by content. */
-const changedConfigKeys = ({
-	before,
-	after
-}: {
-	before: SquadConfig;
-	after: SquadConfig;
-}): (keyof SquadConfig)[] =>
-	(Object.keys(after) as (keyof SquadConfig)[]).filter(
-		(key) => JSON.stringify(before[key]) !== JSON.stringify(after[key])
-	);
-
 /** The props of `block_started`: the setup, never the coach's message. */
 export const blockSetupOf = (config: SquadConfig): AnalyticsEventProps['block_started'] => ({
 	difficulty: config.difficulty,
@@ -115,6 +104,6 @@ export const publishedConfigOf = ({
 	before: SquadConfig;
 	after: SquadConfig;
 }): AnalyticsEventProps['config_published'] => ({
-	changed: changedConfigKeys({ before, after }),
+	changed: Object.keys(programOverrides({ base: before, program: after })) as (keyof SquadConfig)[],
 	...blockSetupOf(after)
 });

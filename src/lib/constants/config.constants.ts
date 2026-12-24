@@ -22,6 +22,10 @@ export const DEFAULT_SQUAD_CONFIG: SquadConfig = {
 	look: DEFAULT_LOOK
 };
 
+/** The easiest and the hardest level. */
+export const DIFFICULTY_MIN: Difficulty = 1;
+export const DIFFICULTY_MAX: Difficulty = 5;
+
 export const BLOCK_DURATIONS_S = [60, 90, 120, 180, 240] as const;
 export const GAME_DURATIONS_S = [20, 30, 45, 60] as const;
 /** How many times each game can be played in a block by rounds. */
