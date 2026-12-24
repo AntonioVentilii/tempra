@@ -17,7 +17,7 @@ export const initialsOf = (name: string): string =>
 		.trim()
 		.split(/\s+/)
 		.slice(0, 2)
-		// Spread, a word gives whole characters: an emoji cut in half draws as a broken box.
+		// Spread, a word gives whole code points: half of an emoji would draw as a broken box.
 		.map((word) => [...word][0] ?? '')
 		.join('')
 		.toUpperCase();
