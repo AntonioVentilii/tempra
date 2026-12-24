@@ -3,6 +3,9 @@ import { STORAGE_PREFIX } from '#lib/constants/storage.constants.js';
 import { isNullish } from '#lib/utils/nullish.utils.js';
 import { get, writable } from 'svelte/store';
 
+/** What storage refused to keep, by key, as it would have written it: it lasts for this visit. */
+const refused = new Map<string, string>();
+
 /** localStorage can throw (private mode, blocked storage): never let it break the page. */
 export const readLocal = <T>(key: string): T | undefined => {
 	if (!browser) {
@@ -10,7 +13,7 @@ export const readLocal = <T>(key: string): T | undefined => {
 	}
 
 	try {
-		const raw = localStorage.getItem(STORAGE_PREFIX + key);
+		const raw = refused.get(key) ?? localStorage.getItem(STORAGE_PREFIX + key);
 
 		return isNullish(raw) ? undefined : (JSON.parse(raw) as T);
 	} catch {
@@ -23,10 +26,14 @@ export const writeLocal = (key: string, value: unknown) => {
 		return;
 	}
 
+	const raw = JSON.stringify(value);
+
 	try {
-		localStorage.setItem(STORAGE_PREFIX + key, JSON.stringify(value));
+		localStorage.setItem(STORAGE_PREFIX + key, raw);
+		refused.delete(key);
 	} catch {
-		// Storage unavailable: the in-memory state still works for this visit.
+		// Storage unavailable or full: kept in memory, it still works for this visit.
+		refused.set(key, raw);
 	}
 };
 
@@ -35,6 +42,8 @@ export const clearLocal = ({ keep = [] }: { keep?: string[] } = {}) => {
 	if (!browser) {
 		return;
 	}
+
+	[...refused.keys()].filter((k) => !keep.includes(k)).forEach((k) => refused.delete(k));
 
 	try {
 		Object.keys(localStorage)
@@ -49,6 +58,8 @@ export const removeLocal = (key: string) => {
 	if (!browser) {
 		return;
 	}
+
+	refused.delete(key);
 
 	try {
 		localStorage.removeItem(STORAGE_PREFIX + key);

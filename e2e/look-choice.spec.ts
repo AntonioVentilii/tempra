@@ -1,5 +1,12 @@
 import { expect, test, type Page } from '@playwright/test';
-import { createSquad, joinSquad, mockSupabase, publishConfig, SQUAD_CODE } from './supabase-mock';
+import {
+	createSquad,
+	joinSquad,
+	mockSupabase,
+	publishConfig,
+	sendToBackground,
+	SQUAD_CODE
+} from './supabase-mock';
 
 const lookOnScreen = (page: Page) => page.locator('html').getAttribute('data-look');
 
@@ -86,6 +93,28 @@ test('"Ti piace così?" comes once, on the first visit, and switching from it st
 	await expect(page.getByTestId('squad-code')).toHaveText(SQUAD_CODE);
 	await expect(page.getByTestId('look-offer')).toHaveCount(0);
 	await expect.poll(() => lookOnScreen(page)).toBe('gioco');
+});
+
+test('with storage blocked the pages open, and the offer comes once in a visit', async ({
+	page
+}) => {
+	const state = await mockSupabase(page, { lookOffer: true });
+	await page.addInitScript(() => {
+		Object.defineProperty(window, 'localStorage', {
+			get: () => {
+				throw new DOMException('blocked', 'SecurityError');
+			}
+		});
+	});
+	await createSquad(page);
+	await page.getByTestId('look-offer').locator('[data-look-option="gioco"]').click();
+	await expect.poll(() => lookOnScreen(page)).toBe('gioco');
+	await expect(page.getByTestId('look-offer')).toHaveCount(0);
+
+	// One device: every event of the visit carries the same id.
+	await sendToBackground(page);
+	await expect.poll(() => new Set(state.events.map((event) => event.name)).size).toBeGreaterThan(1);
+	expect(new Set(state.events.map((event) => event.install_id)).size).toBe(1);
 });
 
 test('keeping the look closes the offer and saves no choice', async ({ page }) => {
