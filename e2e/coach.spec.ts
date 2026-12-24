@@ -105,8 +105,10 @@ test('a load already in flight cannot bring deleted results back', async ({ page
 
 	let release = () => {};
 	state.holdListResults = new Promise((resolve) => (release = resolve));
+	const loads = () => state.calls.filter((c) => c.fn === 'list_results').length;
+	const before = loads();
 	await page.getByRole('button', { name: 'Aggiorna' }).click();
-	await expect.poll(() => state.calls.filter((c) => c.fn === 'list_results').length).toBe(2);
+	await expect.poll(loads).toBeGreaterThan(before);
 
 	await deleteGiulia(page);
 	await expect(page.getByTestId('roster')).not.toContainText('Giulia');
@@ -197,9 +199,12 @@ test('the delete button waits while the results are being deleted', async ({ pag
 	expect(state.calls.filter((c) => c.fn === 'delete_athlete_results')).toHaveLength(1);
 });
 
-test('coach deletes the squad and every result', async ({ page }) => {
+test('coach deletes the squad, and people keep the results they sent signed in', async ({
+	page
+}) => {
 	const state = await mockSupabase(page);
-	state.results.unshift(giuliaResult());
+	const hers = { ...giuliaResult(), id: 'r-account', user_id: 'user-3' };
+	state.results.unshift(giuliaResult(), hers);
 	await page.goto(`/coach?code=${SQUAD_CODE}&key=${COACH_KEY}`);
 	await expect(page.getByTestId('squad-code')).toHaveText(SQUAD_CODE);
 	await expect(page.getByTestId('roster')).toContainText('Giulia');
@@ -212,7 +217,7 @@ test('coach deletes the squad and every result', async ({ page }) => {
 	await page.getByTestId('squad-delete').click();
 	await expect(page.getByTestId('create-squad')).toBeVisible();
 	expect(state.calls.find((c) => c.fn === 'delete_squad')?.body.p_coach_key).toBe(COACH_KEY);
-	expect(state.results).toEqual([]);
+	expect(state.results).toEqual([hers]);
 
 	await page.goto(`/athlete?code=${SQUAD_CODE}`);
 	await page.fill('#join-name', 'Giulia');

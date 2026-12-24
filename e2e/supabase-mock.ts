@@ -643,7 +643,7 @@ export const mockSupabase = async (
 					return;
 				}
 
-				// Stored once per athlete and device time, like the unique index on results.
+				// Stored once per athlete and device time, like the unique indexes on results.
 				if (
 					state.results.some(
 						(row) =>
@@ -792,7 +792,8 @@ export const mockSupabase = async (
 					return;
 				}
 
-				state.results = [];
+				// A person's results stay theirs, without the squad.
+				state.results = state.results.filter(({ user_id }) => nonNullish(user_id));
 				state.squadDeleted = true;
 				await json(route, null);
 
