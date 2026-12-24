@@ -3,7 +3,6 @@
 	import ActionBar from '#lib/components/looks/essenziale/ui/ActionBar.svelte';
 	import Field from '#lib/components/looks/essenziale/ui/Field.svelte';
 	import TextButton from '#lib/components/looks/essenziale/ui/TextButton.svelte';
-	import { EMAIL_CODE_LENGTH } from '#lib/constants/account.constants.js';
 	import { localeStore } from '#lib/stores/locale.store.js';
 	import type { EmailCodeProps } from '#lib/types/look.js';
 	import { t } from '#lib/utils/i18n.utils.js';
@@ -29,7 +28,6 @@
 			kind="code"
 			inputmode="numeric"
 			autocomplete="one-time-code"
-			maxlength={EMAIL_CODE_LENGTH}
 			required
 			label={t({ locale: $localeStore, key: 'account.code' })}
 			bind:value={code}
