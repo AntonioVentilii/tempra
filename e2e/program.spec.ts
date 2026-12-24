@@ -41,6 +41,8 @@ test('a block by rounds plays each game its rounds in one order, then ends', asy
 		timeout: 60_000
 	});
 
+	// The summary is drawn before the result goes out.
+	await expect.poll(() => state.calls.some((c) => c.fn === 'submit_result')).toBe(true);
 	const submit = state.calls.find((c) => c.fn === 'submit_result');
 	const games = (submit?.body.p_params as { games: string[] }).games;
 	// Two rounds of the two games, shuffled once: the second round repeats the first.
