@@ -1,5 +1,5 @@
-// Who runs Tempra and how to reach them: the only two values /privacy and /terms
-// need from outside the catalogs. While either is unset both pages say they are a
+// Who runs Tempra and how to reach them: the two values /privacy and /terms
+// still wait for. While either is unset both pages say they are a
 // draft and show the placeholder. Fill both before a store submission (HANDOVER.md).
 import { SITE_ORIGIN } from '#lib/constants/site.constants.js';
 
