@@ -147,10 +147,10 @@ test('signed in, the athlete’s blocks carry the account and their progress com
 	await page.route('**/rest/v1/rpc/submit_result', (route) => route.abort());
 	await joinSquad(page, { name: 'Giulia' });
 
-	// Gioco draws the person's level, XP and streak, not the device's single block.
+	// Gioco draws the person's level, XP and streak, the block that waits included (40 more).
 	if (look === 'gioco') {
 		await expect(page.getByText('Livello 6')).toBeAttached();
-		await expect(page.getByText('100 / 500 XP')).toBeVisible();
+		await expect(page.getByText('140 / 500 XP')).toBeVisible();
 		await expect(page.getByText('Giorno 6 di fila')).toBeVisible();
 	}
 
