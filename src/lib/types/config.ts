@@ -95,7 +95,7 @@ export interface LeftAthlete extends JoinRequest {
 
 /** Who is in a squad and who asks to be, for its coaches (`squad_people`). */
 export interface SquadPeople {
-	/** The owner's seats, their athletes in every squad of theirs and whether that is all; the database keeps the count. */
+	/** The owner's seats, their athletes, in any squad of theirs or in none, and whether that is all; the database keeps the count. */
 	seats: number;
 	athletes: number;
 	full: boolean;
