@@ -74,7 +74,7 @@ sw.addEventListener('fetch', (event) => {
 
 				return response;
 			} catch {
-				const cached = (await cache.match(request)) ?? (await cache.match('/404.html'));
+				const cached = await cache.match(request);
 
 				if (cached) {
 					return cached;
