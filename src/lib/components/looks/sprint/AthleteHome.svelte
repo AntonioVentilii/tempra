@@ -30,6 +30,7 @@
 		pending,
 		history,
 		progress,
+		difficulty,
 		onRename,
 		onStart,
 		onLeave
@@ -113,7 +114,7 @@
 	>
 		<Chip>
 			{t({ locale: $localeStore, key: 'athlete.difficulty' })}
-			<b class="tnum text-accent" data-kpi-value>{squad.config.difficulty}</b>
+			<b class="tnum text-accent" data-kpi-value>{difficulty}</b>
 		</Chip>
 		<Chip><span class="tnum">{formatDuration(blockLengthS(squad.config))}</span></Chip>
 		<Chip>

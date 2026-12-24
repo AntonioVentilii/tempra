@@ -84,6 +84,17 @@ test('a short block ends on its own, shows the summary and submits the result', 
 	await expect(page.getByTestId('athlete-history')).toBeVisible();
 });
 
+test('with auto-adapt the home shows the level the next block is played at', async ({ page }) => {
+	const state = await mockSupabase(page);
+	state.config = { ...state.config, auto_adapt: true };
+	// Where the blocks before have brought Giulia.
+	await page.addInitScript(() => localStorage.setItem('tempra.adapt', '{"Giulia":4}'));
+	await joinSquad(page, { name: 'Giulia' });
+	await expect(page.getByTestId('athlete-kpis').locator('[data-kpi-value]').first()).toHaveText(
+		'4'
+	);
+});
+
 test('unknown code is rejected with a readable error', async ({ page }) => {
 	await mockSupabase(page);
 	await page.goto('/athlete');
