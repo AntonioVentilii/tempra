@@ -144,6 +144,17 @@ test('an info note stays on screen, even from the right edge', async ({ page }) 
 	expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(viewport);
 });
 
+test('a coach link that could not be read opens the squad by itself', async ({ page }) => {
+	await mockSupabase(page);
+	await page.route('**/rest/v1/rpc/get_squad', (route) => route.abort());
+	await page.goto(`/coach?code=${SQUAD_CODE}&key=${COACH_KEY}`);
+	await expect(page.getByRole('status')).toContainText('Impossibile contattare');
+	expect(new URL(page.url()).search).toBe('');
+
+	await page.unroute('**/rest/v1/rpc/get_squad');
+	await expect(page.getByTestId('squad-code')).toHaveText(SQUAD_CODE, { timeout: 15_000 });
+});
+
 test('coach link restores the session on a new device', async ({ page }) => {
 	await mockSupabase(page);
 	await page.goto(`/coach?code=${SQUAD_CODE.toLowerCase()}&key=${COACH_KEY}`);

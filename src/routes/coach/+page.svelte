@@ -40,6 +40,7 @@
 	import { t, type I18nKey } from '#lib/utils/i18n.utils.js';
 	import { isNullish, nonNullish } from '#lib/utils/nullish.utils.js';
 	import { athletePath } from '#lib/utils/paths.utils.js';
+	import { untilRead } from '#lib/utils/retry.utils.js';
 	import { buildRoster } from '#lib/utils/roster.utils.js';
 	import { onMount, tick } from 'svelte';
 	import MyAthletesPanel from './MyAthletesPanel.svelte';
@@ -107,7 +108,7 @@
 		}, 'coach.create.error');
 	};
 
-	const restore = async ({ code: typedCode, key: typedKey }: { code: string; key: string }) => {
+	const openWithKey = async ({ code: typedCode, key: typedKey }: { code: string; key: string }) => {
 		const code = typedCode.trim().toUpperCase();
 		const key = typedKey.trim();
 
@@ -115,18 +116,21 @@
 			return;
 		}
 
-		await run(async () => {
-			const squad = await getSquad({ code });
+		const squad = await getSquad({ code });
 
-			if (isNullish(squad)) {
-				toast(t({ locale: $localeStore, key: 'join.error.notfound' }));
+		// Another squad was opened while this one was being read: that is the one the coach wants.
+		if (nonNullish(session)) {
+			return;
+		}
 
-				return;
-			}
+		if (isNullish(squad)) {
+			toast(t({ locale: $localeStore, key: 'join.error.notfound' }));
 
-			setCoachSession({ code: squad.code, name: squad.name, coach_key: key });
-			track('squad_restored', {});
-		}, 'join.error.offline');
+			return;
+		}
+
+		setCoachSession({ code: squad.code, name: squad.name, coach_key: key });
+		track('squad_restored', {});
 	};
 
 	const openSquad = (squad: MySquad) => void goto(openMySquad({ squad, account }));
@@ -235,9 +239,15 @@
 			void tick().then(() => replaceState(page.url.pathname, {}));
 		}
 
-		if (nonNullish(code) && nonNullish(key) && isNullish(session)) {
-			void restore({ code, key });
+		if (isNullish(code) || isNullish(key) || nonNullish(session)) {
+			return;
 		}
+
+		// The address no longer has the link, so nothing but this read can still open it.
+		return untilRead({
+			read: () => openWithKey({ code, key }),
+			onFailure: () => toast(t({ locale: $localeStore, key: 'join.error.offline' }))
+		});
 	});
 
 	// The first visit with a squad is the coach's first use: the moment to offer the looks.
@@ -303,7 +313,7 @@
 	<CoachStart
 		busy={busy || $signInStore.status === 'unknown'}
 		onCreate={(name) => void create(name)}
-		onRestore={(typed) => void restore(typed)}
+		onRestore={(typed) => void run(() => openWithKey(typed), 'join.error.offline')}
 	/>
 {:else}
 	<SquadCard
