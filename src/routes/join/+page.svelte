@@ -42,15 +42,19 @@
 
 	const fail = () => (error = t({ locale: $localeStore, key: 'account.error.generic' }));
 
-	// What the link opens, for anyone who holds it; an unknown token opens nothing.
+	// What the link opens, for anyone who holds it; an unknown token opens nothing. A failed read
+	// says so and nothing else: offline, a link that works must not look gone.
 	onMount(() => {
 		getInvite({ token })
-			.then((found) => (invite = found))
-			.catch(fail)
-			.finally(() => (inviteRead = true));
+			.then((found) => {
+				invite = found;
+				inviteRead = true;
+			})
+			.catch(fail);
 	});
 
-	// The name the squad will see, read for whoever is signed in; a late answer for someone else is dropped.
+	// The name the squad will see, read for whoever is signed in; a late answer for someone else is
+	// dropped, and a failed read never asks for a name the person may already have.
 	$effect(() => {
 		const id = account;
 		profile = undefined;
@@ -64,16 +68,12 @@
 			.then((loaded) => {
 				if (id === account) {
 					profile = loaded;
+					profileRead = true;
 				}
 			})
 			.catch(() => {
 				if (id === account) {
 					fail();
-				}
-			})
-			.finally(() => {
-				if (id === account) {
-					profileRead = true;
 				}
 			});
 	});
