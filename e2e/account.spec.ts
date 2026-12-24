@@ -144,8 +144,11 @@ test('a profile that cannot be read is never drawn as an empty form', async ({ p
 	await expect(page.getByRole('status')).toContainText('non ha funzionato');
 	await expect(page.locator('#account-handle')).toHaveCount(0);
 
-	// The providers alone failing leaves the profile as it is.
+	// Read again by itself, it shows as soon as it answers.
 	await page.unroute('**/rest/v1/rpc/my_profile');
+	await expect(page.locator('#account-handle')).toHaveValue('giulia_r', { timeout: 10_000 });
+
+	// The providers alone failing leaves the profile as it is.
 	await page.route('**/auth/v1/user', (route) => route.abort());
 	await page.reload();
 	await expect(page.locator('#account-handle')).toHaveValue('giulia_r');
