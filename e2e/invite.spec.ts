@@ -211,17 +211,16 @@ test('an invite taken back while it is on screen goes once answering it fails', 
 	state.myInvites = [
 		{
 			id: 'inv-1',
-			coach: 'Olga',
-			squad: null,
-			since: '2026-12-18T10:00:00Z',
+			coach: 'Rita',
+			squad: 'Junior',
+			since: '2026-12-20T09:00:00Z',
 			switches: false,
 			current_coach: null
 		}
 	];
+	state.profile = { handle: 'giulia_r', display_name: null, birth_year: null };
 	await signIn(page);
-	await page.fill('#account-handle', 'giulia_r');
-	await page.getByRole('button', { name: 'Salva' }).click();
-	await expect(page.getByTestId('my-invites')).toContainText('Olga vuole allenarti');
+	await expect(page.getByTestId('my-invites')).toContainText('Rita ti invita');
 
 	state.myInvites = [];
 	await page.route('**/rpc/answer_invite', (route) =>
