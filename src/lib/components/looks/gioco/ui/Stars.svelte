@@ -8,17 +8,18 @@
 
 	const STEPS = Array.from({ length: MAX_STARS }, (_, i) => i);
 
+	/** Width of a star, when `star` is left out. */
+	const STAR_PX = 18;
+
 	interface Props {
 		/** Stars earned, from 1 to `MAX_STARS`. */
 		n: number;
-		/** Width of each star in px, when `star` is left out. */
-		size?: number;
 		/** Draws one star itself (its size, how it arrives); gets its place and whether it is earned. */
 		star?: Snippet<[step: number, on: boolean]>;
 		class?: ClassValue;
 	}
 
-	let { n, size = 18, star, class: extra }: Props = $props();
+	let { n, star, class: extra }: Props = $props();
 </script>
 
 <!-- A block's stars in a row, named once for assistive technology. -->
@@ -31,7 +32,7 @@
 		{#if star}
 			{@render star(step, step < n)}
 		{:else}
-			<Star on={step < n} {size} />
+			<Star on={step < n} size={STAR_PX} />
 		{/if}
 	{/each}
 </span>
