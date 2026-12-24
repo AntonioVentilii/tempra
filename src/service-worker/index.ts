@@ -65,7 +65,8 @@ sw.addEventListener('fetch', (event) => {
 				}
 			}
 
-			// Anything else, such as an address the app does not list: network first, then the shell.
+			// Anything else, such as an address the app does not list: network first, then the copy of an
+			// earlier visit.
 			try {
 				const response = await fetch(request);
 
