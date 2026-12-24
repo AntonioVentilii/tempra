@@ -18,7 +18,7 @@ src/
     coach/SquadPeoplePanel.svelte the actions on who is in the open squad (links, members, requests), with the page's `run`, `erase` and load; the page reads the people with the rest of the squad → squad invites, squad members views
     coach/MyAthletesPanel.svelte the signed-in coach's athletes outside any squad (invite by handle, avulso, waiting), read and acted on by itself
     coach/AthleteProgramPanel.svelte one athlete's own program, opened from a squad's members or the athletes without a squad
-    coach/has-games.ts        refuses a program without games, the squad's and an athlete's own, and says so
+    coach/ready-program.ts    a form's program ready to save, for the squad and for an athlete: the message trimmed, refused with no game
     account/CoachPanel.svelte  the signed-in athlete's coach and invites on the profile: earlier results, leaving, no longer waiting, answering an invite by handle; read and acted on by itself
     join/+page.svelte         a squad's link (`/join?invite=…`): what it opens, sign-in and name through /account and back, joining → invite view
     account/+page.svelte      wiring (sign-in by e-mail code or provider, a provider's return, profile, connections, deleting the account) → sign-in, code, profile views; in the menu once `ACCOUNTS_LEGAL.inMenu` is on
