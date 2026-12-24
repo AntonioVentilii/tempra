@@ -166,6 +166,17 @@ test('a profile that cannot be read is never drawn as an empty form', async ({ p
 	await expect(page.locator('#account-handle')).toHaveValue('giulia_r');
 });
 
+test('the profile is read once when the page opens', async ({ page }) => {
+	const state = await mockSupabase(page);
+	state.profile = { handle: 'giulia_r', display_name: 'Giulia', birth_year: null };
+	await signIn(page);
+	await expect(page.locator('#account-handle')).toHaveValue('giulia_r');
+	const before = state.calls.length;
+	await page.reload();
+	await expect(page.locator('#account-handle')).toHaveValue('giulia_r');
+	expect(state.calls.slice(before).filter((c) => c.fn === 'my_profile')).toHaveLength(1);
+});
+
 test('signed in, a provider that could not be tied says why', async ({ page }) => {
 	await mockSupabase(page);
 	await signIn(page);

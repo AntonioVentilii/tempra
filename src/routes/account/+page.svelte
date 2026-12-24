@@ -40,7 +40,7 @@
 	import { t, type I18nKey } from '#lib/utils/i18n.utils.js';
 	import { isNullish, nonNullish } from '#lib/utils/nullish.utils.js';
 	import { untilRead } from '#lib/utils/retry.utils.js';
-	import { onMount, tick } from 'svelte';
+	import { onMount, tick, untrack } from 'svelte';
 	import CoachPanel from './CoachPanel.svelte';
 
 	const {
@@ -117,8 +117,9 @@
 		}
 
 		codeSentTo = undefined;
-		const stops = [readProfile, loadConnections].map((read) =>
-			untilRead({ read, onFailure: sayFailed })
+		// Untracked: both read `userId`, written here, and the effect would run them twice.
+		const stops = untrack(() =>
+			[readProfile, loadConnections].map((read) => untilRead({ read, onFailure: sayFailed }))
 		);
 
 		return () => stops.forEach((stop) => stop());
