@@ -26,7 +26,10 @@ describe('blockOrder', () => {
 		assert.deepEqual(blockOrder(config({ game_order: 'random' })), ['nback', 'trail', 'stroop']);
 	});
 
-	it('leaves the coach list untouched', () => {
+	it('leaves the coach list untouched', (t) => {
+		// A draw that moves every game: a shuffle in place would show.
+		const random = fixRandom(0);
+		t.after(() => random.mock.restore());
 		const games: SquadConfig['games'] = ['stroop', 'nback', 'trail'];
 
 		blockOrder(config({ games, game_order: 'random' }));

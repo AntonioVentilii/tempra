@@ -23,7 +23,7 @@ describe('t', () => {
 	});
 
 	it('has no empty strings', () => {
-		for (const catalog of [en, ptBR]) {
+		for (const catalog of [itCatalog, en, ptBR]) {
 			for (const [key, value] of Object.entries(catalog)) {
 				assert.ok(value.length > 0, key);
 			}
