@@ -23,6 +23,7 @@ describe('initialsOf', () => {
 		assert.equal(initialsOf('  Velocisti  under 20 '), 'VU');
 		assert.equal(initialsOf('Anna Maria Rossi'), 'AM');
 		assert.equal(initialsOf(''), '');
+		assert.equal(initialsOf('🦊 Marco'), '🦊M');
 	});
 });
 
