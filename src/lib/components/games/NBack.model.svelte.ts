@@ -28,8 +28,8 @@ const judge = ({ trial, answer }: { trial: NBackTrial; answer: boolean | null })
 
 /**
  * N-back: say whether the letter matches the one n steps back. Each letter shows
- * for a fixed time whatever the time pressure: letting it pass is the answer
- * "different", so a silent match is an error and a silent non-match is right.
+ * until it is answered, and for a fixed time at most whatever the time pressure: letting
+ * it pass is the answer "different", so a silent match is an error and a silent non-match is right.
  */
 export class NBackModel extends TrialLoop<NBackTrial, boolean> {
 	constructor({ difficulty, timePressure, onTrial }: GameProps) {
