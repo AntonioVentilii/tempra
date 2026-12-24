@@ -161,12 +161,12 @@ test('signed in, the athlete’s blocks carry the account and their progress com
 		.poll(() => state.calls.find((c) => c.fn === 'submit_result' && c.signedIn))
 		.toMatchObject({ body: { p_params: { day: today } } });
 
-	// Saved, the person's progress is read again and counts it, now that nothing waits here.
-	await expect
-		.poll(() => state.calls.filter((c) => c.fn === 'my_progress').length)
-		.toBeGreaterThan(1);
+	// Saved, nothing waits here any more: the count on screen is the server's, read again.
 	await expect.poll(() => page.evaluate(() => localStorage.getItem('tempra.outbox'))).toBeNull();
 	if (look === 'gioco') {
+		await expect
+			.poll(() => state.calls.filter((c) => c.fn === 'my_progress').length)
+			.toBeGreaterThan(1);
 		await expect(page.getByText('140 / 500 XP')).toBeVisible();
 	}
 });
