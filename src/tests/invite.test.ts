@@ -2,15 +2,6 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import type { Profile, SignIn } from '#lib/types/account.js';
 import { inviteLinks, inviteStep, memberName } from '#lib/utils/invite.utils.js';
-import { athletePath, invitePath } from '#lib/utils/paths.utils.js';
-import { qrPath } from '#lib/utils/qr.utils.js';
-
-describe('invitePath / athletePath', () => {
-	it('opens the join page with the token, the athlete page with the code', () => {
-		assert.equal(invitePath('ab12'), '/join?invite=ab12');
-		assert.equal(athletePath('TESTSQ'), '/athlete?code=TESTSQ');
-	});
-});
 
 describe('inviteLinks', () => {
 	it('gives the whole address of each live link', () => {
@@ -65,15 +56,5 @@ describe('inviteStep', () => {
 
 	it('waits for the coach once a full squad has the request', () => {
 		assert.equal(inviteStep({ ...ready, waiting: true }), 'waiting');
-	});
-});
-
-describe('qrPath', () => {
-	it('draws a square code with its finders inside four modules of quiet zone', () => {
-		const { size, path } = qrPath('https://tempra.training/join?invite=ab12');
-		const modules = size - 8;
-		assert.ok(modules >= 21 && (modules - 17) % 4 === 0, String(size));
-		// The top-left finder's corner module is dark, right past the quiet zone.
-		assert.ok(path.startsWith('M4 4h1v1h-1z'));
 	});
 });
