@@ -8,22 +8,31 @@
 		/** The field's id, unique on the page. */
 		id: string;
 		busy: boolean;
-		onInvite: (handle: string) => void;
+		/** Answers whether the invite went. */
+		onInvite: (handle: string) => Promise<boolean>;
 	}
 
 	let { id, busy, onInvite }: Props = $props();
 
 	let handle = $state('');
+
+	const send = async () => {
+		const sent = handle;
+
+		// The next handle may be typed while this one goes: it stays.
+		if ((await onInvite(sent)) && handle === sent) {
+			handle = '';
+		}
+	};
 </script>
 
-<!-- One person invited by their handle; the field empties once the invite goes. -->
+<!-- One person invited by their handle; the field empties once the invite went, and keeps a handle to correct. -->
 <form
 	class="flex flex-col gap-3"
 	data-tid="handle-invite"
 	onsubmit={(event) => {
 		event.preventDefault();
-		onInvite(handle);
-		handle = '';
+		void send();
 	}}
 >
 	<Field
