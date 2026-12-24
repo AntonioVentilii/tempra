@@ -9,13 +9,13 @@
 	import { t, type I18nKey } from '#lib/utils/i18n.utils.js';
 	import { motionMs } from '#lib/utils/motion.utils.js';
 	import { nonNullish } from '#lib/utils/nullish.utils.js';
-	import { isNewBest } from '#lib/utils/progress.utils.js';
+	import { indexTrendOf, isNewBest } from '#lib/utils/progress.utils.js';
 	import { verdictOf } from '#lib/utils/scoring.utils.js';
 	import { cubicOut } from 'svelte/easing';
 	import { fly } from 'svelte/transition';
 
-	/** The earlier blocks drawn as laps beside this one. */
-	const LAPS = 7;
+	/** The laps drawn, this block's included. */
+	const LAPS = 8;
 	/** The board lights up: the digits roll into place, the tiles flip, then the bars run (their delays are in the CSS). */
 	const REVEAL_AT_MS = 150;
 	const DIGITS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
@@ -29,7 +29,7 @@
 	const record = $derived(isNewBest({ index: result.index, best: progress.best }));
 	const kpis = $derived(blockKpis(result));
 	const bestGame = $derived(Math.max(1, ...result.games.map((g) => g.score)));
-	const laps = $derived([...history.slice(0, LAPS).map((b) => b.index), result.index].reverse());
+	const laps = $derived(indexTrendOf({ blocks: history, latest: result, size: LAPS }));
 </script>
 
 <!-- The finish of a race: a chequered line, the title running in, the index on a stadium

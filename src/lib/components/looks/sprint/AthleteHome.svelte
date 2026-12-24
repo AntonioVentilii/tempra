@@ -14,7 +14,7 @@
 	import { t } from '#lib/utils/i18n.utils.js';
 	import { motionMs } from '#lib/utils/motion.utils.js';
 	import { nonNullish } from '#lib/utils/nullish.utils.js';
-	import { streakOf } from '#lib/utils/progress.utils.js';
+	import { indexTrendOf, streakOf } from '#lib/utils/progress.utils.js';
 	import { formatDuration } from '#lib/utils/time.utils.js';
 	import { untrack } from 'svelte';
 	import { backOut, cubicOut } from 'svelte/easing';
@@ -38,7 +38,7 @@
 	let nameInput = $state(untrack(() => name));
 
 	const streak = $derived(streakOf({ progress, now: new Date() }));
-	const listed = $derived(history.slice(0, LISTED_BLOCKS));
+	const laps = $derived(indexTrendOf({ blocks: history, size: LISTED_BLOCKS }));
 	const latest = $derived(history[0]?.index);
 	const link = $derived(
 		realtimeLive
@@ -147,13 +147,9 @@
 		onchange={() => onRename(nameInput)}
 	/>
 
-	{#if listed.length > 0}
+	{#if laps.length > 0}
 		<section data-tid="athlete-history">
-			<Laps
-				values={listed.map(({ index }) => index).reverse()}
-				label={t({ locale: $localeStore, key: 'athlete.history' })}
-				risen
-			/>
+			<Laps values={laps} label={t({ locale: $localeStore, key: 'athlete.history' })} risen />
 		</section>
 	{/if}
 
