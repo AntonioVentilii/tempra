@@ -1,6 +1,6 @@
 import type { LookId } from '#lib/types/look.js';
 
-/** The look every device shows, and the one whose views fill any a look leaves out. */
+/** The look a device starts from, and the one whose views fill any a look leaves out. */
 export const DEFAULT_LOOK = 'essenziale' satisfies LookId;
 
 /** Dev server only: `?look=<id>` on the first load previews a look until the next reload. */
