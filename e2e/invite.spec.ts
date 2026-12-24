@@ -264,10 +264,12 @@ test('the coach invites someone by handle into the squad and takes it back', asy
 	await invites.locator('#squad-handle').fill('nessuno');
 	await invites.getByTestId('handle-invite-send').click();
 	await expect(page.getByRole('status')).toContainText('Nessuno ha il nome utente nessuno');
+	await expect(invites.locator('#squad-handle')).toHaveValue('nessuno');
 
 	await invites.locator('#squad-handle').fill('Giulia_R');
 	await invites.getByTestId('handle-invite-send').click();
 	await expect(invites.getByTestId('handle-invites')).toContainText('Giulia');
+	await expect(invites.locator('#squad-handle')).toHaveValue('');
 	expect(
 		state.calls.find((c) => c.fn === 'invite_by_handle' && c.body.p_handle === 'Giulia_R')?.body
 	).toMatchObject({

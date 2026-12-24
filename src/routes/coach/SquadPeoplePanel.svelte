@@ -13,6 +13,7 @@
 	import { copyText, toast } from '#lib/stores/toast.store.js';
 	import type {
 		CoachSession,
+		HandleInviteOutcome,
 		SquadConfig,
 		SquadMember,
 		SquadPeople,
@@ -63,12 +64,16 @@
 		}
 	};
 
-	const invite = (handle: string) =>
-		void run(async () => {
-			const outcome = await inviteByHandle({ session, handle });
+	const invite = async (handle: string) => {
+		let outcome: HandleInviteOutcome | undefined;
+		await run(async () => {
+			outcome = await inviteByHandle({ session, handle });
 			toast(handleInviteText({ outcome, handle, locale: $localeStore }));
 			await onChanged();
 		}, 'account.error.generic');
+
+		return outcome === 'sent';
+	};
 
 	// The seat frees up and the results stay: the browser's confirm says so.
 	const remove = (member: SquadMember) => {

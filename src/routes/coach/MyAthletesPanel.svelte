@@ -12,7 +12,7 @@
 	} from '#lib/services/coaching.service.js';
 	import { localeStore } from '#lib/stores/locale.store.js';
 	import { toast } from '#lib/stores/toast.store.js';
-	import type { MyAthletes, SquadPerson } from '#lib/types/config.js';
+	import type { HandleInviteOutcome, MyAthletes, SquadPerson } from '#lib/types/config.js';
 	import { t } from '#lib/utils/i18n.utils.js';
 	import { handleInviteText, memberName } from '#lib/utils/invite.utils.js';
 	import { nonNullish } from '#lib/utils/nullish.utils.js';
@@ -36,11 +36,15 @@
 
 	const runner = actionRunner(load);
 
-	const invite = (handle: string) =>
-		void runner.run(async () => {
-			const outcome = await inviteByHandle({ handle });
+	const invite = async (handle: string) => {
+		let outcome: HandleInviteOutcome | undefined;
+		await runner.run(async () => {
+			outcome = await inviteByHandle({ handle });
 			toast(handleInviteText({ outcome, handle, locale: $localeStore }));
 		});
+
+		return outcome === 'sent';
+	};
 
 	// The seat frees up and the results stay the athlete's: the browser's confirm says so.
 	const remove = (person: SquadPerson) => {

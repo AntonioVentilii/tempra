@@ -250,8 +250,8 @@ export interface SquadInvitesProps {
 	/** The people invited by handle into the squad who have not answered yet. */
 	handleInvites: SquadPerson[];
 	busy: boolean;
-	/** Invites one person by handle into the squad; the outcome is said by the page. */
-	onInviteHandle: (handle: string) => void;
+	/** Invites one person by handle into the squad and answers whether it went; the outcome is said by the page. */
+	onInviteHandle: (handle: string) => Promise<boolean>;
 	onCancelInvite: (person: SquadPerson) => void;
 	onCreate: (role: SquadRole) => void;
 	onCopy: (role: SquadRole) => void;
@@ -274,7 +274,8 @@ export interface SquadMembersProps {
 export interface MyAthletesProps {
 	athletes: MyAthletes;
 	busy: boolean;
-	onInviteHandle: (handle: string) => void;
+	/** Invites one person by handle and answers whether it went. */
+	onInviteHandle: (handle: string) => Promise<boolean>;
 	onCancelInvite: (person: SquadPerson) => void;
 	onAccept: (request: JoinRequest) => void;
 	onDecline: (request: JoinRequest) => void;
