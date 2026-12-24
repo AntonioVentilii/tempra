@@ -4,6 +4,8 @@
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
 
-if [ ! -d node_modules ]; then
-	npm ci --no-audit --no-fund >/dev/null 2>&1 && echo "tempra: npm ci done"
+# npm writes this file last: an install cut short leaves the folder without it.
+if [ ! -f node_modules/.package-lock.json ]; then
+	npm ci --no-audit --no-fund >/dev/null
+	echo "tempra: npm ci done"
 fi
