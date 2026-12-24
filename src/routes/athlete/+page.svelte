@@ -125,8 +125,9 @@
 			const asked = squad.code;
 			const fresh = await getSquad({ code: asked });
 
-			// Left meanwhile, or in another squad: a late answer must not bring this one back.
-			if (squad?.code !== asked) {
+			// Left meanwhile, or in another squad: a late answer must not bring this one back. The store
+			// itself, since `squad` stands still once the page is left.
+			if ($squadStore?.code !== asked) {
 				return false;
 			}
 

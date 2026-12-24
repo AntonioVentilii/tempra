@@ -1,4 +1,4 @@
-import { expect } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 import { test } from './look';
 import {
 	joinSquad,
@@ -8,6 +8,26 @@ import {
 	SQUAD_CODE,
 	TEST_USER_ID
 } from './supabase-mock';
+
+/** Holds every read of the mock's squad until the answer is called; `OTHER1` is read at once. */
+const holdSquadRead = async (page: Page) => {
+	let release = () => {};
+	const held = new Promise<void>((resolve) => (release = resolve));
+	await page.route('**/rest/v1/rpc/get_squad', async (route) => {
+		if (route.request().postDataJSON().p_code === 'OTHER1') {
+			await route.fulfill({
+				json: [{ code: 'OTHER1', name: 'Altra', config: {}, updated_at: '2026-12-01T10:00:00Z' }]
+			});
+
+			return;
+		}
+
+		await held;
+		await route.fallback();
+	});
+
+	return release;
+};
 
 test('athlete joins with a code, sees the coach parameters and plays a block', async ({ page }) => {
 	const state = await mockSupabase(page);
@@ -192,17 +212,16 @@ test('a change that keeps the date of the program still reaches the athlete', as
 	await expect(level).toHaveText('5');
 });
 
+/** Waits long enough for an answer that has just landed to do its harm. */
+const settled = (page: Page) =>
+	page.evaluate(() => new Promise((resolve) => setTimeout(resolve, 100)));
+
 test('a read in flight cannot bring back a squad the athlete has left', async ({ page }) => {
 	const state = await mockSupabase(page);
 	await joinSquad(page, { name: 'Giulia' });
 	await expect.poll(() => state.joined).toContain(`realtime:squad:${SQUAD_CODE}`);
 
-	let release = () => {};
-	const held = new Promise<void>((resolve) => (release = resolve));
-	await page.route('**/rest/v1/rpc/get_squad', async (route) => {
-		await held;
-		await route.fallback();
-	});
+	const letGo = await holdSquadRead(page);
 	const asked = page.waitForRequest(/get_squad/);
 	state.signal('config');
 	await asked;
@@ -210,8 +229,44 @@ test('a read in flight cannot bring back a squad the athlete has left', async ({
 	await expect(page.locator('#join-code')).toBeVisible();
 
 	const late = page.waitForResponse(/get_squad/);
-	release();
+	letGo();
 	await late;
-	await page.evaluate(() => new Promise((resolve) => setTimeout(resolve, 100)));
+	await settled(page);
 	await expect(page.locator('#join-code')).toBeVisible();
+});
+
+test('a read in flight cannot undo a move to another squad from another page', async ({ page }) => {
+	const state = await mockSupabase(page);
+	state.profile = { handle: 'giulia_r', display_name: 'Giulia', birth_year: null };
+	state.people.invites.athlete = 'tok-athlete';
+	await signIn(page);
+	await expect(page.locator('#account-handle')).toHaveValue('giulia_r');
+	await joinSquad(page, { name: 'Giulia' });
+	await expect.poll(() => state.joined).toContain(`realtime:squad:${SQUAD_CODE}`);
+
+	const letGo = await holdSquadRead(page);
+	const asked = page.waitForRequest(/get_squad/);
+	state.config = { ...state.config, message: 'Oggi si soffre' };
+	state.signal('config');
+	await asked;
+
+	// Only the squad the device is in has its read held: the other one answers at once.
+	await page.route('**/rest/v1/rpc/join_squad', (route) =>
+		route.fulfill({ json: [{ status: 'member', code: 'OTHER1', name: 'Altra', role: 'athlete' }] })
+	);
+	await page.evaluate(() => {
+		const link = document.createElement('a');
+		link.href = '/join?invite=tok-athlete';
+		document.body.append(link);
+		link.click();
+	});
+	await page.getByTestId('invite-join-fresh').click();
+	const squadOnDevice = () => page.evaluate(() => localStorage.getItem('tempra.squad'));
+	await expect.poll(squadOnDevice).toContain('OTHER1');
+
+	const late = page.waitForResponse(/get_squad/);
+	letGo();
+	await late;
+	await settled(page);
+	expect(await squadOnDevice()).toContain('OTHER1');
 });
