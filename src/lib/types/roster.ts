@@ -14,8 +14,8 @@ export interface AthleteSummary {
 	blocks: number;
 	lastAt: string | undefined;
 	lastIndex: number | undefined;
-	meanAccuracy: number;
-	meanIndex: number;
+	/** `undefined` with no block among the latest: there is nothing to average. */
+	meanAccuracy: number | undefined;
 	/** Indices in chronological order, for the sparkline. */
 	indices: number[];
 	trend: Trend;
