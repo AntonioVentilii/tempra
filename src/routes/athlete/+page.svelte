@@ -10,9 +10,13 @@
 	import { signInStore } from '#lib/stores/account.store.js';
 	import { localeStore } from '#lib/stores/locale.store.js';
 	import { offerLooks } from '#lib/stores/look.store.js';
-	import { flushOutbox, outboxStore, sendResult } from '#lib/stores/outbox.store.js';
 	import {
-		accountProgressStore,
+		accountProgressWithWaitingStore,
+		flushOutbox,
+		outboxStore,
+		sendResult
+	} from '#lib/stores/outbox.store.js';
+	import {
 		addResult,
 		readAdaptedDifficulty,
 		progressStore,
@@ -70,7 +74,7 @@
 	const earlierBlocks = $derived(myHistory.filter((r) => r.at !== lastResult?.at));
 	// Signed in, the person's own wherever they played; otherwise, or until it is read, the device's.
 	const myProgress = $derived(
-		$accountProgressStore ??
+		$accountProgressWithWaitingStore ??
 			deviceProgressOf({
 				stored:
 					$progressStore[progressKeyOf({ code: squad?.code ?? '', athlete: $athleteNameStore })],

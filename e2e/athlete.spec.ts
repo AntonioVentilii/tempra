@@ -147,10 +147,10 @@ test('signed in, the athlete’s blocks carry the account and their progress com
 	await page.route('**/rest/v1/rpc/submit_result', (route) => route.abort());
 	await joinSquad(page, { name: 'Giulia' });
 
-	// Gioco draws the person's level, XP and streak, not the device's single block.
+	// Gioco draws the person's level, XP and streak, the block that waits included (40 more).
 	if (look === 'gioco') {
 		await expect(page.getByText('Livello 6')).toBeAttached();
-		await expect(page.getByText('100 / 500 XP')).toBeVisible();
+		await expect(page.getByText('140 / 500 XP')).toBeVisible();
 		await expect(page.getByText('Giorno 6 di fila')).toBeVisible();
 	}
 
@@ -161,8 +161,12 @@ test('signed in, the athlete’s blocks carry the account and their progress com
 		.poll(() => state.calls.find((c) => c.fn === 'submit_result' && c.signedIn))
 		.toMatchObject({ body: { p_params: { day: today } } });
 
-	// Saved, the person's progress is read again and counts it.
+	// Saved, nothing waits here any more: the count on screen is the server's, read again.
+	await expect.poll(() => page.evaluate(() => localStorage.getItem('tempra.outbox'))).toBeNull();
 	if (look === 'gioco') {
+		await expect
+			.poll(() => state.calls.filter((c) => c.fn === 'my_progress').length)
+			.toBeGreaterThan(1);
 		await expect(page.getByText('140 / 500 XP')).toBeVisible();
 	}
 });

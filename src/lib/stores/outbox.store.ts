@@ -1,9 +1,13 @@
 import { currentUserId } from '#lib/services/account.service.js';
 import { submitResult } from '#lib/services/squad.service.js';
-import { blockSaved } from '#lib/stores/results.store.js';
+import { signInStore } from '#lib/stores/account.store.js';
+import { accountProgressStore, blockSaved } from '#lib/stores/results.store.js';
 import type { OutgoingResult } from '#lib/types/result.js';
-import { isNullish } from '#lib/utils/nullish.utils.js';
+import { signedInUserId } from '#lib/utils/account.utils.js';
+import { isNullish, nonNullish } from '#lib/utils/nullish.utils.js';
+import { withBlock } from '#lib/utils/progress.utils.js';
 import { storedList } from '#lib/utils/storage.utils.js';
+import { derived } from 'svelte/store';
 
 const KEY = 'outbox';
 const UNKNOWN_SQUAD = 'unknown squad';
@@ -12,6 +16,20 @@ type Delivery = 'sent' | 'dropped' | 'kept';
 
 /** Results that could not reach the server yet; `flushOutbox` says when they go. */
 export const outboxStore = storedList<OutgoingResult>({ key: KEY });
+
+/**
+ * The signed-in person's progress with the blocks of theirs still waiting here, which the server
+ * has not counted yet: offline, two blocks in a row must not both be a record.
+ */
+export const accountProgressWithWaitingStore = derived(
+	[accountProgressStore, outboxStore, signInStore],
+	([progress, waiting, signIn]) =>
+		isNullish(progress)
+			? undefined
+			: waiting
+					.filter(({ account }) => nonNullish(account) && account === signedInUserId(signIn))
+					.reduce((sum, { result }) => withBlock(sum, result), progress)
+);
 
 /** An account deleted: the blocks it played and could not send yet go with it. */
 export const forgetQueuedOf = (account: string) =>
