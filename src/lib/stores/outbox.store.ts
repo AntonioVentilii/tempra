@@ -14,7 +14,7 @@ const UNKNOWN_SQUAD = 'unknown squad';
 
 type Delivery = 'sent' | 'dropped' | 'kept';
 
-/** Results that could not reach the server yet. Flushed on load and when the device comes back online. */
+/** Results that could not reach the server yet; `flushOutbox` says when they go. */
 export const outboxStore = storedList<OutgoingResult>({ key: KEY });
 
 /**
@@ -77,7 +77,8 @@ let flushing = false;
 /**
  * Sends queued results in order; stops at the first failure so order is kept, except for a deleted
  * squad. A block played with an account waits while another account, or none, is signed in, so it
- * is never counted for someone else.
+ * is never counted for someone else. Called on load, on `online`, once the person is signed in again
+ * and whenever the server answers a read of the squad, since `online` alone may never come.
  */
 export const flushOutbox = async (): Promise<void> => {
 	if (flushing) {
