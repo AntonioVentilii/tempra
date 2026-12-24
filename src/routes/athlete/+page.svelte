@@ -122,9 +122,17 @@
 		}
 
 		try {
-			const fresh = await getSquad({ code: squad.code });
+			const asked = squad.code;
+			const fresh = await getSquad({ code: asked });
 
-			if (nonNullish(fresh) && fresh.updated_at !== squad.updated_at) {
+			// Left meanwhile, or in another squad: a late answer must not bring this one back. The store
+			// itself, since `squad` stands still once the page is left.
+			if ($squadStore?.code !== asked) {
+				return false;
+			}
+
+			// Compared whole: signing in or losing one's own program changes it, and not its date.
+			if (nonNullish(fresh) && JSON.stringify(fresh) !== JSON.stringify(squad)) {
 				setSquad(fresh);
 
 				return true;
