@@ -341,6 +341,7 @@
 		<AthleteHistory
 			name={selected}
 			results={selectedResults}
+			{busy}
 			onClose={() => (selected = undefined)}
 			onDelete={() => void removeAthlete(selected ?? '')}
 		/>
