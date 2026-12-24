@@ -44,6 +44,7 @@
 	import { onMount, tick } from 'svelte';
 	import MyAthletesPanel from './MyAthletesPanel.svelte';
 	import SquadPeoplePanel from './SquadPeoplePanel.svelte';
+	import { hasGames } from './has-games.js';
 
 	const HISTORY_LIMIT = 1000;
 	const RECENT_LIMIT = 15;
@@ -163,13 +164,7 @@
 	};
 
 	const publish = async (draft: SquadConfig) => {
-		if (isNullish(session)) {
-			return;
-		}
-
-		if (draft.games.length === 0) {
-			toast(t({ locale: $localeStore, key: 'coach.games.min' }));
-
+		if (isNullish(session) || !hasGames(draft)) {
 			return;
 		}
 

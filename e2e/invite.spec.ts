@@ -4,6 +4,7 @@ import {
 	COACH_KEY,
 	createSquad,
 	mockSupabase,
+	publishConfig,
 	signIn,
 	SQUAD_CODE,
 	SQUAD_NAME,
@@ -303,6 +304,42 @@ test('a second coach does not invite coaches, remove them or delete the squad', 
 	await expect(page.getByTestId('member-remove')).toHaveCount(0);
 	await expect(page.getByTestId('invite-create-coach')).toHaveCount(0);
 	await expect(page.getByTestId('squad-delete')).toHaveCount(0);
+});
+
+test("a publish while an athlete's program is open does not become the athlete's own", async ({
+	page,
+	look
+}) => {
+	const state = await mockSupabase(page);
+	state.people = { ...state.people, members: [member] };
+	await openOwnSquad(page, state);
+	await page.getByTestId('members').getByTestId('member-program').click();
+	const program = page.getByTestId('athlete-program');
+	await expect(program.locator('#p-diff')).toHaveValue('3');
+
+	// Spogliatoio keeps the level under "Altro", behind its three presets.
+	if (look === 'spogliatoio') {
+		await page.getByRole('button', { name: 'Altro' }).click();
+	}
+	await page.locator('#c-diff').fill('4');
+	await publishConfig({ page, state });
+	await program.locator('#p-msg').fill('Solo per te');
+	await program.getByRole('button', { name: 'Salva il programma' }).click();
+	await expect.poll(() => state.programs['user-3']).toEqual({ message: 'Solo per te' });
+});
+
+test("an athlete's program that cannot be read opens at the next tap", async ({ page }) => {
+	const state = await mockSupabase(page);
+	state.people = { ...state.people, members: [member] };
+	await openOwnSquad(page, state);
+	await page.route('**/rest/v1/rpc/athlete_program', (route) => route.abort());
+	const open = page.getByTestId('members').getByTestId('member-program');
+	await open.click();
+	await expect(page.getByRole('status')).toContainText('non ha funzionato');
+
+	await page.unroute('**/rest/v1/rpc/athlete_program');
+	await open.click();
+	await expect(page.getByTestId('athlete-program')).toContainText('Programma di Carla');
 });
 
 test('the coach invites someone by handle into the squad and takes it back', async ({ page }) => {
