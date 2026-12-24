@@ -3,6 +3,7 @@
 	import { page } from '$app/state';
 	import { SHELL_VIEWS } from '#lib/components/looks/shell.js';
 	import Toast from '#lib/components/ui/Toast.svelte';
+	import { INVITE_PATH } from '#lib/constants/config.constants.js';
 	import { ACCOUNTS_LEGAL } from '#lib/constants/legal.constants.js';
 	import { startAnalytics } from '#lib/services/analytics.service.js';
 	import { hapticsSupported } from '#lib/services/haptics.service.js';
@@ -31,7 +32,7 @@
 	// Here and not in each page: a title of its own stays on the tab once its page is left.
 	const TITLES: Partial<Record<string, I18nKey>> = {
 		'/account': 'account.title',
-		'/join': 'invite.title',
+		[INVITE_PATH]: 'invite.title',
 		'/privacy': 'privacy.title',
 		'/terms': 'terms.title'
 	};
