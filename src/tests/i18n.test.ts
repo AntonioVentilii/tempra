@@ -12,6 +12,14 @@ describe('t', () => {
 		assert.equal(t({ locale: 'pt-BR', key: 'session.points', values: { n: 30 } }), '30 pontos');
 	});
 
+	it("names the app's own limits, from where they are set", () => {
+		assert.equal(t({ locale: 'it', key: 'athlete.realtime.off' }), 'Ogni 20 s');
+		assert.equal(t({ locale: 'en', key: 'coach.realtime.off' }), 'Every 10 s');
+		assert.equal(t({ locale: 'pt-BR', key: 'coach.penalty.hint' }), 'Um erro tira 5 pontos.');
+		assert.match(t({ locale: 'it', key: 'coach.adapt.hint' }), /il 90% .* il 60% /);
+		assert.match(t({ locale: 'en', key: 'account.handle.hint' }), /^3 to 20 /);
+	});
+
 	it('leaves an unknown placeholder untouched', () => {
 		assert.equal(t({ locale: 'en', key: 'session.points' }), '{n} points');
 	});

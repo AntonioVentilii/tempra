@@ -21,7 +21,7 @@ export const ptBR: Record<I18nKey, string> = {
 	'account.code.other': 'Usar outro e-mail',
 	'account.handle': 'Apelido',
 	'account.handle.hint':
-		'De 3 a 20 letras minúsculas, números, pontos ou sublinhados. Sua equipe vê.',
+		'De {handleMin} a {handleMax} letras minúsculas, números, pontos ou sublinhados. Sua equipe vê.',
 	'account.name': 'Nome (opcional)',
 	'account.save': 'Salvar',
 	'account.saved': 'Perfil salvo',
@@ -59,7 +59,7 @@ export const ptBR: Record<I18nKey, string> = {
 	'account.error.send': 'Não conseguimos enviar o código. Confira o e-mail e tente de novo.',
 	'account.error.code': 'Código errado ou expirado.',
 	'account.error.handle.invalid':
-		'Esse apelido não serve: de 3 a 20 letras minúsculas, números, pontos ou sublinhados.',
+		'Esse apelido não serve: de {handleMin} a {handleMax} letras minúsculas, números, pontos ou sublinhados.',
 	'account.error.handle.taken': 'Esse apelido já está em uso.',
 	'account.error.provider':
 		'O acesso com a Apple ou o Google não deu certo. Tente de novo ou use o e-mail.',
@@ -119,7 +119,7 @@ export const ptBR: Record<I18nKey, string> = {
 	'athlete.ready': 'Vamos?',
 	'athlete.history': 'Últimos blocos',
 	'athlete.realtime.on': 'Ao vivo',
-	'athlete.realtime.off': 'A cada 20 s',
+	'athlete.realtime.off': 'A cada {configPollS} s',
 	'athlete.info':
 		'Pressão de tempo: {pressure}. Parâmetros de {when}. Comece quando o descanso começar: o bloco termina sozinho.',
 
@@ -263,9 +263,9 @@ export const ptBR: Record<I18nKey, string> = {
 	'coach.distractors': 'Distrações visuais',
 	'coach.distractors.hint': 'Flashes e formas em movimento durante o jogo.',
 	'coach.penalty': 'Penalidade por erro',
-	'coach.penalty.hint': 'Um erro tira 5 pontos.',
+	'coach.penalty.hint': 'Um erro tira {errorPoints} pontos.',
 	'coach.adapt': 'Ajuste automático',
-	'coach.adapt.hint': 'Acima de 90% de precisão o nível sobe, abaixo de 60% desce.',
+	'coach.adapt.hint': 'Acima de {adaptUp}% de precisão o nível sobe, abaixo de {adaptDown}% desce.',
 	'coach.message': 'Mensagem para os atletas',
 	'coach.look': 'Visual inicial',
 	'coach.look.hint': 'Os atletas começam com este; depois cada um pode escolher o seu.',
@@ -351,7 +351,7 @@ export const ptBR: Record<I18nKey, string> = {
 	'coach.delete.error': 'Não foi possível apagar. Verifique a conexão.',
 	'coach.recent': 'Últimos blocos da equipe',
 	'coach.realtime.on': 'Ao vivo',
-	'coach.realtime.off': 'A cada 10 s',
+	'coach.realtime.off': 'A cada {resultsPollS} s',
 	'athlete.outbox': '{n} resultados aguardando envio',
 	'summary.queued': 'Offline: envia quando você voltar',
 

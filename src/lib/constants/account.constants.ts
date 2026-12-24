@@ -1,8 +1,10 @@
 import type { I18nKey } from '#lib/constants/messages/it.js';
 import type { SignInProvider } from '#lib/types/account.js';
 
-/** A handle: 3 to 20 lowercase letters, digits, dots or underscores. Mirrored in the profiles migration. */
-export const HANDLE_PATTERN = /^[a-z0-9_.]{3,20}$/;
+/** A handle: lowercase letters, digits, dots or underscores. Mirrored in the profiles migration. */
+export const HANDLE_MIN = 3;
+export const HANDLE_MAX = 20;
+export const HANDLE_PATTERN = new RegExp(`^[a-z0-9_.]{${HANDLE_MIN},${HANDLE_MAX}}$`);
 
 /**
  * Digits in the sign-in code the e-mail carries: Supabase's "Email OTP length" (Authentication →

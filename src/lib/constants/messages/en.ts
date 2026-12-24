@@ -20,7 +20,7 @@ export const en: Record<I18nKey, string> = {
 	'account.code.other': 'Use another email',
 	'account.handle': 'Handle',
 	'account.handle.hint':
-		'3 to 20 lowercase letters, digits, dots or underscores. Your squad sees it.',
+		'{handleMin} to {handleMax} lowercase letters, digits, dots or underscores. Your squad sees it.',
 	'account.name': 'Name (optional)',
 	'account.save': 'Save',
 	'account.saved': 'Profile saved',
@@ -58,7 +58,7 @@ export const en: Record<I18nKey, string> = {
 	'account.error.send': 'We could not send the code. Check the email and try again.',
 	'account.error.code': 'Wrong or expired code.',
 	'account.error.handle.invalid':
-		'That handle won’t do: 3 to 20 lowercase letters, digits, dots or underscores.',
+		'That handle won’t do: {handleMin} to {handleMax} lowercase letters, digits, dots or underscores.',
 	'account.error.handle.taken': 'That handle is taken.',
 	'account.error.provider':
 		'Signing in with Apple or Google did not work. Try again or use your email.',
@@ -118,7 +118,7 @@ export const en: Record<I18nKey, string> = {
 	'athlete.ready': 'Ready?',
 	'athlete.history': 'Recent blocks',
 	'athlete.realtime.on': 'Live',
-	'athlete.realtime.off': 'Every 20 s',
+	'athlete.realtime.off': 'Every {configPollS} s',
 	'athlete.info':
 		'Time pressure: {pressure}. Parameters from {when}. Start when your rest starts: the block ends on its own.',
 
@@ -262,9 +262,10 @@ export const en: Record<I18nKey, string> = {
 	'coach.distractors': 'Visual distractors',
 	'coach.distractors.hint': 'Flashes and moving shapes during the game.',
 	'coach.penalty': 'Penalty on errors',
-	'coach.penalty.hint': 'An error takes 5 points away.',
+	'coach.penalty.hint': 'An error takes {errorPoints} points away.',
 	'coach.adapt': 'Auto adapt',
-	'coach.adapt.hint': 'Above 90% accuracy the level goes up, below 60% it goes down.',
+	'coach.adapt.hint':
+		'Above {adaptUp}% accuracy the level goes up, below {adaptDown}% it goes down.',
 	'coach.message': 'Message to the athletes',
 	'coach.look': 'Starting look',
 	'coach.look.hint': 'Athletes start from this one; each can then pick their own.',
@@ -350,7 +351,7 @@ export const en: Record<I18nKey, string> = {
 	'coach.delete.error': 'Deletion failed. Check your connection.',
 	'coach.recent': 'Latest squad blocks',
 	'coach.realtime.on': 'Live',
-	'coach.realtime.off': 'Every 10 s',
+	'coach.realtime.off': 'Every {resultsPollS} s',
 	'athlete.outbox': '{n} results waiting to be sent',
 	'summary.queued': 'Offline: sends when you are back online',
 
