@@ -39,7 +39,8 @@
 	} from '#lib/utils/account.utils.js';
 	import { t, type I18nKey } from '#lib/utils/i18n.utils.js';
 	import { isNullish, nonNullish } from '#lib/utils/nullish.utils.js';
-	import { onDestroy, onMount, tick } from 'svelte';
+	import { untilRead } from '#lib/utils/retry.utils.js';
+	import { onMount, tick, untrack } from 'svelte';
 	import CoachPanel from './CoachPanel.svelte';
 
 	const {
@@ -89,33 +90,36 @@
 		}
 	};
 
-	/** How long after a failure the profile is read again: without it the page has nothing to show. */
-	const PROFILE_RETRY_MS = 5000;
-	let retry: ReturnType<typeof setTimeout> | undefined;
-	let closed = false;
-	onDestroy(() => (closed = true));
+	// Stops the read under way; nothing to stop once the page, or who was signed in, is gone.
+	let stopReading: (() => void) | undefined;
+
+	const readConnections = (onFailure?: () => void) => {
+		stopReading?.();
+		stopReading = untilRead({ read: loadConnections, onFailure });
+	};
+
+	// After a change that worked: a read that fails then is tried again in silence, never told as the
+	// failure of the change.
+	const reloadConnections = async () => {
+		try {
+			await loadConnections();
+		} catch {
+			// Gone meanwhile: nobody would stop the reads then.
+			if (nonNullish(stopReading)) {
+				readConnections();
+			}
+		}
+	};
 
 	const sayFailed = () => toast(t({ locale: $localeStore, key: 'account.error.generic' }));
 
-	const readProfile = async (id: string) => {
-		try {
-			const loaded = await getMyProfile();
+	const readProfile = async () => {
+		const id = userId;
+		const loaded = await getMyProfile();
 
-			if (id === userId) {
-				profile = loaded;
-				profileLoaded = true;
-			}
-		} catch {
-			if (closed || id !== userId) {
-				return;
-			}
-
-			// Said once, not at every try.
-			if (isNullish(retry)) {
-				sayFailed();
-			}
-
-			retry = setTimeout(() => void readProfile(id), PROFILE_RETRY_MS);
+		if (id === userId) {
+			profile = loaded;
+			profileLoaded = true;
 		}
 	};
 
@@ -129,19 +133,22 @@
 		profileLoaded = false;
 		connections = undefined;
 
-		if (nonNullish(id)) {
-			codeSentTo = undefined;
-			void readProfile(id);
-			loadConnections().catch(() => {
-				if (id === userId) {
-					sayFailed();
-				}
-			});
+		if (isNullish(id)) {
+			return;
 		}
 
+		codeSentTo = undefined;
+		// Untracked: both read `userId`, written here, and the effect would run them twice.
+		const stopProfile = untrack(() => {
+			readConnections(sayFailed);
+
+			return untilRead({ read: readProfile, onFailure: sayFailed });
+		});
+
 		return () => {
-			clearTimeout(retry);
-			retry = undefined;
+			stopProfile();
+			stopReading?.();
+			stopReading = undefined;
 		};
 	});
 
@@ -169,7 +176,7 @@
 				await completeProviderReturn({ code });
 
 				if (nonNullish(userId)) {
-					await loadConnections();
+					await reloadConnections();
 				}
 			}, 'account.error.provider');
 		}
@@ -201,13 +208,13 @@
 	const link = (name: SignInProvider) =>
 		void run(async () => {
 			await linkProvider({ provider: name });
-			await loadConnections();
+			await reloadConnections();
 		}, providerReturnError);
 
 	const unlink = (connection: Connection) =>
 		void run(async () => {
 			await unlinkProvider(connection);
-			await loadConnections();
+			await reloadConnections();
 		}, 'account.error.generic');
 
 	const save = (edits: ProfileEdits) => {

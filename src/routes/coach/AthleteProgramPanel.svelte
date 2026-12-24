@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { COACH_VIEWS } from '#lib/components/looks/coach.js';
-	import { actionRunner } from '#lib/components/ui/runner.svelte.js';
+	import { formRunner } from '#lib/components/ui/runner.svelte.js';
 	import { getAthleteProgram, setAthleteProgram } from '#lib/services/coaching.service.js';
 	import { localeStore } from '#lib/stores/locale.store.js';
 	import { toast } from '#lib/stores/toast.store.js';
@@ -10,6 +10,7 @@
 	import { memberName } from '#lib/utils/invite.utils.js';
 	import { nonNullish } from '#lib/utils/nullish.utils.js';
 	import { onMount } from 'svelte';
+	import { readyProgram } from './ready-program.js';
 
 	/*
 	 * One athlete's program, opened from a squad's members (with its session and the squad's program)
@@ -29,13 +30,17 @@
 	const { athleteProgram: AthleteProgramView } = $derived(COACH_VIEWS);
 	const name = $derived(memberName({ name: person.name, locale: $localeStore }));
 
-	let overrides = $state<Partial<SquadConfig> | undefined>(undefined);
+	// What was read, with the program it differs from as it was then: a publish while the panel is
+	// open must not turn the fields it changed into the athlete's own.
+	let read = $state<{ base: SquadConfig; overrides: Partial<SquadConfig> } | undefined>(undefined);
 
 	const load = async () => {
-		overrides = await getAthleteProgram({ session, userId: person.user_id });
+		const start = base;
+		const overrides = await getAthleteProgram({ session, userId: person.user_id });
+		read = { base: start, overrides };
 	};
 
-	const runner = actionRunner(load);
+	const runner = formRunner(load);
 
 	const save = (program: Partial<SquadConfig>) =>
 		void runner.run(async () => {
@@ -43,21 +48,25 @@
 			toast(t({ locale: $localeStore, key: 'coach.program.saved', values: { name } }));
 		});
 
-	onMount(() => void runner.reload());
+	onMount(() => runner.reload());
 </script>
 
-{#if nonNullish(overrides)}
+{#if nonNullish(read)}
+	{@const { base: start, overrides } = read}
 	<!-- Keyed on what is stored, so a save remounts the form from it. -->
-	{#key overrides}
+	{#key read}
 		<AthleteProgramView
 			{name}
 			inSquad={nonNullish(session)}
-			config={{ ...base, ...overrides }}
+			config={{ ...start, ...overrides }}
 			busy={runner.busy}
-			onSave={(program) =>
-				program.games.length === 0
-					? toast(t({ locale: $localeStore, key: 'coach.games.min' }))
-					: save(programOverrides({ base, program }))}
+			onSave={(draft) => {
+				const program = readyProgram(draft);
+
+				if (nonNullish(program)) {
+					save(programOverrides({ base: start, program }));
+				}
+			}}
 			onReset={() => save({})}
 			{onClose}
 		/>

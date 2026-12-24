@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { actionRunner } from '#lib/components/ui/runner.svelte.js';
+	import { listRunner } from '#lib/components/ui/runner.svelte.js';
 	import { ACCOUNT_VIEWS } from '#lib/components/looks/account.js';
 	import {
 		answerInvite,
@@ -30,7 +30,7 @@
 		[coaches, invites] = await Promise.all([listMyCoach(), listMyInvites()]);
 	};
 
-	const runner = actionRunner(load);
+	const runner = listRunner(load);
 
 	const leave = (coach: string) => {
 		if (
@@ -60,9 +60,7 @@
 			}
 		});
 
-	onMount(() => {
-		void runner.reload();
-	});
+	onMount(() => runner.reload());
 </script>
 
 <InvitesView {invites} busy={runner.busy} onAnswer={answer} />

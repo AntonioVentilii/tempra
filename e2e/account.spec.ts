@@ -119,6 +119,41 @@ test('offers only the providers that are on, and ties and unties one in Connecti
 	expect(state.identities.map((one) => one.provider)).toEqual(['email']);
 });
 
+test('a provider untied is not said to have failed when only the list cannot be read', async ({
+	page
+}) => {
+	const state = await mockSupabase(page);
+	state.identities.push({
+		identity_id: 'google-1',
+		provider: 'google',
+		identity_data: { email: PROVIDER_EMAIL }
+	});
+	await signIn(page);
+	const google = page.getByTestId('connection-google');
+	await expect(google).toContainText(PROVIDER_EMAIL);
+
+	await page.route('**/auth/v1/user', (route) => route.abort());
+	await page.getByTestId('unlink-google').click();
+	await expect.poll(() => state.identities.map((one) => one.provider)).toEqual(['email']);
+	await expect(page.getByTestId('unlink-google')).toBeEnabled();
+	await expect(page.getByTestId('account-error')).toHaveCount(0);
+
+	await page.unroute('**/auth/v1/user');
+	await expect(google).toContainText('Non collegato', { timeout: 15_000 });
+});
+
+test('the provider buttons come on by themselves once the settings can be read', async ({
+	page
+}) => {
+	await mockSupabase(page);
+	await page.route('**/auth/v1/settings', (route) => route.abort());
+	await page.goto('/account');
+	const google = page.getByRole('button', { name: /Google/ });
+	await expect(google).toBeDisabled();
+	await page.unroute('**/auth/v1/settings');
+	await expect(google).toBeEnabled({ timeout: 10_000 });
+});
+
 test('a provider is never said to be untied while the settings are unknown', async ({ page }) => {
 	await mockSupabase(page);
 	// The settings never answer: the e-mail code still works, the providers say nothing yet.
@@ -152,6 +187,17 @@ test('a profile that cannot be read is never drawn as an empty form', async ({ p
 	await page.route('**/auth/v1/user', (route) => route.abort());
 	await page.reload();
 	await expect(page.locator('#account-handle')).toHaveValue('giulia_r');
+});
+
+test('the profile is read once when the page opens', async ({ page }) => {
+	const state = await mockSupabase(page);
+	state.profile = { handle: 'giulia_r', display_name: 'Giulia', birth_year: null };
+	await signIn(page);
+	await expect(page.locator('#account-handle')).toHaveValue('giulia_r');
+	const before = state.calls.length;
+	await page.reload();
+	await expect(page.locator('#account-handle')).toHaveValue('giulia_r');
+	expect(state.calls.slice(before).filter((c) => c.fn === 'my_profile')).toHaveLength(1);
 });
 
 test('signed in, a provider that could not be tied says why', async ({ page }) => {

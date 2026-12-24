@@ -40,10 +40,12 @@
 	import { t, type I18nKey } from '#lib/utils/i18n.utils.js';
 	import { isNullish, nonNullish } from '#lib/utils/nullish.utils.js';
 	import { athletePath } from '#lib/utils/paths.utils.js';
+	import { untilRead } from '#lib/utils/retry.utils.js';
 	import { buildRoster } from '#lib/utils/roster.utils.js';
 	import { onMount, tick } from 'svelte';
 	import MyAthletesPanel from './MyAthletesPanel.svelte';
 	import SquadPeoplePanel from './SquadPeoplePanel.svelte';
+	import { readyProgram } from './ready-program.js';
 
 	const HISTORY_LIMIT = 1000;
 	const RECENT_LIMIT = 15;
@@ -106,7 +108,7 @@
 		}, 'coach.create.error');
 	};
 
-	const restore = async ({ code: typedCode, key: typedKey }: { code: string; key: string }) => {
+	const openWithKey = async ({ code: typedCode, key: typedKey }: { code: string; key: string }) => {
 		const code = typedCode.trim().toUpperCase();
 		const key = typedKey.trim();
 
@@ -114,18 +116,22 @@
 			return;
 		}
 
-		await run(async () => {
-			const squad = await getSquad({ code });
+		const squad = await getSquad({ code });
 
-			if (isNullish(squad)) {
-				toast(t({ locale: $localeStore, key: 'join.error.notfound' }));
+		// Another squad was opened while this one was being read: that is the one the coach wants. The
+		// store itself, since `session` stands still once the page is left.
+		if (nonNullish($openCoachSessionStore)) {
+			return;
+		}
 
-				return;
-			}
+		if (isNullish(squad)) {
+			toast(t({ locale: $localeStore, key: 'join.error.notfound' }));
 
-			setCoachSession({ code: squad.code, name: squad.name, coach_key: key });
-			track('squad_restored', {});
-		}, 'join.error.offline');
+			return;
+		}
+
+		setCoachSession({ code: squad.code, name: squad.name, coach_key: key });
+		track('squad_restored', {});
 	};
 
 	const openSquad = (squad: MySquad) => void goto(openMySquad({ squad, account }));
@@ -163,21 +169,14 @@
 	};
 
 	const publish = async (draft: SquadConfig) => {
-		if (isNullish(session)) {
-			return;
-		}
+		const program = readyProgram(draft);
 
-		if (draft.games.length === 0) {
-			toast(t({ locale: $localeStore, key: 'coach.games.min' }));
-
+		if (isNullish(session) || isNullish(program)) {
 			return;
 		}
 
 		await run(async () => {
-			const saved = await updateSquadConfig({
-				session,
-				config: { ...draft, message: draft.message.trim() }
-			});
+			const saved = await updateSquadConfig({ session, config: program });
 			track('config_published', publishedConfigOf({ before: config, after: saved.config }));
 
 			if (saved.config.look !== config.look) {
@@ -241,14 +240,20 @@
 			void tick().then(() => replaceState(page.url.pathname, {}));
 		}
 
-		if (nonNullish(code) && nonNullish(key) && isNullish(session)) {
-			void restore({ code, key });
+		if (isNullish(code) || isNullish(key) || nonNullish(session)) {
+			return;
 		}
+
+		// The address no longer has the link, so nothing but this read can still open it.
+		return untilRead({
+			read: () => openWithKey({ code, key }),
+			onFailure: () => toast(t({ locale: $localeStore, key: 'join.error.offline' }))
+		});
 	});
 
 	// The first visit with a squad is the coach's first use: the moment to offer the looks.
 	$effect(() => {
-		if (nonNullish(session)) {
+		if (nonNullish($openCoachSessionStore)) {
 			offerLooks();
 		}
 	});
@@ -309,7 +314,7 @@
 	<CoachStart
 		busy={busy || $signInStore.status === 'unknown'}
 		onCreate={(name) => void create(name)}
-		onRestore={(typed) => void restore(typed)}
+		onRestore={(typed) => void run(() => openWithKey(typed), 'join.error.offline')}
 	/>
 {:else}
 	<SquadCard

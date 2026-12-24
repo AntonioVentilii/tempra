@@ -16,6 +16,7 @@
 	import { inviteStep } from '#lib/utils/invite.utils.js';
 	import { invitePath } from '#lib/utils/paths.utils.js';
 	import { isNullish, nonNullish } from '#lib/utils/nullish.utils.js';
+	import { untilRead } from '#lib/utils/retry.utils.js';
 	import { onMount } from 'svelte';
 
 	const { invite: InviteView } = $derived(ACCOUNT_VIEWS);
@@ -42,15 +43,28 @@
 
 	const fail = () => (error = t({ locale: $localeStore, key: 'account.error.generic' }));
 
-	// What the link opens, for anyone who holds it; an unknown token opens nothing.
-	onMount(() => {
-		getInvite({ token })
-			.then((found) => (invite = found))
-			.catch(fail)
-			.finally(() => (inviteRead = true));
-	});
+	// One of the two reads worked: what the other failed to read is still said.
+	const settle = () => {
+		if (step !== 'reading') {
+			error = undefined;
+		}
+	};
 
-	// The name the squad will see, read for whoever is signed in; a late answer for someone else is dropped.
+	// What the link opens, for anyone who holds it; an unknown token opens nothing. A failed read
+	// says so and nothing else: offline, a link that works must not look gone.
+	onMount(() =>
+		untilRead({
+			read: async () => {
+				invite = await getInvite({ token });
+				inviteRead = true;
+				settle();
+			},
+			onFailure: fail
+		})
+	);
+
+	// The name the squad will see, read for whoever is signed in; a late answer for someone else is
+	// dropped, and a failed read never asks for a name the person may already have.
 	$effect(() => {
 		const id = account;
 		profile = undefined;
@@ -60,22 +74,18 @@
 			return;
 		}
 
-		getMyProfile()
-			.then((loaded) => {
+		return untilRead({
+			read: async () => {
+				const loaded = await getMyProfile();
+
 				if (id === account) {
 					profile = loaded;
-				}
-			})
-			.catch(() => {
-				if (id === account) {
-					fail();
-				}
-			})
-			.finally(() => {
-				if (id === account) {
 					profileRead = true;
+					settle();
 				}
-			});
+			},
+			onFailure: fail
+		});
 	});
 
 	// The account page signs the person in or takes their name, then sends them back to this link.

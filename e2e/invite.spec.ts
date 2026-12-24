@@ -4,6 +4,7 @@ import {
 	COACH_KEY,
 	createSquad,
 	mockSupabase,
+	publishConfig,
 	signIn,
 	SQUAD_CODE,
 	SQUAD_NAME,
@@ -144,6 +145,29 @@ test('a link that no longer works says so', async ({ page }) => {
 	await expect(page.getByTestId('invite-gone')).toBeVisible();
 });
 
+test('a link that cannot be read says so, never that it is gone or that a name is missing', async ({
+	page
+}) => {
+	const state = await mockSupabase(page);
+	state.people.invites.athlete = 'tok-athlete';
+	await page.route('**/rest/v1/rpc/invite_squad', (route) => route.abort());
+	await page.goto('/join?invite=tok-athlete');
+	await expect(page.getByTestId('invite-error')).toBeVisible();
+	await expect(page.getByTestId('invite-gone')).toHaveCount(0);
+
+	await page.unroute('**/rest/v1/rpc/invite_squad');
+	await signIn(page);
+	await page.route('**/rest/v1/rpc/my_profile', (route) => route.abort());
+	await page.goto('/join?invite=tok-athlete');
+	await expect(page.getByTestId('invite-error')).toBeVisible();
+	await expect(page.getByTestId('invite-account')).toHaveCount(0);
+
+	// Read again by itself, it goes on as soon as the server answers.
+	await page.unroute('**/rest/v1/rpc/my_profile');
+	await expect(page.getByTestId('invite-account')).toBeVisible({ timeout: 10_000 });
+	await expect(page.getByTestId('invite-error')).toHaveCount(0);
+});
+
 test('the coach lets a request in and removes an athlete', async ({ page }) => {
 	const state = await mockSupabase(page);
 	state.people = { ...state.people, seats: 2, members: [member], requests: [request] };
@@ -204,6 +228,33 @@ test('the coach sees who left or moved to another coach', async ({ page }) => {
 	await expect(page.getByTestId('left-athletes')).toContainText('È passato a un altro coach');
 });
 
+test('an invite taken back while it is on screen goes once answering it fails', async ({
+	page
+}) => {
+	const state = await mockSupabase(page);
+	state.myInvites = [
+		{
+			id: 'inv-1',
+			coach: 'Rita',
+			squad: 'Junior',
+			since: '2026-12-20T09:00:00Z',
+			switches: false,
+			current_coach: null
+		}
+	];
+	state.profile = { handle: 'giulia_r', display_name: null, birth_year: null };
+	await signIn(page);
+	await expect(page.getByTestId('my-invites')).toContainText('Rita ti invita');
+
+	state.myInvites = [];
+	await page.route('**/rpc/answer_invite', (route) =>
+		route.fulfill({ status: 400, json: { message: 'unknown invite' } })
+	);
+	await page.getByTestId('my-invite-fresh').click();
+	await expect(page.getByRole('status')).toContainText('non ha funzionato');
+	await expect(page.getByTestId('my-invite-fresh')).toHaveCount(0);
+});
+
 test('an athlete sees their coach, answers about earlier results and leaves', async ({ page }) => {
 	const state = await mockSupabase(page);
 	state.coaches = [
@@ -253,6 +304,71 @@ test('a second coach does not invite coaches, remove them or delete the squad', 
 	await expect(page.getByTestId('member-remove')).toHaveCount(0);
 	await expect(page.getByTestId('invite-create-coach')).toHaveCount(0);
 	await expect(page.getByTestId('squad-delete')).toHaveCount(0);
+});
+
+test("a space after the squad's message does not make it the athlete's own", async ({ page }) => {
+	const state = await mockSupabase(page);
+	state.config = { ...state.config, message: 'Forza' };
+	state.people = { ...state.people, members: [member] };
+	await openOwnSquad(page, state);
+	await page.getByTestId('members').getByTestId('member-program').click();
+	const program = page.getByTestId('athlete-program');
+	await program.locator('#p-msg').fill('Forza ');
+	await program.getByRole('button', { name: 'Salva il programma' }).click();
+	await expect(page.getByRole('status')).toContainText('Programma di Carla salvato');
+	expect(state.programs['user-3']).toEqual({});
+});
+
+test("a publish while an athlete's program is open does not become the athlete's own", async ({
+	page,
+	look
+}) => {
+	const state = await mockSupabase(page);
+	state.people = { ...state.people, members: [member] };
+	await openOwnSquad(page, state);
+	await page.getByTestId('members').getByTestId('member-program').click();
+	const program = page.getByTestId('athlete-program');
+	await expect(program.locator('#p-diff')).toHaveValue('3');
+
+	// Spogliatoio keeps the level under "Altro", behind its three presets.
+	if (look === 'spogliatoio') {
+		await page.getByRole('button', { name: 'Altro' }).click();
+	}
+	await page.locator('#c-diff').fill('4');
+	await publishConfig({ page, state });
+	await program.locator('#p-msg').fill('Solo per te');
+	await program.getByRole('button', { name: 'Salva il programma' }).click();
+	await expect.poll(() => state.programs['user-3']).toEqual({ message: 'Solo per te' });
+});
+
+test('a program saved is never said to have failed, even if it cannot be read again', async ({
+	page
+}) => {
+	const state = await mockSupabase(page);
+	state.people = { ...state.people, members: [member] };
+	await openOwnSquad(page, state);
+	await page.getByTestId('members').getByTestId('member-program').click();
+	const program = page.getByTestId('athlete-program');
+	await program.locator('#p-diff').fill('5');
+	await page.route('**/rest/v1/rpc/athlete_program', (route) => route.abort());
+	await program.getByRole('button', { name: 'Salva il programma' }).click();
+	await expect(page.getByRole('status')).toContainText('Programma di Carla salvato');
+	await expect(program.getByRole('button', { name: 'Salva il programma' })).toBeEnabled();
+	expect(await page.getByRole('status').innerText()).toContain('salvato');
+});
+
+test("an athlete's program that cannot be read opens once it can", async ({ page }) => {
+	const state = await mockSupabase(page);
+	state.people = { ...state.people, members: [member] };
+	await openOwnSquad(page, state);
+	await page.route('**/rest/v1/rpc/athlete_program', (route) => route.abort());
+	await page.getByTestId('members').getByTestId('member-program').click();
+	await expect(page.getByRole('status')).toContainText('non ha funzionato');
+
+	await page.unroute('**/rest/v1/rpc/athlete_program');
+	await expect(page.getByTestId('athlete-program')).toContainText('Programma di Carla', {
+		timeout: 10_000
+	});
 });
 
 test('the coach invites someone by handle into the squad and takes it back', async ({ page }) => {
