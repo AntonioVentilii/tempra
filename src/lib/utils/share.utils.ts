@@ -26,6 +26,9 @@ export const shareImagePath = (locale: Locale): string => `/og/${shareSlug(local
 const escapeHtml = (text: string): string =>
 	text.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
+/** What a preview image measures, in pixels: `npm run og:images` draws it, the tags declare it. */
+export const SHARE_IMAGE_SIZE = { width: 1200, height: 630 } as const;
+
 /** Description and Open Graph tags of a page, in one language. */
 export const shareMeta = ({ locale, path = '/' }: { locale: Locale; path?: string }): string => {
 	const name = t({ locale, key: 'app.name' });
@@ -37,8 +40,8 @@ export const shareMeta = ({ locale, path = '/' }: { locale: Locale; path?: strin
 		['property', 'og:description', t({ locale, key: 'home.lead' })],
 		['property', 'og:url', `${SITE_ORIGIN}${path}`],
 		['property', 'og:image', `${SITE_ORIGIN}${shareImagePath(locale)}`],
-		['property', 'og:image:width', '1200'],
-		['property', 'og:image:height', '630'],
+		['property', 'og:image:width', String(SHARE_IMAGE_SIZE.width)],
+		['property', 'og:image:height', String(SHARE_IMAGE_SIZE.height)],
 		['property', 'og:locale', LOCALE_TAG[locale].replace('-', '_')],
 		['name', 'twitter:card', 'summary_large_image']
 	];
