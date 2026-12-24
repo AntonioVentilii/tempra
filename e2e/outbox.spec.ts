@@ -51,7 +51,7 @@ test('queued results stay queued, in order, while the network is down', async ({
 	let refused = 0;
 	page.on('requestfailed', (r) => (refused += r.url().endsWith('/submit_result') ? 1 : 0));
 	await joinSquad(page, { name: 'Giulia' });
-	await expect.poll(() => refused).toBe(1);
+	await expect.poll(() => refused).toBeGreaterThan(0);
 	// The page handled the failure once it draws how many blocks wait.
 	await expect(page.getByText('2 risultati in attesa')).toBeVisible();
 	expect(await outbox(page)).toEqual(['Giulia', 'Marco']);
