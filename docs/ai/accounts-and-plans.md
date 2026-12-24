@@ -36,7 +36,7 @@ No numbers live here. Each value has one home, named below; a number that is not
 4. **Earlier history.** On accept the athlete chooses whether the new coach also sees the results from before. Two buttons, none preselected, changeable later from the profile.
 5. **Switching.** Accepting while linked to another coach warns the athlete, ends the old link and notifies the old coach. An athlete may leave or switch coach without the coach's permission.
 
-Seats are counted per coach, over every athlete they hold, in a squad or avulso. The count lives in one function and is checked in one trigger. Today these are `coach_seats()` and `coaching_links_seats`. From F the count is the plan version's seat limit, per coach.
+Seats are counted per coach, over every athlete they hold, in a squad or avulso. The count lives in one function and is checked in one trigger. Today these are `coach_athletes()` and `coaching_links_seats`, against the limit `coach_seats()` gives. From F that limit is the plan version's, per coach.
 
 ## Who sees what
 
