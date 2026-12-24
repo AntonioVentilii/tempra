@@ -27,7 +27,7 @@ src/
     components/
       games/                  one model per game (<Game>.model.svelte.ts: trials, timers, deadline, answers, onTrial), TrialLoop.svelte.ts (the cycle the choice games share), mountGame.ts, feedback.svelte.ts (mountGame plus the last answer's outcome)
       looks/                  index.ts (viewsOf, which follows look.store) + one registry per surface (shell, pages, account, athlete, coach, games .ts), game-parts.ts (each look's stage and answer) + one folder per look
-        essenziale/           the default look: one file per surface listing its views (shell.ts ... games.ts), one view per screen, games/ (one view per game), ui/ (pieces several of its views share)
+        essenziale/           the default look: one file per surface listing its views (shell.ts ... games.ts), one view per screen, games/ (its stage, its answer and the game views it does not share), ui/ (pieces several of its views share)
         common/               pieces several looks share that compose ui/ pieces (DeviceSettings: the footer's language, look and vibration), and:
         common/games/         the game views every look may register: each draws its game with the stage and answer of the look on screen (game-parts.ts, GAME_PARTS)
       session/                BlockRunner (the block clock; mounts the active look's block and game views)
