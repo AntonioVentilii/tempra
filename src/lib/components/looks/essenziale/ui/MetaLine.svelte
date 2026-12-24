@@ -9,7 +9,7 @@
 	let { start, end }: Props = $props();
 </script>
 
-<!-- The small grey line at the top of a screen: what it belongs to, left; who, right. -->
+<!-- The small grey line at the top of a screen: what it belongs to, left; who or when, right. -->
 <p class="text-fg-2 flex justify-between gap-4 text-sm">
 	<span class="min-w-0 truncate">{start}</span>
 	{#if nonNullish(end)}

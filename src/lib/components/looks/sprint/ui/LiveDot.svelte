@@ -1,6 +1,6 @@
 <script lang="ts">
 	interface Props {
-		/** The live channel is up: the dot blinks red like a broadcast; otherwise it stands grey. */
+		/** Something is going on now (the channel is up, someone is in a block): the dot blinks red like a broadcast; otherwise it stands grey. */
 		on: boolean;
 	}
 
