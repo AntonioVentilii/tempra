@@ -3,5 +3,5 @@
 	"ignore": ["**/constants/messages/**"],
 	"reporters": ["console"],
 	"gitignore": true,
-	"threshold": 2.2
+	"threshold": 2
 }
