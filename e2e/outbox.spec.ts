@@ -69,7 +69,7 @@ test('a block queued while another result is in flight is not lost', async ({ pa
 		queued('Giulia')
 	);
 
-	// The older result hangs in flight; the block's own send fails, so it joins the queue.
+	// The older result hangs in flight; the block's own send fails, so it stays in the queue.
 	let release = () => {};
 	const held = new Promise<void>((resolve) => (release = resolve));
 	let attempts = 0;
