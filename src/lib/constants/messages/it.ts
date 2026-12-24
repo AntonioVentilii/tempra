@@ -33,6 +33,7 @@ export const it = {
 	'account.delete.title': 'Elimina l’account',
 	'account.coach.title': 'Il tuo coach',
 	'account.coach.since': '{squad} · dal {date}',
+	'account.coach.since.avulso': 'Dal {date}',
 	'account.coach.waiting': 'Aspetti un posto. Intanto resti con chi ti allena ora.',
 	'account.coach.history': 'Vede anche i risultati che hai fatto prima di allenarti con lui?',
 	'account.coach.history.yes': 'Sì, mostrali',

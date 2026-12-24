@@ -36,6 +36,7 @@ export const ptBR: Record<I18nKey, string> = {
 	'account.delete.title': 'Excluir a conta',
 	'account.coach.title': 'Seu treinador',
 	'account.coach.since': '{squad} · desde {date}',
+	'account.coach.since.avulso': 'Desde {date}',
 	'account.coach.waiting':
 		'Você espera uma vaga. Enquanto isso, continua com quem treina você agora.',
 	'account.coach.history': 'Ele vê também os resultados que você fez antes de treinar com ele?',

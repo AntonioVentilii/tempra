@@ -35,6 +35,7 @@ export const en: Record<I18nKey, string> = {
 	'account.delete.title': 'Delete account',
 	'account.coach.title': 'Your coach',
 	'account.coach.since': '{squad} · since {date}',
+	'account.coach.since.avulso': 'Since {date}',
 	'account.coach.waiting':
 		'You are waiting for a seat. Meanwhile you stay with whoever trains you now.',
 	'account.coach.history': 'Do they also see the results you made before training with them?',

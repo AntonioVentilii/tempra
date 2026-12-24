@@ -3,9 +3,11 @@
 	import TextButton from '#lib/components/looks/essenziale/ui/TextButton.svelte';
 	import { LOCALE_TAG } from '#lib/constants/locale.constants.js';
 	import { localeStore } from '#lib/stores/locale.store.js';
+	import type { MyCoach } from '#lib/types/config.js';
 	import type { AccountCoachProps } from '#lib/types/look.js';
 	import { t, type I18nKey } from '#lib/utils/i18n.utils.js';
 	import { memberName } from '#lib/utils/invite.utils.js';
+	import { isNullish } from '#lib/utils/nullish.utils.js';
 	import { formatDay } from '#lib/utils/time.utils.js';
 
 	let { coaches, busy, onShare, onLeave, onStopWaiting }: AccountCoachProps = $props();
@@ -15,6 +17,14 @@
 		{ share: true, label: 'account.coach.history.yes', tid: 'my-coach-history-yes' },
 		{ share: false, label: 'account.coach.history.no', tid: 'my-coach-history-no' }
 	];
+
+	const sinceOf = ({ squad, since }: MyCoach): string => {
+		const date = formatDay(since, LOCALE_TAG[$localeStore]);
+
+		return isNullish(squad)
+			? t({ locale: $localeStore, key: 'account.coach.since.avulso', values: { date } })
+			: t({ locale: $localeStore, key: 'account.coach.since', values: { squad, date } });
+	};
 </script>
 
 <!-- The athlete's coach, or the one they wait for: who, since when; with a coach, earlier results and leaving. -->
@@ -23,11 +33,7 @@
 	<Section title={t({ locale: $localeStore, key: 'account.coach.title' })} data-tid="my-coach">
 		<p class="text-2xl">{name}</p>
 		<p class="text-fg-2 text-sm">
-			{t({
-				locale: $localeStore,
-				key: 'account.coach.since',
-				values: { squad: coach.squad ?? '', date: formatDay(coach.since, LOCALE_TAG[$localeStore]) }
-			})}
+			{sinceOf(coach)}
 		</p>
 		{#if coach.status === 'waiting'}
 			<p class="text-fg-2" data-tid="my-coach-waiting">
