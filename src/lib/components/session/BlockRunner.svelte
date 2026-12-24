@@ -116,12 +116,17 @@
 				}
 
 				showingGame = false;
-				const score = slotScore;
 				finished = [
 					...finished,
-					{ game: key, correct: live.correct, wrong: live.wrong, rts_ms: live.rts, score }
+					{
+						game: key,
+						correct: live.correct,
+						wrong: live.wrong,
+						rts_ms: live.rts,
+						score: slotScore
+					}
 				];
-				bankedScore += score;
+				bankedScore += slotScore;
 				live = { correct: 0, wrong: 0, rts: [] };
 			}
 
