@@ -1,4 +1,14 @@
+<script lang="ts" module>
+	// The block whose summary is open. Kept outside the component: another look mounts the page again,
+	// and one that waited for the end of a block, or was picked over its summary, would take it away.
+	let lastResult = $state<BlockResult | undefined>(undefined);
+	let nextDifficulty = $state<Difficulty | undefined>(undefined);
+	// The progress the summary adds the last block to, taken just before it counts.
+	let progressBefore = $state<AthleteProgress>(NO_PROGRESS);
+</script>
+
 <script lang="ts">
+	import { onNavigate } from '$app/navigation';
 	import { page } from '$app/state';
 	import { ATHLETE_VIEWS } from '#lib/components/looks/athlete.js';
 	import BlockRunner from '#lib/components/session/BlockRunner.svelte';
@@ -43,12 +53,10 @@
 
 	type View = 'home' | 'session' | 'summary';
 
-	let view = $state<View>('home');
+	let view = $state<View>(isNullish(lastResult) ? 'home' : 'summary');
 	let joining = $state(false);
 	let joinError = $state<string | undefined>(undefined);
 	let realtimeLive = $state(false);
-	let lastResult = $state<BlockResult | undefined>(undefined);
-	let nextDifficulty = $state<Difficulty | undefined>(undefined);
 	let sessionDifficulty = $state<Difficulty>(3);
 	let channel: SquadChannel | undefined;
 
@@ -70,8 +78,6 @@
 				blocks: myHistory
 			})
 	);
-	// The progress the summary adds the last block to, taken just before it counts.
-	let progressBefore = $state<AthleteProgress>(NO_PROGRESS);
 
 	const announce = (status: PresenceStatus, game?: GameKey) => {
 		if (isNullish(channel) || $athleteNameStore.length === 0) {
@@ -239,6 +245,13 @@
 		}
 	};
 
+	// Leaving for another page is what closes a summary.
+	onNavigate(({ from, to }) => {
+		if (from?.route.id !== to?.route.id) {
+			lastResult = undefined;
+		}
+	});
+
 	const abort = (durationMs: number, game?: GameKey) => {
 		track('block_aborted', { seconds: toSeconds(durationMs), game });
 		view = 'home';
@@ -269,7 +282,10 @@
 		{nextDifficulty}
 		history={earlierBlocks}
 		progress={progressBefore}
-		onBack={() => (view = 'home')}
+		onBack={() => {
+			view = 'home';
+			lastResult = undefined;
+		}}
 	/>
 {:else}
 	<AthleteHome

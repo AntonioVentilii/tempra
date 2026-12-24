@@ -1,7 +1,28 @@
 import { expect, test, type Page } from '@playwright/test';
-import { createSquad, joinSquad, mockSupabase, publishConfig, SQUAD_CODE } from './supabase-mock';
+import {
+	createSquad,
+	joinSquad,
+	mockSupabase,
+	type MockState,
+	playBlock,
+	publishConfig,
+	SHORT_BLOCK,
+	SQUAD_CODE
+} from './supabase-mock';
 
 const lookOnScreen = (page: Page) => page.locator('html').getAttribute('data-look');
+
+/** Joins, starts a block and, once its first trial is up, has the coach publish another look. */
+const changeLookMidBlock = async ({ page, state }: { page: Page; state: MockState }) => {
+	await joinSquad(page, { name: 'Marco' });
+	await expect.poll(() => state.joined).toContain(`realtime:squad:${SQUAD_CODE}`);
+	await page.getByTestId('start-block').click();
+	await expect(page.locator('[data-answer]').first()).toBeVisible({ timeout: 10_000 });
+
+	state.config = { ...state.config, look: 'gioco' };
+	state.updated_at = new Date().toISOString();
+	state.signal('config');
+};
 
 test('the footer picker changes the look at once and the device keeps it', async ({ page }) => {
 	await mockSupabase(page);
@@ -40,14 +61,7 @@ test('a squad look this version does not know starts from the default', async ({
 test("the coach's new squad look waits for the end of a running block", async ({ page }) => {
 	const state = await mockSupabase(page);
 
-	await joinSquad(page, { name: 'Marco' });
-	await expect.poll(() => state.joined).toContain(`realtime:squad:${SQUAD_CODE}`);
-	await page.getByTestId('start-block').click();
-	await expect(page.locator('[data-answer]').first()).toBeVisible({ timeout: 10_000 });
-
-	state.config = { ...state.config, look: 'gioco' };
-	state.updated_at = new Date().toISOString();
-	state.signal('config');
+	await changeLookMidBlock({ page, state });
 	await expect
 		.poll(() => state.calls.filter((c) => c.fn === 'get_squad').length)
 		.toBeGreaterThan(1);
@@ -55,6 +69,33 @@ test("the coach's new squad look waits for the end of a running block", async ({
 
 	await page.getByRole('button', { name: 'Interrompi' }).click();
 	await expect.poll(() => lookOnScreen(page)).toBe('gioco');
+});
+
+test('the summary stays on screen when the look changes with the end of the block', async ({
+	page
+}) => {
+	const state = await mockSupabase(page);
+	state.config = { ...state.config, ...SHORT_BLOCK };
+	await changeLookMidBlock({ page, state });
+	await expect.poll(() => lookOnScreen(page), { timeout: 30_000 }).toBe('gioco');
+	await expect(page.getByRole('heading', { name: 'Blocco completato' })).toBeVisible();
+});
+
+test('the first summary is still there after another look is picked over it', async ({ page }) => {
+	const state = await mockSupabase(page, { lookOffer: true });
+	state.config = { ...state.config, ...SHORT_BLOCK };
+	await joinSquad(page, { name: 'Marco' });
+	await playBlock(page);
+
+	await page.getByTestId('look-offer').locator('[data-look-option="gioco"]').click();
+	await expect.poll(() => lookOnScreen(page)).toBe('gioco');
+	await expect(page.getByRole('heading', { name: 'Blocco completato' })).toBeVisible();
+
+	// Going to another page is what leaves it.
+	await page.getByRole('link', { name: 'Coach' }).first().click();
+	await expect(page.getByTestId('create-squad')).toBeVisible();
+	await page.getByRole('link', { name: 'Atleta' }).first().click();
+	await expect(page.getByTestId('start-block')).toBeVisible();
 });
 
 test('the coach sets the look the squad starts from', async ({ page }) => {
