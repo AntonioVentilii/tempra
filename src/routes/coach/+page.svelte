@@ -112,12 +112,12 @@
 		const code = squadCodeOf(typedCode);
 		const key = typedKey.trim();
 
-		if (isNullish(code) || key.length === 0) {
+		if (key.length === 0) {
 			return;
 		}
 
 		await run(async () => {
-			const squad = await getSquad({ code });
+			const squad = isNullish(code) ? undefined : await getSquad({ code });
 
 			if (isNullish(squad)) {
 				toast(t({ locale: $localeStore, key: 'join.error.notfound' }));

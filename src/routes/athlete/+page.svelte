@@ -2,7 +2,11 @@
 	import { page } from '$app/state';
 	import { ATHLETE_VIEWS } from '#lib/components/looks/athlete.js';
 	import BlockRunner from '#lib/components/session/BlockRunner.svelte';
-	import { CODE_PARAM, CONFIG_POLL_MS } from '#lib/constants/config.constants.js';
+	import {
+		CODE_PARAM,
+		CONFIG_POLL_MS,
+		DEFAULT_SQUAD_CONFIG
+	} from '#lib/constants/config.constants.js';
 	import { track } from '#lib/services/analytics.service.js';
 	import { joinSquadChannel, type SquadChannel } from '#lib/services/realtime.service.js';
 	import { getSquad, submitResult } from '#lib/services/squad.service.js';
@@ -50,7 +54,7 @@
 	let realtimeLive = $state(false);
 	let lastResult = $state<BlockResult | undefined>(undefined);
 	let nextDifficulty = $state<Difficulty | undefined>(undefined);
-	let sessionDifficulty = $state<Difficulty>(3);
+	let sessionDifficulty = $state<Difficulty>(DEFAULT_SQUAD_CONFIG.difficulty);
 	let channel: SquadChannel | undefined;
 
 	const {
@@ -92,7 +96,13 @@
 		const code = squadCodeOf(typedCode);
 		const name = typedName.trim();
 
-		if (isNullish(code) || name.length === 0) {
+		if (name.length === 0) {
+			return;
+		}
+
+		if (isNullish(code)) {
+			joinError = t({ locale: $localeStore, key: 'join.error.notfound' });
+
 			return;
 		}
 
