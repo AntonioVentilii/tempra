@@ -29,18 +29,6 @@ describe('t', () => {
 			}
 		}
 	});
-
-	it('keeps the Stroop button labels distinct in every catalog', () => {
-		for (const catalog of [itCatalog, en, ptBR]) {
-			const labels = [
-				catalog['color.red.short'],
-				catalog['color.green.short'],
-				catalog['color.blue.short'],
-				catalog['color.yellow.short']
-			];
-			assert.equal(new Set(labels).size, labels.length, labels.join(','));
-		}
-	});
 });
 
 describe('matchLocale', () => {

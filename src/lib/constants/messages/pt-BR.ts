@@ -87,10 +87,8 @@ export const ptBR: Record<I18nKey, string> = {
 	'home.title': 'Cabeça fria quando as pernas queimam.',
 	'home.lead':
 		'Jogos cognitivos para o descanso entre as séries. O treinador ajusta tudo pelo celular, ao vivo.',
-	'home.athlete.title': 'Sou atleta',
 	'home.athlete.text': 'Código da equipe e pronto.',
 	'home.athlete.cta': 'Entrar na equipe',
-	'home.coach.title': 'Sou treinador',
 	'home.coach.text': 'Crie a equipe e ajuste ao vivo.',
 	'home.coach.cta': 'Abrir o painel do treinador',
 	'home.how.title': 'Como funciona',
@@ -116,14 +114,12 @@ export const ptBR: Record<I18nKey, string> = {
 	'athlete.yes': 'Sim',
 	'athlete.no': 'Não',
 	'athlete.coach.message': 'Treinador',
-	'athlete.config.default': 'Parâmetros padrão.',
 	'athlete.config.live': 'Parâmetros atualizados pelo treinador',
 	'athlete.start': 'Iniciar descanso',
 	'athlete.ready': 'Vamos?',
 	'athlete.history': 'Últimos blocos',
 	'athlete.realtime.on': 'Ao vivo',
 	'athlete.realtime.off': 'A cada 20 s',
-	'athlete.adapted': 'Seu nível: {level}',
 	'athlete.info':
 		'Pressão de tempo: {pressure}. Parâmetros de {when}. Comece quando o descanso começar: o bloco termina sozinho.',
 
@@ -147,7 +143,6 @@ export const ptBR: Record<I18nKey, string> = {
 	'summary.verdict.low': 'Muitos erros: vá mais devagar, busque a resposta certa.',
 	'summary.next.level': 'Próximo: nível {level}.',
 	'summary.saved': 'Enviado ao treinador',
-	'summary.save.failed': 'Salvo no celular, envio falhou',
 	'summary.back': 'Pronto para o próximo',
 	'summary.delta': 'desde o último bloco',
 	'progress.level': 'Nível {level}',
@@ -160,7 +155,6 @@ export const ptBR: Record<I18nKey, string> = {
 	'progress.record.gap': 'A {n} do recorde',
 	'progress.stars': 'Estrelas: {n} de {max}',
 
-	'coach.title': 'Painel do treinador',
 	'coach.create.title': 'Criar uma equipe',
 	'coach.create.name': 'Nome da equipe',
 	'coach.create.name.placeholder': 'ex. Velocistas Sub-20',
@@ -286,7 +280,6 @@ export const ptBR: Record<I18nKey, string> = {
 	'coach.preset.race': 'Prova',
 	'coach.preset.max': 'Máximo',
 	'coach.games.min': 'Selecione pelo menos um jogo',
-	'coach.results': 'Resultados da equipe',
 	'coach.results.empty': 'Nenhum bloco ainda.',
 	'coach.results.athlete': 'Atleta',
 	'coach.results.when': 'Quando',
@@ -331,10 +324,6 @@ export const ptBR: Record<I18nKey, string> = {
 	'color.green': 'Verde',
 	'color.blue': 'Azul',
 	'color.yellow': 'Amarelo',
-	'color.red.short': 'VM',
-	'color.green.short': 'VD',
-	'color.blue.short': 'AZ',
-	'color.yellow.short': 'AM',
 
 	'coach.roster': 'Atletas',
 	'coach.roster.empty': 'Nenhum atleta ainda. Compartilhe o código.',
@@ -347,7 +336,6 @@ export const ptBR: Record<I18nKey, string> = {
 	'coach.trend.down': 'Em queda',
 	'coach.trend.flat': 'Estável',
 	'coach.athlete.history': 'Histórico de {name}',
-	'coach.athlete.chart': 'Índice Tempra e precisão ao longo do tempo',
 	'coach.athlete.back': 'Fechar',
 	'coach.athlete.delete': 'Apagar os dados deste atleta',
 	'coach.athlete.delete.confirm':
