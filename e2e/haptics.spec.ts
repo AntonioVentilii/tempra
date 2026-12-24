@@ -1,11 +1,11 @@
 import { expect, type Page } from '@playwright/test';
 import { test } from './look';
-import { joinSquad, mockSupabase } from './supabase-mock';
+import { joinSquad, mockSupabase, SHORT_BLOCK } from './supabase-mock';
 import { recordVibrations, vibrations } from './vibrations';
 
 const joinWithShortTrailBlock = async (page: Page) => {
 	const state = await mockSupabase(page);
-	state.config = { ...state.config, block_duration_s: 12, game_duration_s: 8, games: ['trail'] };
+	state.config = { ...state.config, ...SHORT_BLOCK };
 	await joinSquad(page, { name: 'Marco' });
 };
 
