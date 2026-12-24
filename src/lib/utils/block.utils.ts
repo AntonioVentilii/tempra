@@ -38,8 +38,8 @@ export const blockLengthS = (config: BlockSetup): number =>
 
 /**
  * How long the next game lasts, in seconds, given the games already played and the seconds gone;
- * `undefined` when the block is over. By time the last game is cut to what is left, and none
- * starts in the block's tail; by rounds every game gets its full length.
+ * `undefined` when the block is over. By time the last game is cut to what is left, but never
+ * below the shortest slot worth playing, and none starts in the block's tail; by rounds every game gets its full length.
  */
 export const nextSlotS = ({
 	config,
