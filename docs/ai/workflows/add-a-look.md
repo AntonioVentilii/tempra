@@ -1,6 +1,6 @@
 # Add a look
 
-Title: `feat(looks): <look> <part>` (for example `feat(looks): Essenziale games`). A look can land in several PRs, one per part (games, athlete screens, coach screens, shell and pages), each reviewable and mergeable in any order: until it becomes the default, a look shows only in the dev preview.
+Title: `feat(looks): <look> <part>` (for example `feat(looks): Essenziale games`). A look can land in several PRs, one per part (games, athlete screens, coach screens, shell and pages), each reviewable and mergeable in any order: once its id is in `LOOKS` (step 2) the look shows in the footer's picker and in the coach's form, and what it does not draw yet comes from the default look, so every part must stand on its own.
 
 A look changes how Tempra looks, never what it does. No PR of a look touches a game model, a route's logic, a store, a service or scoring; if a view needs data it does not get, extend its props in `src/lib/types/look.ts` and pass it from the route, in its own PR when other looks need it too.
 

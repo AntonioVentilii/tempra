@@ -13,4 +13,4 @@ Keep the three headings: tooling greps them. Rules: docs/ai/pr-and-ci.md.
 
 # Tests
 
-<!-- Commands run and their outcome (npm run quality, npm run check, npm test, npm run build), manual steps on a phone at 390px. -->
+<!-- Commands run and their outcome (npm run quality, npm run check, npm test, npm run e2e, npm run build), manual steps on a phone at 390px. -->

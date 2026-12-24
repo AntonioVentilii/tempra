@@ -25,18 +25,18 @@ src/
     terms/+page.svelte        title → terms view, one section per entry of TERMS_SECTIONS (terms.<id>.title|text)
   lib/
     components/
-      games/                  one model per game (<Game>.model.svelte.ts: trials, timers, deadline, answers, onTrial), TrialLoop.svelte.ts (the cycle the choice games share), mountGame.ts
+      games/                  one model per game (<Game>.model.svelte.ts: trials, timers, deadline, answers, onTrial), TrialLoop.svelte.ts (the cycle the choice games share), mountGame.ts, feedback.svelte.ts (mountGame plus the last answer's outcome)
       looks/                  index.ts (viewsOf, which follows look.store) + one registry per surface (shell, pages, account, athlete, coach, games .ts), game-parts.ts (each look's stage and answer) + one folder per look
         essenziale/           the default look: one file per surface listing its views (shell.ts ... games.ts), one view per screen, games/ (one view per game), ui/ (pieces several of its views share)
         common/               pieces several looks share that compose ui/ pieces (DeviceSettings: the footer's language, look and vibration), and:
         common/games/         the game views every look may register: each draws its game with the stage and answer of the look on screen (game-parts.ts, GAME_PARTS)
       session/                BlockRunner (the block clock; mounts the active look's block and game views)
-      ui/                     Toast, Sparkline, QrCode, InfoTip ("i" button that shows a detail on demand), TrialTimer, Distractors: pieces with no look of their own, drawn from the tokens
-    constants/                analytics (event catalog), config, legal, locale, looks, privacy, site, storage, stroop, supabase, messages/{it,en,pt-BR}.ts
-    services/                 supabase.service (lazy client), squad.service (RPC wrappers), coaching.service (the coaching link's RPCs), realtime.service (channel: config and result signals, presence), haptics.service (fire-and-forget vibration), analytics.service (track, device queue, batches, erasure)
-    stores/                   locale, haptics, squad (athlete side), coach, results (local history), outbox (unsent results), toast
-    types/                    analytics (role, platform, screen, entry), config, result, game, look (the look contract), presence, roster
-    utils/                    analytics, config, i18n, invite, legal, look, nullish, paths, qr, random, scoring, roster, share, storage, time, device
+      ui/                     pieces with no look of their own, drawn from the tokens (Toast, Sparkline, QrCode, InfoTip, TrialTimer, Distractors, the selects, the footer's switches and links...), and the helpers every look or panel shares (controls, athletes, steps, runner)
+    constants/                account, analytics (event catalog), config, home, legal, locale, looks, privacy, site, storage, stroop, supabase, messages/{it,en,pt-BR}.ts
+    services/                 supabase.service (lazy client), account.service (sign-in, profile, connections), google-sign-in.service (the apps' own Google sign-in), squad.service (RPC wrappers), coaching.service (the coaching link's RPCs), realtime.service (channel: config and result signals, presence), haptics.service (fire-and-forget vibration), analytics.service (track, device queue, batches, erasure)
+    stores/                   account (who is signed in), locale, look, haptics, squad (athlete side), coach, results (local history), outbox (unsent results), toast
+    types/                    account, analytics (role, platform, screen, entry), config, result, game, look (the look contract), presence, roster
+    utils/                    one module per topic, each `<topic>.utils.ts` (the catalog is in reusability.md)
   tests/                      node --test specs, `#lib/...` imports resolved by scripts/test/lib-resolver.mjs
 e2e/                          Playwright specs + supabase-mock.ts (every RPC intercepted, no network)
 supabase/migrations/          append-only SQL history of the live project
@@ -90,7 +90,7 @@ routes
 - `looks/common/` holds the pieces several looks share that put `ui/` pieces together (which `ui/` may not do): a view's rules, and they never import one look's files (eslint stops it), so a look draws them with its own classes.
 - `looks/common/games/` holds the game views every look may register: they import only `looks/game-parts.ts`, the registry of each look's stage and answer, and the game models. A look's `games.ts` may register them; a look's `game-parts.ts` imports only its own stage and answer, so the registry never reaches back to a game view.
 - `looks/index.ts` is not a view: it reads `look.store`, so every surface registry built with its `viewsOf` follows the look on screen.
-- Only routes and `BlockRunner` reach views, and only through the registry of their surface (`looks/shell.ts`, `pages.ts`, `athlete.ts`, `coach.ts`, `games.ts`), so each route loads only its own views. Only `BlockRunner` mounts game views and plays the haptics.
+- Only routes and `BlockRunner` reach views, and only through the registry of their surface (`looks/shell.ts`, `pages.ts`, `account.ts`, `athlete.ts`, `coach.ts`, `games.ts`), so each route loads only its own views. Only `BlockRunner` mounts game views and plays the haptics.
 - `ui/` components import no other component; they may read `locale.store` and `toast.store`. A rune helper every look shares (`steps.svelte.ts`), or that route panels share (`runner.svelte.ts`), sits beside them under the same rule.
 
 The code follows this today and `eslint.config.js` enforces it; keep it that way.
