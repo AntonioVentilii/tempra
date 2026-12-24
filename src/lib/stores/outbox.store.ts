@@ -8,10 +8,10 @@ import { storedList } from '#lib/utils/storage.utils.js';
 const KEY = 'outbox';
 const UNKNOWN_SQUAD = 'unknown squad';
 
-/** Results that could not reach the server yet. Flushed on load and when the device comes back online. */
-export const outboxStore = storedList<OutgoingResult>({ key: KEY });
+type Delivery = 'sent' | 'dropped' | 'kept';
 
-export const queueResult = (item: OutgoingResult) => outboxStore.push(item);
+/** Results that could not reach the server yet; `flushOutbox` says when they go. */
+export const outboxStore = storedList<OutgoingResult>({ key: KEY });
 
 /** An account deleted: the blocks it played and could not send yet go with it. */
 export const forgetQueuedOf = (account: string) =>
@@ -19,7 +19,7 @@ export const forgetQueuedOf = (account: string) =>
 
 // Whether a block leaves the queue: stored by the server, or for a squad the coach deleted, which
 // will never accept it. Anything else (offline) keeps it for the next try.
-const deliver = async (item: OutgoingResult): Promise<'sent' | 'dropped' | 'kept'> => {
+const deliver = async (item: OutgoingResult): Promise<Delivery> => {
 	try {
 		await submitResult(item);
 
@@ -29,12 +29,38 @@ const deliver = async (item: OutgoingResult): Promise<'sent' | 'dropped' | 'kept
 	}
 };
 
+/**
+ * Sends a block just played and answers what became of it. Queued before it is sent: with no signal
+ * the session alone can take half a minute to give up, and closing the app meanwhile must not lose
+ * the block.
+ */
+export const sendResult = async (item: OutgoingResult): Promise<Delivery> => {
+	outboxStore.push(item);
+
+	// With no session Supabase would store it as nobody's: it waits for its account instead.
+	const outcome =
+		isNullish(item.account) || (await currentUserId()) === item.account
+			? await deliver(item)
+			: 'kept';
+
+	if (outcome !== 'kept') {
+		outboxStore.remove([item]);
+	}
+
+	if (outcome === 'sent') {
+		blockSaved();
+	}
+
+	return outcome;
+};
+
 let flushing = false;
 
 /**
  * Sends queued results in order; stops at the first failure so order is kept, except for a deleted
  * squad. A block played with an account waits while another account, or none, is signed in, so it
- * is never counted for someone else.
+ * is never counted for someone else. Called on load, on `online`, once the person is signed in again
+ * and whenever the server answers a read of the squad, since `online` alone may never come.
  */
 export const flushOutbox = async (): Promise<void> => {
 	if (flushing) {

@@ -1,6 +1,6 @@
 import { setAnalyticsContext } from '#lib/services/analytics.service.js';
 import { listMySquads } from '#lib/services/squad.service.js';
-import { signInStore } from '#lib/stores/account.store.js';
+import { signInPendingStore, signInStore } from '#lib/stores/account.store.js';
 import { localeStore } from '#lib/stores/locale.store.js';
 import { toast } from '#lib/stores/toast.store.js';
 import type { CoachSession, MySquad } from '#lib/types/config.js';
@@ -47,8 +47,9 @@ export const openMySquad = ({
 };
 
 /** The squad open on this device: one opened with an account only while that account is in. */
-export const openCoachSessionStore = derived([coachStore, signInStore], ([session, signIn]) =>
-	reachableCoachSession({ session, signIn })
+export const openCoachSessionStore = derived(
+	[coachStore, signInStore, signInPendingStore],
+	([session, signIn, pending]) => reachableCoachSession({ session, signIn, pending })
 );
 
 // Events name the squad on screen, never one its account no longer opens.
@@ -59,13 +60,13 @@ openCoachSessionStore.subscribe((session) => setAnalyticsContext({ coachCode: se
  * screen) or the person changes; none while signed out. A late answer for a screen gone is dropped.
  */
 export const mySquadsStore = derived(
-	[coachStore, signInStore],
-	([session, signIn], set) => {
+	[coachStore, signInStore, signInPendingStore],
+	([session, signIn, pending], set) => {
 		set([]);
 
 		if (
 			isNullish(signedInUserId(signIn)) ||
-			nonNullish(reachableCoachSession({ session, signIn }))
+			nonNullish(reachableCoachSession({ session, signIn, pending }))
 		) {
 			return;
 		}

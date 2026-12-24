@@ -20,7 +20,7 @@
 		listResults,
 		updateSquadConfig
 	} from '#lib/services/squad.service.js';
-	import { signInStore } from '#lib/stores/account.store.js';
+	import { signInPendingStore, signInStore } from '#lib/stores/account.store.js';
 	import {
 		clearCoachSession,
 		mySquadsStore,
@@ -307,7 +307,7 @@
 	{/if}
 	<!-- While the sign-in is still read, whose a new squad would be is not known: it waits. -->
 	<CoachStart
-		busy={busy || $signInStore.status === 'unknown'}
+		busy={busy || $signInPendingStore}
 		onCreate={(name) => void create(name)}
 		onRestore={(typed) => void restore(typed)}
 	/>

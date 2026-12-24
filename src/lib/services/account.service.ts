@@ -13,8 +13,9 @@ import {
 	type SignInProvider
 } from '#lib/types/account.js';
 import { nativeSignIn } from '#lib/utils/account.utils.js';
-import { isNullish } from '#lib/utils/nullish.utils.js';
+import { isNullish, nonNullish } from '#lib/utils/nullish.utils.js';
 import { createNonce } from '#lib/utils/random.utils.js';
+import { readLocal, removeLocal, writeLocal } from '#lib/utils/storage.utils.js';
 import { Capacitor } from '@capacitor/core';
 import type { UserIdentity } from '@supabase/supabase-js';
 
@@ -146,28 +147,60 @@ export const completeProviderReturn = async ({ code }: { code: string }) =>
 
 export const signOut = async () => throwIfError((await supabase().auth.signOut()).error);
 
+const HOLDER_KEY = 'account.holder';
+
+/**
+ * Whose account this device holds: the last person signed in, until they sign out. Offline, once
+ * the session needs a refresh, Supabase reports nobody although the session is still here.
+ */
+export const accountOnDevice = (): string | undefined => readLocal<string>(HOLDER_KEY);
+
 /** Who is signed in on this device right now, from the stored session; `undefined`: nobody. */
 export const currentUserId = async (): Promise<string | undefined> =>
 	(await supabase().auth.getSession()).data.session?.user.id;
 
+/** Whether the device holds an account whose session cannot say so yet: offline, or just back. */
+export const sessionPending = async (): Promise<boolean> =>
+	nonNullish(accountOnDevice()) && isNullish(await currentUserId());
+
 /**
  * Deletes the signed-in person's account for good (`delete_my_account`), then forgets the session on
- * this device only: the server already dropped it with the person.
+ * this device only: the server already dropped it with the person, so whether it hears of this too
+ * changes nothing.
  */
 export const deleteMyAccount = async () => {
 	throwIfError((await supabase().rpc('delete_my_account')).error);
-	throwIfError((await supabase().auth.signOut({ scope: 'local' })).error);
+	await supabase().auth.signOut({ scope: 'local' });
 };
 
 /**
  * Calls back with who is signed in, now and whenever that person changes, until the returned
  * stop. A token refresh or a return to the tab brings the same person and calls nothing. The
- * session is refreshed only while someone is signed in.
+ * session is refreshed only while the device holds one.
  */
 export const watchSignIn = (onChange: (signIn: SignIn) => void) => {
 	let current: string | undefined;
-	const { data } = supabase().auth.onAuthStateChange((_event, session) => {
+	const { data } = supabase().auth.onAuthStateChange((event, session) => {
 		const userId = session?.user.id ?? '';
+
+		if (nonNullish(session)) {
+			writeLocal(HOLDER_KEY, userId);
+		} else if (event === 'SIGNED_OUT') {
+			removeLocal(HOLDER_KEY);
+			// Said even if nobody seemed to be in: a session that was only waiting for the signal has ended.
+			current = undefined;
+		} else {
+			// Nobody at the start: with no error the session ended while no page was listening, and there
+			// is none to wait for.
+			void supabase()
+				.auth.getSession()
+				.then((found) => {
+					if (isNullish(found.data.session) && isNullish(found.error)) {
+						removeLocal(HOLDER_KEY);
+						onChange({ status: 'signed-out' });
+					}
+				});
+		}
 
 		if (userId === current) {
 			return;
@@ -176,7 +209,14 @@ export const watchSignIn = (onChange: (signIn: SignIn) => void) => {
 		current = userId;
 
 		if (isNullish(session)) {
-			void supabase().auth.stopAutoRefresh();
+			// A session still on the device is tried again until the signal is back, and then says who
+			// is in; with none there is nothing to refresh.
+			if (isNullish(accountOnDevice())) {
+				void supabase().auth.stopAutoRefresh();
+			} else {
+				void supabase().auth.startAutoRefresh();
+			}
+
 			onChange({ status: 'signed-out' });
 
 			return;

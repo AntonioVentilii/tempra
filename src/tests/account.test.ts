@@ -62,21 +62,30 @@ describe('reachableCoachSession', () => {
 
 	it('keeps a squad reached with its key, whoever is signed in', () => {
 		for (const signIn of [{ status: 'signed-out' } as const, signedIn('user-2')]) {
-			assert.equal(reachableCoachSession({ session: keyed, signIn }), keyed);
+			assert.equal(reachableCoachSession({ session: keyed, signIn, pending: false }), keyed);
 		}
 	});
 
-	it('shows a squad of an account while that account is in, or still being read', () => {
-		assert.equal(reachableCoachSession({ session: owned, signIn: signedIn('user-1') }), owned);
-		assert.equal(reachableCoachSession({ session: owned, signIn: { status: 'unknown' } }), owned);
+	it('shows a squad of an account while that account is in, or may still be', () => {
+		assert.equal(
+			reachableCoachSession({ session: owned, signIn: signedIn('user-1'), pending: false }),
+			owned
+		);
+		assert.equal(
+			reachableCoachSession({ session: owned, signIn: { status: 'unknown' }, pending: true }),
+			owned
+		);
 	});
 
 	it('hides it signed out or with another account', () => {
 		assert.equal(
-			reachableCoachSession({ session: owned, signIn: { status: 'signed-out' } }),
+			reachableCoachSession({ session: owned, signIn: { status: 'signed-out' }, pending: false }),
 			undefined
 		);
-		assert.equal(reachableCoachSession({ session: owned, signIn: signedIn('user-2') }), undefined);
+		assert.equal(
+			reachableCoachSession({ session: owned, signIn: signedIn('user-2'), pending: false }),
+			undefined
+		);
 	});
 });
 

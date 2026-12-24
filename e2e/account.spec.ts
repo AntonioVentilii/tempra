@@ -1,8 +1,13 @@
 import { expect, test, type Page } from '@playwright/test';
 import {
+	inTime,
+	loseSignal,
 	mockSupabase,
 	PROVIDER_EMAIL,
 	sendToBackground,
+	signIn,
+	SQUAD_CODE,
+	SQUAD_NAME,
 	TEST_CODE,
 	TEST_EMAIL
 } from './supabase-mock';
@@ -77,6 +82,61 @@ test('deletes the account after asking, and usage statistics never carry it', as
 	await expect(page.locator('#account-email')).toBeVisible();
 	await page.reload();
 	await expect(page.locator('#account-email')).toBeVisible();
+});
+
+test('an account deleted just before the signal goes is said to be deleted', async ({ page }) => {
+	const state = await mockSupabase(page);
+	await signIn(page);
+	await page.route('**/auth/v1/logout**', (route) => route.abort());
+	page.once('dialog', (dialog) => void dialog.accept());
+	await page.getByTestId('account-delete').click();
+	await expect(page.getByRole('status')).toContainText('Account eliminato');
+	expect(state.accountDeleted).toBe(true);
+});
+
+test('opened offline with a session to refresh, the person is back in once the signal is', async ({
+	page
+}) => {
+	await mockSupabase(page);
+	await page.clock.install();
+	await signIn(page);
+	const signalBack = await loseSignal(page);
+	await signalBack();
+	await inTime(page, () => expect(page.getByTestId('account-email')).toBeVisible({ timeout: 500 }));
+});
+
+test('offline with a session to refresh, a coach keeps their squad open', async ({ page }) => {
+	const state = await mockSupabase(page);
+	await page.clock.install();
+	await signIn(page);
+	state.mine = [{ code: SQUAD_CODE, name: SQUAD_NAME, role: 'coach' }];
+	await page.goto('/coach');
+	await page.getByTestId('my-squads').getByRole('button').first().click();
+	await expect(page.getByTestId('squad-code')).toHaveText(SQUAD_CODE);
+
+	await loseSignal(page);
+	await page.getByRole('link', { name: 'Coach' }).first().click();
+	await expect(page.getByTestId('squad-code')).toHaveText(SQUAD_CODE);
+	await expect(page.getByTestId('create-squad')).toHaveCount(0);
+});
+
+test('a session ended elsewhere, found out once the signal is back, frees the coach page', async ({
+	page
+}) => {
+	await mockSupabase(page);
+	await page.clock.install();
+	await signIn(page);
+	const signalBack = await loseSignal(page);
+	await page.getByRole('link', { name: 'Coach' }).first().click();
+	await page.fill('#squad-name', 'Junior');
+	const create = page.getByTestId('create-squad').getByRole('button').first();
+	await expect(create).toBeDisabled();
+
+	await signalBack();
+	await page.route('**/auth/v1/token**', (route) =>
+		route.fulfill({ status: 400, json: { code: 'refresh_token_not_found', message: 'gone' } })
+	);
+	await inTime(page, () => expect(create).toBeEnabled({ timeout: 500 }));
 });
 
 test('a refused or cancelled provider sign-in says so and leaves the address clean', async ({

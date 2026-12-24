@@ -5,15 +5,15 @@
 	import { CONFIG_POLL_MS, SQUAD_CODE_LENGTH } from '#lib/constants/config.constants.js';
 	import { track } from '#lib/services/analytics.service.js';
 	import { joinSquadChannel, type SquadChannel } from '#lib/services/realtime.service.js';
-	import { getSquad, submitResult } from '#lib/services/squad.service.js';
+	import { accountOnDevice, sessionPending } from '#lib/services/account.service.js';
+	import { getSquad } from '#lib/services/squad.service.js';
 	import { signInStore } from '#lib/stores/account.store.js';
 	import { localeStore } from '#lib/stores/locale.store.js';
 	import { offerLooks } from '#lib/stores/look.store.js';
-	import { flushOutbox, outboxStore, queueResult } from '#lib/stores/outbox.store.js';
+	import { flushOutbox, outboxStore, sendResult } from '#lib/stores/outbox.store.js';
 	import {
 		accountProgressStore,
 		addResult,
-		blockSaved,
 		readAdaptedDifficulty,
 		progressStore,
 		resultsStore,
@@ -42,6 +42,13 @@
 	import { onMount } from 'svelte';
 
 	type View = 'home' | 'session' | 'summary';
+
+	// What the athlete reads after a block; one for a squad the coach deleted can never arrive.
+	const SENT_NOTICE = {
+		sent: 'summary.saved',
+		kept: 'summary.queued',
+		dropped: 'join.error.notfound'
+	} as const;
 
 	let view = $state<View>('home');
 	let joining = $state(false);
@@ -115,7 +122,15 @@
 		}
 
 		try {
+			// Asked now, the server would answer with the squad's program and not the person's own.
+			if (await sessionPending()) {
+				return;
+			}
+
 			const fresh = await getSquad({ code: squad.code });
+			// The server answers and the person is known: what waits can go. `online` may never come, or come
+			// well before the session is back.
+			void flushOutbox();
 
 			if (nonNullish(fresh) && fresh.updated_at !== squad.updated_at) {
 				setSquad(fresh);
@@ -165,6 +180,13 @@
 		window.addEventListener('online', onOnline);
 
 		return () => window.removeEventListener('online', onOnline);
+	});
+
+	// Reading who is signed in also finds out that nobody is any more, whatever the look on screen shows.
+	$effect(() => {
+		if ($signInStore.status === 'signed-in') {
+			void flushOutbox();
+		}
 	});
 
 	const rename = (typed: string) => {
@@ -226,17 +248,17 @@
 		offerLooks();
 		track('block_finished', { seconds: toSeconds(durationMs) });
 
-		const outgoing = { code: squad.code, result, account: signedInUserId($signInStore) };
+		const outcome = await sendResult({
+			code: squad.code,
+			result,
+			account: signedInUserId($signInStore) ?? accountOnDevice()
+		});
 
-		try {
-			await submitResult(outgoing);
-			blockSaved();
+		if (outcome === 'sent') {
 			void channel?.announceResult();
-			toast(t({ locale: $localeStore, key: 'summary.saved' }));
-		} catch {
-			queueResult(outgoing);
-			toast(t({ locale: $localeStore, key: 'summary.queued' }));
 		}
+
+		toast(t({ locale: $localeStore, key: SENT_NOTICE[outcome] }));
 	};
 
 	const abort = (durationMs: number, game?: GameKey) => {
