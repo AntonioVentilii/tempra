@@ -50,8 +50,8 @@
 
 	let busy = $state(false);
 	let config = $state<SquadConfig>(DEFAULT_SQUAD_CONFIG);
-	// Unknown until the squad is read, and the form waits for it: before that it would hold the app's
-	// defaults, and publishing them would write over the squad's program.
+	// Unknown until the squad is read, and what shows it waits: the lists would say there is nobody, and
+	// the form would hold the app's defaults, ready to be published over the squad's program.
 	let updatedAt = $state<string | undefined>(undefined);
 	let results = $state<RemoteResult[]>([]);
 	let totals = $state<AthleteTotals[]>([]);
@@ -328,7 +328,9 @@
 		<SquadPeoplePanel {session} {people} {busy} {run} {erase} onChanged={load} {config} />
 	{/if}
 
-	<Roster {roster} {selected} onSelect={selectAthlete} />
+	{#if nonNullish(updatedAt)}
+		<Roster {roster} {selected} onSelect={selectAthlete} />
+	{/if}
 
 	{#if nonNullish(selected)}
 		<AthleteHistoryPanel
@@ -346,9 +348,9 @@
 		{#key updatedAt}
 			<ConfigForm {config} {busy} onPublish={(next) => void publish(next)} />
 		{/key}
-	{/if}
 
-	<ResultsTable results={results.slice(0, RECENT_LIMIT)} onRefresh={() => void load()} />
+		<ResultsTable results={results.slice(0, RECENT_LIMIT)} onRefresh={() => void load()} />
+	{/if}
 
 	<!-- Only the owner deletes the squad (or its key, for a squad without owner). -->
 	{#if people?.owner}

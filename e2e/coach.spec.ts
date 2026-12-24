@@ -301,6 +301,8 @@ test('the parameters wait for the squad to be read, so nobody publishes the defa
 	await page.goto(`/coach?code=${SQUAD_CODE}&key=${COACH_KEY}`);
 	await expect(page.getByTestId('squad-code')).toHaveText(SQUAD_CODE);
 	await expect(page.getByRole('button', { name: 'Pubblica alla squadra' })).toHaveCount(0);
+	// Nor does it say that the squad is empty.
+	await expect(page.getByTestId('roster')).toHaveCount(0);
 
 	release();
 	await expect(page.locator('#c-msg')).toHaveValue('Ritmo gara');
