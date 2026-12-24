@@ -166,7 +166,7 @@ test('a squad without an owner counts no seats', async ({ page }) => {
 	];
 	await page.getByRole('button', { name: 'Aggiorna' }).click();
 	await expect(page.getByTestId('squad-members')).toContainText('Dario');
-	await expect(page.getByTestId('squad-members')).not.toContainText('Posti');
+	await expect(page.getByTestId('squad-members')).not.toContainText('posti atleta');
 });
 
 test('a signed-in coach owns the squad they create and finds it in their squads', async ({
