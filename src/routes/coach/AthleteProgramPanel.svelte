@@ -10,7 +10,7 @@
 	import { memberName } from '#lib/utils/invite.utils.js';
 	import { isNullish, nonNullish } from '#lib/utils/nullish.utils.js';
 	import { onMount } from 'svelte';
-	import { hasGames } from './has-games.js';
+	import { readyProgram } from './ready-program.js';
 
 	/*
 	 * One athlete's program, opened from a squad's members (with its session and the squad's program)
@@ -72,7 +72,13 @@
 			inSquad={nonNullish(session)}
 			config={{ ...start, ...overrides }}
 			busy={runner.busy}
-			onSave={(program) => hasGames(program) && save(programOverrides({ base: start, program }))}
+			onSave={(draft) => {
+				const program = readyProgram(draft);
+
+				if (nonNullish(program)) {
+					save(programOverrides({ base: start, program }));
+				}
+			}}
 			onReset={() => save({})}
 			{onClose}
 		/>
