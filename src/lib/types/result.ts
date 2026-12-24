@@ -37,9 +37,9 @@ export interface OutgoingResult {
 }
 
 /**
- * What an athlete has done in all, over every block and never falling: the XP the blocks earned
- * (each its score), the best Tempra index, how many blocks, and the days in a row. Rewards are
- * built on it.
+ * What an athlete has done in all, over every block: the XP the blocks earned (each its
+ * score), the best Tempra index and how many blocks, which never fall, and the days in a row, which
+ * start again after a day without one. Rewards are built on it.
  */
 export interface AthleteProgress {
 	xp: number;
