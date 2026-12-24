@@ -5,7 +5,7 @@
 import { SITE_ORIGIN } from '#lib/constants/site.constants.js';
 
 export const LEGAL_OWNER: string | undefined = undefined;
-// A forwarder on the site's domain (Namecheap → Redirect Email), read by the owner.
+// A forwarder on the site's domain (Namecheap → Redirect Email); docs/ai/pr-and-ci.md says who reads it.
 export const LEGAL_EMAIL: string | undefined = `privacy@${new URL(SITE_ORIGIN).host}`;
 
 export const TERMS_SECTIONS = [
