@@ -354,6 +354,12 @@ const inviteHandle = (state: MockState, body: Record<string, unknown>) => {
 	return 'sent';
 };
 
+// The test person's own program, over the squad's while they are one of its athletes.
+const ownProgram = ({ people, programs }: MockState): Partial<SquadConfig> | undefined =>
+	people.members.some(({ user_id, role }) => user_id === TEST_USER_ID && role === 'athlete')
+		? programs[TEST_USER_ID]
+		: undefined;
+
 // Without a code the coach acts on their people outside any squad; with one, on the squad's.
 const dropInvite = (state: MockState, body: Record<string, unknown>) => {
 	const keep = (one: { user_id: string }) => one.user_id !== body.p_user;
@@ -378,9 +384,24 @@ const HANDLE_RPCS: Record<string, (state: MockState, body: Record<string, unknow
 		return null;
 	},
 	admit_waiting: (state, body) => {
-		const waiting = state.athletes.waiting.filter((one) => one.user_id === body.p_user);
-		state.athletes.waiting = state.athletes.waiting.filter((one) => !waiting.includes(one));
-		state.athletes.avulso = [...state.athletes.avulso, ...waiting];
+		const { seats, athletes, avulso, waiting } = state.athletes;
+		const person = waiting.find((one) => one.user_id === body.p_user);
+
+		if (isNullish(person)) {
+			return new Error('no request');
+		}
+
+		if (athletes >= seats) {
+			return new Error('coach full');
+		}
+
+		state.athletes = {
+			...state.athletes,
+			athletes: athletes + 1,
+			full: athletes + 1 >= seats,
+			avulso: [...avulso, person],
+			waiting: waiting.filter((one) => one !== person)
+		};
 
 		return null;
 	},
@@ -393,8 +414,12 @@ const HANDLE_RPCS: Record<string, (state: MockState, body: Record<string, unknow
 	athlete_program: (state, body) => state.programs[String(body.p_user)] ?? {},
 	set_athlete_program: (state, body) => {
 		state.programs[String(body.p_user)] = body.p_program as Partial<SquadConfig>;
-		state.updated_at = new Date().toISOString();
-		state.signal('config');
+
+		// Only a squad has a channel: an athlete with none reads theirs at the next poll.
+		if (nonNullish(body.p_code)) {
+			state.updated_at = new Date().toISOString();
+			state.signal('config');
+		}
 
 		return null;
 	},
@@ -566,9 +591,16 @@ export const mockSupabase = async (
 				return;
 			}
 
-			await (isNullish(body.p_code) && !signedIn
-				? json(route, { message: 'unauthorized' }, 400)
-				: json(route, handleRpc(state, body)));
+			if (isNullish(body.p_code) && !signedIn) {
+				await json(route, { message: 'unauthorized' }, 400);
+
+				return;
+			}
+
+			const answer = handleRpc(state, body);
+			await (answer instanceof Error
+				? json(route, { message: answer.message }, 400)
+				: json(route, answer));
 
 			return;
 		}
@@ -607,8 +639,7 @@ export const mockSupabase = async (
 					{
 						code: SQUAD_CODE,
 						name: SQUAD_NAME,
-						// A signed-in athlete gets their own program over the squad's.
-						config: { ...state.config, ...(signedIn ? state.programs[TEST_USER_ID] : {}) },
+						config: { ...state.config, ...(signedIn ? ownProgram(state) : {}) },
 						updated_at: state.updated_at
 					}
 				]);

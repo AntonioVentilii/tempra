@@ -119,6 +119,15 @@ test('a signed-in athlete plays the program the coach set for them, not the squa
 	page
 }) => {
 	const state = await mockSupabase(page);
+	state.people.members = [
+		{
+			user_id: TEST_USER_ID,
+			name: 'Giulia',
+			role: 'athlete',
+			owner: false,
+			since: '2026-12-10T10:00:00Z'
+		}
+	];
 	state.programs = { [TEST_USER_ID]: { difficulty: 5 } };
 	await signIn(page);
 	await joinSquad(page, { name: 'Giulia' });
