@@ -110,9 +110,10 @@
 		}
 	};
 
-	const refreshConfig = async ({ announce: say }: { announce: boolean }) => {
+	// Reads the squad again and answers whether anything changed.
+	const refreshConfig = async (): Promise<boolean> => {
 		if (isNullish(squad)) {
-			return;
+			return false;
 		}
 
 		try {
@@ -121,12 +122,18 @@
 			if (nonNullish(fresh) && fresh.updated_at !== squad.updated_at) {
 				setSquad(fresh);
 
-				if (say) {
-					toast(t({ locale: $localeStore, key: 'athlete.config.live' }));
-				}
+				return true;
 			}
 		} catch {
 			// Offline: keep the cached config, the poll retries.
+		}
+
+		return false;
+	};
+
+	const refreshAndSay = async () => {
+		if (await refreshConfig()) {
+			toast(t({ locale: $localeStore, key: 'athlete.config.live' }));
 		}
 	};
 
@@ -137,11 +144,11 @@
 			return;
 		}
 
-		void untrack(() => refreshConfig({ announce: false }));
+		void untrack(refreshConfig);
 		channel = joinSquadChannel({
 			code,
 			presenceKey: `athlete:${deviceId()}`,
-			onConfigChanged: () => void refreshConfig({ announce: true }),
+			onConfigChanged: () => void refreshAndSay(),
 			onStatus: (live) => {
 				realtimeLive = live;
 
@@ -150,7 +157,7 @@
 				}
 			}
 		});
-		const poll = setInterval(() => void refreshConfig({ announce: true }), CONFIG_POLL_MS);
+		const poll = setInterval(() => void refreshAndSay(), CONFIG_POLL_MS);
 
 		return () => {
 			channel?.leave();
