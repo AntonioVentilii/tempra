@@ -35,7 +35,7 @@ The patterns Tempra really uses, each with an example to copy. When the code hol
 - **One typed wrapper per RPC** in the service of its topic (`squad.service`, `coaching.service`, `account.service`), taking a single named-object argument and returning a domain type: `getSquad({ code })` (`src/lib/services/squad.service.ts`). A failed call throws (`throwIfError`, `supabase.service`); an empty result is `undefined`, not an error.
 - **Stored config is merged over the defaults** (`normaliseConfig`, `src/lib/services/squad.service.ts`), so rows written before a parameter existed keep working.
 - **Routes catch and tell the user.** A service error becomes a translated toast (`run`, `src/routes/coach/+page.svelte`); a transient poll failure is swallowed with a comment saying the poll retries (`load`, same file).
-- **Never lose a result.** A block that fails to submit goes to the outbox (`finish`, `src/routes/athlete/+page.svelte`), flushed in order on load and on `online` (`src/lib/stores/outbox.store.ts`); the outbox is a `storedList`, like the analytics queue.
+- **Never lose a result.** A block goes into the outbox before it is sent (`sendResult`), and what could not go is flushed in order on load and on `online` (`src/lib/stores/outbox.store.ts`); the outbox is a `storedList`, like the analytics queue.
 - **Guard against stale loads.** A generation counter bumped on every hand-over (`loadGeneration`, `src/routes/coach/+page.svelte`) stops an in-flight load from restoring deleted data.
 - **Fire and forget around a reaction time.** Haptics are never awaited and never throw (`src/lib/services/haptics.service.ts`).
 

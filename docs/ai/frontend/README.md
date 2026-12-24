@@ -51,7 +51,7 @@ Essenziale is the default look (since 2026-12-13, when it replaced the first, tr
 - Type: Saira Extra Condensed 800 for the display words and the numbers, upright and as written (`--heading-style`, `--heading-case`, `--heading-tracking` in `:root`); Saira 400 to 600 for body and tables; `.tnum` wherever digits line up. Fonts stay self-hosted (`e2e/fonts.spec.ts` fails on a CDN) and `static/fonts/OFL.txt` travels with them, as the SIL Open Font License asks.
 - Shapes: no cards, no borders, no shadows; one thing on screen at a time, huge numbers (`ui/BigNumber`), a quiet meta line at the top (`ui/MetaLine`), thin progress lines (`ui/ProgressLine`).
 - The mark (`static/logo.svg`, `favicon.svg`, `icon-512.svg`, `apple-touch-icon.png`; `og/<slug>.png` are the 1200×630 link previews with the mark, the name and the tagline of each language, from `npm run og:images`): a slanted T whose stem is a pulse spike, from the Tempra Brand canvas (https://claude.ai/artifact/6JbvJwk8r5RqrwRJybdYn2). The web icons and the link previews keep the asphalt and volt of the brand; the native icons are still Capacitor's (see Native shells).
-- The app shell follows the ground: `theme-color` in `src/app.html`, `static/manifest.webmanifest`, and the web view, splash and status bar in `capacitor.config.ts` (`GROUND`) are the chalk.
+- The app shell follows the ground: `theme-color` in `src/app.html`, `static/manifest.webmanifest`, and the web view and the status bar in `capacitor.config.ts` (`GROUND`) are the chalk; the launch screen is still Capacitor's.
 
 Gioco is the second look, in the works: in the footer's picker and "Ti piace così?" like every id in `LOOKS`; what it does not redraw yet comes from Essenziale. Its tokens are under `[data-look='gioco']`:
 

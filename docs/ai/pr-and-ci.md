@@ -14,7 +14,7 @@ Follow [`.github/pull_request_template.md`](../../.github/pull_request_template.
 
 [Rule 2, scoped](./code-standard.md#2-scoped) and [rule 3, parallel, not stacked](./code-standard.md#3-parallel-not-stacked) of the code standard. What they mean in Tempra:
 
-- **One scope carries everything it needs to pass CI.** A new RPC travels with its migration, its wrapper in `squad.service.ts`, the mock in `e2e/supabase-mock.ts` and its spec; new copy travels with all three catalogs; a new coach parameter with `DEFAULT_SQUAD_CONFIG` and `default_squad_config()`. The [workflows](./workflows/) list each set.
+- **One scope carries everything it needs to pass CI.** A new RPC travels with its migration, its wrapper in the service of its topic, the mock in `e2e/supabase-mock.ts` and its spec; new copy travels with all three catalogs; a new coach parameter with `DEFAULT_SQUAD_CONFIG` and `default_squad_config()`. The [workflows](./workflows/) list each set.
 - **Merges are squash only**, so one PR is one commit on `main` and its title is the changelog line.
 - **Stack only on code another open PR adds:** a feature that calls an RPC still in review is stacked on it; docs, tooling and every other feature branch from `main`.
 

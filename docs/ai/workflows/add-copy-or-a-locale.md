@@ -12,4 +12,4 @@ Title: `feat(i18n): ...` for a locale, otherwise the scope of the feature the co
 
 ## A new locale
 
-One PR touching, together: `SUPPORTED_LOCALES`, `LOCALE_TAG` and `LOCALE_NAME` (`src/lib/constants/locale.constants.ts`), the subtag map `BY_LANGUAGE` and `CATALOGS` in `src/lib/utils/i18n.utils.ts`, a new `src/lib/constants/messages/<locale>.ts` typed `Record<I18nKey, string>`, the catalog tests in `src/tests/i18n.test.ts`, and the locale list in [`../PRODUCT.md`](../PRODUCT.md) and [`../frontend/README.md`](../frontend/README.md#i18n).
+One PR touching, together: `SUPPORTED_LOCALES`, `LOCALE_TAG` and `LOCALE_NAME` (`src/lib/constants/locale.constants.ts`), the subtag map `BY_LANGUAGE` and `CATALOGS` in `src/lib/utils/i18n.utils.ts`, a new `src/lib/constants/messages/<locale>.ts` typed `Record<I18nKey, string>`, the catalog tests in `src/tests/i18n.test.ts`, the link preview image (`npm run og:images`), and the locale list in [`../PRODUCT.md`](../PRODUCT.md) and [`../frontend/README.md`](../frontend/README.md#i18n).
