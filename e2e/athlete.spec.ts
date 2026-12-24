@@ -113,6 +113,8 @@ test('the coach publishes and the athlete reads it again at once, on the squad s
 		timeout: 5_000
 	});
 	await expect(page.getByText('Parametri aggiornati dal coach')).toBeVisible();
+	// Still the one channel joined at first: the athlete never leaves the coach's live roster.
+	expect(state.joined).toHaveLength(1);
 });
 
 test('signed in, the athlete’s blocks carry the account and their progress comes from it', async ({

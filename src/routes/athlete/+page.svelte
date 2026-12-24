@@ -39,7 +39,7 @@
 	import { isNullish, nonNullish } from '#lib/utils/nullish.utils.js';
 	import { accuracyOf, adaptDifficulty, meanRtOf, tempraIndex } from '#lib/utils/scoring.utils.js';
 	import { toSeconds } from '#lib/utils/time.utils.js';
-	import { onMount } from 'svelte';
+	import { onMount, untrack } from 'svelte';
 
 	type View = 'home' | 'session' | 'summary';
 
@@ -59,6 +59,7 @@
 	} = $derived(ATHLETE_VIEWS);
 
 	const squad = $derived($squadStore);
+	const code = $derived(squad?.code);
 	const myHistory = $derived($resultsStore.filter((r) => r.athlete === $athleteNameStore));
 	const earlierBlocks = $derived(myHistory.filter((r) => r.at !== lastResult?.at));
 	// Signed in, the person's own wherever they played; otherwise, or until it is read, the device's.
@@ -129,14 +130,14 @@
 		}
 	};
 
-	// One channel per joined squad: config pushes in, presence out. A slow poll backs it up.
+	// One channel per joined squad: config pushes in, presence out. A slow poll backs it up. It
+	// follows the code alone: a new config must not drop the athlete from the coach's live roster.
 	$effect(() => {
-		if (isNullish(squad)) {
+		if (isNullish(code)) {
 			return;
 		}
 
-		const code = squad.code;
-		void refreshConfig({ announce: false });
+		void untrack(() => refreshConfig({ announce: false }));
 		channel = joinSquadChannel({
 			code,
 			presenceKey: `athlete:${deviceId()}`,
