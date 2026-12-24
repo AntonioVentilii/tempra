@@ -306,6 +306,19 @@ test('a second coach does not invite coaches, remove them or delete the squad', 
 	await expect(page.getByTestId('squad-delete')).toHaveCount(0);
 });
 
+test("a space after the squad's message does not make it the athlete's own", async ({ page }) => {
+	const state = await mockSupabase(page);
+	state.config = { ...state.config, message: 'Forza' };
+	state.people = { ...state.people, members: [member] };
+	await openOwnSquad(page, state);
+	await page.getByTestId('members').getByTestId('member-program').click();
+	const program = page.getByTestId('athlete-program');
+	await program.locator('#p-msg').fill('Forza ');
+	await program.getByRole('button', { name: 'Salva il programma' }).click();
+	await expect(page.getByRole('status')).toContainText('Programma di Carla salvato');
+	expect(state.programs['user-3']).toEqual({});
+});
+
 test("a publish while an athlete's program is open does not become the athlete's own", async ({
 	page,
 	look

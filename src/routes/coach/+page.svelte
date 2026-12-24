@@ -44,7 +44,7 @@
 	import { onMount, tick } from 'svelte';
 	import MyAthletesPanel from './MyAthletesPanel.svelte';
 	import SquadPeoplePanel from './SquadPeoplePanel.svelte';
-	import { hasGames } from './has-games.js';
+	import { readyProgram } from './ready-program.js';
 
 	const HISTORY_LIMIT = 1000;
 	const RECENT_LIMIT = 15;
@@ -164,15 +164,14 @@
 	};
 
 	const publish = async (draft: SquadConfig) => {
-		if (isNullish(session) || !hasGames(draft)) {
+		const program = readyProgram(draft);
+
+		if (isNullish(session) || isNullish(program)) {
 			return;
 		}
 
 		await run(async () => {
-			const saved = await updateSquadConfig({
-				session,
-				config: { ...draft, message: draft.message.trim() }
-			});
+			const saved = await updateSquadConfig({ session, config: program });
 			track('config_published', publishedConfigOf({ before: config, after: saved.config }));
 
 			if (saved.config.look !== config.look) {
