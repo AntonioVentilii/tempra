@@ -3,6 +3,7 @@ import {
 	createSquad,
 	joinSquad,
 	mockSupabase,
+	type MockState,
 	playBlock,
 	publishConfig,
 	SHORT_BLOCK,
@@ -10,6 +11,18 @@ import {
 } from './supabase-mock';
 
 const lookOnScreen = (page: Page) => page.locator('html').getAttribute('data-look');
+
+/** Joins, starts a block and, once its first trial is up, has the coach publish another look. */
+const changeLookMidBlock = async ({ page, state }: { page: Page; state: MockState }) => {
+	await joinSquad(page, { name: 'Marco' });
+	await expect.poll(() => state.joined).toContain(`realtime:squad:${SQUAD_CODE}`);
+	await page.getByTestId('start-block').click();
+	await expect(page.locator('[data-answer]').first()).toBeVisible({ timeout: 10_000 });
+
+	state.config = { ...state.config, look: 'gioco' };
+	state.updated_at = new Date().toISOString();
+	state.signal('config');
+};
 
 test('the footer picker changes the look at once and the device keeps it', async ({ page }) => {
 	await mockSupabase(page);
@@ -48,14 +61,7 @@ test('a squad look this version does not know starts from the default', async ({
 test("the coach's new squad look waits for the end of a running block", async ({ page }) => {
 	const state = await mockSupabase(page);
 
-	await joinSquad(page, { name: 'Marco' });
-	await expect.poll(() => state.joined).toContain(`realtime:squad:${SQUAD_CODE}`);
-	await page.getByTestId('start-block').click();
-	await expect(page.locator('[data-answer]').first()).toBeVisible({ timeout: 10_000 });
-
-	state.config = { ...state.config, look: 'gioco' };
-	state.updated_at = new Date().toISOString();
-	state.signal('config');
+	await changeLookMidBlock({ page, state });
 	await expect
 		.poll(() => state.calls.filter((c) => c.fn === 'get_squad').length)
 		.toBeGreaterThan(1);
@@ -70,14 +76,7 @@ test('the summary stays on screen when the look changes with the end of the bloc
 }) => {
 	const state = await mockSupabase(page);
 	state.config = { ...state.config, ...SHORT_BLOCK };
-	await joinSquad(page, { name: 'Marco' });
-	await expect.poll(() => state.joined).toContain(`realtime:squad:${SQUAD_CODE}`);
-	await page.getByTestId('start-block').click();
-	await expect(page.locator('[data-answer]').first()).toBeVisible({ timeout: 10_000 });
-
-	state.config = { ...state.config, look: 'gioco' };
-	state.updated_at = new Date().toISOString();
-	state.signal('config');
+	await changeLookMidBlock({ page, state });
 	await expect.poll(() => lookOnScreen(page), { timeout: 30_000 }).toBe('gioco');
 	await expect(page.getByRole('heading', { name: 'Blocco completato' })).toBeVisible();
 });
