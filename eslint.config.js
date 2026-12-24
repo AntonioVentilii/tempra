@@ -258,6 +258,16 @@ export default ts.config(
 		rules: restrictAppImports(VIEWS_THROUGH_REGISTRY)
 	},
 	{
+		// It sits at the root, above the folder it configures, where #lib does not reach.
+		files: ['playwright.config.ts'],
+		rules: {
+			'no-restricted-imports': [
+				'error',
+				{ patterns: [{ ...NO_RELATIVE_ACROSS_FOLDERS, regex: '^\\.\\./' }] }
+			]
+		}
+	},
+	{
 		// The global stylesheet lives outside src/lib; this is the one file that imports it.
 		files: ['src/routes/+layout.svelte'],
 		rules: {
