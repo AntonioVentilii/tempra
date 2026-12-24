@@ -76,9 +76,8 @@ describe('buildRoster', () => {
 		assert.ok(giulia);
 		assert.deepEqual(giulia.indices, [60, 80]);
 		assert.equal(giulia.lastIndex, 80);
-		assert.equal(giulia.meanIndex, 70);
 		assert.equal(giulia.lastAt, '2026-10-24T10:30:00Z');
-		assert.ok(Math.abs(giulia.meanAccuracy - 0.8) < 1e-9);
+		assert.ok(Math.abs((giulia.meanAccuracy ?? 0) - 0.8) < 1e-9);
 	});
 
 	it('takes XP and the block count from the totals over every result, not the window', () => {
@@ -96,6 +95,7 @@ describe('buildRoster', () => {
 		assert.ok(anna);
 		assert.equal(anna.blocks, 12);
 		assert.equal(anna.lastIndex, undefined);
+		assert.equal(anna.meanAccuracy, undefined);
 	});
 
 	it('lists a present athlete with no blocks yet and puts a block, then online, then away first', () => {
@@ -141,8 +141,7 @@ describe('rankedByIndex', () => {
 			lastIndex,
 			blocks: 0,
 			lastAt: undefined,
-			meanAccuracy: 0,
-			meanIndex: 0,
+			meanAccuracy: undefined,
 			indices: [],
 			trend: 'flat',
 			xp: 0,

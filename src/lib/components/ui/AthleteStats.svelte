@@ -16,10 +16,12 @@
 
 <!-- An athlete opened on the roster: accuracy and the last block, laid out by the look next to its sparkline
      (ui/ pieces import no component, so the look draws the sparkline). -->
-<span class="text-fg-2 tnum text-sm">
-	{t({ locale: $localeStore, key: 'summary.accuracy' })}
-	{formatPercent(athlete.meanAccuracy)}
-</span>
+{#if nonNullish(athlete.meanAccuracy)}
+	<span class="text-fg-2 tnum text-sm">
+		{t({ locale: $localeStore, key: 'summary.accuracy' })}
+		{formatPercent(athlete.meanAccuracy)}
+	</span>
+{/if}
 {#if nonNullish(athlete.lastAt)}
 	<span class="text-fg-2 tnum text-sm">
 		{formatWhen(athlete.lastAt, LOCALE_TAG[$localeStore])}
