@@ -1,6 +1,6 @@
 import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from '#lib/constants/supabase.constants.js';
 import { googleIdToken } from '#lib/services/google-sign-in.service.js';
-import { supabase, throwIfError } from '#lib/services/supabase.service.js';
+import { rpcData, rpcRows, supabase, throwIfError } from '#lib/services/supabase.service.js';
 import {
 	SIGN_IN_PROVIDERS,
 	type Connection,
@@ -155,7 +155,7 @@ export const currentUserId = async (): Promise<string | undefined> =>
  * this device only: the server already dropped it with the person.
  */
 export const deleteMyAccount = async () => {
-	throwIfError((await supabase().rpc('delete_my_account')).error);
+	await rpcData('delete_my_account');
 	throwIfError((await supabase().auth.signOut({ scope: 'local' })).error);
 };
 
@@ -193,9 +193,7 @@ export const watchSignIn = (onChange: (signIn: SignIn) => void) => {
 };
 
 export const getMyProfile = async (): Promise<Profile | undefined> => {
-	const { data, error } = await supabase().rpc('my_profile');
-	throwIfError(error);
-	const row = ((data ?? []) as ProfileRow[]).at(0);
+	const row = (await rpcRows<ProfileRow>('my_profile')).at(0);
 
 	return isNullish(row)
 		? undefined
@@ -206,13 +204,9 @@ export const getMyProfile = async (): Promise<Profile | undefined> => {
 			};
 };
 
-export const saveProfile = async ({ handle, displayName, birthYear }: Profile) =>
-	throwIfError(
-		(
-			await supabase().rpc('save_profile', {
-				p_handle: handle,
-				p_display_name: displayName ?? null,
-				p_birth_year: birthYear ?? null
-			})
-		).error
-	);
+export const saveProfile = ({ handle, displayName, birthYear }: Profile): Promise<void> =>
+	rpcData('save_profile', {
+		p_handle: handle,
+		p_display_name: displayName ?? null,
+		p_birth_year: birthYear ?? null
+	});

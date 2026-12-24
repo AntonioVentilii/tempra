@@ -1,7 +1,9 @@
 import { DEFAULT_SQUAD_CONFIG } from '#lib/constants/config.constants.js';
 import {
 	anonymousSupabase,
+	rpcData,
 	rpcRow,
+	rpcRows,
 	supabase,
 	throwIfError
 } from '#lib/services/supabase.service.js';
@@ -49,7 +51,7 @@ export const coachArgs = (session: CoachSession) => ({
 });
 
 // A coach function that answers nothing: who acts, its own arguments, its failure thrown.
-const coachCall = async ({
+const coachCall = ({
 	fn,
 	session,
 	args
@@ -57,8 +59,7 @@ const coachCall = async ({
 	fn: string;
 	session: CoachSession;
 	args: Record<string, unknown>;
-}): Promise<void> =>
-	throwIfError((await supabase().rpc(fn, { ...coachArgs(session), ...args })).error);
+}): Promise<void> => rpcData(fn, { ...coachArgs(session), ...args });
 
 export const createSquad = async ({ name }: { name: string }): Promise<CoachSession> => {
 	const { code, coach_key } = await rpcRow<{ code: string; coach_key: string }>('create_squad', {
@@ -76,31 +77,14 @@ export const createMySquad = async ({ name }: { name: string }): Promise<CoachSe
 };
 
 /** Every squad the signed-in person belongs to, with their role, the latest joined first. */
-export const listMySquads = async (): Promise<MySquad[]> => {
-	const { data, error } = await supabase().rpc('my_squads');
-
-	throwIfError(error);
-
-	return (data ?? []) as MySquad[];
-};
+export const listMySquads = (): Promise<MySquad[]> => rpcRows('my_squads');
 
 export const getSquad = async ({ code }: { code: string }): Promise<Squad | undefined> => {
-	const { data, error } = await supabase().rpc('get_squad', { p_code: code });
+	const row = (
+		await rpcRows<Omit<Squad, 'config'> & { config: unknown }>('get_squad', { p_code: code })
+	).at(0);
 
-	throwIfError(error);
-
-	if (isNullish(data) || data.length === 0) {
-		return;
-	}
-
-	const row = data[0] as { code: string; name: string; config: unknown; updated_at: string };
-
-	return {
-		code: row.code,
-		name: row.name,
-		config: normaliseConfig(row.config),
-		updated_at: row.updated_at
-	};
+	return isNullish(row) ? undefined : { ...row, config: normaliseConfig(row.config) };
 };
 
 export const updateSquadConfig = async ({
@@ -151,76 +135,45 @@ export const submitResult = async ({ code, result, account }: OutgoingResult): P
 	throwIfError(error);
 };
 
-export const deleteAthleteResults = async ({
+export const deleteAthleteResults = ({
 	session,
 	athlete
 }: {
 	session: CoachSession;
 	athlete: string;
-}): Promise<number> => {
-	const { data, error } = await supabase().rpc('delete_athlete_results', {
-		...coachArgs(session),
-		p_athlete: athlete
-	});
-
-	throwIfError(error);
-
-	return (data ?? 0) as number;
-};
+}): Promise<number> =>
+	rpcData('delete_athlete_results', { ...coachArgs(session), p_athlete: athlete });
 
 export const deleteSquad = ({ session }: { session: CoachSession }) =>
 	coachCall({ fn: 'delete_squad', session, args: {} });
 
-export const listResults = async ({
+export const listResults = ({
 	session,
 	limit = 100
 }: {
 	session: CoachSession;
 	limit?: number;
-}): Promise<RemoteResult[]> => {
-	const { data, error } = await supabase().rpc('list_results', {
-		...coachArgs(session),
-		p_limit: limit
-	});
-
-	throwIfError(error);
-
-	return (data ?? []) as RemoteResult[];
-};
+}): Promise<RemoteResult[]> => rpcRows('list_results', { ...coachArgs(session), p_limit: limit });
 
 /** Every athlete's progress over all the squad's results, not only the latest `list_results` rows. */
-export const listAthleteTotals = async ({
+export const listAthleteTotals = ({
 	session
 }: {
 	session: CoachSession;
-}): Promise<AthleteTotals[]> => {
-	const { data, error } = await supabase().rpc('athlete_totals', coachArgs(session));
-
-	throwIfError(error);
-
-	return (data ?? []) as AthleteTotals[];
-};
+}): Promise<AthleteTotals[]> => rpcRows('athlete_totals', coachArgs(session));
 
 /** The signed-in person's progress over every squad they played in; none before their first block. */
 export const getMyProgress = async (): Promise<AthleteProgress> => {
-	const { data, error } = await supabase().rpc('my_progress');
-
-	throwIfError(error);
-
-	const row = (data as ProgressRow[] | null)?.at(0);
+	const row = (await rpcRows<ProgressRow>('my_progress')).at(0);
 
 	return isNullish(row)
 		? NO_PROGRESS
 		: { ...row, best: row.best ?? undefined, day: row.day ?? undefined };
 };
+
 /** What a squad's link opens, or `undefined` for one revoked, used or never made. */
-export const getInvite = async ({ token }: { token: string }): Promise<SquadInvite | undefined> => {
-	const { data, error } = await supabase().rpc('invite_squad', { p_token: token });
-
-	throwIfError(error);
-
-	return (data as SquadInvite[] | null)?.at(0);
-};
+export const getInvite = async ({ token }: { token: string }): Promise<SquadInvite | undefined> =>
+	(await rpcRows<SquadInvite>('invite_squad', { p_token: token })).at(0);
 
 /**
  * Signed in with a profile: into the squad by its link, or waiting when the coach has no seat left.
@@ -245,12 +198,9 @@ export const getSquadPeople = async ({
 }: {
 	session: CoachSession;
 }): Promise<SquadPeople> => {
-	const { data, error } = await supabase().rpc('squad_people', coachArgs(session));
-
-	throwIfError(error);
-
-	const people = data as Partial<SquadPeople> &
-		Omit<SquadPeople, 'invitable' | 'left' | 'handle_invites'>;
+	const people = await rpcData<
+		Partial<SquadPeople> & Omit<SquadPeople, 'invitable' | 'left' | 'handle_invites'>
+	>('squad_people', coachArgs(session));
 
 	// A database not yet migrated sends none of the newer lists: they are empty then, and nothing breaks.
 	return {
