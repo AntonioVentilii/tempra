@@ -95,7 +95,7 @@ One channel per squad, `squad:<code>` (`src/lib/services/realtime.service.ts`), 
 - Presence: every device tracks `{ role, name, status, game, since }` under a stable per-device key (`athlete:<deviceId>` / `coach:<deviceId>`), so the coach's roster shows who is online and who is in a block, live.
 - A `result` signal (athlete → coach) right after `submit_result`, empty: the coach answers it by reading the squad again (its results, totals and people), so the panel refreshes without waiting for the poll. Until 2026-12 it carried the athlete's name, index and score, which every device on the squad topic could read.
 
-Fallbacks: athletes poll `get_squad` every 20 s, the coach polls `get_squad`, `list_results`, `athlete_totals` and `squad_people` every 10 s. Broadcast and presence are skipped while the socket is not `SUBSCRIBED`; nothing is lost because the poll catches up. Results that fail to submit sit in a localStorage outbox (`outbox.store.ts`) and are retried on load and on the `online` event.
+Fallbacks: athletes poll `get_squad` every 20 s, the coach polls `get_squad`, `list_results`, `athlete_totals` and `squad_people` every 10 s. Broadcast and presence are skipped while the socket is not `SUBSCRIBED`; nothing is lost because the poll catches up. Results that fail to submit sit in a localStorage outbox (`outbox.store.ts`) and are retried on load, on the `online` event, once the person is signed in again and whenever the server answers `get_squad`: `online` alone may never come.
 
 ## Changing the schema
 
