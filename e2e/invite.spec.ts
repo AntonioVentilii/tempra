@@ -235,6 +235,27 @@ test('an athlete sees their coach, answers about earlier results and leaves', as
 	await expect(page.getByTestId('my-coach')).toHaveCount(0);
 });
 
+test('an athlete with no squad reads since when they train, with no empty squad before it', async ({
+	page
+}) => {
+	const state = await mockSupabase(page);
+	state.coaches = [
+		{
+			coach: 'Olga',
+			squad: null,
+			since: '2026-12-01T10:00:00Z',
+			shares_history: false,
+			status: 'active'
+		}
+	];
+	await signIn(page);
+	await page.fill('#account-handle', 'giulia_r');
+	await page.getByRole('button', { name: 'Salva' }).click();
+	await expect(
+		page.getByTestId('my-coach').getByText('Dal 1 dic 2026', { exact: true })
+	).toBeVisible();
+});
+
 test('a second coach does not invite coaches, remove them or delete the squad', async ({
 	page
 }) => {
