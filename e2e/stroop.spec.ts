@@ -67,6 +67,17 @@ test('from level 4 the button painted in the ink colour is correct', async ({ pa
 	await expect.poll(() => vibrations(page)).toEqual([15]);
 });
 
+test('the time left empties little by little', async ({ page }) => {
+	await startBlock(page, { config: { difficulty: 1, games: ['math'], time_pressure: true } });
+	// First read well after the bar is drawn: reading it earlier would itself give it a style to move from.
+	await page.waitForTimeout(1000);
+	const left = await page
+		.getByTestId('trial-timer')
+		.evaluate((el) => new DOMMatrixReadOnly(getComputedStyle(el).transform).a);
+	expect(left).toBeGreaterThan(0.5);
+	expect(left).toBeLessThan(0.95);
+});
+
 test('under reduced motion the time left still shows, in steps', async ({ page }) => {
 	await page.emulateMedia({ reducedMotion: 'reduce' });
 	await startBlock(page, { config: { difficulty: 1, games: ['math'], time_pressure: true } });

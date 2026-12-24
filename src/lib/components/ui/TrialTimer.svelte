@@ -15,26 +15,18 @@
 	/** Under reduced motion the bar shortens in this many steps instead of sliding. */
 	const STEPS = 10;
 
-	// Full on the first frame, then empties over the time limit; a new trial draws a new bar.
+	// Full at first, then empties over the time limit; a new trial draws a new bar. An animation and not
+	// a transition: a bar just added has no style yet to move from, and could show empty at once.
 	const drain =
 		(ms: number): Attachment<HTMLElement> =>
 		(bar) => {
-			if (prefersReducedMotion.current) {
-				let left = STEPS;
-				const step = setInterval(() => {
-					left = Math.max(0, left - 1);
-					bar.style.transform = `scaleX(${left / STEPS})`;
-				}, ms / STEPS);
-
-				return () => clearInterval(step);
-			}
-
-			const frame = requestAnimationFrame(() => {
-				bar.style.transition = `transform ${ms}ms linear`;
-				bar.style.transform = 'scaleX(0)';
+			const animation = bar.animate([{ transform: 'scaleX(1)' }, { transform: 'scaleX(0)' }], {
+				duration: ms,
+				fill: 'forwards',
+				easing: prefersReducedMotion.current ? `steps(${STEPS})` : 'linear'
 			});
 
-			return () => cancelAnimationFrame(frame);
+			return () => animation.cancel();
 		};
 </script>
 
