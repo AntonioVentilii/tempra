@@ -41,6 +41,8 @@ export const INVITE_PARAM = 'invite';
 /** Longest names the RPCs accept (the `length(...)` checks in the migrations). */
 export const ATHLETE_NAME_MAX = 40;
 export const SQUAD_NAME_MAX = 60;
+/** Most results one read of a squad gives: the cap inside `list_results` in the migrations. */
+export const RESULTS_MAX = 1000;
 /** Longest message a coach can publish to the squad. */
 export const COACH_MESSAGE_MAX = 120;
 /** Seconds left in a block from which the clock warns. */
