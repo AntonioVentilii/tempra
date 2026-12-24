@@ -151,7 +151,7 @@
 						})}
 					{/if}
 				</span>
-				{#if nonNullish(nextDifficulty) && nextDifficulty !== result.difficulty}
+				{#if nonNullish(nextDifficulty)}
 					<span class="bg-cool text-on-accent rounded-lg px-3 py-1" in:scale={POP}>
 						{t({
 							locale: $localeStore,

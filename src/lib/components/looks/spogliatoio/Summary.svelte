@@ -91,7 +91,7 @@
 					<p class="text-lg leading-snug">
 						{t({ locale: $localeStore, key: `summary.verdict.${verdictOf(result.accuracy)}` })}
 					</p>
-					{#if nonNullish(nextDifficulty) && nextDifficulty !== result.difficulty}
+					{#if nonNullish(nextDifficulty)}
 						<p class="text-fg-2 mt-1">
 							{t({
 								locale: $localeStore,

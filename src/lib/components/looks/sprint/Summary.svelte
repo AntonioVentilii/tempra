@@ -77,7 +77,7 @@
 
 	<p class="text-fg-2 font-semibold">
 		{t({ locale: $localeStore, key: `summary.verdict.${verdictOf(result.accuracy)}` })}
-		{#if nonNullish(nextDifficulty) && nextDifficulty !== result.difficulty}
+		{#if nonNullish(nextDifficulty)}
 			<span class="text-cool">
 				{t({ locale: $localeStore, key: 'summary.next.level', values: { level: nextDifficulty } })}
 			</span>
