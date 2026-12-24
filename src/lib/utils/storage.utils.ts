@@ -77,6 +77,15 @@ export const storedList = <T>({
 }) => {
 	const list = writable<T[]>(parse(readLocal<unknown>(key)));
 
+	// Another tab of the app wrote the list: this one follows, or its next write would undo it.
+	if (browser) {
+		window.addEventListener('storage', (event) => {
+			if (event.key === STORAGE_PREFIX + key) {
+				list.set(parse(readLocal<unknown>(key)));
+			}
+		});
+	}
+
 	const persist = (next: T[]) => {
 		if (next.length === 0) {
 			removeLocal(key);

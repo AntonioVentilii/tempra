@@ -1,6 +1,6 @@
 import { expect, type Page } from '@playwright/test';
 import { test } from './look';
-import { mockSupabase, signIn, SQUAD_CODE } from './supabase-mock';
+import { joinSquad, mockSupabase, signIn, SQUAD_CODE } from './supabase-mock';
 
 const queued = (athlete: string, account?: string) => ({
 	code: SQUAD_CODE,
@@ -101,6 +101,26 @@ test('a block queued while another result is in flight is not lost', async ({ pa
 	release();
 	await expect.poll(() => state.results.length).toBe(1);
 	await expect.poll(() => outbox(page)).toEqual(['Marco']);
+});
+
+test('two tabs keep one queue: neither loses the block the other added', async ({
+	page,
+	context
+}) => {
+	await mockSupabase(page);
+	await page.route('**/rest/v1/rpc/submit_result', (route) => route.abort());
+	await joinSquad(page, { name: 'Giulia' });
+
+	// The other tab queues a block of its own.
+	const other = await context.newPage();
+	await other.goto('/terms');
+	await other.evaluate(
+		(item) => localStorage.setItem('tempra.outbox', JSON.stringify([item])),
+		queued('Marco')
+	);
+
+	await expect(page.getByText('1 risultati in attesa')).toBeVisible();
+	expect(await outbox(page)).toEqual(['Marco']);
 });
 
 test('a queued block goes out with the account it was played with, never another', async ({
