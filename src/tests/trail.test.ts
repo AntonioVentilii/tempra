@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { TrailModel } from '#lib/components/games/Trail.model.svelte.js';
-import { fakeClock, gameProps } from './game-harness.ts';
+import { fakeClock, fixRandom, gameProps } from './game-harness.ts';
 
 const sorted = (values: number[]) => values.toSorted((a, b) => a - b);
 const oneTo = (n: number) => Array.from({ length: n }, (_, i) => i + 1);
@@ -42,6 +42,18 @@ describe('TrailModel', () => {
 		game.tap(1);
 
 		assert.deepEqual(game.order, before);
+	});
+
+	it('reshuffles the grid after a right tap from level 4', () => {
+		fakeClock();
+		fixRandom(0);
+		const game = new TrailModel(gameProps({ difficulty: 4 }).props);
+		game.start();
+		const before = [...game.order];
+		game.tap(1);
+
+		assert.notDeepEqual(game.order, before);
+		assert.deepEqual(sorted(game.order), oneTo(20));
 	});
 
 	it('flashes a finished grid, ignores taps meanwhile, then starts a new one', () => {

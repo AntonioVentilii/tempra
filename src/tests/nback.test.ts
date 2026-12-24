@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { describe, it } from 'node:test';
+import { describe, it, mock } from 'node:test';
 import { NBackModel } from '#lib/components/games/NBack.model.svelte.js';
 import { fakeClock, fixRandom, gameProps } from './game-harness.ts';
 
@@ -22,6 +22,26 @@ describe('NBackModel', () => {
 		}
 
 		assert.deepEqual(comparable, [false, false, false, true]);
+	});
+
+	it('matches the letter three back at level 5, not the last one', () => {
+		const clock = fakeClock();
+		// Three different letters, then a draw low enough for a match.
+		const draws = [0, 0.3, 0.6, 0];
+		mock.method(Math, 'random', () => draws.shift() ?? 0);
+		const game = new NBackModel(gameProps({ difficulty: 5 }).props);
+		game.start();
+		const letters: string[] = [];
+
+		for (let i = 0; i < 3; i++) {
+			letters.push(game.trial.letter);
+			clock.advance(1000);
+			clock.advance(GAP_MS);
+		}
+
+		assert.equal(new Set(letters).size, 3);
+		assert.equal(game.trial.isMatch, true);
+		assert.equal(game.trial.letter, letters[0]);
 	});
 
 	it('lets the first letters pass without a verdict', () => {
