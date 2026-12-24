@@ -23,7 +23,7 @@ src/
     join/+page.svelte         a squad's link (`/join?invite=…`): what it opens, sign-in and name through /account and back, joining → invite view
     account/+page.svelte      wiring (sign-in by e-mail code or provider, a provider's return, profile, connections, deleting the account) → sign-in, code, profile views; in the menu once `ACCOUNTS_LEGAL.inMenu` is on
     privacy/+page.svelte      the erase action → privacy view, one section per entry of PRIVACY_SECTIONS
-    terms/+page.svelte        title → terms view, one section per entry of TERMS_SECTIONS (terms.<id>.title|text)
+    terms/+page.svelte        the terms view, one section per entry of TERMS_SECTIONS (terms.<id>.title|text)
   lib/
     components/
       games/                  one model per game (<Game>.model.svelte.ts: trials, timers, deadline, answers, onTrial), TrialLoop.svelte.ts (the cycle the choice games share), mountGame.ts, feedback.svelte.ts (mountGame plus the last answer's outcome)
