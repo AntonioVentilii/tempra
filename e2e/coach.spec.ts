@@ -6,7 +6,8 @@ import {
 	mockSupabase,
 	publishConfig,
 	signIn,
-	SQUAD_CODE
+	SQUAD_CODE,
+	SQUAD_NAME
 } from './supabase-mock';
 
 test('coach creates a squad, publishes parameters and sees the roster fill', async ({
@@ -127,7 +128,24 @@ test('the coach deletes the results sent without an account, never the person’
 		user_id: 'user-3',
 		params: { index: 91 }
 	});
-	await openGiulia(page);
+	// She is in the squad with her account, so the squad is one its coach owns.
+	state.people.members = [
+		{
+			user_id: 'user-3',
+			name: 'Giulia',
+			role: 'athlete',
+			owner: false,
+			since: '2026-12-01T10:00:00Z'
+		}
+	];
+	state.mine = [{ code: SQUAD_CODE, name: SQUAD_NAME, role: 'coach' }];
+	await signIn(page);
+	await page.goto('/coach');
+	await page.getByTestId('my-squads').getByRole('button').first().click();
+	await page
+		.getByTestId('roster')
+		.getByRole('button', { name: /Giulia/ })
+		.click();
 	await deleteGiulia(page);
 
 	// What is left is hers: still on the roster, with nothing for the coach to delete.

@@ -275,6 +275,15 @@ const peopleOf = ({ people }: MockState, coachKey?: unknown): SquadPeople => {
 	};
 };
 
+// What the squad's coaches read (`squad_results`): the names sent without an account, and the results
+// of the athletes with one while they are in the squad.
+const squadResults = ({ results, people }: MockState) =>
+	results.filter(
+		({ user_id }) =>
+			isNullish(user_id) ||
+			people.members.some((one) => one.role === 'athlete' && one.user_id === user_id)
+	);
+
 // The role a live link of the mock's squad gives, if the token is one.
 const inviteRole = (state: MockState, token: unknown): SquadRole | undefined =>
 	(Object.entries(state.people.invites) as [SquadRole, string][]).find(
@@ -739,7 +748,7 @@ export const mockSupabase = async (
 
 				// One row per athlete over every result, as the SQL function groups them.
 				const byAthlete = new Map<string, { xp: number; blocks: number }>();
-				for (const row of state.results) {
+				for (const row of squadResults(state)) {
 					const sum = byAthlete.get(String(row.athlete)) ?? { xp: 0, blocks: 0 };
 					byAthlete.set(String(row.athlete), {
 						xp: sum.xp + Number(row.score),
@@ -758,7 +767,7 @@ export const mockSupabase = async (
 					return;
 				}
 
-				const rows = [...state.results];
+				const rows = squadResults(state);
 				await state.holdListResults;
 				await json(route, rows);
 
