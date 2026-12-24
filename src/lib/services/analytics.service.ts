@@ -20,8 +20,8 @@ import { readLocal, removeLocal, storedList } from '#lib/utils/storage.utils.js'
 import { Capacitor } from '@capacitor/core';
 
 // Product analytics. Screens call `track(name, props)` and nothing else: the context every
-// event carries is added here. The locale, squad and coach stores push in what they know, as
-// `haptics.store` does for the vibration switch, so this service imports no store.
+// event carries is added here. The locale, look, squad and coach stores push in what they know,
+// as `haptics.store` does for the vibration switch, so this service imports no store.
 
 interface Context {
 	locale: Locale;

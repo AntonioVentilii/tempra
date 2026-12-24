@@ -48,7 +48,7 @@ export const BLOCK_ENDING_S = 10;
 /** Latest blocks a roster sparkline draws. */
 export const SPARKLINE_BLOCKS = 12;
 
-/** Fallback polling interval when realtime is unavailable. */
+/** How often the squad and the results are read again, always: the safety net under realtime. */
 export const CONFIG_POLL_MS = 20_000;
 export const RESULTS_POLL_MS = 10_000;
 
