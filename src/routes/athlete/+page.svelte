@@ -37,7 +37,7 @@
 	import { deviceId } from '#lib/utils/device.utils.js';
 	import { t } from '#lib/utils/i18n.utils.js';
 	import { isNullish, nonNullish } from '#lib/utils/nullish.utils.js';
-	import { accuracyOf, adaptDifficulty, meanRtOf, tempraIndex } from '#lib/utils/scoring.utils.js';
+	import { adaptDifficulty, blockResultOf } from '#lib/utils/scoring.utils.js';
 	import { toSeconds } from '#lib/utils/time.utils.js';
 	import { onMount } from 'svelte';
 
@@ -197,25 +197,22 @@
 			return;
 		}
 
-		const accuracy = accuracyOf(games);
-		const meanRt = meanRtOf(games);
-		const result: BlockResult = {
+		const result = blockResultOf({
 			at: new Date().toISOString(),
 			athlete: $athleteNameStore,
 			difficulty: sessionDifficulty,
-			score: games.reduce((s, g) => s + g.score, 0),
-			accuracy,
-			mean_rt_ms: meanRt,
-			index: tempraIndex({ accuracy, meanRt, difficulty: sessionDifficulty }),
-			duration_ms: durationMs,
-			games
-		};
+			games,
+			durationMs
+		});
 		lastResult = result;
 		progressBefore = myProgress;
 		addResult({ result, code: squad.code });
 
 		if (squad.config.auto_adapt) {
-			nextDifficulty = adaptDifficulty({ current: sessionDifficulty, accuracy });
+			nextDifficulty = adaptDifficulty({
+				current: sessionDifficulty,
+				accuracy: result.accuracy
+			});
 			writeAdaptedDifficulty({ athlete: result.athlete, difficulty: nextDifficulty });
 		} else {
 			nextDifficulty = undefined;

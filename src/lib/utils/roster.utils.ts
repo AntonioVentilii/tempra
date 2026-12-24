@@ -5,6 +5,7 @@ import type { AthleteTotals, RemoteResult } from '#lib/types/result.js';
 import { t, type I18nKey } from '#lib/utils/i18n.utils.js';
 import { isNullish, nonNullish } from '#lib/utils/nullish.utils.js';
 import { NO_PROGRESS } from '#lib/utils/progress.utils.js';
+import { meanOf } from '#lib/utils/scoring.utils.js';
 
 const TREND_WINDOW = 3;
 const TREND_MIN_DELTA = 3;
@@ -63,10 +64,8 @@ export const trendOf = (indices: number[]): Trend => {
 		return 'flat';
 	}
 
-	const mean = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / xs.length;
-	const recent = mean(indices.slice(-TREND_WINDOW));
-	const before = mean(indices.slice(-TREND_WINDOW * 2, -TREND_WINDOW));
-	const delta = recent - before;
+	const delta =
+		meanOf(indices.slice(-TREND_WINDOW)) - meanOf(indices.slice(-TREND_WINDOW * 2, -TREND_WINDOW));
 
 	return delta >= TREND_MIN_DELTA ? 'up' : delta <= -TREND_MIN_DELTA ? 'down' : 'flat';
 };
@@ -105,8 +104,6 @@ export const buildRoster = ({
 		const chronological = rows.slice().reverse();
 		const indices = chronological.map(indexOf).filter(nonNullish);
 		const accuracies = chronological.map((r) => Number(r.accuracy));
-		const mean = (xs: number[]) => (xs.length > 0 ? xs.reduce((a, b) => a + b, 0) / xs.length : 0);
-
 		const progress = totalsByName.get(name) ?? NO_PROGRESS;
 
 		return {
@@ -114,8 +111,8 @@ export const buildRoster = ({
 			blocks: progress.blocks,
 			lastAt: rows[0]?.created_at,
 			lastIndex: indices.at(-1),
-			meanAccuracy: mean(accuracies),
-			meanIndex: Math.round(mean(indices)),
+			meanAccuracy: meanOf(accuracies),
+			meanIndex: Math.round(meanOf(indices)),
 			indices,
 			trend: trendOf(indices),
 			xp: progress.xp,

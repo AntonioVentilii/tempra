@@ -27,6 +27,7 @@ import { knownProgram } from '#lib/utils/config.utils.js';
 import { knownLook } from '#lib/utils/look.utils.js';
 import { isNullish } from '#lib/utils/nullish.utils.js';
 import { NO_PROGRESS } from '#lib/utils/progress.utils.js';
+import { trialsOf } from '#lib/utils/scoring.utils.js';
 import { localDayOf } from '#lib/utils/time.utils.js';
 
 const normaliseConfig = (raw: unknown): SquadConfig => {
@@ -119,7 +120,6 @@ export const updateSquadConfig = async ({
 };
 
 export const submitResult = async ({ code, result, account }: OutgoingResult): Promise<void> => {
-	const trials = result.games.reduce((s, g) => s + g.correct + g.wrong, 0);
 	// The server counts the block for whoever's token comes with it: none when nobody played signed in.
 	const client = isNullish(account) ? anonymousSupabase() : supabase();
 	const { error } = await client.rpc('submit_result', {
@@ -130,7 +130,7 @@ export const submitResult = async ({ code, result, account }: OutgoingResult): P
 		p_score: result.score,
 		p_accuracy: Number(result.accuracy.toFixed(4)),
 		p_mean_rt_ms: result.mean_rt_ms,
-		p_trials: trials,
+		p_trials: trialsOf(result.games),
 		p_duration_ms: result.duration_ms,
 		p_params: {
 			// The device's time of the block: a second send of the same result is stored once.
