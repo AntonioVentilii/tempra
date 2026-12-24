@@ -294,6 +294,7 @@ export interface AthleteHistoryProps {
 	name: string;
 	/** The athlete's blocks, newest first. */
 	results: RemoteResult[];
+	busy: boolean;
 	onClose: () => void;
 	onDelete: () => void;
 }

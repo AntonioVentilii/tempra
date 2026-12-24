@@ -7,7 +7,7 @@
 	import type { AthleteHistoryProps } from '#lib/types/look.js';
 	import { t } from '#lib/utils/i18n.utils.js';
 
-	let { name, results, onClose, onDelete }: AthleteHistoryProps = $props();
+	let { name, results, busy, onClose, onDelete }: AthleteHistoryProps = $props();
 </script>
 
 <!-- The chosen athlete's blocks, open under the roster until the coach closes them. -->
@@ -23,6 +23,7 @@
 		<TextButton
 			label={t({ locale: $localeStore, key: 'coach.athlete.delete' })}
 			data-tid="athlete-delete"
+			disabled={busy}
 			onclick={onDelete}
 		/>
 	{/if}

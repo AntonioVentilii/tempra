@@ -109,6 +109,30 @@ test('a load already in flight cannot bring deleted results back', async ({ page
 	await expect(page.getByTestId('roster')).not.toContainText('Giulia');
 });
 
+test('the delete button waits while the results are being deleted', async ({ page }) => {
+	const state = await mockSupabase(page);
+	state.results.unshift(giuliaResult());
+	await page.goto(`/coach?code=${SQUAD_CODE}&key=${COACH_KEY}`);
+	await page
+		.getByTestId('roster')
+		.getByRole('button', { name: /Giulia/ })
+		.click();
+
+	let release = () => {};
+	const held = new Promise<void>((resolve) => (release = resolve));
+	await page.route('**/rest/v1/rpc/delete_athlete_results', async (route) => {
+		await held;
+		await route.fallback();
+	});
+	page.once('dialog', (dialog) => void dialog.accept());
+	await page.getByTestId('athlete-delete').click();
+	await expect(page.getByTestId('athlete-delete')).toBeDisabled();
+
+	release();
+	await expect(page.getByRole('status')).toContainText('Risultati di Giulia cancellati');
+	expect(state.calls.filter((c) => c.fn === 'delete_athlete_results')).toHaveLength(1);
+});
+
 test('coach deletes the squad and every result', async ({ page }) => {
 	const state = await mockSupabase(page);
 	state.results.unshift(giuliaResult());
