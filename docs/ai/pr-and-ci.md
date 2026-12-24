@@ -2,7 +2,7 @@
 
 ## 1. PR title
 
-Conventional Commits with a **required scope**: `type(scope): description`. The `pr-title` job rejects anything else. Verbs: `feat`, `fix`, `perf`, `refactor`, `style`, `docs`, `test`, `chore`, `build`, `ci`, `deps`, `revert`. Scopes in use: `games`, `looks`, `session`, `coach`, `athlete`, `home`, `i18n`, `scoring`, `supabase`, `realtime`, `analytics`, `pages`, `brand`, `repo`, `github`, `ci`, `actions`, `deps`, `npm-deps`, `ai` (for `docs/ai/**` and the agent pointer files), `release`, `mobile`. Prefer an existing scope; a new one names the area the change lives in.
+Conventional Commits with a **required scope**: `type(scope): description`. The `pr-title` job rejects anything else. Verbs: `feat`, `fix`, `perf`, `refactor`, `style`, `docs`, `test`, `chore`, `build`, `ci`, `deps`, `revert`. The usual scopes: `games`, `looks`, `session`, `coach`, `athlete`, `accounts`, `home`, `legal`, `site`, `i18n`, `scoring`, `supabase`, `realtime`, `analytics`, `pages`, `brand`, `repo`, `lint`, `github`, `ci`, `actions`, `deps`, `npm-deps`, `ai` (for `docs/ai/**` and the agent pointer files), `release`, `mobile`. Prefer an existing scope; a new one names the area the change lives in.
 
 Examples: `feat(games): add simon sequence`, `fix(realtime): resubscribe after reconnect`, `docs(ai): document the game contract`.
 
@@ -14,7 +14,7 @@ Follow [`.github/pull_request_template.md`](../../.github/pull_request_template.
 
 [Rule 2, scoped](./code-standard.md#2-scoped) and [rule 3, parallel, not stacked](./code-standard.md#3-parallel-not-stacked) of the code standard. What they mean in Tempra:
 
-- **One scope carries everything it needs to pass CI.** A new RPC travels with its migration, its wrapper in `squad.service.ts`, the mock in `e2e/supabase-mock.ts` and its spec; new copy travels with all three catalogs; a new coach parameter with `DEFAULT_SQUAD_CONFIG` and `default_squad_config()`. The [workflows](./workflows/) list each set.
+- **One scope carries everything it needs to pass CI.** A new RPC travels with its migration, its wrapper in the service of its topic, the mock in `e2e/supabase-mock.ts` and its spec; new copy travels with all three catalogs; a new coach parameter with `DEFAULT_SQUAD_CONFIG` and `default_squad_config()`. The [workflows](./workflows/) list each set.
 - **Merges are squash only**, so one PR is one commit on `main` and its title is the changelog line.
 - **Stack only on code another open PR adds:** a feature that calls an RPC still in review is stacked on it; docs, tooling and every other feature branch from `main`.
 
@@ -68,11 +68,11 @@ The ruleset for `main` lives only in the repository settings (Settings → Rules
 
 ## 8. Database changes
 
-Follow [`workflows/change-the-schema.md`](./workflows/change-the-schema.md). Never edit an applied migration, and apply a new one to the live project before merging, since the deploy runs on every push to `main`. The one exception, a migration that takes away something the deployed client still uses, is applied right after the deploy ([step 7](./workflows/change-the-schema.md)).
+Follow [`workflows/change-the-schema.md`](./workflows/change-the-schema.md). Never edit an applied migration, and apply a new one to the live project, after the owner's yes, before merging, since the deploy runs on every push to `main`. The one exception, a migration that takes away something the deployed client still uses, is applied right after the deploy ([step 7](./workflows/change-the-schema.md)).
 
 ## 9. Dependencies
 
-Dependabot opens weekly PRs: one grouped PR for npm minor and patch bumps, one per GitHub Action. Major npm bumps are ignored by config and done by hand in their own `chore(npm-deps)` or `deps(...)` PR, with the migration notes in the body. Merge a green dependabot PR with squash; never force a lockfile by hand.
+Dependabot opens weekly PRs: one grouped PR for npm minor and patch bumps, one per GitHub Action. Major npm bumps are ignored by config and done by hand in their own `chore(npm-deps)` or `deps(...)` PR, with the migration notes in the body. The owner merges a green dependabot PR, with squash; never force a lockfile by hand.
 
 ## 10. Commits
 

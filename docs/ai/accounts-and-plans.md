@@ -36,7 +36,7 @@ No numbers live here. Each value has one home, named below; a number that is not
 4. **Earlier history.** On accept the athlete chooses whether the new coach also sees the results from before. Two buttons, none preselected, changeable later from the profile.
 5. **Switching.** Accepting while linked to another coach warns the athlete, ends the old link and notifies the old coach. An athlete may leave or switch coach without the coach's permission.
 
-Seats are counted per coach, over every athlete they hold, in a squad or avulso. The count lives in one function and is checked in one trigger. Today these are `coach_seats()` and `coaching_links_seats`. From F the count is the plan version's seat limit, per coach.
+Seats are counted per coach, over every athlete they hold, in a squad or avulso. The count lives in one function and is checked in one trigger. Today these are `coach_athletes()` and `coaching_links_seats`, against the limit `coach_seats()` gives. From F that limit is the plan version's, per coach.
 
 ## Who sees what
 
@@ -88,13 +88,11 @@ A coach may have a coach of their own (one or none), in a squad or avulso, and t
 
 ## What changes in the merged code
 
-Correction PRs before E (B, C and D built per-squad membership). Every production migration still needs Antonio's yes. Done: the audit log (`audit_log`, [`backend/README.md`](./backend/README.md#audit-log)); the coaching link (`coaching_links`, with `squad_members` for coaches only and removal ending the link with its grace; [`backend/README.md`](./backend/README.md#squads-and-accounts)); seats per coach (`coach_seats()`, checked on the links); joining as an explicit accept that ends the previous link, asks about earlier results and waits when the coach is full (`coaching_waits`), with `my_coach`, `share_history` and `leave_coach` for the athlete; invites by handle, into a squad or with none (`coach_invites`, `my_athletes`); results of the person (`results.squad_id` optional, `results.link_id`, the coach deletes only results without an account, `squad_progress` counts names only); one visibility rule (`may_see_result`, [`backend/README.md`](./backend/README.md#who-sees-a-persons-results)) used by every read of results, without the archive yet; the program per athlete on the link (`program`, `set_athlete_program`, read through `get_squad`).
+Correction PRs before E (B, C and D built per-squad membership). Every production migration still needs Antonio's yes. Done: the audit log (`audit_log`, [`backend/README.md`](./backend/README.md#audit-log)); the coaching link (`coaching_links`, with `squad_members` for coaches only and removal ending the link with its grace; [`backend/README.md`](./backend/README.md#squads-and-accounts)); seats per coach (`coach_seats()`, checked on the links); joining as an explicit accept that ends the previous link, asks about earlier results and waits when the coach is full (`coaching_waits`), with `my_coach`, `share_history`, `leave_coach` and `stop_waiting` for the athlete; invites by handle, into a squad or with none (`coach_invites`, `my_athletes`); results of the person (`results.squad_id` optional, `results.link_id`, the coach deletes only results without an account, `squad_progress` counts names only); one visibility rule (`link_shows`, [`backend/README.md`](./backend/README.md#who-sees-a-persons-results)) used by every read of results, without the archive yet; the program per athlete on the link (`program`, `set_athlete_program`, read through `get_squad`).
 
 1. **The archive permission**: an athlete grants a former coach the results made together, and revokes it; the visibility rule gains its third case then.
 2. **Playing without a squad**: an avulso athlete plays their program (`my_program`) and sends results with no code (`submit_result` already takes none).
 3. **The coach's template**: the program an avulso athlete starts from; today the default.
-
-Outside accounts, a small PR of its own: game order and block by rounds.
 
 ## E, F and G against this model
 
