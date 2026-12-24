@@ -113,6 +113,23 @@ test('the coach publishes and the athlete reads it again at once, on the squad s
 		timeout: 5_000
 	});
 	await expect(page.getByText('Parametri aggiornati dal coach')).toBeVisible();
+	// Still the one channel joined at first: the athlete never leaves the coach's live roster.
+	expect(state.joined).toHaveLength(1);
+});
+
+test('the squad hears the game again after the channel comes back mid-block', async ({ page }) => {
+	const state = await mockSupabase(page);
+	state.config = { ...state.config, games: ['stroop'] };
+	await joinSquad(page, { name: 'Marco' });
+	await page.getByTestId('start-block').click();
+	await expect.poll(() => state.tracked.at(-1)).toMatchObject({ status: 'block', game: 'stroop' });
+
+	const joins = state.joined.length;
+	const said = state.tracked.length;
+	await state.dropSockets();
+	await expect.poll(() => state.joined.length, { timeout: 15_000 }).toBeGreaterThan(joins);
+	await expect.poll(() => state.tracked.length).toBeGreaterThan(said);
+	expect(state.tracked.at(-1)).toMatchObject({ status: 'block', game: 'stroop' });
 });
 
 test('signed in, the athlete’s blocks carry the account and their progress comes from it', async ({

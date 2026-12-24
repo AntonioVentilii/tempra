@@ -39,7 +39,7 @@
 	import { isNullish, nonNullish } from '#lib/utils/nullish.utils.js';
 	import { accuracyOf, adaptDifficulty, meanRtOf, tempraIndex } from '#lib/utils/scoring.utils.js';
 	import { toSeconds } from '#lib/utils/time.utils.js';
-	import { onMount } from 'svelte';
+	import { onMount, untrack } from 'svelte';
 
 	type View = 'home' | 'session' | 'summary';
 
@@ -59,6 +59,7 @@
 	} = $derived(ATHLETE_VIEWS);
 
 	const squad = $derived($squadStore);
+	const code = $derived(squad?.code);
 	const myHistory = $derived($resultsStore.filter((r) => r.athlete === $athleteNameStore));
 	const earlierBlocks = $derived(myHistory.filter((r) => r.at !== lastResult?.at));
 	// Signed in, the person's own wherever they played; otherwise, or until it is read, the device's.
@@ -73,7 +74,12 @@
 	// The progress the summary adds the last block to, taken just before it counts.
 	let progressBefore = $state<AthleteProgress>(NO_PROGRESS);
 
+	// The last thing said to the squad, said again when the channel comes back after a drop.
+	let presence: { status: PresenceStatus; game?: GameKey } = { status: 'idle' };
+
 	const announce = (status: PresenceStatus, game?: GameKey) => {
+		presence = { status, game };
+
 		if (isNullish(channel) || $athleteNameStore.length === 0) {
 			return;
 		}
@@ -109,9 +115,10 @@
 		}
 	};
 
-	const refreshConfig = async ({ announce: say }: { announce: boolean }) => {
+	// Reads the squad again and answers whether anything changed.
+	const refreshConfig = async (): Promise<boolean> => {
 		if (isNullish(squad)) {
-			return;
+			return false;
 		}
 
 		try {
@@ -120,36 +127,42 @@
 			if (nonNullish(fresh) && fresh.updated_at !== squad.updated_at) {
 				setSquad(fresh);
 
-				if (say) {
-					toast(t({ locale: $localeStore, key: 'athlete.config.live' }));
-				}
+				return true;
 			}
 		} catch {
 			// Offline: keep the cached config, the poll retries.
 		}
+
+		return false;
 	};
 
-	// One channel per joined squad: config pushes in, presence out. A slow poll backs it up.
+	const refreshAndSay = async () => {
+		if (await refreshConfig()) {
+			toast(t({ locale: $localeStore, key: 'athlete.config.live' }));
+		}
+	};
+
+	// One channel per joined squad: config pushes in, presence out. A slow poll backs it up. It
+	// follows the code alone: a new config must not drop the athlete from the coach's live roster.
 	$effect(() => {
-		if (isNullish(squad)) {
+		if (isNullish(code)) {
 			return;
 		}
 
-		const code = squad.code;
-		void refreshConfig({ announce: false });
+		void untrack(refreshConfig);
 		channel = joinSquadChannel({
 			code,
 			presenceKey: `athlete:${deviceId()}`,
-			onConfigChanged: () => void refreshConfig({ announce: true }),
+			onConfigChanged: () => void refreshAndSay(),
 			onStatus: (live) => {
 				realtimeLive = live;
 
 				if (live) {
-					announce(view === 'session' ? 'block' : 'idle');
+					announce(presence.status, presence.game);
 				}
 			}
 		});
-		const poll = setInterval(() => void refreshConfig({ announce: true }), CONFIG_POLL_MS);
+		const poll = setInterval(() => void refreshAndSay(), CONFIG_POLL_MS);
 
 		return () => {
 			channel?.leave();
