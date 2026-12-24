@@ -42,6 +42,7 @@
 	import { athletePath } from '#lib/utils/paths.utils.js';
 	import { buildRoster } from '#lib/utils/roster.utils.js';
 	import { onMount, tick } from 'svelte';
+	import { hasGames } from './has-games.js';
 	import MyAthletesPanel from './MyAthletesPanel.svelte';
 	import SquadPeoplePanel from './SquadPeoplePanel.svelte';
 
@@ -163,13 +164,7 @@
 	};
 
 	const publish = async (draft: SquadConfig) => {
-		if (isNullish(session)) {
-			return;
-		}
-
-		if (draft.games.length === 0) {
-			toast(t({ locale: $localeStore, key: 'coach.games.min' }));
-
+		if (isNullish(session) || !hasGames(draft)) {
 			return;
 		}
 

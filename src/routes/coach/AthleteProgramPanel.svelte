@@ -10,6 +10,7 @@
 	import { memberName } from '#lib/utils/invite.utils.js';
 	import { isNullish, nonNullish } from '#lib/utils/nullish.utils.js';
 	import { onMount } from 'svelte';
+	import { hasGames } from './has-games.js';
 
 	/*
 	 * One athlete's program, opened from a squad's members (with its session and the squad's program)
@@ -71,10 +72,7 @@
 			inSquad={nonNullish(session)}
 			config={{ ...start, ...overrides }}
 			busy={runner.busy}
-			onSave={(program) =>
-				program.games.length === 0
-					? toast(t({ locale: $localeStore, key: 'coach.games.min' }))
-					: save(programOverrides({ base: start, program }))}
+			onSave={(program) => hasGames(program) && save(programOverrides({ base: start, program }))}
 			onReset={() => save({})}
 			{onClose}
 		/>
