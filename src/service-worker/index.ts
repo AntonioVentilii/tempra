@@ -64,7 +64,8 @@ sw.addEventListener('fetch', (event) => {
 				}
 			}
 
-			// Pages: network first so a fresh deploy wins, cache (then the shell) when offline.
+			// Anything else, such as an address the app does not list: network first, then the copy of an
+			// earlier visit.
 			try {
 				const response = await fetch(request);
 
@@ -74,7 +75,7 @@ sw.addEventListener('fetch', (event) => {
 
 				return response;
 			} catch {
-				const cached = (await cache.match(request)) ?? (await cache.match('/404.html'));
+				const cached = await cache.match(request);
 
 				if (cached) {
 					return cached;
