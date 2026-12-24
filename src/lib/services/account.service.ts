@@ -159,6 +159,10 @@ export const accountOnDevice = (): string | undefined => readLocal<string>(HOLDE
 export const currentUserId = async (): Promise<string | undefined> =>
 	(await supabase().auth.getSession()).data.session?.user.id;
 
+/** Whether the device holds an account whose session cannot say so yet: offline, or just back. */
+export const sessionPending = async (): Promise<boolean> =>
+	nonNullish(accountOnDevice()) && isNullish(await currentUserId());
+
 /**
  * Deletes the signed-in person's account for good (`delete_my_account`), then forgets the session on
  * this device only: the server already dropped it with the person.
@@ -182,6 +186,16 @@ export const watchSignIn = (onChange: (signIn: SignIn) => void) => {
 			writeLocal(HOLDER_KEY, userId);
 		} else if (event === 'SIGNED_OUT') {
 			removeLocal(HOLDER_KEY);
+		} else {
+			// Nobody at the start: with no error the session ended while no page was listening, and there
+			// is none to wait for.
+			void supabase()
+				.auth.getSession()
+				.then((found) => {
+					if (isNullish(found.data.session) && isNullish(found.error)) {
+						removeLocal(HOLDER_KEY);
+					}
+				});
 		}
 
 		if (userId === current) {

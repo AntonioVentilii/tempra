@@ -1,6 +1,13 @@
 import { expect, type Page, type Route } from '@playwright/test';
 import { test } from './look';
-import { expireSession, joinSquad, mockSupabase, signIn, SQUAD_CODE } from './supabase-mock';
+import {
+	expireSession,
+	joinSquad,
+	mockSupabase,
+	signIn,
+	SQUAD_CODE,
+	TEST_USER_ID
+} from './supabase-mock';
 
 const queued = (athlete: string, account?: string) => ({
 	code: SQUAD_CODE,
@@ -29,6 +36,15 @@ const outbox = (page: Page): Promise<string[]> =>
 		)
 	);
 
+// Shorter than any length a coach can pick, and played to its end without an answer.
+const SHORT_BLOCK = { block_duration_s: 12, game_duration_s: 8, games: ['trail'] };
+const playBlock = async (page: Page) => {
+	await page.getByTestId('start-block').click();
+	await expect(page.getByRole('heading', { name: 'Blocco completato' })).toBeVisible({
+		timeout: 30_000
+	});
+};
+
 test('queued results for a deleted squad are all dropped, not retried forever', async ({
 	page
 }) => {
@@ -44,13 +60,10 @@ test('queued results for a deleted squad are all dropped, not retried forever', 
 
 test('a block for a squad the coach has deleted is not said to go out later', async ({ page }) => {
 	const state = await mockSupabase(page);
-	state.config = { ...state.config, block_duration_s: 12, game_duration_s: 8, games: ['trail'] };
+	state.config = { ...state.config, ...SHORT_BLOCK };
 	await joinSquad(page, { name: 'Marco' });
 	state.squadDeleted = true;
-	await page.getByTestId('start-block').click();
-	await expect(page.getByRole('heading', { name: 'Blocco completato' })).toBeVisible({
-		timeout: 30_000
-	});
+	await playBlock(page);
 	await expect(page.getByRole('status')).toContainText('Codice non trovato');
 	expect(await outbox(page)).toEqual([]);
 });
@@ -105,10 +118,7 @@ test('a block queued while another result is in flight is not lost', async ({ pa
 
 	await page.reload();
 	await expect(page.getByTestId('athlete-home')).toBeVisible();
-	await page.getByTestId('start-block').click();
-	await expect(page.getByRole('heading', { name: 'Blocco completato' })).toBeVisible({
-		timeout: 30_000
-	});
+	await playBlock(page);
 	await expect.poll(() => outbox(page)).toEqual(['Giulia', 'Marco']);
 
 	release();
@@ -138,7 +148,7 @@ test('a block played offline with a session to refresh still goes out with its a
 	page
 }) => {
 	const state = await mockSupabase(page);
-	state.config = { ...state.config, block_duration_s: 12, game_duration_s: 8, games: ['trail'] };
+	state.config = { ...state.config, ...SHORT_BLOCK };
 	await signIn(page);
 	await joinSquad(page, { name: 'Marco' });
 
@@ -147,10 +157,7 @@ test('a block played offline with a session to refresh still goes out with its a
 	const offline = (route: Route) => route.abort();
 	await page.route('**/*.supabase.co/**', offline);
 	await page.reload();
-	await page.getByTestId('start-block').click();
-	await expect(page.getByRole('heading', { name: 'Blocco completato' })).toBeVisible({
-		timeout: 30_000
-	});
+	await playBlock(page);
 	await expect.poll(() => outbox(page)).toEqual(['Marco']);
 
 	await page.unroute('**/*.supabase.co/**', offline);
@@ -159,4 +166,47 @@ test('a block played offline with a session to refresh still goes out with its a
 	expect(state.calls.filter((c) => c.fn === 'submit_result')).toEqual([
 		expect.objectContaining({ signedIn: true })
 	]);
+});
+
+test('back in signal, a waiting block goes out as soon as its person is signed in again', async ({
+	page
+}) => {
+	const state = await mockSupabase(page);
+	await page.clock.install();
+	await signIn(page);
+	await joinSquad(page, { name: 'Marco' });
+	await seedOutbox(page, [queued('Marco', TEST_USER_ID)]);
+	await expireSession(page);
+	const offline = (route: Route) => route.abort();
+	await page.route('**/*.supabase.co/**', offline);
+	// The library gives up on the session after half a minute, which the account page shows, and for
+	// a while answers nobody without asking again.
+	await page.goto('/account');
+	await expect(async () => {
+		await page.clock.fastForward('00:10');
+		await expect(page.locator('#account-email')).toBeVisible({ timeout: 500 });
+	}).toPass();
+	await page.getByRole('link', { name: 'Atleta' }).first().click();
+	await expect(page.getByTestId('athlete-home')).toBeVisible();
+	await page.unroute('**/*.supabase.co/**', offline);
+	await page.evaluate(() => window.dispatchEvent(new Event('online')));
+
+	expect(await outbox(page)).toEqual(['Marco']);
+	await expect(async () => {
+		await page.clock.fastForward('00:10');
+		expect(await outbox(page)).toEqual([]);
+	}).toPass();
+	expect(state.calls.filter((c) => c.fn === 'submit_result')).toEqual([
+		expect.objectContaining({ signedIn: true })
+	]);
+});
+
+test('an account whose session has ended elsewhere holds no block back', async ({ page }) => {
+	const state = await mockSupabase(page);
+	state.config = { ...state.config, ...SHORT_BLOCK };
+	await page.addInitScript(() => localStorage.setItem('tempra.account.holder', '"user-1"'));
+	await joinSquad(page, { name: 'Marco' });
+	await playBlock(page);
+	await expect(page.getByRole('status')).toContainText('Inviato al coach');
+	expect(state.results).toHaveLength(1);
 });

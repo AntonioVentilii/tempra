@@ -5,7 +5,7 @@
 	import { CONFIG_POLL_MS, SQUAD_CODE_LENGTH } from '#lib/constants/config.constants.js';
 	import { track } from '#lib/services/analytics.service.js';
 	import { joinSquadChannel, type SquadChannel } from '#lib/services/realtime.service.js';
-	import { accountOnDevice } from '#lib/services/account.service.js';
+	import { accountOnDevice, sessionPending } from '#lib/services/account.service.js';
 	import { getSquad } from '#lib/services/squad.service.js';
 	import { signInStore } from '#lib/stores/account.store.js';
 	import { localeStore } from '#lib/stores/locale.store.js';
@@ -126,6 +126,11 @@
 		}
 
 		try {
+			// Asked now, the server would answer with the squad's program and not the person's own.
+			if (await sessionPending()) {
+				return;
+			}
+
 			const fresh = await getSquad({ code: squad.code });
 
 			if (nonNullish(fresh) && fresh.updated_at !== squad.updated_at) {
@@ -176,6 +181,13 @@
 		window.addEventListener('online', onOnline);
 
 		return () => window.removeEventListener('online', onOnline);
+	});
+
+	// The signal can be back well before the session is: the person's own blocks wait for it.
+	$effect(() => {
+		if ($signInStore.status === 'signed-in') {
+			void flushOutbox();
+		}
 	});
 
 	const rename = (typed: string) => {
@@ -237,13 +249,11 @@
 		offerLooks();
 		track('block_finished', { seconds: toSeconds(durationMs) });
 
-		const outgoing = {
+		const outcome = await sendResult({
 			code: squad.code,
 			result,
 			account: signedInUserId($signInStore) ?? accountOnDevice()
-		};
-
-		const outcome = await sendResult(outgoing);
+		});
 
 		if (outcome === 'sent') {
 			void channel?.announceResult();
