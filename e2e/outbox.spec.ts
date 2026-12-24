@@ -1,11 +1,12 @@
 import { expect, type Page } from '@playwright/test';
 import { test } from './look';
-import { mockSupabase, signIn, SQUAD_CODE } from './supabase-mock';
+import { joinSquad, mockSupabase, signIn, SQUAD_CODE } from './supabase-mock';
 
 const queued = (athlete: string, account?: string) => ({
 	code: SQUAD_CODE,
 	account,
 	result: {
+		at: '2026-12-13T10:00:00.000Z',
 		athlete,
 		difficulty: 3,
 		score: 40,
@@ -47,31 +48,26 @@ test('queued results stay queued, in order, while the network is down', async ({
 	await page.route('**/rest/v1/rpc/submit_result', (route) => route.abort());
 	await seedOutbox(page, [queued('Giulia'), queued('Marco')]);
 
-	const failed = page.waitForEvent('requestfailed', (r) => r.url().endsWith('/submit_result'));
-	await page.goto('/athlete');
-	await failed;
+	let refused = 0;
+	page.on('requestfailed', (r) => (refused += r.url().endsWith('/submit_result') ? 1 : 0));
+	await joinSquad(page, { name: 'Giulia' });
+	await expect.poll(() => refused).toBe(1);
+	// The page handled the failure once it draws how many blocks wait.
+	await expect(page.getByText('2 risultati in attesa')).toBeVisible();
 	expect(await outbox(page)).toEqual(['Giulia', 'Marco']);
 	expect(state.results).toHaveLength(0);
 });
 
 test('a block queued while another result is in flight is not lost', async ({ page }) => {
 	const state = await mockSupabase(page);
-	state.config = { ...state.config, block_duration_s: 60, game_duration_s: 20, games: ['trail'] };
+	state.config = { ...state.config, block_duration_s: 12, game_duration_s: 8, games: ['trail'] };
+	await joinSquad(page, { name: 'Marco' });
 
-	await page.goto('/athlete');
-	await page.fill('#join-code', SQUAD_CODE);
-	await page.fill('#join-name', 'Marco');
-	await page.getByTestId('join-submit').click();
-	await expect(page.getByTestId('athlete-home')).toBeVisible();
-
-	// A short block, as in athlete.spec.ts, and one older result waiting to go.
-	await page.evaluate((item) => {
-		const squad = JSON.parse(localStorage.getItem('tempra.squad') ?? '{}');
-		squad.config.block_duration_s = 12;
-		squad.config.game_duration_s = 8;
-		localStorage.setItem('tempra.squad', JSON.stringify(squad));
-		localStorage.setItem('tempra.outbox', JSON.stringify([item]));
-	}, queued('Giulia'));
+	// One older result waiting to go when the page opens again.
+	await page.evaluate(
+		(item) => localStorage.setItem('tempra.outbox', JSON.stringify([item])),
+		queued('Giulia')
+	);
 
 	// The older result hangs in flight; the block's own send fails, so it joins the queue.
 	let release = () => {};

@@ -39,7 +39,8 @@ test('a short block ends on its own, shows the summary and submits the result', 
 	page
 }) => {
 	const state = await mockSupabase(page);
-	state.config = { ...state.config, block_duration_s: 60, game_duration_s: 20, games: ['trail'] };
+	// Shorter than any length a coach can pick: the runner takes the config it is given.
+	state.config = { ...state.config, block_duration_s: 12, game_duration_s: 8, games: ['trail'] };
 
 	await page.goto('/athlete');
 	await page.fill('#join-code', SQUAD_CODE.toLowerCase());
@@ -47,34 +48,22 @@ test('a short block ends on its own, shows the summary and submits the result', 
 	await page.getByTestId('join-submit').click();
 	await expect(page.getByTestId('athlete-home')).toBeVisible();
 
-	// Shrink the block from the client side: the runner trusts the config it is given.
-	await page.evaluate(() => {
-		const raw = localStorage.getItem('tempra.squad');
-		const squad = JSON.parse(raw ?? '{}');
-		squad.config.block_duration_s = 12;
-		squad.config.game_duration_s = 8;
-		localStorage.setItem('tempra.squad', JSON.stringify(squad));
-	});
-	await page.reload();
-	await expect(page.getByTestId('athlete-home')).toBeVisible();
 	await page.getByTestId('start-block').click();
 
 	// Tap the Trail grid in order while it lasts.
 	await expect(page.locator('[data-answer]').first()).toBeVisible({ timeout: 10_000 });
 	for (let n = 1; n <= 3; n++) {
-		await page
-			.locator('[data-answer]', { hasText: new RegExp(`^${n}$`) })
-			.click({ timeout: 3000 })
-			.catch(() => undefined);
+		await page.locator('[data-answer]', { hasText: new RegExp(`^${n}$`) }).click();
 	}
 
 	await expect(page.getByRole('heading', { name: 'Blocco completato' })).toBeVisible({
 		timeout: 30_000
 	});
 	await expect(page.locator('[data-kpi-value]').first()).not.toHaveText('');
-	expect(state.calls.some((c) => c.fn === 'submit_result' && c.body.p_athlete === 'Marco')).toBe(
-		true
-	);
+	// Three right answers and none wrong, ten points each.
+	await expect
+		.poll(() => state.calls.find((c) => c.fn === 'submit_result')?.body)
+		.toMatchObject({ p_athlete: 'Marco', p_trials: 3, p_score: 30, p_accuracy: 1 });
 	// The coach hears about it, but nothing about Marco travels on the squad topic.
 	await expect
 		.poll(() => state.sent.filter((s) => s.event === 'result'))
