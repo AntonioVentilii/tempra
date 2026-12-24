@@ -235,6 +235,8 @@ export interface SquadCardProps {
 	realtimeLive: boolean;
 	/** When the coach last published the parameters. */
 	updatedAt: string | undefined;
+	/** Something is being saved or deleted: its answer is about this squad, so leaving waits for it. */
+	busy: boolean;
 	onCopyAthleteLink: () => void;
 	/** Only for a squad reached with its key: one the coach owns opens with the account. */
 	onCopyCoachLink: (() => void) | undefined;

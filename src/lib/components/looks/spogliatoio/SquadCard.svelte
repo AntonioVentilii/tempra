@@ -13,6 +13,7 @@
 		session,
 		realtimeLive,
 		updatedAt,
+		busy,
 		onCopyAthleteLink,
 		onCopyCoachLink,
 		onLeave
@@ -53,6 +54,7 @@
 		<button
 			class="text-fg-2 ml-auto cursor-pointer py-1 text-sm underline underline-offset-4"
 			data-tid="coach-leave"
+			disabled={busy}
 			onclick={onLeave}
 		>
 			{t({ locale: $localeStore, key: 'coach.leave' })}

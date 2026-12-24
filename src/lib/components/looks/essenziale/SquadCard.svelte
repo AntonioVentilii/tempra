@@ -13,6 +13,7 @@
 		session,
 		realtimeLive,
 		updatedAt,
+		busy,
 		onCopyAthleteLink,
 		onCopyCoachLink,
 		onLeave
@@ -56,6 +57,7 @@
 	<TextButton
 		label={t({ locale: $localeStore, key: 'coach.leave' })}
 		data-tid="coach-leave"
+		disabled={busy}
 		onclick={onLeave}
 	/>
 </section>

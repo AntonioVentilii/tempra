@@ -314,6 +314,7 @@
 {:else}
 	<SquadCard
 		{session}
+		{busy}
 		{realtimeLive}
 		{updatedAt}
 		onCopyAthleteLink={() =>
