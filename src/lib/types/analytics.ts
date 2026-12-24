@@ -18,4 +18,4 @@ export type ScreenClass = (typeof SCREEN_CLASSES)[number];
 export type EntryPoint = 'home' | 'athlete' | 'coach' | 'share' | 'other';
 
 /** Where a look was changed from (stage 2). */
-export type LookChangeSource = 'offer' | 'button' | 'settings';
+export type LookChangeSource = 'offer' | 'settings';
