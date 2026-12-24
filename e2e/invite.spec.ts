@@ -373,6 +373,28 @@ test('an athlete accepts an invite by handle with an answer, and declines anothe
 	});
 });
 
+test('accepting an invite by handle with no seat left is a wait', async ({ page }) => {
+	const state = await mockSupabase(page);
+	state.people = { ...state.people, seats: 0 };
+	state.myInvites = [
+		{
+			id: 'inv-1',
+			coach: 'Olga',
+			squad: null,
+			since: '2026-12-18T10:00:00Z',
+			switches: false,
+			current_coach: null
+		}
+	];
+	await signIn(page);
+	await page.fill('#account-handle', 'giulia_r');
+	await page.getByRole('button', { name: 'Salva' }).click();
+
+	await page.getByTestId('my-invite-share').click();
+	await expect(page.getByRole('status')).toContainText('Il coach ha finito i posti');
+	await expect(page.getByTestId('my-coach-waiting')).toBeVisible();
+});
+
 test("the coach sets one athlete's own program, keeping only what differs from the squad", async ({
 	page
 }) => {

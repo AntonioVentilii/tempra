@@ -373,6 +373,10 @@ const dropInvite = (state: MockState, body: Record<string, unknown>) => {
 	return null;
 };
 
+// What a mocked function gives back; an `Error` is the exception the SQL one raises.
+const answerRpc = (route: Route, answer: unknown) =>
+	answer instanceof Error ? json(route, { message: answer.message }, 400) : json(route, answer);
+
 // The invites by handle and the coach's people outside any squad.
 const HANDLE_RPCS: Record<string, (state: MockState, body: Record<string, unknown>) => unknown> = {
 	invite_by_handle: inviteHandle,
@@ -424,9 +428,20 @@ const HANDLE_RPCS: Record<string, (state: MockState, body: Record<string, unknow
 		return null;
 	},
 	answer_invite: (state, body) => {
+		if (!state.myInvites.some((one) => one.id === body.p_invite)) {
+			return new Error('unknown invite');
+		}
+
 		state.myInvites = state.myInvites.filter((one) => one.id !== body.p_invite);
 
-		return body.p_accept === true ? 'member' : 'declined';
+		if (body.p_accept !== true) {
+			return 'declined';
+		}
+
+		const status = peopleOf(state).full ? 'waiting' : 'active';
+		takeCoach(state, status, body.p_shares_history === true);
+
+		return status === 'waiting' ? 'waiting' : 'member';
 	}
 };
 
@@ -444,11 +459,18 @@ const PEOPLE_RPCS: Record<string, (state: MockState, body: Record<string, unknow
 		return null;
 	},
 	accept_join_request: (state, body) => {
-		const asked = state.people.requests.filter((one) => one.user_id === body.p_user);
-		state.people.requests = state.people.requests.filter((one) => !asked.includes(one));
-		state.people.members.push(
-			...asked.map((one) => ({ ...one, role: 'athlete' as const, owner: false }))
-		);
+		const asked = state.people.requests.find((one) => one.user_id === body.p_user);
+
+		if (isNullish(asked)) {
+			return new Error('no request');
+		}
+
+		if (peopleOf(state).full) {
+			return new Error('coach full');
+		}
+
+		state.people.requests = state.people.requests.filter((one) => one !== asked);
+		state.people.members.push({ ...asked, role: 'athlete', owner: false });
 
 		return null;
 	},
@@ -597,10 +619,7 @@ export const mockSupabase = async (
 				return;
 			}
 
-			const answer = handleRpc(state, body);
-			await (answer instanceof Error
-				? json(route, { message: answer.message }, 400)
-				: json(route, answer));
+			await answerRpc(route, handleRpc(state, body));
 
 			return;
 		}
@@ -609,7 +628,7 @@ export const mockSupabase = async (
 
 		if (nonNullish(peopleRpc)) {
 			if (!(await coachRefused(route, body))) {
-				await json(route, peopleRpc(state, body));
+				await answerRpc(route, peopleRpc(state, body));
 			}
 
 			return;
