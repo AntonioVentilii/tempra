@@ -110,7 +110,7 @@ export interface ProfileProps extends AccountFormProps {
 	onSave: (edits: ProfileEdits) => void;
 	/** The providers tied to the account; `undefined` until read. */
 	connections: Connections | undefined;
-	/** Leaves for the provider's page to tie it to the account. */
+	/** Ties the provider to the account: in the phone apps on the spot, on the web by leaving for its page. */
 	onLink: (provider: SignInProvider) => void;
 	onUnlink: (connection: Connection) => void;
 	onSignOut: () => void;
