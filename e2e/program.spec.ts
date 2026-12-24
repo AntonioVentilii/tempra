@@ -23,6 +23,8 @@ test('the coach sets a random game order and a block by rounds', async ({ page, 
 });
 
 test('a block by rounds plays each game its rounds in one order, then ends', async ({ page }) => {
+	const crashes: Error[] = [];
+	page.on('pageerror', (error) => crashes.push(error));
 	const state = await mockSupabase(page);
 	state.config = {
 		...state.config,
@@ -49,4 +51,10 @@ test('a block by rounds plays each game its rounds in one order, then ends', asy
 	expect([...games.slice(0, 2)].sort()).toEqual(['math', 'trail']);
 	// The block lasted what it really took: four games of two seconds at least.
 	expect(submit?.body.p_duration_ms).toBeGreaterThanOrEqual(4 * 2000);
+
+	// The whole summary arrives, its last part included, although a game is in it twice.
+	await expect(
+		page.getByText('Troppi errori: rallenta, punta alla risposta giusta.')
+	).toBeVisible();
+	expect(crashes).toEqual([]);
 });

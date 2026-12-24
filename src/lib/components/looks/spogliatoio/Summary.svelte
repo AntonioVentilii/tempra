@@ -77,7 +77,7 @@
 		</div>
 		{#if steps.current >= 2}
 			<div class="flex flex-wrap justify-end gap-1.5" in:fly={ARRIVE}>
-				{#each result.games as stats (stats.game)}
+				{#each result.games as stats, i (i)}
 					<Chip class="tnum">
 						{t({ locale: $localeStore, key: `game.${stats.game}.name` as I18nKey })}
 						{stats.correct}/{stats.correct + stats.wrong}
