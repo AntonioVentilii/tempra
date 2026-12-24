@@ -36,7 +36,7 @@ The patterns Tempra really uses, each with an example to copy. When the code hol
 - **Stored config is merged over the defaults** (`normaliseConfig`, `src/lib/services/squad.service.ts`), so rows written before a parameter existed keep working.
 - **Routes catch and tell the user.** A service error becomes a translated toast (`run`, `src/routes/coach/+page.svelte`); a transient poll failure is swallowed with a comment saying the poll retries (`load`, same file). A first read a screen has nothing to show without is tried again by itself (`untilRead`, `src/lib/utils/retry.utils.ts`).
 - **Never lose a result.** A block goes into the outbox before it is sent (`sendResult`), and what could not go is flushed in order as soon as it can go (`flushOutbox`, `src/lib/stores/outbox.store.ts`, says when); the outbox is a `storedList`, like the analytics queue.
-- **Guard against stale loads.** A generation counter bumped on every hand-over (`loadGeneration`, `src/routes/coach/+page.svelte`) stops an in-flight load from restoring deleted data.
+- **Guard against stale loads.** A generation counter bumped on every hand-over (`loadGeneration`, `src/routes/coach/+page.svelte`) stops an in-flight load from restoring deleted data. A check that runs after an `await` reads the store (`$squadStore`), not a `$derived` of it, which stands still once the page is left.
 - **Fire and forget around a reaction time.** Haptics are never awaited and never throw (`src/lib/services/haptics.service.ts`).
 
 ## Functions and values
