@@ -153,6 +153,22 @@ test('coach link restores the session on a new device', async ({ page }) => {
 	await expect(page.getByTestId('create-squad')).toBeVisible();
 });
 
+test('a squad without an owner counts no seats', async ({ page }) => {
+	const state = await mockSupabase(page);
+	await page.goto(`/coach?code=${SQUAD_CODE}&key=${COACH_KEY}`);
+	await expect.poll(() => state.calls.some((c) => c.fn === 'squad_people')).toBe(true);
+	await expect(page.locator('#c-msg')).toBeVisible();
+	await expect(page.getByTestId('squad-members')).toHaveCount(0);
+
+	// A coach with an account who joined it is listed.
+	state.people.members = [
+		{ user_id: 'user-9', name: 'Dario', role: 'coach', owner: false, since: '2026-12-01T10:00:00Z' }
+	];
+	await page.getByRole('button', { name: 'Aggiorna' }).click();
+	await expect(page.getByTestId('squad-members')).toContainText('Dario');
+	await expect(page.getByTestId('squad-members')).not.toContainText('posti atleta');
+});
+
 test('a signed-in coach owns the squad they create and finds it in their squads', async ({
 	page
 }) => {

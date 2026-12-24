@@ -13,7 +13,10 @@
 
 <Section title={t({ locale: $localeStore, key: 'coach.members.title' })} data-tid="squad-members">
 	{#snippet action()}
-		<SeatsLine athletes={people.athletes} seats={people.seats} />
+		<!-- The seats are the owner's: a squad without one has none to count. -->
+		{#if people.invitable.includes('athlete')}
+			<SeatsLine athletes={people.athletes} seats={people.seats} />
+		{/if}
 	{/snippet}
 
 	<WaitingList waiting={people.requests} full={people.full} {busy} {onAccept} {onDecline} />
