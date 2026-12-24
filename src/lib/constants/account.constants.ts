@@ -9,8 +9,6 @@ export const HANDLE_PATTERN = /^[a-z0-9_.]{3,20}$/;
  * Sign In / Providers → Email), printed by the e-mail templates as `{{ .Token }}`. The code lasts
  * 10 minutes ("Email OTP expiration").
  */
-export const EMAIL_CODE_LENGTH = 8;
-
 /** Longest name a person goes by, as the profiles migration checks it. */
 export const DISPLAY_NAME_MAX = 40;
 

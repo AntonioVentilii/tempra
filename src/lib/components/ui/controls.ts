@@ -1,8 +1,11 @@
 // What a look's form controls share, so each look's input and action draw only their own look.
-import { ATHLETE_NAME_MAX, SQUAD_CODE_LENGTH } from '#lib/constants/config.constants.js';
+import { ATHLETE_NAME_MAX } from '#lib/constants/config.constants.js';
 import type { HTMLButtonAttributes, HTMLInputAttributes } from 'svelte/elements';
 
-/** `code` a squad code: large, spaced, in capitals, never autofilled; `name` an athlete's; `text` any other line. */
+/**
+ * `code` a squad code: large, spaced, in capitals, never autofilled, and with no `maxlength`, which
+ * would cut the last letter of one pasted with a space before it; `name` an athlete's; `text` any other line.
+ */
 export type FieldKind = 'code' | 'name' | 'text';
 
 /** What every input of a kind takes, so a look's field passes only what is its own. */
@@ -11,8 +14,7 @@ export const FIELD_KIND: Record<FieldKind, HTMLInputAttributes> = {
 		inputmode: 'text',
 		autocomplete: 'off',
 		autocapitalize: 'characters',
-		spellcheck: false,
-		maxlength: SQUAD_CODE_LENGTH
+		spellcheck: false
 	},
 	name: { maxlength: ATHLETE_NAME_MAX, autocomplete: 'given-name' },
 	text: {}

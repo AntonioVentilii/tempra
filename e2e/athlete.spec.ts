@@ -84,6 +84,17 @@ test('a short block ends on its own, shows the summary and submits the result', 
 	await expect(page.getByTestId('athlete-history')).toBeVisible();
 });
 
+test('a code pasted with a space before it is still the whole code', async ({ page }) => {
+	await mockSupabase(page);
+	await page.goto('/athlete');
+	await page.locator('#join-code').focus();
+	// As a paste does, and unlike `fill`, this respects what the field lets in.
+	await page.evaluate((code) => document.execCommand('insertText', false, ` ${code}`), SQUAD_CODE);
+	await page.fill('#join-name', 'Marco');
+	await page.getByTestId('join-submit').click();
+	await expect(page.getByTestId('squad-code')).toHaveText(SQUAD_CODE);
+});
+
 test('unknown code is rejected with a readable error', async ({ page }) => {
 	await mockSupabase(page);
 	await page.goto('/athlete');
