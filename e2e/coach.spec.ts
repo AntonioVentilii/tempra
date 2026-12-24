@@ -109,6 +109,29 @@ test('a load already in flight cannot bring deleted results back', async ({ page
 	await expect(page.getByTestId('roster')).not.toContainText('Giulia');
 });
 
+test('the coach deletes the results sent without an account, never the person’s', async ({
+	page
+}) => {
+	const state = await mockSupabase(page);
+	state.results.unshift(giuliaResult(), {
+		...giuliaResult(),
+		id: 'r-account',
+		user_id: 'user-3',
+		params: { index: 91 }
+	});
+	await page.goto(`/coach?code=${SQUAD_CODE}&key=${COACH_KEY}`);
+	const giulia = page.getByTestId('roster').getByRole('button', { name: /Giulia/ });
+	await giulia.click();
+	page.once('dialog', (dialog) => void dialog.accept());
+	await page.getByTestId('athlete-delete').click();
+	await expect(page.getByRole('status')).toContainText('Risultati di Giulia cancellati');
+
+	// What is left is hers: still on the roster, with nothing for the coach to delete.
+	await giulia.click();
+	await expect(page.getByTestId('athlete-history').getByTestId('result')).toHaveCount(1);
+	await expect(page.getByTestId('athlete-delete')).toHaveCount(0);
+});
+
 test('the delete button waits while the results are being deleted', async ({ page }) => {
 	const state = await mockSupabase(page);
 	state.results.unshift(giuliaResult());

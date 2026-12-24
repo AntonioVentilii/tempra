@@ -25,6 +25,7 @@ const row = (over: Partial<RemoteResult>): RemoteResult => ({
 	duration_ms: 90000,
 	params: { index: 70 },
 	created_at: '2026-10-24T10:00:00Z',
+	user_id: null,
 	...over
 });
 

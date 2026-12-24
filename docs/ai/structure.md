@@ -16,6 +16,7 @@ src/
     athlete/+page.svelte      wiring (squad, realtime, outbox, presence, results) → join, home, BlockRunner, summary views
     coach/+page.svelte        wiring (session, the signed-in person's squads, realtime, polls, publish, erasure) → my squads, start, squad card, roster, history, config, results, delete views
     coach/SquadPeoplePanel.svelte the actions on who is in the open squad (links, members, requests), with the page's `run`, `erase` and load; the page reads the people with the rest of the squad → squad invites, squad members views
+    coach/AthleteHistoryPanel.svelte one athlete's blocks, opened from the roster, and deleting those sent without an account → athlete history view
     coach/MyAthletesPanel.svelte the signed-in coach's athletes outside any squad (invite by handle, avulso, waiting), read and acted on by itself
     coach/AthleteProgramPanel.svelte one athlete's own program, opened from a squad's members or the athletes without a squad
     account/CoachPanel.svelte  the signed-in athlete's coach on the profile: earlier results and leaving, read and acted on by itself

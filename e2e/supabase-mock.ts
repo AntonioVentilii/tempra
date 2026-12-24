@@ -647,6 +647,7 @@ export const mockSupabase = async (
 					mean_rt_ms: body.p_mean_rt_ms,
 					trials: body.p_trials,
 					duration_ms: body.p_duration_ms,
+					user_id: signedIn ? TEST_USER_ID : null,
 					params: body.p_params,
 					created_at: new Date().toISOString()
 				});
@@ -758,7 +759,10 @@ export const mockSupabase = async (
 				}
 
 				const before = state.results.length;
-				state.results = state.results.filter((r) => r.athlete !== body.p_athlete);
+				// Results sent with an account are the person's: a coach deletes only the others.
+				state.results = state.results.filter(
+					(r) => r.athlete !== body.p_athlete || nonNullish(r.user_id)
+				);
 				await json(route, before - state.results.length);
 
 				return;
