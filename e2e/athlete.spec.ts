@@ -93,6 +93,24 @@ test('unknown code is rejected with a readable error', async ({ page }) => {
 	await expect(page.getByTestId('join-error')).toContainText('Codice non trovato');
 });
 
+test('a squad cached by another version of the app plays the games this one knows', async ({
+	page
+}) => {
+	const state = await mockSupabase(page);
+	state.config = { ...state.config, games: ['simon', 'trail'], time_pressure: false };
+	await joinSquad(page, { name: 'Marco' });
+	// As a newer version would have cached it: the stored games are not checked.
+	await page.evaluate(() => {
+		const squad = JSON.parse(localStorage.getItem('tempra.squad') ?? '{}');
+		squad.config.games = ['simon', 'trail'];
+		localStorage.setItem('tempra.squad', JSON.stringify(squad));
+	});
+	await page.reload();
+
+	await page.getByTestId('start-block').click();
+	await expect(page.locator('[data-answer]').first()).toHaveText(/^\d+$/, { timeout: 10_000 });
+});
+
 test('the coach publishes and the athlete reads it again at once, on the squad signal', async ({
 	page
 }) => {

@@ -1,6 +1,7 @@
 import { setAnalyticsContext, track } from '#lib/services/analytics.service.js';
 import { getSquad } from '#lib/services/squad.service.js';
 import type { Squad } from '#lib/types/config.js';
+import { normaliseConfig } from '#lib/utils/config.utils.js';
 import { isNullish } from '#lib/utils/nullish.utils.js';
 import { readLocal, removeLocal, writeLocal } from '#lib/utils/storage.utils.js';
 import { writable } from 'svelte/store';
@@ -8,8 +9,15 @@ import { writable } from 'svelte/store';
 const SQUAD_KEY = 'squad';
 const NAME_KEY = 'athlete.name';
 
+// The cache may come from another version of the app: its program is checked like a fresh one.
+const cachedSquad = (): Squad | undefined => {
+	const squad = readLocal<Squad>(SQUAD_KEY);
+
+	return isNullish(squad) ? undefined : { ...squad, config: normaliseConfig(squad.config) };
+};
+
 /** The squad this device joined as an athlete, cached so a reload keeps working offline. */
-export const squadStore = writable<Squad | undefined>(readLocal<Squad>(SQUAD_KEY));
+export const squadStore = writable<Squad | undefined>(cachedSquad());
 
 squadStore.subscribe((squad) => setAnalyticsContext({ athleteCode: squad?.code }));
 
