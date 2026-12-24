@@ -5,9 +5,9 @@
 	import { t } from '#lib/utils/i18n.utils.js';
 	import { isNullish, nonNullish } from '#lib/utils/nullish.utils.js';
 	import type { Snippet } from 'svelte';
-	import type { ClassValue, HTMLAttributes } from 'svelte/elements';
+	import type { HTMLAttributes } from 'svelte/elements';
 
-	interface Props extends HTMLAttributes<HTMLDivElement> {
+	interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'class'> {
 		/** Tempra or the coach; or `athlete`, by name; neither for the athlete's own, on the right. */
 		from?: Speaker;
 		athlete?: string;
@@ -17,20 +17,10 @@
 		whoTag?: 'p' | 'h2';
 		/** An older message under newer ones: drawn quieter. */
 		faded?: boolean;
-		class?: ClassValue;
 		children: Snippet;
 	}
 
-	let {
-		from,
-		athlete,
-		who,
-		whoTag = 'p',
-		faded = false,
-		class: extra,
-		children,
-		...rest
-	}: Props = $props();
+	let { from, athlete, who, whoTag = 'p', faded = false, children, ...rest }: Props = $props();
 
 	const author = $derived(
 		nonNullish(from) ? t({ locale: $localeStore, key: SPEAKERS[from].key }) : athlete
@@ -55,8 +45,7 @@
 			'min-w-0 px-3.5 pt-2.5 pb-2',
 			mine
 				? 'bg-bg-3 rounded-[20px_20px_6px_20px] shadow-[inset_0_0_0_1.5px_color-mix(in_srgb,var(--accent)_35%,transparent)]'
-				: 'bg-bg-2 rounded-[20px_20px_20px_6px]',
-			extra
+				: 'bg-bg-2 rounded-[20px_20px_20px_6px]'
 		]}
 		{...rest}
 	>

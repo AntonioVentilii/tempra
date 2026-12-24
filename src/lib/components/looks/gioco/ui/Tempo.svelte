@@ -14,14 +14,14 @@
 	interface Props {
 		/** Any CSS colour; the look's accent when left out. */
 		color?: string;
-		mood?: Mood;
+		mood: Mood;
 		/** Width and height in px. */
-		size?: number;
+		size: number;
 	}
 
 	type Side = 'back' | 'front';
 
-	let { color = 'var(--accent)', mood = 'idle', size = 96 }: Props = $props();
+	let { color = 'var(--accent)', mood, size }: Props = $props();
 
 	// Run and sprint share one stride; the sprint is only faster and leans in more.
 	const stride = $derived(mood === 'run' || mood === 'happy');

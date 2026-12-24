@@ -2,7 +2,7 @@
 	import { athleteColorOf } from '#lib/components/ui/athletes.js';
 	import { initialsOf } from '#lib/utils/format.utils.js';
 
-	type Size = 'sm' | 'md' | 'lg';
+	type Size = 'md' | 'lg';
 
 	interface Props {
 		name: string;
@@ -14,7 +14,6 @@
 	let { name, tone, size = 'md' }: Props = $props();
 
 	const SIZE: Record<Size, string> = {
-		sm: 'size-7 text-[.7rem]',
 		md: 'size-9 text-sm',
 		lg: 'size-12 text-lg'
 	};
