@@ -359,6 +359,9 @@ test('an athlete accepts an invite by handle with an answer, and declines anothe
 	await page.fill('#account-handle', 'giulia_r');
 	await page.getByRole('button', { name: 'Salva' }).click();
 
+	const inOthers = JSON.stringify({ code: 'OTHERS', name: 'x', config: {} });
+	await page.evaluate((squad) => localStorage.setItem('tempra.squad', squad), inOthers);
+
 	const invites = page.getByTestId('my-invites');
 	await expect(invites).toContainText('Olga vuole allenarti');
 	await expect(invites).toContainText('Ora ti alleni con Marco');
@@ -366,6 +369,8 @@ test('an athlete accepts an invite by handle with an answer, and declines anothe
 
 	await invites.getByTestId('my-invite-fresh').first().click();
 	await expect(page.getByRole('status')).toContainText('Ora ti alleni con Olga');
+	// She takes the athlete with no squad, so the device stays in the one it was in.
+	expect(await page.evaluate(() => localStorage.getItem('tempra.squad'))).toBe(inOthers);
 	expect(state.calls.find((c) => c.fn === 'answer_invite')?.body).toMatchObject({
 		p_invite: 'inv-1',
 		p_accept: true,
