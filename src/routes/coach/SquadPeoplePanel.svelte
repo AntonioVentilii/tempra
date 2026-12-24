@@ -42,8 +42,11 @@
 
 	let { session, people, busy, run, erase, onChanged, config }: Props = $props();
 
-	// The athlete whose own program is open, if any.
-	let programOf = $state<SquadMember | undefined>(undefined);
+	// The athlete whose own program is open, if any, as long as they are in the squad.
+	let programId = $state<string | undefined>(undefined);
+	const programOf = $derived(
+		people.members.find(({ role, user_id }) => role === 'athlete' && user_id === programId)
+	);
 
 	const { squadInvites: SquadInvites, squadMembers: SquadMembers } = $derived(COACH_VIEWS);
 	const links = $derived(inviteLinks({ origin: location.origin, invites: people.invites }));
@@ -104,14 +107,17 @@
 		onAccept={({ user_id }) => change(() => acceptJoinRequest({ session, userId: user_id }))}
 		onDecline={({ user_id }) => change(() => declineJoinRequest({ session, userId: user_id }))}
 		onRemove={remove}
-		onProgram={(member) => (programOf = member)}
+		onProgram={({ user_id }) => (programId = user_id)}
 	/>
 {/if}
 {#if nonNullish(programOf)}
-	<AthleteProgramPanel
-		{session}
-		person={programOf}
-		base={config}
-		onClose={() => (programOf = undefined)}
-	/>
+	<!-- Keyed on the person: the panel reads a program once, so another athlete needs a panel of their own. -->
+	{#key programOf.user_id}
+		<AthleteProgramPanel
+			{session}
+			person={programOf}
+			base={config}
+			onClose={() => (programId = undefined)}
+		/>
+	{/key}
 {/if}
