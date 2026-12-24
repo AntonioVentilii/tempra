@@ -31,7 +31,7 @@ export const lastPublishedText = ({
 		: t({
 				locale,
 				key: 'coach.publish.last',
-				values: { when: formatWhen(at, LOCALE_TAG[locale]) }
+				values: { when: formatWhen({ iso: at, locale: LOCALE_TAG[locale] }) }
 			});
 
 /**

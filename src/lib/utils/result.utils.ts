@@ -21,7 +21,7 @@ export const resultTextsOf = ({
 	row: RemoteResult;
 	locale: Locale;
 }): ResultTexts => ({
-	when: formatWhen(row.created_at, LOCALE_TAG[locale]),
+	when: formatWhen({ iso: row.created_at, locale: LOCALE_TAG[locale] }),
 	difficulty: row.difficulty,
 	score: row.score,
 	accuracy: formatPercent(Number(row.accuracy)),

@@ -26,7 +26,10 @@
 			{t({
 				locale: $localeStore,
 				key: 'account.coach.since',
-				values: { squad: coach.squad ?? '', date: formatDay(coach.since, LOCALE_TAG[$localeStore]) }
+				values: {
+					squad: coach.squad ?? '',
+					date: formatDay({ iso: coach.since, locale: LOCALE_TAG[$localeStore] })
+				}
 			})}
 		</p>
 		{#if coach.status === 'waiting'}

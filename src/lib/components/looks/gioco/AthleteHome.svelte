@@ -161,7 +161,7 @@
 				{#each listed as row (row.at)}
 					<li class="bg-bg-2 flex items-center gap-3 rounded-2xl px-4 py-2.5">
 						<span class="text-fg-2 flex-1 text-sm">
-							{formatWhen(row.at, LOCALE_TAG[$localeStore])}
+							{formatWhen({ iso: row.at, locale: LOCALE_TAG[$localeStore] })}
 						</span>
 						<Stars n={starsOf(row.accuracy)} />
 						<span class="heading tnum w-12 text-right text-2xl">{row.index}</span>

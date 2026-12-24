@@ -68,7 +68,7 @@
 				{#each posted as block, i (block.at)}
 					<Posted
 						{block}
-						who={formatWhen(block.at, LOCALE_TAG[$localeStore])}
+						who={formatWhen({ iso: block.at, locale: LOCALE_TAG[$localeStore] })}
 						trend={i === posted.length - 1 ? trend : []}
 						faded={i < posted.length - 1}
 					/>

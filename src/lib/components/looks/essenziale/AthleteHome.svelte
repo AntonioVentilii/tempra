@@ -110,7 +110,9 @@
 						<tbody>
 							{#each history.slice(0, RECENT_BLOCKS) as row (row.at)}
 								<tr class="border-fg/10 border-t">
-									<td class="text-fg-2 py-3">{formatWhen(row.at, LOCALE_TAG[$localeStore])}</td>
+									<td class="text-fg-2 py-3">
+										{formatWhen({ iso: row.at, locale: LOCALE_TAG[$localeStore] })}
+									</td>
 									<td class="px-2 py-3 text-right">{formatPercent(row.accuracy)}</td>
 									<td class="font-display py-3 text-right text-2xl font-extrabold">{row.index}</td>
 								</tr>
