@@ -160,6 +160,11 @@ test('a link that cannot be read says so, never that it is gone or that a name i
 	await page.goto('/join?invite=tok-athlete');
 	await expect(page.getByTestId('invite-error')).toBeVisible();
 	await expect(page.getByTestId('invite-account')).toHaveCount(0);
+
+	// Read again by itself, it goes on as soon as the server answers.
+	await page.unroute('**/rest/v1/rpc/my_profile');
+	await expect(page.getByTestId('invite-account')).toBeVisible();
+	await expect(page.getByTestId('invite-error')).toHaveCount(0);
 });
 
 test('the coach lets a request in and removes an athlete', async ({ page }) => {

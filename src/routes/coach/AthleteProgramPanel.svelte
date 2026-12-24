@@ -43,7 +43,7 @@
 			toast(t({ locale: $localeStore, key: 'coach.program.saved', values: { name } }));
 		});
 
-	onMount(() => void runner.reload());
+	onMount(() => runner.reload());
 </script>
 
 {#if nonNullish(overrides)}

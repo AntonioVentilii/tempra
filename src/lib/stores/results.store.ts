@@ -5,6 +5,7 @@ import type { AthleteProgress, BlockResult } from '#lib/types/result.js';
 import { signedInUserId } from '#lib/utils/account.utils.js';
 import { isNullish } from '#lib/utils/nullish.utils.js';
 import { deviceProgressOf, progressKeyOf, withBlock } from '#lib/utils/progress.utils.js';
+import { untilRead } from '#lib/utils/retry.utils.js';
 import { readLocal, writeLocal } from '#lib/utils/storage.utils.js';
 import { derived, writable } from 'svelte/store';
 
@@ -60,7 +61,7 @@ let readFor: string | undefined;
 /**
  * The signed-in person's progress, wherever they played, read from the server when they sign in
  * and after every block saved; `undefined` while nobody is signed in and until the first read. A
- * read that fails keeps what is shown, and a late answer for another person is dropped.
+ * read that fails keeps what is shown and is tried again; a late answer for another person is dropped.
  */
 export const accountProgressStore = derived<
 	[typeof signInStore, typeof savedBlocks],
@@ -80,18 +81,19 @@ export const accountProgressStore = derived<
 		}
 
 		let current = true;
-		getMyProgress()
-			.then((progress) => {
+		const stop = untilRead({
+			read: async () => {
+				const progress = await getMyProgress();
+
 				if (current) {
 					set(progress);
 				}
-			})
-			.catch(() => {
-				// Offline: the next block saved reads it again.
-			});
+			}
+		});
 
 		return () => {
 			current = false;
+			stop();
 		};
 	},
 	undefined

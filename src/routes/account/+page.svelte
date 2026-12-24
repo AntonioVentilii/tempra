@@ -39,7 +39,8 @@
 	} from '#lib/utils/account.utils.js';
 	import { t, type I18nKey } from '#lib/utils/i18n.utils.js';
 	import { isNullish, nonNullish } from '#lib/utils/nullish.utils.js';
-	import { onDestroy, onMount, tick } from 'svelte';
+	import { untilRead } from '#lib/utils/retry.utils.js';
+	import { onMount, tick } from 'svelte';
 	import CoachPanel from './CoachPanel.svelte';
 
 	const {
@@ -89,33 +90,15 @@
 		}
 	};
 
-	/** How long after a failure the profile is read again: without it the page has nothing to show. */
-	const PROFILE_RETRY_MS = 5000;
-	let retry: ReturnType<typeof setTimeout> | undefined;
-	let closed = false;
-	onDestroy(() => (closed = true));
-
 	const sayFailed = () => toast(t({ locale: $localeStore, key: 'account.error.generic' }));
 
-	const readProfile = async (id: string) => {
-		try {
-			const loaded = await getMyProfile();
+	const readProfile = async () => {
+		const id = userId;
+		const loaded = await getMyProfile();
 
-			if (id === userId) {
-				profile = loaded;
-				profileLoaded = true;
-			}
-		} catch {
-			if (closed || id !== userId) {
-				return;
-			}
-
-			// Said once, not at every try.
-			if (isNullish(retry)) {
-				sayFailed();
-			}
-
-			retry = setTimeout(() => void readProfile(id), PROFILE_RETRY_MS);
+		if (id === userId) {
+			profile = loaded;
+			profileLoaded = true;
 		}
 	};
 
@@ -129,20 +112,16 @@
 		profileLoaded = false;
 		connections = undefined;
 
-		if (nonNullish(id)) {
-			codeSentTo = undefined;
-			void readProfile(id);
-			loadConnections().catch(() => {
-				if (id === userId) {
-					sayFailed();
-				}
-			});
+		if (isNullish(id)) {
+			return;
 		}
 
-		return () => {
-			clearTimeout(retry);
-			retry = undefined;
-		};
+		codeSentTo = undefined;
+		const stops = [readProfile, loadConnections].map((read) =>
+			untilRead({ read, onFailure: sayFailed })
+		);
+
+		return () => stops.forEach((stop) => stop());
 	});
 
 	// Someone who left a page to sign in or choose a name goes back to it once both are done.

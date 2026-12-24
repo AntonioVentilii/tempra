@@ -60,9 +60,7 @@
 		});
 	};
 
-	onMount(() => {
-		void runner.reload();
-	});
+	onMount(() => runner.reload());
 </script>
 
 {#if nonNullish(athletes)}

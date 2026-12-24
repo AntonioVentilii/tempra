@@ -60,9 +60,7 @@
 			}
 		});
 
-	onMount(() => {
-		void runner.reload();
-	});
+	onMount(() => runner.reload());
 </script>
 
 <InvitesView {invites} busy={runner.busy} onAnswer={answer} />

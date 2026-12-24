@@ -8,6 +8,7 @@ import { reachableCoachSession, signedInUserId } from '#lib/utils/account.utils.
 import { t } from '#lib/utils/i18n.utils.js';
 import { isNullish, nonNullish } from '#lib/utils/nullish.utils.js';
 import { athletePath } from '#lib/utils/paths.utils.js';
+import { untilRead } from '#lib/utils/retry.utils.js';
 import { readLocal, removeLocal, writeLocal } from '#lib/utils/storage.utils.js';
 import { derived, get, writable } from 'svelte/store';
 
@@ -71,16 +72,20 @@ export const mySquadsStore = derived(
 		}
 
 		let current = true;
-		listMySquads()
-			.then((list) => {
+		const stop = untilRead({
+			read: async () => {
+				const list = await listMySquads();
+
 				if (current) {
 					set(list);
 				}
-			})
-			.catch(() => toast(t({ locale: get(localeStore), key: 'join.error.offline' })));
+			},
+			onFailure: () => toast(t({ locale: get(localeStore), key: 'join.error.offline' }))
+		});
 
 		return () => {
 			current = false;
+			stop();
 		};
 	},
 	[] as MySquad[]
