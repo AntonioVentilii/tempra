@@ -6,10 +6,22 @@ import {
 	knownProgram,
 	lastPublishedText,
 	programOverrides,
+	squadCodeOf,
 	toggleGame
 } from '#lib/utils/config.utils.js';
 
 type Program = Pick<SquadConfig, 'game_order' | 'block_mode' | 'rounds'>;
+
+describe('squadCodeOf', () => {
+	it('stores a code trimmed and in capitals', () => {
+		assert.equal(squadCodeOf(' ab2cde '), 'AB2CDE');
+	});
+
+	it('refuses a code of another length', () => {
+		assert.equal(squadCodeOf('AB2CD'), undefined);
+		assert.equal(squadCodeOf(''), undefined);
+	});
+});
 
 describe('toggleGame', () => {
 	it('removes a game that is on', () => {
