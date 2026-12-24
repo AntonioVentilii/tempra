@@ -144,6 +144,24 @@ test('a link that no longer works says so', async ({ page }) => {
 	await expect(page.getByTestId('invite-gone')).toBeVisible();
 });
 
+test('a link that cannot be read says so, never that it is gone or that a name is missing', async ({
+	page
+}) => {
+	const state = await mockSupabase(page);
+	state.people.invites.athlete = 'tok-athlete';
+	await page.route('**/rest/v1/rpc/invite_squad', (route) => route.abort());
+	await page.goto('/join?invite=tok-athlete');
+	await expect(page.getByTestId('invite-error')).toBeVisible();
+	await expect(page.getByTestId('invite-gone')).toHaveCount(0);
+
+	await page.unroute('**/rest/v1/rpc/invite_squad');
+	await signIn(page);
+	await page.route('**/rest/v1/rpc/my_profile', (route) => route.abort());
+	await page.goto('/join?invite=tok-athlete');
+	await expect(page.getByTestId('invite-error')).toBeVisible();
+	await expect(page.getByTestId('invite-account')).toHaveCount(0);
+});
+
 test('the coach lets a request in and removes an athlete', async ({ page }) => {
 	const state = await mockSupabase(page);
 	state.people = { ...state.people, seats: 2, members: [member], requests: [request] };
