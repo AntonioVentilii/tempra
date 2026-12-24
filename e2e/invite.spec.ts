@@ -328,6 +328,22 @@ test("a publish while an athlete's program is open does not become the athlete's
 	await expect.poll(() => state.programs['user-3']).toEqual({ message: 'Solo per te' });
 });
 
+test('a program saved is never said to have failed, even if it cannot be read again', async ({
+	page
+}) => {
+	const state = await mockSupabase(page);
+	state.people = { ...state.people, members: [member] };
+	await openOwnSquad(page, state);
+	await page.getByTestId('members').getByTestId('member-program').click();
+	const program = page.getByTestId('athlete-program');
+	await program.locator('#p-diff').fill('5');
+	await page.route('**/rest/v1/rpc/athlete_program', (route) => route.abort());
+	await program.getByRole('button', { name: 'Salva il programma' }).click();
+	await expect(page.getByRole('status')).toContainText('Programma di Carla salvato');
+	await expect(program.getByRole('button', { name: 'Salva il programma' })).toBeEnabled();
+	expect(await page.getByRole('status').innerText()).toContain('salvato');
+});
+
 test("an athlete's program that cannot be read opens once it can", async ({ page }) => {
 	const state = await mockSupabase(page);
 	state.people = { ...state.people, members: [member] };

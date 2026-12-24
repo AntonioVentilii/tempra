@@ -21,6 +21,16 @@ const runnerOf = ({
 	afterFailure: () => Promise<void>;
 }): Runner => {
 	let busy = $state(false);
+	let stop = () => {};
+	let closed = false;
+	const read = (onFailure?: () => void) => {
+		stop();
+
+		// An action may end once its panel is gone: nobody would stop the reads then.
+		if (!closed) {
+			stop = untilRead({ read: after, onFailure });
+		}
+	};
 
 	return {
 		get busy() {
@@ -31,7 +41,8 @@ const runnerOf = ({
 
 			try {
 				await action();
-				await after();
+				// It worked and said so: a read that fails after it is tried again in silence.
+				await after().catch(() => read());
 			} catch {
 				fail();
 				await afterFailure();
@@ -39,7 +50,14 @@ const runnerOf = ({
 				busy = false;
 			}
 		},
-		reload: () => untilRead({ read: after, onFailure: fail })
+		reload: () => {
+			read(fail);
+
+			return () => {
+				closed = true;
+				stop();
+			};
+		}
 	};
 };
 
