@@ -155,6 +155,35 @@ test('a coach link that could not be read opens the squad by itself', async ({ p
 	await expect(page.getByTestId('squad-code')).toHaveText(SQUAD_CODE, { timeout: 15_000 });
 });
 
+test('a coach link read late never takes the place of the squad opened meanwhile', async ({
+	page
+}) => {
+	await mockSupabase(page);
+	let release = () => {};
+	const held = new Promise<void>((resolve) => (release = resolve));
+	await page.route('**/rest/v1/rpc/get_squad', async (route) => {
+		await held;
+		await route.fallback();
+	});
+	await page.goto(`/coach?code=${SQUAD_CODE}&key=${COACH_KEY}`);
+	await expect(page.getByTestId('create-squad')).toBeVisible();
+
+	// Another page and back: the read belongs to a page that is gone.
+	await page.getByRole('link', { name: 'Atleta' }).first().click();
+	await expect(page.locator('#join-code')).toBeVisible();
+	await page.getByRole('link', { name: 'Coach' }).first().click();
+	await page.fill('#squad-name', 'Appena creata');
+	await page.getByTestId('create-submit').click();
+	await expect(page.getByTestId('squad-code')).toBeVisible();
+
+	const late = page.waitForResponse(/get_squad/);
+	release();
+	await late;
+	await page.evaluate(() => new Promise((resolve) => setTimeout(resolve, 100)));
+	const kept = await page.evaluate(() => localStorage.getItem('tempra.coach'));
+	expect(kept).toContain('Appena creata');
+});
+
 test('coach link restores the session on a new device', async ({ page }) => {
 	await mockSupabase(page);
 	await page.goto(`/coach?code=${SQUAD_CODE.toLowerCase()}&key=${COACH_KEY}`);

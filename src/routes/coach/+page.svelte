@@ -118,8 +118,9 @@
 
 		const squad = await getSquad({ code });
 
-		// Another squad was opened while this one was being read: that is the one the coach wants.
-		if (nonNullish(session)) {
+		// Another squad was opened while this one was being read: that is the one the coach wants. The
+		// store itself, since `session` stands still once the page is left.
+		if (nonNullish($openCoachSessionStore)) {
 			return;
 		}
 
@@ -252,7 +253,7 @@
 
 	// The first visit with a squad is the coach's first use: the moment to offer the looks.
 	$effect(() => {
-		if (nonNullish(session)) {
+		if (nonNullish($openCoachSessionStore)) {
 			offerLooks();
 		}
 	});
