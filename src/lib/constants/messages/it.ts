@@ -83,10 +83,8 @@ export const it = {
 	'home.title': 'Testa lucida quando le gambe bruciano.',
 	'home.lead':
 		'Giochi cognitivi per i recuperi tra una serie e l’altra. Il coach regola tutto dal telefono, dal vivo.',
-	'home.athlete.title': 'Sono un atleta',
 	'home.athlete.text': 'Codice della squadra e parti.',
 	'home.athlete.cta': 'Entra nella squadra',
-	'home.coach.title': 'Sono il coach',
 	'home.coach.text': 'Crea la squadra e regola i parametri dal vivo.',
 	'home.coach.cta': 'Apri il pannello coach',
 	'home.how.title': 'Come funziona',
@@ -112,14 +110,12 @@ export const it = {
 	'athlete.yes': 'Sì',
 	'athlete.no': 'No',
 	'athlete.coach.message': 'Coach',
-	'athlete.config.default': 'Parametri standard.',
 	'athlete.config.live': 'Parametri aggiornati dal coach',
 	'athlete.start': 'Avvia recupero',
 	'athlete.ready': 'Pronti?',
 	'athlete.history': 'Ultimi blocchi',
 	'athlete.realtime.on': 'Live',
 	'athlete.realtime.off': 'Ogni {configPollS} s',
-	'athlete.adapted': 'Livello per te: {level}',
 	'athlete.info':
 		'Pressione tempo: {pressure}. Parametri del {when}. Parti a inizio recupero: il blocco finisce da solo.',
 
@@ -143,7 +139,6 @@ export const it = {
 	'summary.verdict.low': 'Troppi errori: rallenta, punta alla risposta giusta.',
 	'summary.next.level': 'Prossimo: livello {level}.',
 	'summary.saved': 'Inviato al coach',
-	'summary.save.failed': 'Salvato sul telefono, invio non riuscito',
 	'summary.back': 'Pronto per il prossimo',
 	'summary.delta': 'rispetto al blocco precedente',
 	'progress.level': 'Livello {level}',
@@ -156,7 +151,6 @@ export const it = {
 	'progress.record.gap': 'A {n} dal record',
 	'progress.stars': 'Stelle: {n} su {max}',
 
-	'coach.title': 'Pannello coach',
 	'coach.create.title': 'Crea una squadra',
 	'coach.create.name': 'Nome squadra',
 	'coach.create.name.placeholder': 'es. Velocisti U20',
@@ -283,7 +277,6 @@ export const it = {
 	'coach.preset.race': 'Gara',
 	'coach.preset.max': 'Massimo',
 	'coach.games.min': 'Seleziona almeno un gioco',
-	'coach.results': 'Risultati della squadra',
 	'coach.results.empty': 'Nessun blocco ancora.',
 	'coach.results.athlete': 'Atleta',
 	'coach.results.when': 'Quando',
@@ -328,10 +321,6 @@ export const it = {
 	'color.green': 'Verde',
 	'color.blue': 'Blu',
 	'color.yellow': 'Giallo',
-	'color.red.short': 'R',
-	'color.green.short': 'V',
-	'color.blue.short': 'B',
-	'color.yellow.short': 'G',
 
 	'coach.roster': 'Atleti',
 	'coach.roster.empty': 'Nessun atleta ancora. Condividi il codice.',
@@ -344,7 +333,6 @@ export const it = {
 	'coach.trend.down': 'In calo',
 	'coach.trend.flat': 'Stabile',
 	'coach.athlete.history': 'Storico di {name}',
-	'coach.athlete.chart': 'Indice Tempra e precisione nel tempo',
 	'coach.athlete.back': 'Chiudi',
 	'coach.athlete.delete': 'Cancella i dati di questo atleta',
 	'coach.athlete.delete.confirm':
