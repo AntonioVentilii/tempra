@@ -9,6 +9,7 @@ import {
 	type SquadConfig
 } from '#lib/types/config.js';
 import { t, type I18nKey } from '#lib/utils/i18n.utils.js';
+import { knownLook } from '#lib/utils/look.utils.js';
 import { isNullish } from '#lib/utils/nullish.utils.js';
 import { formatWhen } from '#lib/utils/time.utils.js';
 
@@ -94,3 +95,19 @@ export const knownProgram = ({ game_order, block_mode, rounds }: Program): Progr
 		: DEFAULT_SQUAD_CONFIG.block_mode,
 	rounds: (ROUNDS as readonly number[]).includes(rounds) ? rounds : DEFAULT_SQUAD_CONFIG.rounds
 });
+
+/**
+ * A stored program as this version runs it, the defaults filling what it lacks (a parameter newer
+ * than the row). A look or a game it does not know (retired, or newer than the app) is left out:
+ * the look starts from the default, the block plays the games that remain.
+ */
+export const normaliseConfig = (stored: Partial<SquadConfig>): SquadConfig => {
+	const config = { ...DEFAULT_SQUAD_CONFIG, ...stored };
+
+	return {
+		...config,
+		...knownProgram(config),
+		games: config.games.filter((game) => GAME_KEYS.includes(game)),
+		look: knownLook(config.look) ?? DEFAULT_SQUAD_CONFIG.look
+	};
+};

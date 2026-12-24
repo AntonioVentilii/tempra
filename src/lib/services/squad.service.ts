@@ -1,4 +1,3 @@
-import { DEFAULT_SQUAD_CONFIG } from '#lib/constants/config.constants.js';
 import {
 	anonymousSupabase,
 	rpcRow,
@@ -23,23 +22,15 @@ import type {
 	RemoteResult
 } from '#lib/types/result.js';
 import { shownQuestion } from '#lib/utils/account.utils.js';
-import { knownProgram } from '#lib/utils/config.utils.js';
-import { knownLook } from '#lib/utils/look.utils.js';
+import { normaliseConfig } from '#lib/utils/config.utils.js';
 import { isNullish } from '#lib/utils/nullish.utils.js';
 import { NO_PROGRESS } from '#lib/utils/progress.utils.js';
 import { localDayOf } from '#lib/utils/time.utils.js';
 
-const normaliseConfig = (raw: unknown): SquadConfig => {
-	const config: SquadConfig = {
-		...DEFAULT_SQUAD_CONFIG,
-		...(typeof raw === 'object' && raw !== null ? (raw as Partial<SquadConfig>) : {}) // eslint-disable-line no-restricted-syntax
-	};
-
-	// A look this version does not know (retired, or newer than the app) starts from the default.
-	config.look = knownLook(config.look) ?? DEFAULT_SQUAD_CONFIG.look;
-
-	return { ...config, ...knownProgram(config) };
-};
+// A program as the database stores it: any field may be missing.
+interface StoredConfig {
+	config: Partial<SquadConfig>;
+}
 
 // Who acts on the squad: its key, or none for a squad the signed-in coach owns (the database asks
 // the account then). A missing key goes as null, so the call keeps its signature.
@@ -93,7 +84,7 @@ export const getSquad = async ({ code }: { code: string }): Promise<Squad | unde
 		return;
 	}
 
-	const row = data[0] as { code: string; name: string; config: unknown; updated_at: string };
+	const row = data[0] as Omit<Squad, 'config'> & StoredConfig;
 
 	return {
 		code: row.code,
@@ -110,7 +101,7 @@ export const updateSquadConfig = async ({
 	session: CoachSession;
 	config: SquadConfig;
 }): Promise<{ config: SquadConfig; updated_at: string }> => {
-	const row = await rpcRow<{ config: unknown; updated_at: string }>('update_squad_config', {
+	const row = await rpcRow<Pick<Squad, 'updated_at'> & StoredConfig>('update_squad_config', {
 		...coachArgs(session),
 		p_config: config
 	});

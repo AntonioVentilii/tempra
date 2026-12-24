@@ -5,6 +5,7 @@ import type { SquadConfig } from '#lib/types/config.js';
 import {
 	knownProgram,
 	lastPublishedText,
+	normaliseConfig,
 	programOverrides,
 	toggleGame
 } from '#lib/utils/config.utils.js';
@@ -84,5 +85,34 @@ describe('knownProgram', () => {
 	it('fills a config saved before the program fields', () => {
 		const old: Program = JSON.parse('{}');
 		assert.deepEqual(knownProgram(old), { game_order: 'set', block_mode: 'time', rounds: 2 });
+	});
+});
+
+describe('normaliseConfig', () => {
+	// As a row stores it: JSON the types know nothing about.
+	const stored = (json: string): Partial<SquadConfig> => JSON.parse(json);
+
+	it('fills what a row lacks from the defaults', () => {
+		assert.deepEqual(normaliseConfig({}), DEFAULT_SQUAD_CONFIG);
+		assert.deepEqual(normaliseConfig({ difficulty: 5, message: 'Forza' }), {
+			...DEFAULT_SQUAD_CONFIG,
+			difficulty: 5,
+			message: 'Forza'
+		});
+	});
+
+	it('leaves out a game it does not know, and keeps the others in their order', () => {
+		assert.deepEqual(normaliseConfig(stored('{"games":["trail","simon","stroop"]}')).games, [
+			'trail',
+			'stroop'
+		]);
+	});
+
+	it('starts from the default look when it does not know the one stored', () => {
+		assert.equal(normaliseConfig(stored('{"look":"retro"}')).look, DEFAULT_SQUAD_CONFIG.look);
+	});
+
+	it('falls back to the default for a block it cannot run', () => {
+		assert.equal(normaliseConfig(stored('{"rounds":500}')).rounds, DEFAULT_SQUAD_CONFIG.rounds);
 	});
 });
