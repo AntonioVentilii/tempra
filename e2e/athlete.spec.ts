@@ -105,6 +105,8 @@ test('a squad cached by another version of the app plays the games this one know
 		squad.config.games = ['simon', 'trail'];
 		localStorage.setItem('tempra.squad', JSON.stringify(squad));
 	});
+	// Offline, so what plays is the cache and not a fresh answer.
+	await page.route('**/rest/v1/rpc/get_squad', (route) => route.abort());
 	await page.reload();
 
 	await page.getByTestId('start-block').click();
