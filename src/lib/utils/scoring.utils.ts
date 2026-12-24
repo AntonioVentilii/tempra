@@ -22,7 +22,7 @@ export const gameScore = ({
 const sum = (values: readonly number[]): number =>
 	values.reduce((total, value) => total + value, 0);
 
-/** The mean of some numbers, or 0 of none. */
+/** The mean of some numbers, or 0 when there are none. */
 export const meanOf = (values: readonly number[]): number =>
 	values.length > 0 ? sum(values) / values.length : 0;
 
