@@ -7,7 +7,7 @@ import { chromium } from '@playwright/test';
 import { SUPPORTED_LOCALES } from '#lib/constants/locale.constants.js';
 import { SITE_ORIGIN } from '#lib/constants/site.constants.js';
 import { t } from '#lib/utils/i18n.utils.js';
-import { shareImagePath } from '#lib/utils/share.utils.js';
+import { SHARE_IMAGE_SIZE, shareImagePath } from '#lib/utils/share.utils.js';
 
 const STATIC = resolve('static');
 const font = (file: string) =>
@@ -19,7 +19,7 @@ const html = ({ name, tagline }: { name: string; tagline: string }) => `<!doctyp
 @font-face { font-family: Display; src: url(${font('saira-extra-condensed-800.woff2')}); }
 @font-face { font-family: Body; src: url(${font('saira.woff2')}); }
 body { margin: 0; }
-.card { width: 1200px; height: 630px; box-sizing: border-box; padding: 0 96px; display: flex;
+.card { width: ${SHARE_IMAGE_SIZE.width}px; height: ${SHARE_IMAGE_SIZE.height}px; box-sizing: border-box; padding: 0 96px; display: flex;
 	align-items: center; gap: 56px; background: #0b0c0f; position: relative; overflow: hidden; }
 /* The top rule of a .card, at preview scale: no radius, no gradient, no shadow. */
 .card::before { content: ''; position: absolute; left: 0; top: 0; width: 100%; height: 12px; background: #ccff00; }
@@ -33,7 +33,7 @@ body { margin: 0; }
 </div></body></html>`;
 
 const browser = await chromium.launch();
-const page = await browser.newPage({ viewport: { width: 1200, height: 630 } });
+const page = await browser.newPage({ viewport: SHARE_IMAGE_SIZE });
 
 for (const locale of SUPPORTED_LOCALES) {
 	const path = resolve(STATIC, `.${shareImagePath(locale)}`);
