@@ -383,7 +383,7 @@ export interface CoachViews {
 	squadDelete: Component<SquadDeleteProps>;
 }
 
-/** One view per game: it builds the game's model with `mountGame` and draws it. */
+/** One view per game: it builds the game's model with `mountWithFeedback` and draws it. */
 export type GameViews = Record<GameKey, Component<GameProps>>;
 
 /**

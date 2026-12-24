@@ -7,7 +7,7 @@ src/
   app.css                     design tokens per look under [data-look='<id>'], @theme bridge to Tailwind, shared primitives
   app.html                    font preload, manifest, favicon, apple-touch-icon, %tempra.share% for the description and link preview tags, %tempra.look% for data-look on <html> (fonts are self-hosted in static/fonts, @font-face in app.css)
   hooks.server.ts             at prerender, fills %tempra.share% with the Italian tags from share.utils and %tempra.look% with DEFAULT_LOOK
-  service-worker/             offline shell (cache-first assets, network-first pages), its own tsconfig, type-checked by `npm run check`
+  service-worker/             offline shell (assets and pages cache first, one cache per version), its own tsconfig, type-checked by `npm run check`
   routes/
     +layout.svelte            the look's shell (header, page, footer), Toast, <html lang> and <html data-look>, starts analytics
     +layout.ts                ssr = false, prerender

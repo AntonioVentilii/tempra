@@ -30,7 +30,7 @@ test('a block by rounds plays each game its rounds in one order, then ends', asy
 		game_order: 'random',
 		block_mode: 'rounds',
 		rounds: 2,
-		// Short games, from the client side: the runner trusts the config it is given.
+		// Shorter than any length a coach can pick, so the spec is quick: the runner takes what it is given.
 		game_duration_s: 2,
 		time_pressure: false
 	};
