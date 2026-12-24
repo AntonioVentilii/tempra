@@ -332,6 +332,7 @@
 		<AthleteHistoryPanel
 			name={selected}
 			{results}
+			{totals}
 			{busy}
 			{erase}
 			onDeleted={dropDeleted}

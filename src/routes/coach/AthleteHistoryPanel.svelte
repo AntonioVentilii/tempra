@@ -5,7 +5,7 @@
 	import { localeStore } from '#lib/stores/locale.store.js';
 	import { toast } from '#lib/stores/toast.store.js';
 	import type { CoachSession } from '#lib/types/config.js';
-	import type { RemoteResult } from '#lib/types/result.js';
+	import type { AthleteTotals, RemoteResult } from '#lib/types/result.js';
 	import { t } from '#lib/utils/i18n.utils.js';
 	import { isNullish } from '#lib/utils/nullish.utils.js';
 
@@ -17,6 +17,8 @@
 		name: string;
 		/** The squad's results, newest first. */
 		results: RemoteResult[];
+		/** Every athlete's progress over all the squad's results. */
+		totals: AthleteTotals[];
 		busy: boolean;
 		/** Asks first, then runs the action on the squad still open. */
 		erase: (question: string, action: (current: CoachSession) => Promise<void>) => Promise<void>;
@@ -24,12 +26,16 @@
 		onClose: () => void;
 	}
 
-	let { name, results, busy, erase, onDeleted, onClose }: Props = $props();
+	let { name, results, totals, busy, erase, onDeleted, onClose }: Props = $props();
 
 	const { athleteHistory: AthleteHistory } = $derived(COACH_VIEWS);
 	const own = $derived(results.filter((r) => r.athlete === name));
-	// Older than the results read, none show here, but the squad may still hold some to delete.
-	const deletable = $derived(own.length === 0 || own.some((r) => isNullish(r.user_id)));
+	// None among the results read, but counted: they are older, and some may be the coach's to delete.
+	const deletable = $derived(
+		own.length === 0
+			? totals.some((row) => row.athlete === name)
+			: own.some((r) => isNullish(r.user_id))
+	);
 
 	const remove = () => {
 		const athlete = name;

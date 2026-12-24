@@ -15,6 +15,7 @@ import type {
 import type { ProgressRow } from '#lib/types/result.js';
 import { isNullish, nonNullish } from '#lib/utils/nullish.utils.js';
 import { skipLookOffer } from './look';
+import type { SquadPresence } from '#lib/types/presence.js';
 
 /**
  * Intercepts every call to the Supabase project so specs run without network
@@ -92,6 +93,8 @@ export interface MockState {
 	joined: string[];
 	/** Broadcasts the page sent on the squad topic, decoded. */
 	sent: { topic: string; event: string; payload: unknown }[];
+	/** Who else is on the squad's channel, told to a page as it joins. */
+	present: SquadPresence[];
 	/** Send an empty signal to every open socket: `config` as the database trigger does, `result` as an athlete does. */
 	signal: (event: 'config' | 'result') => void;
 }
@@ -465,6 +468,7 @@ export const mockSupabase = async (
 		invite: { coach: 'Olga', switches: false, current_coach: null },
 		coaches: [],
 		joined: [],
+		present: [],
 		sent: [],
 		signal: (event) => {
 			for (const ws of sockets) {
@@ -503,6 +507,13 @@ export const mockSupabase = async (
 			ws.send(
 				frame({ joinRef, ref, topic, event: 'phx_reply', payload: { status: 'ok', response: {} } })
 			);
+
+			if (event === 'phx_join' && state.present.length > 0) {
+				const payload = Object.fromEntries(
+					state.present.map((one, i) => [one.name, { metas: [{ phx_ref: String(i), ...one }] }])
+				);
+				ws.send(frame({ joinRef, ref: null, topic, event: 'presence_state', payload }));
+			}
 		});
 	});
 

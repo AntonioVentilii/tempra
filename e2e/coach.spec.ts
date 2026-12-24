@@ -149,6 +149,16 @@ test('results older than the ones read can still be deleted', async ({ page }) =
 	expect(state.results.some((r) => r.athlete === 'Giulia')).toBe(false);
 });
 
+test('an athlete who has not played yet has nothing to delete', async ({ page }) => {
+	const state = await mockSupabase(page);
+	state.present = [
+		{ role: 'athlete', name: 'Giulia', status: 'idle', since: '2026-12-24T10:00:00Z' }
+	];
+	await openGiulia(page);
+	await expect(page.getByTestId('athlete-history')).toBeVisible();
+	await expect(page.getByTestId('athlete-delete')).toHaveCount(0);
+});
+
 test('the delete button waits while the results are being deleted', async ({ page }) => {
 	const state = await mockSupabase(page);
 	state.results.unshift(giuliaResult());
