@@ -1,25 +1,12 @@
 import { expect, type Page } from '@playwright/test';
 import { test } from './look';
-import { mockSupabase, SQUAD_CODE } from './supabase-mock';
+import { joinSquad, mockSupabase } from './supabase-mock';
 import { recordVibrations, vibrations } from './vibrations';
 
 const joinWithShortTrailBlock = async (page: Page) => {
 	const state = await mockSupabase(page);
-	state.config = { ...state.config, block_duration_s: 60, game_duration_s: 20, games: ['trail'] };
-
-	await page.goto(`/athlete?code=${SQUAD_CODE}`);
-	await page.fill('#join-name', 'Marco');
-	await page.getByTestId('join-submit').click();
-	await expect(page.getByTestId('athlete-home')).toBeVisible();
-
-	await page.evaluate(() => {
-		const squad = JSON.parse(localStorage.getItem('tempra.squad') ?? '{}');
-		squad.config.block_duration_s = 12;
-		squad.config.game_duration_s = 8;
-		localStorage.setItem('tempra.squad', JSON.stringify(squad));
-	});
-	await page.reload();
-	await expect(page.getByTestId('athlete-home')).toBeVisible();
+	state.config = { ...state.config, block_duration_s: 12, game_duration_s: 8, games: ['trail'] };
+	await joinSquad(page, { name: 'Marco' });
 };
 
 test('taps and the end of a block vibrate, each with its own pattern', async ({ page }) => {
