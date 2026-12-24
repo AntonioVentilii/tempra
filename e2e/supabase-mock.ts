@@ -21,7 +21,7 @@ import { skipLookOffer } from './look';
  * and never write to the live database. RPC bodies mirror what PostgREST
  * returns for the SECURITY DEFINER functions in supabase/migrations/; the
  * Realtime socket accepts every join and push, records what the page
- * broadcasts and plays back the empty signals other devices would send.
+ * broadcasts and plays back the signals other devices would send, all empty: no page reads what they carry.
  */
 export const SQUAD_CODE = 'TESTSQ';
 export const SQUAD_NAME = 'Test squad';
@@ -92,7 +92,7 @@ export interface MockState {
 	joined: string[];
 	/** Broadcasts the page sent on the squad topic, decoded. */
 	sent: { topic: string; event: string; payload: unknown }[];
-	/** Send an empty signal to every open socket: `config` as the database trigger does, `result` as an athlete does. */
+	/** Send a signal to every open socket: `config` as the database trigger does (its `updated_at` left out), `result` as an athlete does. */
 	signal: (event: 'config' | 'result') => void;
 }
 
