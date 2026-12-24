@@ -1,4 +1,12 @@
-import { DEFAULT_SQUAD_CONFIG, ROUNDS } from '#lib/constants/config.constants.js';
+import {
+	BLOCK_DURATIONS_S,
+	DEFAULT_SQUAD_CONFIG,
+	DIFFICULTY_MAX,
+	DIFFICULTY_MIN,
+	GAME_DURATIONS_S,
+	MIN_GAME_SLOT_S,
+	ROUNDS
+} from '#lib/constants/config.constants.js';
 import { LOCALE_TAG, type Locale } from '#lib/constants/locale.constants.js';
 import {
 	GAME_KEYS,
@@ -9,6 +17,7 @@ import {
 	type SquadConfig
 } from '#lib/types/config.js';
 import { t, type I18nKey } from '#lib/utils/i18n.utils.js';
+import { knownLook } from '#lib/utils/look.utils.js';
 import { isNullish } from '#lib/utils/nullish.utils.js';
 import { formatWhen } from '#lib/utils/time.utils.js';
 
@@ -82,8 +91,7 @@ type Program = Pick<SquadConfig, 'game_order' | 'block_mode' | 'rounds'>;
 
 /**
  * The block's program as the app can run it: a value it does not know (written by hand through
- * `update_squad_config`, or by a newer app) falls back to the default, so a block never ends
- * before its first game nor runs for hours.
+ * `update_squad_config`, or by a newer app) falls back to the default.
  */
 export const knownProgram = ({ game_order, block_mode, rounds }: Program): Program => ({
 	game_order: Object.hasOwn(GAME_ORDER_LABELS, game_order)
@@ -94,3 +102,54 @@ export const knownProgram = ({ game_order, block_mode, rounds }: Program): Progr
 		: DEFAULT_SQUAD_CONFIG.block_mode,
 	rounds: (ROUNDS as readonly number[]).includes(rounds) ? rounds : DEFAULT_SQUAD_CONFIG.rounds
 });
+
+/** A stored number the app can run with: a whole one between the two ends, or the default. */
+const knownNumber = <T extends number>({
+	value,
+	min,
+	max,
+	fallback
+}: {
+	value: T;
+	min: number;
+	max: number;
+	fallback: T;
+}): T => (Number.isInteger(value) && value >= min && value <= max ? value : fallback);
+
+/**
+ * A stored program as this version runs it, the defaults filling what it lacks (a parameter newer
+ * than the row) and what it cannot run, so a game always has its level and a block never ends
+ * before its first game nor runs for hours. A look or a game it does not know (retired, or newer than the app) is left out:
+ * the look starts from the default, the block plays the games that remain.
+ */
+export const normaliseConfig = (stored: Partial<SquadConfig>): SquadConfig => {
+	const config = { ...DEFAULT_SQUAD_CONFIG, ...stored };
+
+	return {
+		...config,
+		...knownProgram(config),
+		difficulty: knownNumber({
+			value: config.difficulty,
+			min: DIFFICULTY_MIN,
+			max: DIFFICULTY_MAX,
+			fallback: DEFAULT_SQUAD_CONFIG.difficulty
+		}),
+		block_duration_s: knownNumber({
+			value: config.block_duration_s,
+			min: MIN_GAME_SLOT_S,
+			max: Math.max(...BLOCK_DURATIONS_S),
+			fallback: DEFAULT_SQUAD_CONFIG.block_duration_s
+		}),
+		game_duration_s: knownNumber({
+			value: config.game_duration_s,
+			min: 1,
+			max: Math.max(...GAME_DURATIONS_S),
+			fallback: DEFAULT_SQUAD_CONFIG.game_duration_s
+		}),
+		// A row written before the database checked it may hold something other than a list.
+		games: Array.isArray(config.games)
+			? config.games.filter((game) => GAME_KEYS.includes(game))
+			: DEFAULT_SQUAD_CONFIG.games,
+		look: knownLook(config.look) ?? DEFAULT_SQUAD_CONFIG.look
+	};
+};

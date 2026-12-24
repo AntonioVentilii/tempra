@@ -99,7 +99,7 @@ Fallbacks: athletes poll `get_squad` every 20 s, the coach polls `get_squad` + `
 
 ## Changing the schema
 
-Step by step, including a new RPC and a new `SquadConfig` field: [`../workflows/change-the-schema.md`](../workflows/change-the-schema.md) and [`../workflows/add-a-remote-parameter.md`](../workflows/add-a-remote-parameter.md). `normaliseConfig` in `squad.service.ts` merges defaults over stored JSON, so older rows keep working.
+Step by step, including a new RPC and a new `SquadConfig` field: [`../workflows/change-the-schema.md`](../workflows/change-the-schema.md) and [`../workflows/add-a-remote-parameter.md`](../workflows/add-a-remote-parameter.md). `normaliseConfig` in `config.utils` merges defaults over stored JSON, so older rows keep working.
 
 ## Accounts
 

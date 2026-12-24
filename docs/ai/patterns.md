@@ -33,7 +33,7 @@ The patterns Tempra really uses, each with an example to copy. When the code hol
 
 - **One lazy Supabase client:** `supabase()` (`src/lib/services/supabase.service.ts:8`), created on first use so prerendering never opens a connection.
 - **One typed wrapper per RPC** in `squad.service.ts`, taking a single named-object argument and returning a domain type: `getSquad({ code })` (`src/lib/services/squad.service.ts:24`). A failed call throws `new Error(error.message)`; an empty result is `undefined`, not an error.
-- **Stored config is merged over the defaults** (`normaliseConfig`, `src/lib/services/squad.service.ts:32`), so rows written before a parameter existed keep working.
+- **Stored config is merged over the defaults** (`normaliseConfig`, `src/lib/utils/config.utils.ts`), so rows written before a parameter existed keep working, and what this version does not know never reaches a screen: an unknown game is left out; an unknown look or way to run the block, and a level or a length out of bounds, fall back to the default.
 - **Routes catch and tell the user.** A service error becomes a translated toast (`src/routes/coach/+page.svelte:73`); a transient poll failure is swallowed with a comment saying the poll retries (`src/routes/coach/+page.svelte:130`).
 - **Never lose a result.** A block that fails to submit goes to the outbox (`src/routes/athlete/+page.svelte:217`), flushed in order on load and on `online` (`src/lib/stores/outbox.store.ts`); the outbox is a `storedList`, like the analytics queue.
 - **Guard against stale loads.** A generation counter bumped on every hand-over (`src/routes/coach/+page.svelte:43`, checked at `:119`) stops an in-flight load from restoring deleted data.
@@ -61,6 +61,5 @@ Each is a named follow-up. Do not copy it; fix it only in a PR of its own.
 - **`sleep` lives in `random.utils`** (`src/lib/utils/random.utils.ts:16`): it is about time, not chance.
 - **Dynamic i18n keys are cast:** `` `game.${key}.name` as I18nKey `` appears twelve times (for example `src/lib/components/looks/essenziale/Block.svelte:60`). A typed helper would remove the casts.
 - **An error matched by its message text:** `UNKNOWN_SQUAD = 'unknown squad'` (`src/lib/stores/outbox.store.ts:7`) couples the client to the wording of a SQL `raise`.
-- **An eslint disable to compare with `null`:** `src/lib/services/squad.service.ts:9`, where `nonNullish(raw)` does the job.
 - **A double cast in the service worker:** `self as unknown as ServiceWorkerGlobalScope` (`src/service-worker/index.ts:13`), listed in the eslint baseline; `declare const self: ServiceWorkerGlobalScope` types it without a cast.
 - **A limit mirrored by hand:** `HISTORY_LIMIT = 1000` (`src/routes/coach/+page.svelte:31`) repeats the cap inside `list_results`.
