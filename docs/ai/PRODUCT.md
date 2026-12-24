@@ -74,7 +74,7 @@ Defaults: difficulty 3, all six games in the list's order, by time, 90 s block (
 
 ## Copy
 
-Short by design: the athlete home shows level, block length, the coach's message and the live badge (and, in every look but Essenziale, how many games); time pressure, last update and how a block works sit behind an "i". The landing folds "how it works" and the games list. Coach toggle hints and the live hint are behind an "i" too. Game rules on the 1.5 s interstitial are a few words each.
+Short by design: the athlete home shows level, block length, the coach's message and the live badge (and, in every look but Essenziale, how many games); time pressure, last update and how a block works sit behind an "i". Essenziale's landing folds "how it works" and the games list; the other looks show them open. Coach toggle hints and the live hint are behind an "i" too. Game rules on the 1.5 s interstitial are a few words each.
 
 ## Offline
 
