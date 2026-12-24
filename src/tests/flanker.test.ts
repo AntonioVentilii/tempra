@@ -15,14 +15,14 @@ describe('FlankerModel', () => {
 
 	it('takes the middle arrow as the answer, not its neighbours', () => {
 		fakeClock();
-		// 0.9: the target points right; 0.9 < 0.5 is false, so the neighbours agree.
-		fixRandom(0.9);
+		// 0: the target points left and its neighbours the other way.
+		fixRandom(0);
 		const { props, outcomes } = gameProps();
 		const game = new FlankerModel(props);
 		game.start();
-		assert.deepEqual(game.trial.row, ['R', 'R', 'R']);
+		assert.deepEqual(game.trial.row, ['R', 'L', 'R']);
 
-		game.answer('L');
+		game.answer('R');
 		assert.deepEqual(outcomes, [{ correct: false, rt_ms: null }]);
 	});
 

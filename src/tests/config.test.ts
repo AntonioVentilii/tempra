@@ -1,5 +1,6 @@
 import { DEFAULT_SQUAD_CONFIG } from '#lib/constants/config.constants.js';
 import assert from 'node:assert/strict';
+import { readdirSync, readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import type { SquadConfig } from '#lib/types/config.js';
 import {
@@ -34,6 +35,29 @@ describe('lastPublishedText', () => {
 		assert.match(
 			lastPublishedText({ at: '2026-12-13T10:00:00Z', locale: 'en' }) ?? '',
 			/^Last published 13\/12 \d\d:00$/
+		);
+	});
+});
+
+// The database cannot import the defaults, so a migration repeats them: they must match.
+describe('DEFAULT_SQUAD_CONFIG', () => {
+	it('is what default_squad_config() starts a squad with, except the look', () => {
+		const migrations = new URL('../../supabase/migrations/', import.meta.url);
+		const latest = readdirSync(migrations)
+			.sort()
+			.reverse()
+			.map((file) => readFileSync(new URL(file, migrations), 'utf8'))
+			.find((sql) => sql.includes('function public.default_squad_config()'));
+		const fields = /jsonb_build_object\(\n([\s\S]*?)\n\s*\);/.exec(latest ?? '')?.[1] ?? '';
+		// One field per line, `'name', value`: the same as JSON but for the quotes and the arrays.
+		const json = fields
+			.replace(/jsonb_build_array\(([^)]*)\)/g, '[$1]')
+			.replaceAll("'", '"')
+			.replace(/^(\s*"\w+"),/gm, '$1:');
+
+		assert.deepEqual(
+			{ ...JSON.parse(`{${json}}`), look: DEFAULT_SQUAD_CONFIG.look },
+			DEFAULT_SQUAD_CONFIG
 		);
 	});
 });

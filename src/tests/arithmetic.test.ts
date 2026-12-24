@@ -57,6 +57,12 @@ describe('ArithmeticModel', () => {
 
 		game.answer(game.trial.result + 1);
 		assert.deepEqual(outcomes, [{ correct: false, rt_ms: null }]);
+
+		const { props: again, outcomes: right } = gameProps();
+		const fresh = new ArithmeticModel(again);
+		fresh.start();
+		fresh.answer(fresh.trial.result);
+		assert.deepEqual(right, [{ correct: true, rt_ms: 0 }]);
 	});
 
 	it('expires a trial at the level window under time pressure', () => {
