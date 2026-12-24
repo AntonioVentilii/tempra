@@ -124,6 +124,33 @@ test('two tabs keep one queue: neither loses the block the other added', async (
 	expect(await outbox(page)).toEqual(['Marco']);
 });
 
+test('two tabs keep one history: a block played in one stays after the other plays', async ({
+	page,
+	context
+}) => {
+	const state = await mockSupabase(page);
+	state.config = { ...state.config, block_duration_s: 12, game_duration_s: 8, games: ['trail'] };
+	await joinSquad(page, { name: 'Giulia' });
+
+	const other = await context.newPage();
+	await mockSupabase(other);
+	await other.goto('/terms');
+	await other.evaluate((item) => {
+		localStorage.setItem('tempra.results', JSON.stringify([item.result]));
+	}, queued('Marco'));
+
+	await page.getByTestId('start-block').click();
+	await expect(page.getByRole('heading', { name: 'Blocco completato' })).toBeVisible({
+		timeout: 30_000
+	});
+	const athletes = await page.evaluate(() =>
+		JSON.parse(localStorage.getItem('tempra.results') ?? '[]').map(
+			(one: { athlete: string }) => one.athlete
+		)
+	);
+	expect(athletes).toEqual(['Giulia', 'Marco']);
+});
+
 test('a queued block goes out with the account it was played with, never another', async ({
 	page
 }) => {

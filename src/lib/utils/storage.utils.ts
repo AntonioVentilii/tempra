@@ -57,6 +57,31 @@ export const removeLocal = (key: string) => {
 	}
 };
 
+/**
+ * A value kept in localStorage, readable as a Svelte store. It follows what another tab of the app
+ * writes, or this one's next write would undo it. What storage gives back is untrusted: `parse`
+ * turns it into the value, or into the one to start from.
+ */
+export const storedValue = <T>({ key, parse }: { key: string; parse: (raw: unknown) => T }) => {
+	const value = writable<T>(parse(readLocal<unknown>(key)));
+
+	if (browser) {
+		window.addEventListener('storage', (event) => {
+			if (event.key === STORAGE_PREFIX + key) {
+				value.set(parse(readLocal<unknown>(key)));
+			}
+		});
+	}
+
+	return {
+		subscribe: value.subscribe,
+		set: (next: T) => {
+			writeLocal(key, next);
+			value.set(next);
+		}
+	};
+};
+
 const listOf = <T>(raw: unknown): T[] => (Array.isArray(raw) ? (raw as T[]) : []);
 
 /**
@@ -75,25 +100,14 @@ export const storedList = <T>({
 	parse?: (raw: unknown) => T[];
 	max?: number;
 }) => {
-	const list = writable<T[]>(parse(readLocal<unknown>(key)));
-
-	// Another tab of the app wrote the list: this one follows, or its next write would undo it.
-	if (browser) {
-		window.addEventListener('storage', (event) => {
-			if (event.key === STORAGE_PREFIX + key) {
-				list.set(parse(readLocal<unknown>(key)));
-			}
-		});
-	}
+	const list = storedValue<T[]>({ key, parse });
 
 	const persist = (next: T[]) => {
+		list.set(next);
+
 		if (next.length === 0) {
 			removeLocal(key);
-		} else {
-			writeLocal(key, next);
 		}
-
-		list.set(next);
 	};
 
 	return {
