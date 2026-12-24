@@ -12,7 +12,7 @@ The same SvelteKit static build ships three ways: the website at https://tempra.
 
 ## Actors
 
-- **Coach**: creates a squad at `/coach`, gets a six-character code and a coach link (`/coach?code=…&key=…`). Publishes parameters; follows the roster live; reads each athlete's history. The coach key is that squad's only credential; losing the link means creating a new squad. Signed in, a coach creates a squad of their own instead: no coach link, the account opens it on any device, and `/coach` lists their squads.
+- **Coach**: creates a squad at `/coach`, gets a six-character code and a coach link (`/coach?code=…&key=…`). Publishes parameters; follows the roster live; reads each athlete's history. The coach key is all the creator of that squad has: losing the link means creating a new one, unless another coach joined with an account. Signed in, a coach creates a squad of their own instead: no coach link, the account opens it on any device, and `/coach` lists their squads.
 - **Athlete**: joins at `/athlete` with the squad code and a display name (no account). The device remembers squad and name. Starts recovery blocks; sees own history on the device.
 
 Accounts are optional and not in the menu yet, and there are no payments: anyone with the code can play, anyone with the coach link can coach. Everything is cached on the device (squad, config, own results, pending uploads), so a reload or a signal gap does not lose work.

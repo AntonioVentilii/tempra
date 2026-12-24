@@ -15,7 +15,7 @@ Live at https://tempra.training (GitHub Pages), plus Android and iOS apps built 
 
 ## How it is used
 
-1. The coach opens `/coach`, creates a squad and gets a six-character code. Without an account there is also a coach link, which holds the squad's only credential: keep it. Signed in, the account opens the squad on any device.
+1. The coach opens `/coach`, creates a squad and gets a six-character code. Without an account there is also a coach link, which holds the squad's key: keep it. Signed in, the account opens the squad on any device.
 2. Athletes open `/athlete`, type the code and their name. The join link `/athlete?code=XXXXXX` does the typing for them.
 3. During training the coach adjusts parameters and publishes; the athlete's screen updates within a second.
 
