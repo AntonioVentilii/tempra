@@ -1,10 +1,11 @@
 name: Mobile
 
 # Builds the native shells around the same static export the website ships.
-# Android: debug APK on every PR touching the app (artifact on the run).
+# Android: debug APK on every PR (artifact on the run).
 # iOS: compiles the Xcode project without signing, so a broken Capacitor
-# update is caught before anyone opens Xcode. Store builds (signed AAB /
-# IPA) are attached to each GitHub Release by release-assets.yml.
+# update is caught before anyone opens Xcode. The builds people
+# install are attached to each GitHub Release by release-assets.yml, signed
+# once its secrets are set.
 
 on:
   push:
@@ -86,7 +87,9 @@ jobs:
 
       - name: Build for the simulator (no signing)
         working-directory: ios/App
+        # Without pipefail the step takes xcpretty's exit code, which hides a failed build.
         run: |
+          set -o pipefail
           xcodebuild -project App.xcodeproj -scheme App -configuration Debug \
             -destination 'generic/platform=iOS Simulator' \
-            -derivedDataPath build CODE_SIGNING_ALLOWED=NO build | xcpretty || exit ${PIPESTATUS[0]}
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO build | xcpretty
