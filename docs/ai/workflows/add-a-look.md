@@ -21,4 +21,4 @@ One small PR of its own, once the look provides every view (TypeScript fails unt
 
 1. Set `DEFAULT_LOOK` in `src/lib/constants/looks.constants.ts`; `app.html` and the layout follow by themselves; `look-choice.spec.ts` and `analytics.spec.ts` name the default look.
 2. Retire the look it replaces, if the owner says so: its folder, its entries in the registries, its id in `LOOKS` and its token block.
-3. Update `theme-color` in `src/app.html`, the colours in `static/manifest.webmanifest` and `GROUND` (web view, splash, status bar style) in `capacitor.config.ts` (both protected: the task must name them), `PRODUCT.md` and the pages of `docs/ai/` that describe the look.
+3. Update `theme-color` in `src/app.html`, the colours in `static/manifest.webmanifest` and `GROUND` (web view, splash, status bar style) in `capacitor.config.ts` (this last file is protected: the task must name it), `PRODUCT.md` and the pages of `docs/ai/` that describe the look.

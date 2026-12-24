@@ -27,6 +27,7 @@ A contradiction is a bug in the lower-ranked source: stop and ask the owner, or 
 - A net-new feature: ask before using a spec-first workflow; small changes are implemented directly.
 - A new dependency, a new top-level folder, a new layer under `src/lib/`, or a new store or service that overlaps an existing one.
 - Anything that branches behaviour on the platform (web, Android, iOS) beyond a native capability.
+- Applying a migration to the live project.
 - Any automatic deletion of data (see [`backend/README.md`](./backend/README.md#retention)).
 
 ## Protected paths (change only when the task names them)

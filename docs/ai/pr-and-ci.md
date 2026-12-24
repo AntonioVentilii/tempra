@@ -68,11 +68,11 @@ The ruleset for `main` lives only in the repository settings (Settings → Rules
 
 ## 8. Database changes
 
-Follow [`workflows/change-the-schema.md`](./workflows/change-the-schema.md). Never edit an applied migration, and apply a new one to the live project before merging, since the deploy runs on every push to `main`. The one exception, a migration that takes away something the deployed client still uses, is applied right after the deploy ([step 7](./workflows/change-the-schema.md)).
+Follow [`workflows/change-the-schema.md`](./workflows/change-the-schema.md). Never edit an applied migration, and apply a new one to the live project, after the owner's yes, before merging, since the deploy runs on every push to `main`. The one exception, a migration that takes away something the deployed client still uses, is applied right after the deploy ([step 7](./workflows/change-the-schema.md)).
 
 ## 9. Dependencies
 
-Dependabot opens weekly PRs: one grouped PR for npm minor and patch bumps, one per GitHub Action. Major npm bumps are ignored by config and done by hand in their own `chore(npm-deps)` or `deps(...)` PR, with the migration notes in the body. Merge a green dependabot PR with squash; never force a lockfile by hand.
+Dependabot opens weekly PRs: one grouped PR for npm minor and patch bumps, one per GitHub Action. Major npm bumps are ignored by config and done by hand in their own `chore(npm-deps)` or `deps(...)` PR, with the migration notes in the body. The owner merges a green dependabot PR, with squash; never force a lockfile by hand.
 
 ## 10. Commits
 

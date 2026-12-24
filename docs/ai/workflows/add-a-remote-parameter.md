@@ -13,4 +13,4 @@ A new parameter touches these places in one PR:
 7. **Tests:** `e2e/supabase-mock.ts` `defaultConfig` gets the field; an e2e spec shows the coach publishing it and the athlete getting it when the effect is visible. A pure rule behind it gets a unit spec.
 8. **Docs:** the row in the parameter table of [`../PRODUCT.md`](../PRODUCT.md).
 
-Then the gates in `AGENTS.md` section 2. Apply the migration before merging: the deploy publishes on every push to `main`.
+Then the gates in `AGENTS.md` section 2. Apply the migration, after the owner's yes, before merging: the deploy publishes on every push to `main`.
