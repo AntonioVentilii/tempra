@@ -3,6 +3,7 @@ import {
 	mockSupabase,
 	PROVIDER_EMAIL,
 	sendToBackground,
+	signIn,
 	TEST_CODE,
 	TEST_EMAIL
 } from './supabase-mock';
@@ -131,5 +132,29 @@ test('a provider is never said to be untied while the settings are unknown', asy
 test('a provider already tied to another account says so', async ({ page }) => {
 	await mockSupabase(page);
 	await page.goto('/account?error=server_error&error_code=identity_already_exists');
+	await expect(page.getByTestId('account-error')).toContainText('già collegato a un altro account');
+});
+
+test('a profile that cannot be read is never drawn as an empty form', async ({ page }) => {
+	const state = await mockSupabase(page);
+	state.profile = { handle: 'giulia_r', display_name: 'Giulia', birth_year: null };
+	await signIn(page);
+	await page.route('**/rest/v1/rpc/my_profile', (route) => route.abort());
+	await page.reload();
+	await expect(page.getByRole('status')).toContainText('non ha funzionato');
+	await expect(page.locator('#account-handle')).toHaveCount(0);
+
+	// The providers alone failing leaves the profile as it is.
+	await page.unroute('**/rest/v1/rpc/my_profile');
+	await page.route('**/auth/v1/user', (route) => route.abort());
+	await page.reload();
+	await expect(page.locator('#account-handle')).toHaveValue('giulia_r');
+});
+
+test('signed in, a provider that could not be tied says why', async ({ page }) => {
+	await mockSupabase(page);
+	await signIn(page);
+	await page.goto('/account?error=server_error&error_code=identity_already_exists');
+	await expect(page.getByTestId('account-email')).toBeVisible();
 	await expect(page.getByTestId('account-error')).toContainText('già collegato a un altro account');
 });

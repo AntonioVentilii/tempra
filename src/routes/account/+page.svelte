@@ -89,7 +89,9 @@
 		}
 	};
 
-	// A new person signed in: their profile and providers; nobody: none.
+	// A new person signed in: their profile and providers; nobody: none. Read on its own, not as an
+	// action: it keeps what a provider's return just said, and a profile that could not be read is
+	// never drawn as an empty form, which saving would write over the one there is.
 	$effect(() => {
 		const id = signedInUserId($signInStore);
 		userId = id;
@@ -99,17 +101,16 @@
 
 		if (nonNullish(id)) {
 			codeSentTo = undefined;
-			void run(async () => {
-				try {
-					const [loaded] = await Promise.all([getMyProfile(), loadConnections()]);
-
+			const fail = () => toast(t({ locale: $localeStore, key: 'account.error.generic' }));
+			getMyProfile()
+				.then((loaded) => {
 					if (id === userId) {
 						profile = loaded;
+						profileLoaded = true;
 					}
-				} finally {
-					profileLoaded = id === userId;
-				}
-			}, 'account.error.generic');
+				})
+				.catch(fail);
+			loadConnections().catch(fail);
 		}
 	});
 
