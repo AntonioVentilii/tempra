@@ -102,8 +102,9 @@
 	{/if}
 </div>
 
-<!-- Every motion but the shake (`playMotion` stills that one) is CSS, so the reduced-motion rule of
-     app.css stills it: the points then stay put until the next answer, and the red flash stays as a tint. -->
+<!-- Every motion but the shake (`playMotion` stills that one) and the time bar (`TrialTimer` moves it
+     in steps) is CSS, so the reduced-motion rule of app.css stills it: the points then
+     stay put until the next answer, and the red flash stays as a tint. -->
 <style>
 	.run-in {
 		animation: run-in 0.19s cubic-bezier(0.33, 1, 0.68, 1);
