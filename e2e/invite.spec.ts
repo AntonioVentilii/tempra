@@ -74,6 +74,42 @@ test('a squad without owner has no athletes link, only the coach link of its key
 	await expect(invites.getByTestId('qr-code')).toHaveCount(0);
 });
 
+test('someone listed twice does not break the people of a squad', async ({ page }) => {
+	const crashes: Error[] = [];
+	page.on('pageerror', (error) => crashes.push(error));
+	const state = await mockSupabase(page);
+	// Carla coaches the squad and trains in it; Dario left twice in the last weeks.
+	const left = { user_id: 'user-4', name: 'Dario', reason: 'left' as const };
+	state.people = {
+		...state.people,
+		members: [member, { ...member, role: 'coach' }],
+		left: [
+			{ ...left, since: '2026-12-10T10:00:00Z' },
+			{ ...left, since: '2026-12-18T10:00:00Z' }
+		]
+	};
+	await openOwnSquad(page, state);
+	await expect(page.getByTestId('members')).toContainText('Carla');
+	await expect(page.getByTestId('squad-members')).toContainText('Dario');
+	expect(crashes).toEqual([]);
+});
+
+test('a squad someone both coaches and trains in is listed once for each', async ({ page }) => {
+	const crashes: Error[] = [];
+	page.on('pageerror', (error) => crashes.push(error));
+	const state = await mockSupabase(page);
+	await signIn(page);
+	state.mine = [
+		{ code: SQUAD_CODE, name: SQUAD_NAME, role: 'coach' },
+		{ code: SQUAD_CODE, name: SQUAD_NAME, role: 'athlete' }
+	];
+	await page.goto('/coach');
+	await expect(
+		page.getByTestId('my-squads').getByRole('button', { name: new RegExp(SQUAD_NAME) })
+	).toHaveCount(2);
+	expect(crashes).toEqual([]);
+});
+
 test('an athlete opens the link, signs in, chooses a name and is in', async ({ page }) => {
 	const state = await mockSupabase(page);
 	state.people.invites.athlete = 'tok-athlete';

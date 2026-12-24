@@ -22,7 +22,7 @@
 		<p class="text-fg-2">{t({ locale: $localeStore, key: 'coach.members.empty' })}</p>
 	{:else}
 		<ul data-tid="members">
-			{#each people.members as member (member.user_id)}
+			{#each people.members as member (member.role + member.user_id)}
 				{@const role = t({ locale: $localeStore, key: `nav.${member.role}` })}
 				<PersonLine
 					name={member.name}
@@ -53,7 +53,7 @@
 	{#if people.left.length > 0}
 		<h3 class="label">{t({ locale: $localeStore, key: 'coach.left.title' })}</h3>
 		<ul data-tid="left-athletes">
-			{#each people.left as gone (gone.user_id)}
+			{#each people.left as gone (gone.user_id + gone.since)}
 				<PersonLine
 					name={gone.name}
 					detail={t({ locale: $localeStore, key: `coach.left.${gone.reason}` })}
