@@ -55,7 +55,7 @@ A contradiction is a bug in the lower-ranked source: stop and ask the owner, or 
 - Any secret in the repo: service-role keys, database passwords, tokens, keystores, signing certificates. The publishable key is the only key allowed and it is public by design.
 - Disabling an eslint rule, suppressing a svelte-check warning or using `any` to get past a type.
 - Force-pushing or rewriting shared history without an explicit, named ask.
-- Reading or writing another coach's squad from the client without the coach key (the RPCs enforce it; do not add policies that bypass them).
+- Reading or writing another coach's squad from the client without the coach key or the account of one of its coaches (the RPCs enforce it; do not add policies that bypass them).
 - Merging a PR or turning on auto-merge unless the owner says so: PRs are merged by hand.
 
 ## Meta-update map
