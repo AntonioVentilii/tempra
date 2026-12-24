@@ -1,5 +1,11 @@
 import { expect, test } from '@playwright/test';
-import { joinSquad, mockSupabase, sendToBackground, SQUAD_CODE } from './supabase-mock';
+import {
+	deviceKeeps,
+	joinSquad,
+	mockSupabase,
+	sendToBackground,
+	SQUAD_CODE
+} from './supabase-mock';
 
 test('events go out in one batch with their context, and never a name', async ({ page }) => {
 	const state = await mockSupabase(page);
@@ -30,8 +36,9 @@ test('events go out in one batch with their context, and never a name', async ({
 	expect(JSON.stringify(state.events)).not.toContain('Test squad');
 
 	// Sent means gone from the device queue.
-	const queued = await page.evaluate(() => localStorage.getItem('tempra.analytics.queue'));
-	expect(JSON.parse(queued ?? '[]')).toEqual([]);
+	await expect
+		.poll(() => page.evaluate(() => localStorage.getItem('tempra.analytics.queue')))
+		.toBeNull();
 });
 
 test('a language share link counts as its own way in', async ({ page }) => {
@@ -69,16 +76,14 @@ test('erasing the device from the privacy page deletes its statistics too', asyn
 	await page.locator('summary', { hasText: 'Statistiche d’uso' }).click();
 	await expect(page.getByTestId('privacy')).toContainText('13 mesi');
 
+	// Nothing of this device is left, the statistics' install id and queue included.
+	const erased = deviceKeeps(page, []);
 	page.once('dialog', (dialog) => void dialog.accept());
 	await page.getByTestId('erase-device').click();
+	await erased;
 	await expect(page.getByRole('status')).toContainText('Dati cancellati');
 	expect(state.events).toEqual([]);
 	expect(
 		state.calls.filter((call) => call.fn === 'forget_analytics').map((call) => call.body)
 	).toEqual([{ p_install_id: installId }]);
-	const left = await page.evaluate(() =>
-		Object.keys(localStorage).filter((k) => k.startsWith('tempra.'))
-	);
-	// Nothing of this device is left, the statistics' install id and queue included.
-	expect(left).toEqual([]);
 });

@@ -55,13 +55,14 @@ test('from level 4 the button painted in the ink colour is correct', async ({ pa
 	const backgrounds = await buttons.evaluateAll((els) =>
 		els.map((el) => getComputedStyle(el).backgroundColor)
 	);
-	const labels = await buttons.allInnerTexts();
+	// As drawn, some looks put them in capitals.
+	const labels = (await buttons.allInnerTexts()).map((label) => label.trim().toLowerCase());
 	const names = await buttons.evaluateAll((els) => els.map((el) => el.getAttribute('aria-label')));
 	const target = backgrounds.indexOf(ink);
 
 	expect(target).toBeGreaterThanOrEqual(0);
 	// Each visible label names another colour than the button's own.
-	expect(labels.every((label, index) => !names[index]?.startsWith(label.trim()))).toBe(true);
+	expect(labels.every((label, index) => !names[index]?.toLowerCase().startsWith(label))).toBe(true);
 
 	await buttons.nth(target).click();
 	await expect.poll(() => vibrations(page)).toEqual([15]);

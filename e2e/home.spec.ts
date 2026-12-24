@@ -1,10 +1,18 @@
-import { expect } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 import { test } from './look';
-import { mockSupabase } from './supabase-mock';
+import { deviceKeeps, mockSupabase } from './supabase-mock';
 
 test.beforeEach(async ({ page }) => {
 	await mockSupabase(page);
 });
+
+// The page fits the width of the screen: nothing scrolls sideways.
+const expectNoOverflow = async (page: Page) => {
+	const overflow = await page.evaluate(
+		() => document.documentElement.scrollWidth - document.documentElement.clientWidth
+	);
+	expect(overflow).toBeLessThanOrEqual(0);
+};
 
 test('landing shows both entry points and the six games', async ({ page }) => {
 	await page.goto('/');
@@ -47,10 +55,8 @@ test.describe('Brazilian browser', () => {
 test('no horizontal overflow at phone width', async ({ page }) => {
 	await page.setViewportSize({ width: 390, height: 844 });
 	await page.goto('/');
-	const overflow = await page.evaluate(
-		() => document.documentElement.scrollWidth - document.documentElement.clientWidth
-	);
-	expect(overflow).toBeLessThanOrEqual(0);
+	await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+	await expectNoOverflow(page);
 });
 
 test('footer links to the privacy page, readable at phone width', async ({ page }) => {
@@ -60,10 +66,7 @@ test('footer links to the privacy page, readable at phone width', async ({ page 
 	await expect(page).toHaveURL(/\/privacy$/);
 	await expect(page.getByRole('heading', { level: 1, name: 'Privacy' })).toBeVisible();
 	await expect(page.getByTestId('privacy')).toContainText('Atleti minorenni');
-	const overflow = await page.evaluate(
-		() => document.documentElement.scrollWidth - document.documentElement.clientWidth
-	);
-	expect(overflow).toBeLessThanOrEqual(0);
+	await expectNoOverflow(page);
 });
 
 test('privacy page erases what this device saved, keeping the language', async ({ page }) => {
@@ -73,13 +76,11 @@ test('privacy page erases what this device saved, keeping the language', async (
 		localStorage.setItem('tempra.results', '[]');
 		localStorage.setItem('tempra.locale', '"it"');
 	});
+	const erased = deviceKeeps(page, ['tempra.locale']);
 	page.once('dialog', (dialog) => void dialog.accept());
 	await page.getByTestId('erase-device').click();
+	await erased;
 	await expect(page.getByRole('status')).toContainText('Dati cancellati');
-	const left = await page.evaluate(() =>
-		Object.keys(localStorage).filter((k) => k.startsWith('tempra.'))
-	);
-	expect(left).toEqual(['tempra.locale']);
 });
 
 test('footer reaches the terms, in the chosen language, readable at phone width', async ({
@@ -92,10 +93,7 @@ test('footer reaches the terms, in the chosen language, readable at phone width'
 	await expect(page.getByRole('heading', { level: 1, name: 'Termini d’uso' })).toBeVisible();
 	await expect(page.getByTestId('terms')).toContainText('Salute e sicurezza');
 	await expect(page.getByTestId('legal-draft')).toBeVisible();
-	const overflow = await page.evaluate(
-		() => document.documentElement.scrollWidth - document.documentElement.clientWidth
-	);
-	expect(overflow).toBeLessThanOrEqual(0);
+	await expectNoOverflow(page);
 
 	await page.getByTestId('locale-select').selectOption('pt-BR');
 	await expect(page.getByTestId('terms')).toContainText('Saúde e segurança');

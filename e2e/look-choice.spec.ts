@@ -48,9 +48,10 @@ test("the coach's new squad look waits for the end of a running block", async ({
 	state.config = { ...state.config, look: 'gioco' };
 	state.updated_at = new Date().toISOString();
 	state.signal('config');
+	// The device has the new look in its squad, and still the screen keeps the old one.
 	await expect
-		.poll(() => state.calls.filter((c) => c.fn === 'get_squad').length)
-		.toBeGreaterThan(1);
+		.poll(() => page.evaluate(() => localStorage.getItem('tempra.squad')))
+		.toContain('"look":"gioco"');
 	expect(await lookOnScreen(page)).toBe('essenziale');
 
 	await page.getByRole('button', { name: 'Interrompi' }).click();
