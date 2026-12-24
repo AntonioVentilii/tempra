@@ -1,6 +1,6 @@
 import { expect, type Page } from '@playwright/test';
 import { test } from './look';
-import { mockSupabase } from './supabase-mock';
+import { deviceKeeps, mockSupabase } from './supabase-mock';
 
 test.beforeEach(async ({ page }) => {
 	await mockSupabase(page);
@@ -76,13 +76,11 @@ test('privacy page erases what this device saved, keeping the language', async (
 		localStorage.setItem('tempra.results', '[]');
 		localStorage.setItem('tempra.locale', '"it"');
 	});
+	const erased = deviceKeeps(page, ['tempra.locale']);
 	page.once('dialog', (dialog) => void dialog.accept());
 	await page.getByTestId('erase-device').click();
+	await erased;
 	await expect(page.getByRole('status')).toContainText('Dati cancellati');
-	const left = await page.evaluate(() =>
-		Object.keys(localStorage).filter((k) => k.startsWith('tempra.'))
-	);
-	expect(left).toEqual(['tempra.locale']);
 });
 
 test('footer reaches the terms, in the chosen language, readable at phone width', async ({

@@ -862,3 +862,14 @@ export const signIn = async (page: Page) => {
 	await page.getByRole('button', { name: 'Entra' }).click();
 	await expect(page.getByTestId('account-email')).toHaveText(TEST_EMAIL);
 };
+
+/**
+ * Resolves once the device keeps only these of Tempra's keys. Ask before erasing: the page reloads
+ * a moment after, and a check made later finds what the new load has already written.
+ */
+export const deviceKeeps = (page: Page, keys: string[]) =>
+	page.waitForFunction(
+		(wanted) =>
+			JSON.stringify(Object.keys(localStorage).filter((k) => k.startsWith('tempra.'))) === wanted,
+		JSON.stringify(keys)
+	);
