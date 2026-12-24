@@ -197,3 +197,18 @@ test('a result signal makes the coach read results again at once', async ({ page
 
 	await expect(page.getByTestId('roster')).toContainText('Giulia', { timeout: 5_000 });
 });
+
+test('the parameters wait for the squad to be read, so nobody publishes the defaults', async ({
+	page
+}) => {
+	const state = await mockSupabase(page);
+	state.config = { ...state.config, difficulty: 5, message: 'Ritmo gara' };
+	let release = () => {};
+	state.holdListResults = new Promise((resolve) => (release = resolve));
+	await page.goto(`/coach?code=${SQUAD_CODE}&key=${COACH_KEY}`);
+	await expect(page.getByTestId('squad-code')).toHaveText(SQUAD_CODE);
+	await expect(page.getByRole('button', { name: 'Pubblica alla squadra' })).toHaveCount(0);
+
+	release();
+	await expect(page.locator('#c-msg')).toHaveValue('Ritmo gara');
+});
