@@ -408,6 +408,12 @@ test("another athlete's program opens with their own values, not the last one's"
 	await program.getByRole('button', { name: 'Salva il programma' }).click();
 	await expect(page.getByRole('status')).toContainText('Programma di Dario salvato');
 	expect(state.programs['user-4']).toEqual({});
+
+	// Out of the squad, there is no program of his left to save.
+	page.once('dialog', (dialog) => void dialog.accept());
+	await page.getByTestId('member-remove').last().click();
+	await expect(page.getByRole('status')).toContainText('Dario non è più nella squadra');
+	await expect(program).toHaveCount(0);
 });
 
 test("the same outside squads: another athlete's program is read and saved as theirs", async ({
@@ -433,4 +439,9 @@ test("the same outside squads: another athlete's program is read and saved as th
 	await program.getByRole('button', { name: 'Salva il programma' }).click();
 	await expect(page.getByRole('status')).toContainText('Programma di Zoe salvato');
 	expect(state.programs).toEqual({ 'user-9': { difficulty: 5 }, 'user-10': { difficulty: 4 } });
+
+	page.once('dialog', (dialog) => void dialog.accept());
+	await page.getByTestId('avulso-remove').last().click();
+	await expect(page.getByRole('status')).toContainText('Non alleni più Zoe');
+	await expect(program).toHaveCount(0);
 });

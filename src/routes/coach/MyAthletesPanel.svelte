@@ -27,8 +27,9 @@
 	const { myAthletes: MyAthletesView } = $derived(COACH_VIEWS);
 
 	let athletes = $state<MyAthletes | undefined>(undefined);
-	// The athlete whose program is open, if any.
-	let programOf = $state<SquadPerson | undefined>(undefined);
+	// The athlete whose program is open, if any, as long as the coach still trains them.
+	let programId = $state<string | undefined>(undefined);
+	const programOf = $derived(athletes?.avulso.find(({ user_id }) => user_id === programId));
 
 	const load = async () => {
 		athletes = await getMyAthletes();
@@ -74,7 +75,7 @@
 		onAccept={({ user_id }) => void runner.run(() => admitWaiting({ userId: user_id }))}
 		onDecline={({ user_id }) => void runner.run(() => declineWaiting({ userId: user_id }))}
 		onRemove={remove}
-		onProgram={(person) => (programOf = person)}
+		onProgram={({ user_id }) => (programId = user_id)}
 	/>
 {/if}
 {#if nonNullish(programOf)}
@@ -83,7 +84,7 @@
 		<AthleteProgramPanel
 			person={programOf}
 			base={DEFAULT_SQUAD_CONFIG}
-			onClose={() => (programOf = undefined)}
+			onClose={() => (programId = undefined)}
 		/>
 	{/key}
 {/if}
