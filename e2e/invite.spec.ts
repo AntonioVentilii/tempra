@@ -345,6 +345,8 @@ test('an athlete accepts an invite by handle with an answer, and declines anothe
 		p_shown: 'invite.history@1'
 	});
 
+	// The one answered goes once the profile is read again.
+	await expect(invites.getByTestId('my-invite-decline')).toHaveCount(1);
 	await invites.getByTestId('my-invite-decline').click();
 	await expect(page.getByTestId('my-invites')).toHaveCount(0);
 	expect(state.calls.filter((c) => c.fn === 'answer_invite').at(-1)?.body).toMatchObject({
