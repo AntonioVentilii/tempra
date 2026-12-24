@@ -57,10 +57,10 @@ export const sendResult = async (item: OutgoingResult): Promise<Delivery> => {
 let flushing = false;
 
 /**
- * Sends queued results in order: on load, on `online`, once the person is signed in again and whenever
- * the server answers a read of the squad, since `online` alone may never come; stops at the first failure so order is kept, except for a deleted
+ * Sends queued results in order; stops at the first failure so order is kept, except for a deleted
  * squad. A block played with an account waits while another account, or none, is signed in, so it
- * is never counted for someone else.
+ * is never counted for someone else. Called on load, on `online`, once the person is signed in again
+ * and whenever the server answers a read of the squad, since `online` alone may never come.
  */
 export const flushOutbox = async (): Promise<void> => {
 	if (flushing) {
