@@ -179,12 +179,19 @@ test('back in signal, a waiting block goes out as soon as its person is signed i
 	await expireSession(page);
 	const offline = (route: Route) => route.abort();
 	await page.route('**/*.supabase.co/**', offline);
-	await page.reload();
-	// The library gives up on the session after half a minute, and only later tries again.
-	await page.clock.fastForward('01:00');
+	// The library gives up on the session after half a minute, which the account page shows, and for
+	// a while answers nobody without asking again.
+	await page.goto('/account');
+	await expect(async () => {
+		await page.clock.fastForward('00:10');
+		await expect(page.locator('#account-email')).toBeVisible({ timeout: 500 });
+	}).toPass();
+	await page.getByRole('link', { name: 'Atleta' }).first().click();
+	await expect(page.getByTestId('athlete-home')).toBeVisible();
 	await page.unroute('**/*.supabase.co/**', offline);
 	await page.evaluate(() => window.dispatchEvent(new Event('online')));
 
+	expect(await outbox(page)).toEqual(['Marco']);
 	await expect(async () => {
 		await page.clock.fastForward('00:10');
 		expect(await outbox(page)).toEqual([]);
