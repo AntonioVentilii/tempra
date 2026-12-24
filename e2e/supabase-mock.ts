@@ -12,10 +12,10 @@ import type {
 	SquadPerson,
 	SquadRole
 } from '#lib/types/config.js';
+import type { SquadPresence } from '#lib/types/presence.js';
 import type { ProgressRow } from '#lib/types/result.js';
 import { isNullish, nonNullish } from '#lib/utils/nullish.utils.js';
 import { skipLookOffer } from './look';
-import type { SquadPresence } from '#lib/types/presence.js';
 
 /**
  * Intercepts every call to the Supabase project so specs run without network
