@@ -1,5 +1,13 @@
 import { expect, test, type Page } from '@playwright/test';
-import { createSquad, joinSquad, mockSupabase, publishConfig, SQUAD_CODE } from './supabase-mock';
+import {
+	createSquad,
+	joinSquad,
+	mockSupabase,
+	playBlock,
+	publishConfig,
+	SHORT_BLOCK,
+	SQUAD_CODE
+} from './supabase-mock';
 
 const lookOnScreen = (page: Page) => page.locator('html').getAttribute('data-look');
 
@@ -55,6 +63,40 @@ test("the coach's new squad look waits for the end of a running block", async ({
 
 	await page.getByRole('button', { name: 'Interrompi' }).click();
 	await expect.poll(() => lookOnScreen(page)).toBe('gioco');
+});
+
+test('the summary stays on screen when the look changes with the end of the block', async ({
+	page
+}) => {
+	const state = await mockSupabase(page);
+	state.config = { ...state.config, ...SHORT_BLOCK };
+	await joinSquad(page, { name: 'Marco' });
+	await expect.poll(() => state.joined).toContain(`realtime:squad:${SQUAD_CODE}`);
+	await page.getByTestId('start-block').click();
+	await expect(page.locator('[data-answer]').first()).toBeVisible({ timeout: 10_000 });
+
+	state.config = { ...state.config, look: 'gioco' };
+	state.updated_at = new Date().toISOString();
+	state.signal('config');
+	await expect.poll(() => lookOnScreen(page), { timeout: 30_000 }).toBe('gioco');
+	await expect(page.getByRole('heading', { name: 'Blocco completato' })).toBeVisible();
+});
+
+test('the first summary is still there after another look is picked over it', async ({ page }) => {
+	const state = await mockSupabase(page, { lookOffer: true });
+	state.config = { ...state.config, ...SHORT_BLOCK };
+	await joinSquad(page, { name: 'Marco' });
+	await playBlock(page);
+
+	await page.getByTestId('look-offer').locator('[data-look-option="gioco"]').click();
+	await expect.poll(() => lookOnScreen(page)).toBe('gioco');
+	await expect(page.getByRole('heading', { name: 'Blocco completato' })).toBeVisible();
+
+	// Going to another page is what leaves it.
+	await page.getByRole('link', { name: 'Coach' }).first().click();
+	await expect(page.getByTestId('create-squad')).toBeVisible();
+	await page.getByRole('link', { name: 'Atleta' }).first().click();
+	await expect(page.getByTestId('start-block')).toBeVisible();
 });
 
 test('the coach sets the look the squad starts from', async ({ page }) => {
