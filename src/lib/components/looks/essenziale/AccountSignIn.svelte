@@ -6,7 +6,7 @@
 	import { SIGN_IN_PROVIDERS } from '#lib/types/account.js';
 	import type { SignInProps } from '#lib/types/look.js';
 	import { providerState } from '#lib/utils/account.utils.js';
-	import { t, type I18nKey } from '#lib/utils/i18n.utils.js';
+	import { t } from '#lib/utils/i18n.utils.js';
 
 	let { busy, error, providers, onSendCode, onProvider }: SignInProps = $props();
 
@@ -25,7 +25,7 @@
 				data-tid="sign-in-{provider}"
 				onclick={() => onProvider(provider)}
 			>
-				{t({ locale: $localeStore, key: `account.${provider}` as I18nKey })}
+				{t({ locale: $localeStore, key: `account.${provider}` })}
 				{#if state === 'soon'}
 					<span class="font-body text-sm font-normal">
 						{t({ locale: $localeStore, key: 'account.provider.soon' })}

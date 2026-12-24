@@ -5,7 +5,7 @@
 	import Distractors from '#lib/components/ui/Distractors.svelte';
 	import { localeStore } from '#lib/stores/locale.store.js';
 	import type { BlockProps } from '#lib/types/look.js';
-	import { t, type I18nKey } from '#lib/utils/i18n.utils.js';
+	import { t } from '#lib/utils/i18n.utils.js';
 	import { nonNullish } from '#lib/utils/nullish.utils.js';
 	import { formatClock } from '#lib/utils/time.utils.js';
 
@@ -60,7 +60,7 @@
 			<div class="go-glow flex flex-1 flex-col items-center justify-center gap-4 text-center">
 				<p class="label">{t({ locale: $localeStore, key: 'session.next' })}</p>
 				<h2 class="text-accent text-6xl">
-					{t({ locale: $localeStore, key: `game.${game}.name` as I18nKey })}
+					{t({ locale: $localeStore, key: `game.${game}.name` })}
 				</h2>
 				<p class="text-fg-2 max-w-xs text-lg font-semibold">{hint}</p>
 				<Countdown go={t({ locale: $localeStore, key: 'session.go' })} />

@@ -25,7 +25,7 @@
 		GAME_ORDER_LABELS,
 		toggleGame
 	} from '#lib/utils/config.utils.js';
-	import { t, type I18nKey } from '#lib/utils/i18n.utils.js';
+	import { t } from '#lib/utils/i18n.utils.js';
 	import { formatDuration } from '#lib/utils/time.utils.js';
 	import { untrack } from 'svelte';
 	import { slide } from 'svelte/transition';
@@ -39,9 +39,7 @@
 	let more = $state(false);
 
 	const presetIndex = $derived(presetIndexOf(draft));
-	const levelText = $derived(
-		t({ locale: $localeStore, key: `difficulty.${draft.difficulty}` as I18nKey })
-	);
+	const levelText = $derived(t({ locale: $localeStore, key: `difficulty.${draft.difficulty}` }));
 
 	// Row classes of the parameters under "Altro": a label on the left, its control on the right.
 	const ROW = 'flex items-center justify-between gap-3 py-2.5';
@@ -192,7 +190,7 @@
 								checked={draft.games.includes(key)}
 								onchange={() => (draft.games = toggleGame({ games: draft.games, key }))}
 							>
-								{t({ locale: $localeStore, key: `game.${key}.name` as I18nKey })}
+								{t({ locale: $localeStore, key: `game.${key}.name` })}
 							</ToggleChip>
 						{/each}
 					</div>

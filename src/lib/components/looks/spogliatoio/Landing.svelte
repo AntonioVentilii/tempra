@@ -7,7 +7,7 @@
 	import { HOW_IT_WORKS } from '#lib/constants/home.constants.js';
 	import { localeStore } from '#lib/stores/locale.store.js';
 	import { GAME_KEYS } from '#lib/types/config.js';
-	import { t, type I18nKey } from '#lib/utils/i18n.utils.js';
+	import { t } from '#lib/utils/i18n.utils.js';
 </script>
 
 <!-- The first screen is the room's door: Tempra says what it is for, the athlete's way in is the
@@ -52,10 +52,10 @@
 			{#each GAME_KEYS as key (key)}
 				<div>
 					<dt class="heading text-accent text-2xl leading-none">
-						{t({ locale: $localeStore, key: `game.${key}.name` as I18nKey })}
+						{t({ locale: $localeStore, key: `game.${key}.name` })}
 					</dt>
 					<dd class="text-fg-2 text-sm">
-						{t({ locale: $localeStore, key: `game.${key}.about` as I18nKey })}
+						{t({ locale: $localeStore, key: `game.${key}.about` })}
 					</dd>
 				</div>
 			{/each}

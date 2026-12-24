@@ -13,7 +13,7 @@
 	import type { Difficulty, GameKey, SquadConfig } from '#lib/types/config.js';
 	import type { GameStats, TrialOutcome } from '#lib/types/result.js';
 	import { blockLengthS, blockOrder, nextSlotS } from '#lib/utils/block.utils.js';
-	import { t, type I18nKey } from '#lib/utils/i18n.utils.js';
+	import { t } from '#lib/utils/i18n.utils.js';
 	import { isNullish, nonNullish } from '#lib/utils/nullish.utils.js';
 	import { sleep } from '#lib/utils/random.utils.js';
 	import { gameScore } from '#lib/utils/scoring.utils.js';
@@ -51,7 +51,7 @@
 		nonNullish(currentGame)
 			? t({
 					locale: $localeStore,
-					key: `game.${currentGame}.hint` as I18nKey,
+					key: `game.${currentGame}.hint`,
 					values: { n: ladder(NBACK_N, difficulty) }
 				})
 			: ''

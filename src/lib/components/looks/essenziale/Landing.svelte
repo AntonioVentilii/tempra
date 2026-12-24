@@ -7,7 +7,7 @@
 	import { HOW_IT_WORKS } from '#lib/constants/home.constants.js';
 	import { localeStore } from '#lib/stores/locale.store.js';
 	import { GAME_KEYS } from '#lib/types/config.js';
-	import { t, type I18nKey } from '#lib/utils/i18n.utils.js';
+	import { t } from '#lib/utils/i18n.utils.js';
 </script>
 
 <!-- The first screen holds only the line and the ways in; the explanations wait below, folded. -->
@@ -52,10 +52,10 @@
 			{#each GAME_KEYS as key (key)}
 				<div>
 					<dt class="font-display text-fg text-2xl leading-none font-extrabold">
-						{t({ locale: $localeStore, key: `game.${key}.name` as I18nKey })}
+						{t({ locale: $localeStore, key: `game.${key}.name` })}
 					</dt>
 					<dd class="mt-1 text-sm">
-						{t({ locale: $localeStore, key: `game.${key}.about` as I18nKey })}
+						{t({ locale: $localeStore, key: `game.${key}.about` })}
 					</dd>
 				</div>
 			{/each}
