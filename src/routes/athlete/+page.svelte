@@ -132,6 +132,9 @@
 			}
 
 			const fresh = await getSquad({ code: squad.code });
+			// The server answers and the person is known: what waits can go. `online` may never come, or come
+			// well before the session is back.
+			void flushOutbox();
 
 			if (nonNullish(fresh) && fresh.updated_at !== squad.updated_at) {
 				setSquad(fresh);
@@ -183,7 +186,7 @@
 		return () => window.removeEventListener('online', onOnline);
 	});
 
-	// The signal can be back well before the session is: the person's own blocks wait for it.
+	// Reading who is signed in also finds out that nobody is any more, whatever the look on screen shows.
 	$effect(() => {
 		if ($signInStore.status === 'signed-in') {
 			void flushOutbox();
