@@ -1,6 +1,7 @@
-import { expect, test, type Locator, type Page, type Route } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import {
-	expireSession,
+	inTime,
+	loseSignal,
 	mockSupabase,
 	PROVIDER_EMAIL,
 	sendToBackground,
@@ -89,20 +90,9 @@ test('opened offline with a session to refresh, the person is back in once the s
 	await mockSupabase(page);
 	await page.clock.install();
 	await signIn(page);
-	await expireSession(page);
-	const offline = (route: Route) => route.abort();
-	await page.route('**/*.supabase.co/**', offline);
-	await page.reload();
-	// The library tries for half a minute, gives up, and tries again every half a minute.
-	const untilShown = (shown: Locator) =>
-		expect(async () => {
-			await page.clock.fastForward('00:10');
-			await expect(shown).toBeVisible({ timeout: 500 });
-		}).toPass();
-	await untilShown(page.locator('#account-email'));
-
-	await page.unroute('**/*.supabase.co/**', offline);
-	await untilShown(page.getByTestId('account-email'));
+	const signalBack = await loseSignal(page);
+	await signalBack();
+	await inTime(page, () => expect(page.getByTestId('account-email')).toBeVisible({ timeout: 500 }));
 });
 
 test('offline with a session to refresh, a coach keeps their squad open', async ({ page }) => {
@@ -114,16 +104,29 @@ test('offline with a session to refresh, a coach keeps their squad open', async 
 	await page.getByTestId('my-squads').getByRole('button').first().click();
 	await expect(page.getByTestId('squad-code')).toHaveText(SQUAD_CODE);
 
-	await expireSession(page);
-	await page.route('**/*.supabase.co/**', (route) => route.abort());
-	await page.goto('/account');
-	await expect(async () => {
-		await page.clock.fastForward('00:10');
-		await expect(page.locator('#account-email')).toBeVisible({ timeout: 500 });
-	}).toPass();
+	await loseSignal(page);
 	await page.getByRole('link', { name: 'Coach' }).first().click();
 	await expect(page.getByTestId('squad-code')).toHaveText(SQUAD_CODE);
 	await expect(page.getByTestId('create-squad')).toHaveCount(0);
+});
+
+test('a session ended elsewhere, found out once the signal is back, frees the coach page', async ({
+	page
+}) => {
+	await mockSupabase(page);
+	await page.clock.install();
+	await signIn(page);
+	const signalBack = await loseSignal(page);
+	await page.getByRole('link', { name: 'Coach' }).first().click();
+	await page.fill('#squad-name', 'Junior');
+	const create = page.getByTestId('create-squad').getByRole('button').first();
+	await expect(create).toBeDisabled();
+
+	await signalBack();
+	await page.route('**/auth/v1/token**', (route) =>
+		route.fulfill({ status: 400, json: { code: 'refresh_token_not_found', message: 'gone' } })
+	);
+	await inTime(page, () => expect(create).toBeEnabled({ timeout: 500 }));
 });
 
 test('a refused or cancelled provider sign-in says so and leaves the address clean', async ({

@@ -805,6 +805,28 @@ export const expireSession = (page: Page) =>
 		localStorage.setItem(key, JSON.stringify({ ...session, expires_at: 1, expires_in: 0 }));
 	});
 
+/** Waits for what happens on a timer of its own, ten seconds at a time. Needs `page.clock.install()`. */
+export const inTime = (page: Page, check: () => Promise<void>) =>
+	expect(async () => {
+		await page.clock.fastForward('00:10');
+		await check();
+	}).toPass();
+
+/**
+ * No signal and a session to refresh: ends on the account page once the library has given up on it,
+ * which takes half a minute, and for a while answers nobody without asking again. Answers how to
+ * bring the signal back.
+ */
+export const loseSignal = async (page: Page) => {
+	await expireSession(page);
+	const offline = (route: Route) => route.abort();
+	await page.route('**/*.supabase.co/**', offline);
+	await page.goto('/account');
+	await inTime(page, () => expect(page.locator('#account-email')).toBeVisible({ timeout: 500 }));
+
+	return () => page.unroute('**/*.supabase.co/**', offline);
+};
+
 // The analytics queue is sent every 30 s, when the app goes to the background and when the
 // network comes back; going to the background is the one a spec can trigger at once. The footer
 // on screen means the layout has mounted, so the opening is already queued.
