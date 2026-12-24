@@ -44,21 +44,23 @@
 		</span>
 	</div>
 
-	{#if nonNullish(game) && playing}
-		<p class="text-fg-2 text-center text-sm">{hint}</p>
-		<div class="relative flex flex-1 flex-col items-center justify-center gap-6 py-4">
-			{@render children()}
-			{#if distractors}
-				<Distractors />
-			{/if}
-		</div>
-	{:else if nonNullish(game)}
-		<div class="bg-accent text-on-accent flex flex-1 flex-col justify-center gap-4 px-6 py-10">
-			<p class="text-on-accent/50 text-sm tracking-[.2em] uppercase">
-				{t({ locale: $localeStore, key: 'session.next' })}
-			</p>
-			<Headline as="h2" text={t({ locale: $localeStore, key: `game.${game}.name` as I18nKey })} />
-			<p class="text-on-accent/70 text-xl">{hint}</p>
-		</div>
+	{#if nonNullish(game)}
+		{#if playing}
+			<p class="text-fg-2 text-center text-sm">{hint}</p>
+			<div class="relative flex flex-1 flex-col items-center justify-center gap-6 py-4">
+				{@render children()}
+				{#if distractors}
+					<Distractors />
+				{/if}
+			</div>
+		{:else}
+			<div class="bg-accent text-on-accent flex flex-1 flex-col justify-center gap-4 px-6 py-10">
+				<p class="text-on-accent/50 text-sm tracking-[.2em] uppercase">
+					{t({ locale: $localeStore, key: 'session.next' })}
+				</p>
+				<Headline as="h2" text={t({ locale: $localeStore, key: `game.${game}.name` as I18nKey })} />
+				<p class="text-on-accent/70 text-xl">{hint}</p>
+			</div>
+		{/if}
 	{/if}
 </div>

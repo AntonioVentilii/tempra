@@ -61,7 +61,7 @@
 		{#if steps.current >= 3}
 			<p class="mt-2 max-w-sm text-2xl font-semibold" in:fly={ARRIVE}>
 				{t({ locale: $localeStore, key: `summary.verdict.${verdictOf(result.accuracy)}` })}
-				{#if nonNullish(nextDifficulty) && nextDifficulty !== result.difficulty}
+				{#if nonNullish(nextDifficulty)}
 					<span class="text-fg-2 font-normal">
 						{t({
 							locale: $localeStore,

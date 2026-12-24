@@ -215,8 +215,9 @@
 		addResult({ result, code: squad.code });
 
 		if (squad.config.auto_adapt) {
-			nextDifficulty = adaptDifficulty({ current: sessionDifficulty, accuracy });
-			writeAdaptedDifficulty({ athlete: result.athlete, difficulty: nextDifficulty });
+			const level = adaptDifficulty({ current: sessionDifficulty, accuracy });
+			writeAdaptedDifficulty({ athlete: result.athlete, difficulty: level });
+			nextDifficulty = level === sessionDifficulty ? undefined : level;
 		} else {
 			nextDifficulty = undefined;
 		}

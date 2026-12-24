@@ -38,7 +38,7 @@
 		signedInUserId
 	} from '#lib/utils/account.utils.js';
 	import { t, type I18nKey } from '#lib/utils/i18n.utils.js';
-	import { nonNullish } from '#lib/utils/nullish.utils.js';
+	import { isNullish, nonNullish } from '#lib/utils/nullish.utils.js';
 	import { onMount, tick } from 'svelte';
 	import CoachPanel from './CoachPanel.svelte';
 
@@ -130,6 +130,12 @@
 		const params = page.url.searchParams;
 		const code = params.get('code');
 
+		if (!params.has('error') && isNullish(code)) {
+			return;
+		}
+
+		void tick().then(() => replaceState(page.url.pathname, {}));
+
 		if (params.has('error')) {
 			error = t({ locale: $localeStore, key: providerReturnError(params.get('error_code')) });
 		} else if (nonNullish(code)) {
@@ -140,10 +146,6 @@
 					await loadConnections();
 				}
 			}, 'account.error.provider');
-		}
-
-		if (params.has('error') || nonNullish(code)) {
-			void tick().then(() => replaceState(page.url.pathname, {}));
 		}
 	});
 

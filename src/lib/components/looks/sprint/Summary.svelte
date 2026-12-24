@@ -27,7 +27,6 @@
 
 	const previous = $derived(history[0]?.index);
 	const record = $derived(isNewBest({ index: result.index, best: progress.best }));
-	const kpis = $derived(blockKpis(result));
 	const bestGame = $derived(Math.max(1, ...result.games.map((g) => g.score)));
 	const laps = $derived([...history.slice(0, LAPS).map((b) => b.index), result.index].reverse());
 </script>
@@ -78,7 +77,7 @@
 
 	<p class="text-fg-2 font-semibold">
 		{t({ locale: $localeStore, key: `summary.verdict.${verdictOf(result.accuracy)}` })}
-		{#if nonNullish(nextDifficulty) && nextDifficulty !== result.difficulty}
+		{#if nonNullish(nextDifficulty)}
 			<span class="text-cool">
 				{t({ locale: $localeStore, key: 'summary.next.level', values: { level: nextDifficulty } })}
 			</span>
@@ -86,7 +85,7 @@
 	</p>
 
 	<dl class="grid grid-cols-3 gap-2">
-		{#each kpis as kpi, i (kpi.key)}
+		{#each blockKpis(result) as kpi, i (kpi.key)}
 			<div
 				class="tile bg-bg-3 border-accent flex min-h-20 flex-col-reverse justify-end border-t-[3px] px-3 pt-2.5 pb-2"
 				style:animation-delay="{500 + i * 140}ms"
@@ -108,7 +107,7 @@
 				<span class="lane h-4" aria-hidden="true">
 					<i
 						class="bg-accent block h-full origin-left"
-						style:transform="scaleX({revealed ? Math.max(0, split.score) / bestGame : 0})"
+						style:transform="scaleX({revealed ? split.score / bestGame : 0})"
 						style:transition-delay="{950 + i * 140}ms"
 					></i>
 				</span>

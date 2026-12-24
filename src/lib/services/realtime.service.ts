@@ -55,10 +55,11 @@ export const joinSquadChannel = ({
 		channel.on('presence', { event: 'sync' }, () => {
 			const state = channel.presenceState<SquadPresence>();
 			// Each key can hold several entries (two tabs of the same athlete): keep the newest.
-			const latest = Object.values(state).flatMap((entries) =>
-				entries.length > 0 ? [entries.reduce((a, b) => (a.since > b.since ? a : b))] : []
+			onPresence(
+				Object.values(state).flatMap((entries) =>
+					entries.length > 0 ? [entries.reduce((a, b) => (a.since > b.since ? a : b))] : []
+				)
 			);
-			onPresence(latest);
 		});
 	}
 
