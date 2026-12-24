@@ -186,6 +186,8 @@ export const watchSignIn = (onChange: (signIn: SignIn) => void) => {
 			writeLocal(HOLDER_KEY, userId);
 		} else if (event === 'SIGNED_OUT') {
 			removeLocal(HOLDER_KEY);
+			// Said even if nobody seemed to be in: a session that was only waiting for the signal has ended.
+			current = undefined;
 		} else {
 			// Nobody at the start: with no error the session ended while no page was listening, and there
 			// is none to wait for.

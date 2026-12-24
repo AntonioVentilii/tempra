@@ -126,6 +126,35 @@ test('offline with a session to refresh, a coach keeps their squad open', async 
 	await expect(page.getByTestId('create-squad')).toHaveCount(0);
 });
 
+test('a session ended elsewhere, found out once the signal is back, frees the coach page', async ({
+	page
+}) => {
+	await mockSupabase(page);
+	await page.clock.install();
+	await signIn(page);
+	await expireSession(page);
+	const offline = (route: Route) => route.abort();
+	await page.route('**/*.supabase.co/**', offline);
+	await page.goto('/account');
+	await expect(async () => {
+		await page.clock.fastForward('00:10');
+		await expect(page.locator('#account-email')).toBeVisible({ timeout: 500 });
+	}).toPass();
+	await page.getByRole('link', { name: 'Coach' }).first().click();
+	await page.fill('#squad-name', 'Junior');
+	const create = page.getByTestId('create-squad');
+	await expect(create).toBeDisabled();
+
+	await page.unroute('**/*.supabase.co/**', offline);
+	await page.route('**/auth/v1/token**', (route) =>
+		route.fulfill({ status: 400, json: { code: 'refresh_token_not_found', message: 'gone' } })
+	);
+	await expect(async () => {
+		await page.clock.fastForward('00:10');
+		await expect(create).toBeEnabled({ timeout: 500 });
+	}).toPass();
+});
+
 test('a refused or cancelled provider sign-in says so and leaves the address clean', async ({
 	page
 }) => {
