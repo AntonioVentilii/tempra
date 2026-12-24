@@ -2,7 +2,7 @@ import { currentUserId } from '#lib/services/account.service.js';
 import { submitResult } from '#lib/services/squad.service.js';
 import { blockSaved } from '#lib/stores/results.store.js';
 import type { OutgoingResult } from '#lib/types/result.js';
-import { isNullish } from '#lib/utils/nullish.utils.js';
+import { isNullish, nonNullish } from '#lib/utils/nullish.utils.js';
 import { storedList } from '#lib/utils/storage.utils.js';
 
 const KEY = 'outbox';
@@ -11,7 +11,30 @@ const UNKNOWN_SQUAD = 'unknown squad';
 /** Results that could not reach the server yet. Flushed on load and when the device comes back online. */
 export const outboxStore = storedList<OutgoingResult>({ key: KEY });
 
-export const queueResult = (item: OutgoingResult) => outboxStore.push(item);
+/**
+ * Sends a block just played and answers whether it went; otherwise it waits in the outbox. Queued
+ * before it is sent: with no signal the session alone can take half a minute to give up, and closing
+ * the app meanwhile must not lose the block.
+ */
+export const sendResult = async (item: OutgoingResult): Promise<boolean> => {
+	outboxStore.push(item);
+
+	try {
+		// With no session Supabase would store it as nobody's: it waits for its account instead.
+		if (nonNullish(item.account) && (await currentUserId()) !== item.account) {
+			return false;
+		}
+
+		await submitResult(item);
+	} catch {
+		return false;
+	}
+
+	outboxStore.remove([item]);
+	blockSaved();
+
+	return true;
+};
 
 /** An account deleted: the blocks it played and could not send yet go with it. */
 export const forgetQueuedOf = (account: string) =>

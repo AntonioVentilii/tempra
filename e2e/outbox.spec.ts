@@ -1,6 +1,6 @@
-import { expect, type Page } from '@playwright/test';
+import { expect, type Page, type Route } from '@playwright/test';
 import { test } from './look';
-import { mockSupabase, signIn, SQUAD_CODE } from './supabase-mock';
+import { joinSquad, mockSupabase, signIn, SQUAD_CODE } from './supabase-mock';
 
 const queued = (athlete: string, account?: string) => ({
 	code: SQUAD_CODE,
@@ -118,5 +118,36 @@ test('a queued block goes out with the account it was played with, never another
 			signedIn: false,
 			body: expect.objectContaining({ p_athlete: 'Giulia' })
 		})
+	]);
+});
+
+test('a block played offline with a session to refresh still goes out with its account', async ({
+	page
+}) => {
+	const state = await mockSupabase(page);
+	state.config = { ...state.config, block_duration_s: 12, game_duration_s: 8, games: ['trail'] };
+	await signIn(page);
+	await joinSquad(page, { name: 'Marco' });
+
+	// Hours later and offline: the token has expired and nothing answers.
+	await page.evaluate(() => {
+		const key = Object.keys(localStorage).find((k) => /^sb-.*-auth-token$/.test(k)) ?? '';
+		const session = JSON.parse(localStorage.getItem(key) ?? '{}');
+		localStorage.setItem(key, JSON.stringify({ ...session, expires_at: 1, expires_in: 0 }));
+	});
+	const offline = (route: Route) => route.abort();
+	await page.route('**/*.supabase.co/**', offline);
+	await page.reload();
+	await page.getByTestId('start-block').click();
+	await expect(page.getByRole('heading', { name: 'Blocco completato' })).toBeVisible({
+		timeout: 30_000
+	});
+	await expect.poll(() => outbox(page)).toEqual(['Marco']);
+
+	await page.unroute('**/*.supabase.co/**', offline);
+	await page.reload();
+	await expect.poll(() => outbox(page)).toEqual([]);
+	expect(state.calls.filter((c) => c.fn === 'submit_result')).toEqual([
+		expect.objectContaining({ signedIn: true })
 	]);
 });

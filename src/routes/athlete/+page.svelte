@@ -5,15 +5,15 @@
 	import { CONFIG_POLL_MS, SQUAD_CODE_LENGTH } from '#lib/constants/config.constants.js';
 	import { track } from '#lib/services/analytics.service.js';
 	import { joinSquadChannel, type SquadChannel } from '#lib/services/realtime.service.js';
-	import { getSquad, submitResult } from '#lib/services/squad.service.js';
+	import { accountOnDevice } from '#lib/services/account.service.js';
+	import { getSquad } from '#lib/services/squad.service.js';
 	import { signInStore } from '#lib/stores/account.store.js';
 	import { localeStore } from '#lib/stores/locale.store.js';
 	import { offerLooks } from '#lib/stores/look.store.js';
-	import { flushOutbox, outboxStore, queueResult } from '#lib/stores/outbox.store.js';
+	import { flushOutbox, outboxStore, sendResult } from '#lib/stores/outbox.store.js';
 	import {
 		accountProgressStore,
 		addResult,
-		blockSaved,
 		readAdaptedDifficulty,
 		progressStore,
 		resultsStore,
@@ -226,15 +226,16 @@
 		offerLooks();
 		track('block_finished', { seconds: toSeconds(durationMs) });
 
-		const outgoing = { code: squad.code, result, account: signedInUserId($signInStore) };
+		const outgoing = {
+			code: squad.code,
+			result,
+			account: signedInUserId($signInStore) ?? accountOnDevice()
+		};
 
-		try {
-			await submitResult(outgoing);
-			blockSaved();
+		if (await sendResult(outgoing)) {
 			void channel?.announceResult();
 			toast(t({ locale: $localeStore, key: 'summary.saved' }));
-		} catch {
-			queueResult(outgoing);
+		} else {
 			toast(t({ locale: $localeStore, key: 'summary.queued' }));
 		}
 	};

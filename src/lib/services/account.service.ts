@@ -13,8 +13,9 @@ import {
 	type SignInProvider
 } from '#lib/types/account.js';
 import { nativeSignIn } from '#lib/utils/account.utils.js';
-import { isNullish } from '#lib/utils/nullish.utils.js';
+import { isNullish, nonNullish } from '#lib/utils/nullish.utils.js';
 import { createNonce } from '#lib/utils/random.utils.js';
+import { readLocal, removeLocal, writeLocal } from '#lib/utils/storage.utils.js';
 import { Capacitor } from '@capacitor/core';
 import type { UserIdentity } from '@supabase/supabase-js';
 
@@ -146,6 +147,14 @@ export const completeProviderReturn = async ({ code }: { code: string }) =>
 
 export const signOut = async () => throwIfError((await supabase().auth.signOut()).error);
 
+const HOLDER_KEY = 'account.holder';
+
+/**
+ * Whose account this device holds: the last person signed in, until they sign out. Offline, once
+ * the session needs a refresh, Supabase reports nobody although the session is still here.
+ */
+export const accountOnDevice = (): string | undefined => readLocal<string>(HOLDER_KEY);
+
 /** Who is signed in on this device right now, from the stored session; `undefined`: nobody. */
 export const currentUserId = async (): Promise<string | undefined> =>
 	(await supabase().auth.getSession()).data.session?.user.id;
@@ -166,8 +175,14 @@ export const deleteMyAccount = async () => {
  */
 export const watchSignIn = (onChange: (signIn: SignIn) => void) => {
 	let current: string | undefined;
-	const { data } = supabase().auth.onAuthStateChange((_event, session) => {
+	const { data } = supabase().auth.onAuthStateChange((event, session) => {
 		const userId = session?.user.id ?? '';
+
+		if (nonNullish(session)) {
+			writeLocal(HOLDER_KEY, userId);
+		} else if (event === 'SIGNED_OUT') {
+			removeLocal(HOLDER_KEY);
+		}
 
 		if (userId === current) {
 			return;
