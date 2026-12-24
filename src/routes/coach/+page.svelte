@@ -6,8 +6,7 @@
 		CODE_PARAM,
 		DEFAULT_SQUAD_CONFIG,
 		KEY_PARAM,
-		RESULTS_POLL_MS,
-		SQUAD_CODE_LENGTH
+		RESULTS_POLL_MS
 	} from '#lib/constants/config.constants.js';
 	import { track } from '#lib/services/analytics.service.js';
 	import { joinSquadChannel, type SquadChannel } from '#lib/services/realtime.service.js';
@@ -37,6 +36,7 @@
 	import type { SquadPresence } from '#lib/types/presence.js';
 	import type { AthleteTotals, RemoteResult } from '#lib/types/result.js';
 	import { publishedConfigOf } from '#lib/utils/analytics.utils.js';
+	import { squadCodeOf } from '#lib/utils/config.utils.js';
 	import { deviceId } from '#lib/utils/device.utils.js';
 	import { signedInUserId } from '#lib/utils/account.utils.js';
 	import { t, type I18nKey } from '#lib/utils/i18n.utils.js';
@@ -109,10 +109,10 @@
 	};
 
 	const restore = async ({ code: typedCode, key: typedKey }: { code: string; key: string }) => {
-		const code = typedCode.trim().toUpperCase();
+		const code = squadCodeOf(typedCode);
 		const key = typedKey.trim();
 
-		if (code.length !== SQUAD_CODE_LENGTH || key.length === 0) {
+		if (isNullish(code) || key.length === 0) {
 			return;
 		}
 

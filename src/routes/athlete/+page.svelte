@@ -2,11 +2,7 @@
 	import { page } from '$app/state';
 	import { ATHLETE_VIEWS } from '#lib/components/looks/athlete.js';
 	import BlockRunner from '#lib/components/session/BlockRunner.svelte';
-	import {
-		CODE_PARAM,
-		CONFIG_POLL_MS,
-		SQUAD_CODE_LENGTH
-	} from '#lib/constants/config.constants.js';
+	import { CODE_PARAM, CONFIG_POLL_MS } from '#lib/constants/config.constants.js';
 	import { track } from '#lib/services/analytics.service.js';
 	import { joinSquadChannel, type SquadChannel } from '#lib/services/realtime.service.js';
 	import { getSquad, submitResult } from '#lib/services/squad.service.js';
@@ -38,6 +34,7 @@
 	import { deviceProgressOf, NO_PROGRESS, progressKeyOf } from '#lib/utils/progress.utils.js';
 	import { signedInUserId } from '#lib/utils/account.utils.js';
 	import { blockSetupOf } from '#lib/utils/analytics.utils.js';
+	import { squadCodeOf } from '#lib/utils/config.utils.js';
 	import { deviceId } from '#lib/utils/device.utils.js';
 	import { t } from '#lib/utils/i18n.utils.js';
 	import { isNullish, nonNullish } from '#lib/utils/nullish.utils.js';
@@ -92,10 +89,10 @@
 	};
 
 	const join = async ({ code: typedCode, name: typedName }: { code: string; name: string }) => {
-		const code = typedCode.trim().toUpperCase();
+		const code = squadCodeOf(typedCode);
 		const name = typedName.trim();
 
-		if (code.length !== SQUAD_CODE_LENGTH || name.length === 0) {
+		if (isNullish(code) || name.length === 0) {
 			return;
 		}
 

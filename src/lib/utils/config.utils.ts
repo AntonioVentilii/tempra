@@ -1,4 +1,8 @@
-import { DEFAULT_SQUAD_CONFIG, ROUNDS } from '#lib/constants/config.constants.js';
+import {
+	DEFAULT_SQUAD_CONFIG,
+	ROUNDS,
+	SQUAD_CODE_LENGTH
+} from '#lib/constants/config.constants.js';
 import { LOCALE_TAG, type Locale } from '#lib/constants/locale.constants.js';
 import {
 	GAME_KEYS,
@@ -11,6 +15,13 @@ import {
 import { t, type I18nKey } from '#lib/utils/i18n.utils.js';
 import { isNullish } from '#lib/utils/nullish.utils.js';
 import { formatWhen } from '#lib/utils/time.utils.js';
+
+/** A squad's code as typed, the way it is stored; `undefined` when it cannot be one. */
+export const squadCodeOf = (typed: string): string | undefined => {
+	const code = typed.trim().toUpperCase();
+
+	return code.length === SQUAD_CODE_LENGTH ? code : undefined;
+};
 
 /** Adds or removes a game, keeping the games in their catalog order. */
 export const toggleGame = ({ games, key }: { games: GameKey[]; key: GameKey }): GameKey[] =>
