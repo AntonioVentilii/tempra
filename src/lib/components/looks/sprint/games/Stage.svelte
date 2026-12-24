@@ -102,7 +102,8 @@
 	{/if}
 </div>
 
-<!-- Every motion is CSS, so the reduced-motion rule of app.css stills it: the points then stay
+<!-- Every motion but the shake (`playMotion` stills that one) is CSS, so the reduced-motion rule of
+     app.css stills it: the points then stay
      put until the next answer, and the red flash stays as a tint. -->
 <style>
 	.run-in {
