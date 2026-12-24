@@ -151,6 +151,7 @@ export const en: Record<I18nKey, string> = {
 	'summary.delta': 'since the last block',
 	'progress.level': 'Level {level}',
 	'progress.level.up': 'Level {level} reached',
+	'progress.xp.label': 'XP',
 	'progress.xp': '{xp} / {max} XP',
 	'progress.xp.gain': '+{n} XP',
 	'progress.streak': 'Day {n} in a row',

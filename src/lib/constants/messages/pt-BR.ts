@@ -152,6 +152,7 @@ export const ptBR: Record<I18nKey, string> = {
 	'summary.delta': 'desde o último bloco',
 	'progress.level': 'Nível {level}',
 	'progress.level.up': 'Nível {level} alcançado',
+	'progress.xp.label': 'XP',
 	'progress.xp': '{xp} / {max} XP',
 	'progress.xp.gain': '+{n} XP',
 	'progress.streak': 'Dia {n} da sequência',
