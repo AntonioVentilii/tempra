@@ -862,3 +862,11 @@ export const signIn = async (page: Page) => {
 	await page.getByRole('button', { name: 'Entra' }).click();
 	await expect(page.getByTestId('account-email')).toHaveText(TEST_EMAIL);
 };
+
+/** The stored session as it is hours later: its token has expired and needs a refresh. */
+export const expireSession = (page: Page) =>
+	page.evaluate(() => {
+		const key = Object.keys(localStorage).find((k) => /^sb-.*-auth-token$/.test(k)) ?? '';
+		const session = JSON.parse(localStorage.getItem(key) ?? '{}');
+		localStorage.setItem(key, JSON.stringify({ ...session, expires_at: 1, expires_in: 0 }));
+	});

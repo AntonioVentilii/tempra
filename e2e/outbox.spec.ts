@@ -1,6 +1,6 @@
 import { expect, type Page, type Route } from '@playwright/test';
 import { test } from './look';
-import { joinSquad, mockSupabase, signIn, SQUAD_CODE } from './supabase-mock';
+import { expireSession, joinSquad, mockSupabase, signIn, SQUAD_CODE } from './supabase-mock';
 
 const queued = (athlete: string, account?: string) => ({
 	code: SQUAD_CODE,
@@ -130,11 +130,7 @@ test('a block played offline with a session to refresh still goes out with its a
 	await joinSquad(page, { name: 'Marco' });
 
 	// Hours later and offline: the token has expired and nothing answers.
-	await page.evaluate(() => {
-		const key = Object.keys(localStorage).find((k) => /^sb-.*-auth-token$/.test(k)) ?? '';
-		const session = JSON.parse(localStorage.getItem(key) ?? '{}');
-		localStorage.setItem(key, JSON.stringify({ ...session, expires_at: 1, expires_in: 0 }));
-	});
+	await expireSession(page);
 	const offline = (route: Route) => route.abort();
 	await page.route('**/*.supabase.co/**', offline);
 	await page.reload();
