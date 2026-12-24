@@ -1,6 +1,13 @@
 import { expect, type Page } from '@playwright/test';
 import { test } from './look';
-import { mockSupabase, signIn, SQUAD_CODE } from './supabase-mock';
+import {
+	joinSquad,
+	mockSupabase,
+	playBlock,
+	SHORT_BLOCK,
+	signIn,
+	SQUAD_CODE
+} from './supabase-mock';
 
 const queued = (athlete: string, account?: string) => ({
 	code: SQUAD_CODE,
@@ -92,15 +99,57 @@ test('a block queued while another result is in flight is not lost', async ({ pa
 
 	await page.reload();
 	await expect(page.getByTestId('athlete-home')).toBeVisible();
-	await page.getByTestId('start-block').click();
-	await expect(page.getByRole('heading', { name: 'Blocco completato' })).toBeVisible({
-		timeout: 30_000
-	});
+	await playBlock(page);
 	await expect.poll(() => outbox(page)).toEqual(['Giulia', 'Marco']);
 
 	release();
 	await expect.poll(() => state.results.length).toBe(1);
 	await expect.poll(() => outbox(page)).toEqual(['Marco']);
+});
+
+test('two tabs keep one queue: neither loses the block the other added', async ({
+	page,
+	context
+}) => {
+	await mockSupabase(page);
+	await page.route('**/rest/v1/rpc/submit_result', (route) => route.abort());
+	await joinSquad(page, { name: 'Giulia' });
+
+	// The other tab queues a block of its own.
+	const other = await context.newPage();
+	await mockSupabase(other);
+	await other.goto('/terms');
+	await other.evaluate(
+		(item) => localStorage.setItem('tempra.outbox', JSON.stringify([item])),
+		queued('Marco')
+	);
+
+	await expect(page.getByText('1 risultati in attesa')).toBeVisible();
+	expect(await outbox(page)).toEqual(['Marco']);
+});
+
+test('two tabs keep one history: a block played in one stays after the other plays', async ({
+	page,
+	context
+}) => {
+	const state = await mockSupabase(page);
+	state.config = { ...state.config, ...SHORT_BLOCK };
+	await joinSquad(page, { name: 'Giulia' });
+
+	const other = await context.newPage();
+	await mockSupabase(other);
+	await other.goto('/terms');
+	await other.evaluate((item) => {
+		localStorage.setItem('tempra.results', JSON.stringify([item.result]));
+	}, queued('Marco'));
+
+	await playBlock(page);
+	const athletes = await page.evaluate(() =>
+		JSON.parse(localStorage.getItem('tempra.results') ?? '[]').map(
+			(one: { athlete: string }) => one.athlete
+		)
+	);
+	expect(athletes).toEqual(['Giulia', 'Marco']);
 });
 
 test('a queued block goes out with the account it was played with, never another', async ({

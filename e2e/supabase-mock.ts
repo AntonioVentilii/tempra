@@ -833,6 +833,17 @@ export const publishConfig = async ({ page, state }: { page: Page; state: MockSt
 	return { publish, config: publish?.body.p_config as Record<string, unknown> };
 };
 
+/** Shorter than any length a coach can pick, to be played to its end without an answer. */
+export const SHORT_BLOCK = { block_duration_s: 12, game_duration_s: 8, games: ['trail'] };
+
+/** Plays the block to its summary, without an answer. */
+export const playBlock = async (page: Page) => {
+	await page.getByTestId('start-block').click();
+	await expect(page.getByRole('heading', { name: 'Blocco completato' })).toBeVisible({
+		timeout: 30_000
+	});
+};
+
 /** Joins with `config` over the mock's, starts a block and waits for the first trial's answers. */
 export const startBlock = async (
 	page: Page,

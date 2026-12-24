@@ -53,7 +53,7 @@ export const flushOutbox = async (): Promise<number> => {
 				}
 			}
 
-			// Removed by identity: a block that ended while this one was in flight stays queued.
+			// Only what was sent goes: a block that ended while this one was in flight stays queued.
 			outboxStore.remove([head]);
 		}
 	} finally {

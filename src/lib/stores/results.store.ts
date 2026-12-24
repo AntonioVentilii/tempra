@@ -5,8 +5,8 @@ import type { AthleteProgress, BlockResult } from '#lib/types/result.js';
 import { signedInUserId } from '#lib/utils/account.utils.js';
 import { isNullish } from '#lib/utils/nullish.utils.js';
 import { deviceProgressOf, progressKeyOf, withBlock } from '#lib/utils/progress.utils.js';
-import { readLocal, writeLocal } from '#lib/utils/storage.utils.js';
-import { derived, writable } from 'svelte/store';
+import { readLocal, storedValue, writeLocal } from '#lib/utils/storage.utils.js';
+import { derived, get, writable } from 'svelte/store';
 
 const KEY = 'results';
 const PROGRESS_KEY = 'progress';
@@ -17,7 +17,7 @@ const MAX_LOCAL_RESULTS = 200;
 type ProgressMap = Record<string, Partial<AthleteProgress>>;
 
 /** Local history: the athlete's own blocks, kept on the device even when offline. */
-export const resultsStore = writable<BlockResult[]>(readLocal<BlockResult[]>(KEY) ?? []);
+export const resultsStore = storedValue({ key: KEY, parse: (raw) => (raw ?? []) as BlockResult[] });
 
 /**
  * Each athlete's progress on this device, by squad and name (`progressKeyOf`): it counts every
@@ -26,26 +26,21 @@ export const resultsStore = writable<BlockResult[]>(readLocal<BlockResult[]>(KEY
  * Someone signed in reads theirs from the server instead (`accountProgressStore`); this stays as
  * the device's copy, and for whoever plays without an account.
  */
-export const progressStore = writable<ProgressMap>(readLocal<ProgressMap>(PROGRESS_KEY) ?? {});
+export const progressStore = storedValue({
+	key: PROGRESS_KEY,
+	parse: (raw) => (raw ?? {}) as ProgressMap
+});
 
 export const addResult = ({ result, code }: { result: BlockResult; code: string }) => {
-	let earlier: BlockResult[] = [];
-	resultsStore.update((list) => {
-		earlier = list.filter(({ athlete }) => athlete === result.athlete);
-		const next = [result, ...list].slice(0, MAX_LOCAL_RESULTS);
-		writeLocal(KEY, next);
+	const list = get(resultsStore);
+	const progress = get(progressStore);
+	const key = progressKeyOf({ code, athlete: result.athlete });
+	const earlier = list.filter(({ athlete }) => athlete === result.athlete);
 
-		return next;
-	});
-	progressStore.update((progress) => {
-		const key = progressKeyOf({ code, athlete: result.athlete });
-		const next = {
-			...progress,
-			[key]: withBlock(deviceProgressOf({ stored: progress[key], blocks: earlier }), result)
-		};
-		writeLocal(PROGRESS_KEY, next);
-
-		return next;
+	resultsStore.set([result, ...list].slice(0, MAX_LOCAL_RESULTS));
+	progressStore.set({
+		...progress,
+		[key]: withBlock(deviceProgressOf({ stored: progress[key], blocks: earlier }), result)
 	});
 };
 

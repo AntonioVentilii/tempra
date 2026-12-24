@@ -57,14 +57,39 @@ export const removeLocal = (key: string) => {
 	}
 };
 
+/**
+ * A value kept in localStorage, readable as a Svelte store. It follows what another tab of the app
+ * writes, or this one's next write would undo it. What storage gives back is untrusted: `parse`
+ * turns it into the value, or into the one to start from.
+ */
+export const storedValue = <T>({ key, parse }: { key: string; parse: (raw: unknown) => T }) => {
+	const value = writable<T>(parse(readLocal<unknown>(key)));
+
+	if (browser) {
+		window.addEventListener('storage', (event) => {
+			if (event.key === STORAGE_PREFIX + key) {
+				value.set(parse(readLocal<unknown>(key)));
+			}
+		});
+	}
+
+	return {
+		subscribe: value.subscribe,
+		set: (next: T) => {
+			writeLocal(key, next);
+			value.set(next);
+		}
+	};
+};
+
 const listOf = <T>(raw: unknown): T[] => (Array.isArray(raw) ? (raw as T[]) : []);
 
 /**
  * A list kept in localStorage that survives reloads and being offline, readable as a Svelte
  * store: the results outbox, the analytics queue, pending erasures. What storage gives back is
  * untrusted, so `parse` checks it (any array by default); `max` keeps only the newest items.
- * Items are removed by identity, so a sender removes exactly what it sent even if more
- * arrived meanwhile.
+ * Items are removed by what they hold, not by identity (another tab's write replaces them all), so
+ * a sender removes exactly what it sent even if more arrived meanwhile.
  */
 export const storedList = <T>({
 	key,
@@ -75,23 +100,24 @@ export const storedList = <T>({
 	parse?: (raw: unknown) => T[];
 	max?: number;
 }) => {
-	const list = writable<T[]>(parse(readLocal<unknown>(key)));
+	const list = storedValue<T[]>({ key, parse });
 
 	const persist = (next: T[]) => {
+		list.set(next);
+
 		if (next.length === 0) {
 			removeLocal(key);
-		} else {
-			writeLocal(key, next);
 		}
-
-		list.set(next);
 	};
 
 	return {
 		subscribe: list.subscribe,
 		items: (): T[] => get(list),
 		push: (item: T) => persist([...get(list), item].slice(-max)),
-		remove: (sent: readonly T[]) => persist(get(list).filter((item) => !sent.includes(item))),
+		remove: (sent: readonly T[]) => {
+			const gone = new Set(sent.map((item) => JSON.stringify(item)));
+			persist(get(list).filter((item) => !gone.has(JSON.stringify(item))));
+		},
 		clear: () => persist([])
 	};
 };
