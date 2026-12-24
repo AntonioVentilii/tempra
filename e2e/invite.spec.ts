@@ -204,6 +204,34 @@ test('the coach sees who left or moved to another coach', async ({ page }) => {
 	await expect(page.getByTestId('left-athletes')).toContainText('È passato a un altro coach');
 });
 
+test('an invite taken back while it is on screen goes once answering it fails', async ({
+	page
+}) => {
+	const state = await mockSupabase(page);
+	state.myInvites = [
+		{
+			id: 'inv-1',
+			coach: 'Olga',
+			squad: null,
+			since: '2026-12-18T10:00:00Z',
+			switches: false,
+			current_coach: null
+		}
+	];
+	await signIn(page);
+	await page.fill('#account-handle', 'giulia_r');
+	await page.getByRole('button', { name: 'Salva' }).click();
+	await expect(page.getByTestId('my-invites')).toContainText('Olga vuole allenarti');
+
+	state.myInvites = [];
+	await page.route('**/rpc/answer_invite', (route) =>
+		route.fulfill({ status: 400, json: { message: 'unknown invite' } })
+	);
+	await page.getByTestId('my-invite-fresh').click();
+	await expect(page.getByRole('status')).toContainText('non ha funzionato');
+	await expect(page.getByTestId('my-invite-fresh')).toHaveCount(0);
+});
+
 test('an athlete sees their coach, answers about earlier results and leaves', async ({ page }) => {
 	const state = await mockSupabase(page);
 	state.coaches = [
@@ -233,34 +261,6 @@ test('an athlete sees their coach, answers about earlier results and leaves', as
 	await coach.getByTestId('my-coach-leave').click();
 	await expect(page.getByRole('status')).toContainText('Non ti alleni più con Olga');
 	await expect(page.getByTestId('my-coach')).toHaveCount(0);
-});
-
-test('an invite taken back while it is on screen goes once answering it fails', async ({
-	page
-}) => {
-	const state = await mockSupabase(page);
-	state.myInvites = [
-		{
-			id: 'inv-1',
-			coach: 'Olga',
-			squad: null,
-			since: '2026-12-18T10:00:00Z',
-			switches: false,
-			current_coach: null
-		}
-	];
-	await signIn(page);
-	await page.fill('#account-handle', 'giulia_r');
-	await page.getByRole('button', { name: 'Salva' }).click();
-	await expect(page.getByTestId('my-invites')).toContainText('Olga vuole allenarti');
-
-	state.myInvites = [];
-	await page.route('**/rpc/answer_invite', (route) =>
-		route.fulfill({ status: 400, json: { message: 'unknown invite' } })
-	);
-	await page.getByTestId('my-invite-fresh').click();
-	await expect(page.getByRole('status')).toContainText('non ha funzionato');
-	await expect(page.getByTestId('my-invite-fresh')).toHaveCount(0);
 });
 
 test('a second coach does not invite coaches, remove them or delete the squad', async ({
