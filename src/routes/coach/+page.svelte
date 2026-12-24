@@ -189,7 +189,7 @@
 		}, 'coach.publish.error');
 	};
 
-	// Erasure on request: irreversible, so the browser's own confirm guards both.
+	// What a tap cannot take back, for good or until a new invite: the browser's own confirm comes first.
 	const erase = async (question: string, action: (current: CoachSession) => Promise<void>) => {
 		if (isNullish(session) || !window.confirm(question)) {
 			return;
