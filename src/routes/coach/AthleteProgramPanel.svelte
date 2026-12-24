@@ -8,7 +8,7 @@
 	import { programOverrides } from '#lib/utils/config.utils.js';
 	import { t } from '#lib/utils/i18n.utils.js';
 	import { memberName } from '#lib/utils/invite.utils.js';
-	import { isNullish, nonNullish } from '#lib/utils/nullish.utils.js';
+	import { nonNullish } from '#lib/utils/nullish.utils.js';
 	import { onMount } from 'svelte';
 	import { hasGames } from './has-games.js';
 
@@ -36,20 +36,8 @@
 
 	const load = async () => {
 		const start = base;
-
-		try {
-			read = {
-				base: start,
-				overrides: await getAthleteProgram({ session, userId: person.user_id })
-			};
-		} catch (error) {
-			// Nothing to show yet: the panel closes, so it can be opened again.
-			if (isNullish(read)) {
-				onClose();
-			}
-
-			throw error;
-		}
+		const overrides = await getAthleteProgram({ session, userId: person.user_id });
+		read = { base: start, overrides };
 	};
 
 	const runner = actionRunner(load);
