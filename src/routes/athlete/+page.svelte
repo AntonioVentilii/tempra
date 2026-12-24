@@ -1,9 +1,6 @@
 <script lang="ts" module>
-	type View = 'home' | 'session' | 'summary';
-
-	// Kept outside the component: another look mounts the page again, and a look that waited for the
-	// end of a block, or was picked over its summary, would take that summary away.
-	let view = $state<View>('home');
+	// The block whose summary is open. Kept outside the component: another look mounts the page again,
+	// and one that waited for the end of a block, or was picked over its summary, would take it away.
 	let lastResult = $state<BlockResult | undefined>(undefined);
 	let nextDifficulty = $state<Difficulty | undefined>(undefined);
 	// The progress the summary adds the last block to, taken just before it counts.
@@ -54,6 +51,9 @@
 	import { toSeconds } from '#lib/utils/time.utils.js';
 	import { onMount } from 'svelte';
 
+	type View = 'home' | 'session' | 'summary';
+
+	let view = $state<View>(isNullish(lastResult) ? 'home' : 'summary');
 	let joining = $state(false);
 	let joinError = $state<string | undefined>(undefined);
 	let realtimeLive = $state(false);
@@ -248,7 +248,7 @@
 	// Leaving for another page is what closes a summary.
 	onNavigate(({ from, to }) => {
 		if (from?.route.id !== to?.route.id) {
-			view = 'home';
+			lastResult = undefined;
 		}
 	});
 
@@ -282,7 +282,10 @@
 		{nextDifficulty}
 		history={earlierBlocks}
 		progress={progressBefore}
-		onBack={() => (view = 'home')}
+		onBack={() => {
+			view = 'home';
+			lastResult = undefined;
+		}}
 	/>
 {:else}
 	<AthleteHome
