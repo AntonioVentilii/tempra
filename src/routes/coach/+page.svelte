@@ -12,7 +12,6 @@
 	import {
 		createMySquad,
 		createSquad,
-		deleteAthleteResults,
 		deleteSquad,
 		getSquad,
 		getSquadPeople,
@@ -42,6 +41,7 @@
 	import { athletePath } from '#lib/utils/paths.utils.js';
 	import { buildRoster } from '#lib/utils/roster.utils.js';
 	import { onMount, tick } from 'svelte';
+	import AthleteHistoryPanel from './AthleteHistoryPanel.svelte';
 	import MyAthletesPanel from './MyAthletesPanel.svelte';
 	import SquadPeoplePanel from './SquadPeoplePanel.svelte';
 
@@ -65,16 +65,12 @@
 	// Signed in, a new squad is the coach's own and the account opens it; signed out, it has a key.
 	const account = $derived(signedInUserId($signInStore));
 	const roster = $derived(buildRoster({ results, presences, totals }));
-	const selectedResults = $derived(
-		nonNullish(selected) ? results.filter((r) => r.athlete === selected) : []
-	);
 
 	const {
 		coachStart: CoachStart,
 		mySquads: MySquads,
 		squadCard: SquadCard,
 		roster: Roster,
-		athleteHistory: AthleteHistory,
 		configForm: ConfigForm,
 		resultsTable: ResultsTable,
 		squadDelete: SquadDelete
@@ -199,19 +195,14 @@
 		await run(() => action(current), 'coach.delete.error');
 	};
 
-	const removeAthlete = (athlete: string) =>
-		erase(
-			t({ locale: $localeStore, key: 'coach.athlete.delete.confirm', values: { name: athlete } }),
-			async (current) => {
-				await deleteAthleteResults({ session: current, athlete });
-				track('athlete_results_deleted', {});
-				loadGeneration += 1;
-				results = results.filter((r) => r.athlete !== athlete);
-				totals = totals.filter((row) => row.athlete !== athlete);
-				selected = undefined;
-				toast(t({ locale: $localeStore, key: 'coach.athlete.deleted', values: { name: athlete } }));
-			}
-		);
+	// Those sent with an account are the person's: they stay, and their totals are read again.
+	const dropDeleted = (athlete: string) => {
+		loadGeneration += 1;
+		results = results.filter((r) => r.athlete !== athlete || nonNullish(r.user_id));
+		totals = totals.filter((row) => row.athlete !== athlete);
+		selected = undefined;
+		void load();
+	};
 
 	const removeSquad = () =>
 		erase(t({ locale: $localeStore, key: 'coach.squad.delete.confirm' }), async (current) => {
@@ -338,12 +329,14 @@
 	<Roster {roster} {selected} onSelect={selectAthlete} />
 
 	{#if nonNullish(selected)}
-		<AthleteHistory
+		<AthleteHistoryPanel
 			name={selected}
-			results={selectedResults}
+			{results}
+			{totals}
 			{busy}
+			{erase}
+			onDeleted={dropDeleted}
 			onClose={() => (selected = undefined)}
-			onDelete={() => void removeAthlete(selected ?? '')}
 		/>
 	{/if}
 

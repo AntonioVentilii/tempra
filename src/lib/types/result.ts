@@ -75,4 +75,6 @@ export interface RemoteResult {
 	duration_ms: number;
 	params: { at?: string; index?: number; games?: GameKey[] };
 	created_at: string;
+	/** The account that sent it: the result is that person's then; none for a name in the squad. */
+	user_id: string | null;
 }
