@@ -17,7 +17,7 @@
 		name: string;
 		/** The squad's results, newest first. */
 		results: RemoteResult[];
-		/** Every athlete's progress over all the squad's results. */
+		/** Every athlete's progress over all the results the coach may see. */
 		totals: AthleteTotals[];
 		busy: boolean;
 		/** Asks first, then runs the action on the squad still open. */
