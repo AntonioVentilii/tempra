@@ -118,7 +118,8 @@ test('a load already in flight cannot bring deleted results back', async ({ page
 	release();
 	await stale;
 	await page.evaluate(() => new Promise((resolve) => setTimeout(resolve, 100)));
-	await expect(page.getByTestId('roster')).not.toContainText('Giulia');
+	// Read once: waiting would let the next poll hide a wrong answer.
+	expect(await page.getByTestId('roster').innerText()).not.toContain('Giulia');
 });
 
 test('the coach deletes the results sent without an account, never the person’s', async ({
