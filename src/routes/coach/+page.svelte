@@ -58,7 +58,7 @@
 	let people = $state<SquadPeople | undefined>(undefined);
 	let selected = $state<string | undefined>(undefined);
 	let channel: SquadChannel | undefined;
-	// Bumped whenever the data on screen changes hands, so a load already in flight cannot restore it.
+	// Bumped whenever the data on screen changes hands or is published, so a load already in flight cannot restore what was there.
 	let loadGeneration = 0;
 
 	const session = $derived($openCoachSessionStore);
@@ -183,6 +183,7 @@
 			if (saved.config.look !== config.look) {
 				track('squad_look_default_set', { to: saved.config.look });
 			}
+			loadGeneration += 1;
 			config = saved.config;
 			updatedAt = saved.updated_at;
 			toast(t({ locale: $localeStore, key: 'coach.published' }));
