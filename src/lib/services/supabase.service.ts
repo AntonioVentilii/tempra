@@ -37,7 +37,6 @@ export const throwIfError = (error: { message: string } | null) => {
 	}
 };
 
-/** Calls a function that answers with one row: its failure, or no row at all, thrown. */
 /** What a function answers, as it answers it; its failure thrown. */
 export const rpcData = async <Data>(fn: string, args?: Record<string, unknown>): Promise<Data> => {
 	const { data, error } = await supabase().rpc(fn, args);
@@ -46,10 +45,13 @@ export const rpcData = async <Data>(fn: string, args?: Record<string, unknown>):
 	return data as Data;
 };
 
+/** The rows a function answers with; none is an empty list. */
+export const rpcRows = async <Row>(fn: string, args?: Record<string, unknown>): Promise<Row[]> =>
+	(await rpcData<Row[] | null>(fn, args)) ?? [];
+
+/** Calls a function that answers with one row: its failure, or no row at all, thrown. */
 export const rpcRow = async <Row>(fn: string, args: Record<string, unknown>): Promise<Row> => {
-	const { data, error } = await supabase().rpc(fn, args);
-	throwIfError(error);
-	const row = (data as Row[] | null)?.at(0);
+	const row = (await rpcRows<Row>(fn, args)).at(0);
 
 	if (isNullish(row)) {
 		throw new Error(`${fn} returned no row`);

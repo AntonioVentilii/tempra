@@ -1,5 +1,5 @@
 import { coachArgs } from '#lib/services/squad.service.js';
-import { rpcData } from '#lib/services/supabase.service.js';
+import { rpcData, rpcRows } from '#lib/services/supabase.service.js';
 import type {
 	CoachSession,
 	HandleInviteOutcome,
@@ -17,8 +17,7 @@ const actingArgs = (session: CoachSession | undefined) =>
 	isNullish(session) ? { p_code: null, p_coach_key: null } : coachArgs(session);
 
 /** The signed-in athlete's coach, and the one they wait for if any: none, one or both. */
-export const listMyCoach = async (): Promise<MyCoach[]> =>
-	(await rpcData<MyCoach[] | null>('my_coach')) ?? [];
+export const listMyCoach = (): Promise<MyCoach[]> => rpcRows('my_coach');
 
 /** The athlete's answer about earlier results, changed from their profile. */
 export const shareHistory = ({ share }: { share: boolean }): Promise<void> =>
@@ -50,8 +49,7 @@ export const cancelHandleInvite = ({
 }): Promise<void> => rpcData('cancel_handle_invite', { ...actingArgs(session), p_user: userId });
 
 /** The invites by handle waiting for the signed-in athlete. */
-export const listMyInvites = async (): Promise<MyInvite[]> =>
-	(await rpcData<MyInvite[] | null>('my_invites')) ?? [];
+export const listMyInvites = (): Promise<MyInvite[]> => rpcRows('my_invites');
 
 /**
  * The athlete accepts an invite with their answer about earlier results (in, or waiting for a seat),
