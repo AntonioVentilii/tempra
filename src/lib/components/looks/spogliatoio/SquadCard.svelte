@@ -17,6 +17,8 @@
 		onCopyCoachLink,
 		onLeave
 	}: SquadCardProps = $props();
+
+	const published = $derived(lastPublishedText({ at: updatedAt, locale: $localeStore }));
 </script>
 
 <!-- The top of the coach's room: the squad, its code for the athletes, live, the links to share. -->
@@ -40,7 +42,9 @@
 			/>
 		{/snippet}
 	</Topbar>
-	<p class="text-fg-2 text-sm">{lastPublishedText({ at: updatedAt, locale: $localeStore })}</p>
+	{#if nonNullish(published)}
+		<p class="text-fg-2 text-sm">{published}</p>
+	{/if}
 	<div class="flex flex-wrap items-center gap-2">
 		<button class="cursor-pointer" onclick={onCopyAthleteLink}>
 			<Chip>{t({ locale: $localeStore, key: 'coach.link.athletes' })}</Chip>

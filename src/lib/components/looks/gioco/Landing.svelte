@@ -43,9 +43,9 @@
 <!-- How it works as a track: each step a volt bib on one lane. -->
 <section class="flex flex-col gap-4">
 	<h2 class="text-4xl">{t({ locale: $localeStore, key: 'home.how.title' })}</h2>
-	<ol class="relative flex flex-col gap-3">
-		<span aria-hidden="true" class="bg-line absolute inset-y-4 left-[1.375rem] w-1 rounded-full"
-		></span>
+	<ol
+		class="before:bg-line relative flex flex-col gap-3 before:absolute before:inset-y-4 before:left-[1.375rem] before:w-1 before:rounded-full"
+	>
 		{#each HOW_IT_WORKS as step, i (step)}
 			<li class="relative flex items-center gap-4">
 				<span
