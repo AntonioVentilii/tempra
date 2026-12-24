@@ -18,7 +18,7 @@ export const it = {
 	'account.code.other': 'Usa un’altra email',
 	'account.handle': 'Soprannome',
 	'account.handle.hint':
-		'Da 3 a 20 lettere minuscole, cifre, punti o trattini bassi. Lo vede la tua squadra.',
+		'Da {handleMin} a {handleMax} lettere minuscole, cifre, punti o trattini bassi. Lo vede la tua squadra.',
 	'account.name': 'Nome (facoltativo)',
 	'account.save': 'Salva',
 	'account.saved': 'Profilo salvato',
@@ -55,7 +55,7 @@ export const it = {
 	'account.error.send': 'Non riusciamo a mandare il codice. Controlla l’email e riprova.',
 	'account.error.code': 'Codice sbagliato o scaduto.',
 	'account.error.handle.invalid':
-		'Il soprannome non va bene: da 3 a 20 lettere minuscole, cifre, punti o trattini bassi.',
+		'Il soprannome non va bene: da {handleMin} a {handleMax} lettere minuscole, cifre, punti o trattini bassi.',
 	'account.error.handle.taken': 'Questo soprannome è già preso.',
 	'account.error.provider':
 		'L’accesso con Apple o Google non è andato a buon fine. Riprova o usa l’email.',
@@ -118,7 +118,7 @@ export const it = {
 	'athlete.ready': 'Pronti?',
 	'athlete.history': 'Ultimi blocchi',
 	'athlete.realtime.on': 'Live',
-	'athlete.realtime.off': 'Ogni 20 s',
+	'athlete.realtime.off': 'Ogni {configPollS} s',
 	'athlete.adapted': 'Livello per te: {level}',
 	'athlete.info':
 		'Pressione tempo: {pressure}. Parametri del {when}. Parti a inizio recupero: il blocco finisce da solo.',
@@ -265,9 +265,10 @@ export const it = {
 	'coach.distractors': 'Distrattori visivi',
 	'coach.distractors.hint': 'Flash e forme in movimento durante il gioco.',
 	'coach.penalty': 'Penalità sugli errori',
-	'coach.penalty.hint': 'Un errore toglie 5 punti.',
+	'coach.penalty.hint': 'Un errore toglie {errorPoints} punti.',
 	'coach.adapt': 'Adattamento automatico',
-	'coach.adapt.hint': 'Sopra il 90% di precisione si sale di livello, sotto il 60% si scende.',
+	'coach.adapt.hint':
+		'Sopra il {adaptUp}% di precisione si sale di livello, sotto il {adaptDown}% si scende.',
 	'coach.message': 'Messaggio agli atleti',
 	'coach.look': 'Aspetto di partenza',
 	'coach.look.hint': 'Gli atleti partono da questo; ognuno può poi scegliere il suo.',
@@ -359,7 +360,7 @@ export const it = {
 	'coach.delete.error': 'Cancellazione non riuscita. Controlla la connessione.',
 	'coach.recent': 'Ultimi blocchi della squadra',
 	'coach.realtime.on': 'Live',
-	'coach.realtime.off': 'Ogni 10 s',
+	'coach.realtime.off': 'Ogni {resultsPollS} s',
 	'athlete.outbox': '{n} risultati in attesa di invio',
 	'summary.queued': 'Offline: parte appena torni online',
 
