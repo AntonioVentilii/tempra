@@ -94,6 +94,22 @@ test('someone listed twice does not break the people of a squad', async ({ page 
 	expect(crashes).toEqual([]);
 });
 
+test('a squad someone both coaches and trains in is listed once for each', async ({ page }) => {
+	const crashes: Error[] = [];
+	page.on('pageerror', (error) => crashes.push(error));
+	const state = await mockSupabase(page);
+	await signIn(page);
+	state.mine = [
+		{ code: SQUAD_CODE, name: SQUAD_NAME, role: 'coach' },
+		{ code: SQUAD_CODE, name: SQUAD_NAME, role: 'athlete' }
+	];
+	await page.goto('/coach');
+	await expect(
+		page.getByTestId('my-squads').getByRole('button', { name: new RegExp(SQUAD_NAME) })
+	).toHaveCount(2);
+	expect(crashes).toEqual([]);
+});
+
 test('an athlete opens the link, signs in, chooses a name and is in', async ({ page }) => {
 	const state = await mockSupabase(page);
 	state.people.invites.athlete = 'tok-athlete';
