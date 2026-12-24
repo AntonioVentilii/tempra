@@ -42,9 +42,9 @@
 	import { athletePath } from '#lib/utils/paths.utils.js';
 	import { buildRoster } from '#lib/utils/roster.utils.js';
 	import { onMount, tick } from 'svelte';
-	import { hasGames } from './has-games.js';
 	import MyAthletesPanel from './MyAthletesPanel.svelte';
 	import SquadPeoplePanel from './SquadPeoplePanel.svelte';
+	import { hasGames } from './has-games.js';
 
 	const HISTORY_LIMIT = 1000;
 	const RECENT_LIMIT = 15;
