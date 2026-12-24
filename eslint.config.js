@@ -34,18 +34,17 @@ const restrictImports = (...patterns) => ({
 	'no-restricted-imports': ['error', { patterns: [NO_RELATIVE_ACROSS_FOLDERS, ...patterns] }]
 });
 
+/** @type {ImportPattern} */
+const PACKAGES_THROUGH_SERVICES = {
+	regex: '^@(supabase|capacitor|capgo)/',
+	message: 'Only services/ talk to Supabase or Capacitor. See docs/ai/structure.md.'
+};
+
 /**
  * Rules for the app outside `services/`, the only folder that reaches Supabase and Capacitor.
  * @type {(...patterns: ImportPattern[]) => import('eslint').Linter.RulesRecord}
  */
-const restrictAppImports = (...patterns) =>
-	restrictImports(
-		{
-			regex: '^@(supabase|capacitor|capgo)/',
-			message: 'Only services/ talk to Supabase or Capacitor. See docs/ai/structure.md.'
-		},
-		...patterns
-	);
+const restrictAppImports = (...patterns) => restrictImports(PACKAGES_THROUGH_SERVICES, ...patterns);
 
 /** @type {(allowed: string[], why: string) => ImportPattern} */
 const storesOtherThan = (allowed, why) => ({
@@ -79,6 +78,19 @@ const LOOK_FOLDERS = readdirSync(new URL('src/lib/components/looks/', import.met
 	.filter((entry) => entry.isDirectory() && entry.name !== 'common')
 	.map((entry) => entry.name);
 
+const RESTRICTED_SYNTAX = [
+	{
+		selector:
+			"BinaryExpression[operator=/^[!=]==?$/]:matches([left.type='Identifier'][left.name='undefined'], [left.type='Literal'][left.raw='null'], [right.type='Identifier'][right.name='undefined'], [right.type='Literal'][right.raw='null'])",
+		message: 'Use isNullish() / nonNullish() from #lib/utils/nullish.utils.js.'
+	},
+	{
+		selector:
+			"TSAsExpression[expression.type='TSAsExpression'][expression.typeAnnotation.type='TSUnknownKeyword']",
+		message: 'No `as unknown as`: type the value (code standard, rule 6).'
+	}
+];
+
 export default ts.config(
 	js.configs.recommended,
 	...ts.configs.recommended,
@@ -105,19 +117,7 @@ export default ts.config(
 		rules: {
 			// Links are plain hrefs: the site is static, served from the domain root.
 			'svelte/no-navigation-without-resolve': 'off',
-			'no-restricted-syntax': [
-				'error',
-				{
-					selector:
-						"BinaryExpression[operator=/^[!=]==?$/]:matches([left.type='Identifier'][left.name='undefined'], [left.type='Literal'][left.raw='null'], [right.type='Identifier'][right.name='undefined'], [right.type='Literal'][right.raw='null'])",
-					message: 'Use isNullish() / nonNullish() from #lib/utils/nullish.utils.js.'
-				},
-				{
-					selector:
-						"TSAsExpression[expression.type='TSAsExpression'][expression.typeAnnotation.type='TSUnknownKeyword']",
-					message: 'No `as unknown as`: type the value (code standard, rule 6).'
-				}
-			],
+			'no-restricted-syntax': ['error', ...RESTRICTED_SYNTAX],
 			'@typescript-eslint/no-explicit-any': 'error',
 			// Limits for new code. What already exceeds them is listed in
 			// eslint-suppressions.json, which may only shrink (docs/ai/pr-and-ci.md).
@@ -134,6 +134,21 @@ export default ts.config(
 		// Catalogs grow with every key; specs are long lists of cases.
 		files: ['src/lib/constants/messages/**', 'src/tests/**', 'e2e/**'],
 		rules: { 'max-lines': 'off', 'max-lines-per-function': 'off' }
+	},
+	{
+		// The import rules below read static imports only: a dynamic one would slip past them.
+		files: ['src/**'],
+		ignores: ['src/lib/services/**'],
+		rules: {
+			'no-restricted-syntax': [
+				'error',
+				...RESTRICTED_SYNTAX,
+				{
+					selector: 'ImportExpression',
+					message: 'Only services/ load a module on demand: the import boundaries cannot see it.'
+				}
+			]
+		}
 	},
 	{
 		files: ['src/lib/types/**'],
@@ -184,6 +199,14 @@ export default ts.config(
 		})
 	},
 	{
+		// Not a view: it follows the look on screen, and nothing else of the app's state.
+		files: ['src/lib/components/looks/index.ts'],
+		rules: restrictAppImports(
+			layer(['services', 'components'], 'The registries only choose between views.'),
+			storesOtherThan(['look'], 'The registries follow the look on screen and nothing else.')
+		)
+	},
+	{
 		// The views and the surface registries. index.ts is not a view: it reads the look store.
 		files: ['src/lib/components/looks/**'],
 		ignores: ['src/lib/components/looks/index.ts'],
@@ -218,6 +241,7 @@ export default ts.config(
 				{
 					patterns: [
 						{ ...NO_RELATIVE_ACROSS_FOLDERS, regex: '^\\.\\./(?!app\\.css$)' },
+						PACKAGES_THROUGH_SERVICES,
 						VIEWS_THROUGH_REGISTRY
 					]
 				}
