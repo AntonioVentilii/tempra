@@ -105,9 +105,11 @@ test('a load already in flight cannot bring deleted results back', async ({ page
 
 	let release = () => {};
 	state.holdListResults = new Promise((resolve) => (release = resolve));
-	const asked = page.waitForRequest(/list_results/);
+	const asked = state.calls.length;
 	await page.getByRole('button', { name: 'Aggiorna' }).click();
-	await asked;
+	await expect.poll(() => state.calls.slice(asked).some((c) => c.fn === 'list_results')).toBe(true);
+	// Only that load is held: the one after the delete answers at once, so the stale one comes last.
+	state.holdListResults = undefined;
 
 	await deleteGiulia(page);
 	await expect(page.getByTestId('roster')).not.toContainText('Giulia');
@@ -116,7 +118,8 @@ test('a load already in flight cannot bring deleted results back', async ({ page
 	release();
 	await stale;
 	await page.evaluate(() => new Promise((resolve) => setTimeout(resolve, 100)));
-	await expect(page.getByTestId('roster')).not.toContainText('Giulia');
+	// Read once: waiting would let the next poll hide a wrong answer.
+	expect(await page.getByTestId('roster').innerText()).not.toContain('Giulia');
 });
 
 test('the coach deletes the results sent without an account, never the person’s', async ({
