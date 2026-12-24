@@ -1,16 +1,14 @@
 <script lang="ts">
+	import type { ActionProps } from '#lib/components/ui/controls.js';
 	import { isNullish, nonNullish } from '#lib/utils/nullish.utils.js';
-	import type { HTMLButtonAttributes } from 'svelte/elements';
 
 	type Size = 'md' | 'lg';
 
 	/**
-	 * A button; or, given only an `href`, a link that looks the same. `detail` follows the label for
-	 * screen readers only, when the big word alone does not say what happens ("Via!").
+	 * `detail` follows the label for screen readers only, when the big word alone does not say what
+	 * happens ("Via!").
 	 */
-	type Props = { label: string; detail?: string; size?: Size } & (
-		(HTMLButtonAttributes & { href?: undefined }) | { href: string; type?: undefined }
-	);
+	type Props = ActionProps & { detail?: string; size?: Size };
 
 	let { label, detail, size = 'md', href, type = 'button', ...rest }: Props = $props();
 

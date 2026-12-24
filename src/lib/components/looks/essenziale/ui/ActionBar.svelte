@@ -1,17 +1,10 @@
 <script lang="ts">
 	import Arrow from '#lib/components/looks/essenziale/ui/Arrow.svelte';
+	import type { ActionProps } from '#lib/components/ui/controls.js';
 	import { isNullish, nonNullish } from '#lib/utils/nullish.utils.js';
-	import type { HTMLButtonAttributes } from 'svelte/elements';
 
-	interface Content {
-		label: string;
-		/** A smaller second line under the label. */
-		detail?: string;
-	}
-
-	/** A button; or, given only an `href`, a link that looks the same (a way in on the landing). */
-	type Props = Content &
-		((HTMLButtonAttributes & { href?: undefined }) | { href: string; type?: undefined });
+	/** `detail` is a smaller second line under the label. */
+	type Props = ActionProps & { detail?: string };
 
 	let { label, detail, href, type = 'button', ...rest }: Props = $props();
 

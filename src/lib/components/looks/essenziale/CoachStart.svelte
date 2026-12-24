@@ -3,7 +3,7 @@
 	import Field from '#lib/components/looks/essenziale/ui/Field.svelte';
 	import Headline from '#lib/components/looks/essenziale/ui/Headline.svelte';
 	import TextButton from '#lib/components/looks/essenziale/ui/TextButton.svelte';
-	import { SQUAD_CODE_LENGTH, SQUAD_NAME_MAX } from '#lib/constants/config.constants.js';
+	import { SQUAD_NAME_MAX } from '#lib/constants/config.constants.js';
 	import { localeStore } from '#lib/stores/locale.store.js';
 	import type { CoachStartProps } from '#lib/types/look.js';
 	import { t } from '#lib/utils/i18n.utils.js';
@@ -57,8 +57,6 @@
 		id="restore-code"
 		kind="code"
 		label={t({ locale: $localeStore, key: 'join.code' })}
-		maxlength={SQUAD_CODE_LENGTH}
-		autocapitalize="characters"
 		bind:value={restore.code}
 	/>
 	<Field
