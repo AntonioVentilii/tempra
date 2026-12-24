@@ -6,7 +6,7 @@
 	import { localeStore } from '#lib/stores/locale.store.js';
 	import type { SummaryProps } from '#lib/types/look.js';
 	import { blockKpis } from '#lib/utils/format.utils.js';
-	import { t, type I18nKey } from '#lib/utils/i18n.utils.js';
+	import { t } from '#lib/utils/i18n.utils.js';
 	import { motionMs } from '#lib/utils/motion.utils.js';
 	import { nonNullish } from '#lib/utils/nullish.utils.js';
 	import { isNewBest } from '#lib/utils/progress.utils.js';
@@ -103,7 +103,7 @@
 		{#each result.games as split, i (i)}
 			<li class="grid grid-cols-[6.5rem_1fr_3.5rem] items-center gap-2.5">
 				<span class="heading truncate text-xl">
-					{t({ locale: $localeStore, key: `game.${split.game}.name` as I18nKey })}
+					{t({ locale: $localeStore, key: `game.${split.game}.name` })}
 				</span>
 				<span class="lane h-4" aria-hidden="true">
 					<i

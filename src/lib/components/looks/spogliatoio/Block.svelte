@@ -5,7 +5,7 @@
 	import Distractors from '#lib/components/ui/Distractors.svelte';
 	import { localeStore } from '#lib/stores/locale.store.js';
 	import type { BlockProps } from '#lib/types/look.js';
-	import { t, type I18nKey } from '#lib/utils/i18n.utils.js';
+	import { t } from '#lib/utils/i18n.utils.js';
 	import { nonNullish } from '#lib/utils/nullish.utils.js';
 	import { formatClock } from '#lib/utils/time.utils.js';
 
@@ -57,7 +57,7 @@
 		{#if playing}
 			<div class="flex items-baseline justify-between gap-3 px-1">
 				<span class="heading text-fg-2 text-xl">
-					{t({ locale: $localeStore, key: `game.${game}.name` as I18nKey })}
+					{t({ locale: $localeStore, key: `game.${game}.name` })}
 				</span>
 				<span class="text-fg-2 tnum text-sm">{gameLeftS}</span>
 			</div>
@@ -74,7 +74,7 @@
 					<Message from="app" who={t({ locale: $localeStore, key: 'session.next' })}>
 						<Typed>
 							<h2 class="text-accent text-5xl leading-[.95]">
-								{t({ locale: $localeStore, key: `game.${game}.name` as I18nKey })}
+								{t({ locale: $localeStore, key: `game.${game}.name` })}
 							</h2>
 							<p class="mt-1.5 text-lg leading-snug">{hint}</p>
 						</Typed>

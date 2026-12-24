@@ -4,7 +4,7 @@
 	import { HOW_IT_WORKS } from '#lib/constants/home.constants.js';
 	import { localeStore } from '#lib/stores/locale.store.js';
 	import { GAME_KEYS } from '#lib/types/config.js';
-	import { t, type I18nKey } from '#lib/utils/i18n.utils.js';
+	import { t } from '#lib/utils/i18n.utils.js';
 	import { motionMs } from '#lib/utils/motion.utils.js';
 	import { cubicOut } from 'svelte/easing';
 	import { fly } from 'svelte/transition';
@@ -60,10 +60,10 @@
 		{#each GAME_KEYS as key (key)}
 			<div class="bg-bg-2 border-accent flex flex-col gap-1 border-t-[3px] p-4">
 				<dt class="heading text-3xl">
-					{t({ locale: $localeStore, key: `game.${key}.name` as I18nKey })}
+					{t({ locale: $localeStore, key: `game.${key}.name` })}
 				</dt>
 				<dd class="text-fg-2 text-sm">
-					{t({ locale: $localeStore, key: `game.${key}.about` as I18nKey })}
+					{t({ locale: $localeStore, key: `game.${key}.about` })}
 				</dd>
 			</div>
 		{/each}

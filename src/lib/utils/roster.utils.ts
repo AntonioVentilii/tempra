@@ -2,7 +2,7 @@ import type { Locale } from '#lib/constants/locale.constants.js';
 import type { SquadPresence } from '#lib/types/presence.js';
 import type { AthleteStatus, AthleteSummary, Trend } from '#lib/types/roster.js';
 import type { AthleteTotals, RemoteResult } from '#lib/types/result.js';
-import { t, type I18nKey } from '#lib/utils/i18n.utils.js';
+import { t } from '#lib/utils/i18n.utils.js';
 import { isNullish, nonNullish } from '#lib/utils/nullish.utils.js';
 import { NO_PROGRESS } from '#lib/utils/progress.utils.js';
 
@@ -53,7 +53,7 @@ export const statusTextOf = ({
 		return text;
 	}
 
-	return `${text}: ${t({ locale, key: `game.${game}.name` as I18nKey })}`;
+	return `${text}: ${t({ locale, key: `game.${game}.name` })}`;
 };
 
 export const indexOf = (row: RemoteResult): number | undefined => row.params?.index;

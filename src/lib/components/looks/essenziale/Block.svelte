@@ -4,7 +4,7 @@
 	import Distractors from '#lib/components/ui/Distractors.svelte';
 	import { localeStore } from '#lib/stores/locale.store.js';
 	import type { BlockProps } from '#lib/types/look.js';
-	import { t, type I18nKey } from '#lib/utils/i18n.utils.js';
+	import { t } from '#lib/utils/i18n.utils.js';
 	import { nonNullish } from '#lib/utils/nullish.utils.js';
 	import { formatClock } from '#lib/utils/time.utils.js';
 
@@ -57,7 +57,7 @@
 			<p class="text-on-accent/50 text-sm tracking-[.2em] uppercase">
 				{t({ locale: $localeStore, key: 'session.next' })}
 			</p>
-			<Headline as="h2" text={t({ locale: $localeStore, key: `game.${game}.name` as I18nKey })} />
+			<Headline as="h2" text={t({ locale: $localeStore, key: `game.${game}.name` })} />
 			<p class="text-on-accent/70 text-xl">{hint}</p>
 		</div>
 	{/if}

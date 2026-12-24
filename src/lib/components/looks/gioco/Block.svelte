@@ -6,7 +6,7 @@
 	import Distractors from '#lib/components/ui/Distractors.svelte';
 	import { localeStore } from '#lib/stores/locale.store.js';
 	import type { BlockProps } from '#lib/types/look.js';
-	import { t, type I18nKey } from '#lib/utils/i18n.utils.js';
+	import { t } from '#lib/utils/i18n.utils.js';
 	import { motionMs } from '#lib/utils/motion.utils.js';
 	import { nonNullish } from '#lib/utils/nullish.utils.js';
 	import { formatClock } from '#lib/utils/time.utils.js';
@@ -79,7 +79,7 @@
 						class="text-accent text-6xl leading-none"
 						in:scale={{ start: 0.5, duration: motionMs(500), easing: backOut }}
 					>
-						{t({ locale: $localeStore, key: `game.${game}.name` as I18nKey })}
+						{t({ locale: $localeStore, key: `game.${game}.name` })}
 					</h2>
 				{/key}
 				<p class="max-w-xs text-xl font-semibold">{hint}</p>

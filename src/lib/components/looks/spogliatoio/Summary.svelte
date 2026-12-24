@@ -12,7 +12,7 @@
 	import { localeStore } from '#lib/stores/locale.store.js';
 	import type { SummaryProps } from '#lib/types/look.js';
 	import { blockKpis } from '#lib/utils/format.utils.js';
-	import { t, type I18nKey } from '#lib/utils/i18n.utils.js';
+	import { t } from '#lib/utils/i18n.utils.js';
 	import { motionMs } from '#lib/utils/motion.utils.js';
 	import { nonNullish } from '#lib/utils/nullish.utils.js';
 	import { indexTrendOf } from '#lib/utils/progress.utils.js';
@@ -79,7 +79,7 @@
 			<div class="flex flex-wrap justify-end gap-1.5" in:fly={ARRIVE}>
 				{#each result.games as stats (stats.game)}
 					<Chip class="tnum">
-						{t({ locale: $localeStore, key: `game.${stats.game}.name` as I18nKey })}
+						{t({ locale: $localeStore, key: `game.${stats.game}.name` })}
 						{stats.correct}/{stats.correct + stats.wrong}
 					</Chip>
 				{/each}

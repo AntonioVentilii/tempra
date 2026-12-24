@@ -23,7 +23,7 @@
 		GAME_ORDER_LABELS,
 		toggleGame
 	} from '#lib/utils/config.utils.js';
-	import { t, type I18nKey } from '#lib/utils/i18n.utils.js';
+	import { t } from '#lib/utils/i18n.utils.js';
 	import { formatDuration } from '#lib/utils/time.utils.js';
 	import { untrack } from 'svelte';
 
@@ -55,7 +55,7 @@
 				bind:value={draft.difficulty}
 			/>
 			<p class="text-fg-2 text-sm">
-				{t({ locale: $localeStore, key: `difficulty.${draft.difficulty}` as I18nKey })}
+				{t({ locale: $localeStore, key: `difficulty.${draft.difficulty}` })}
 			</p>
 		</div>
 
@@ -128,7 +128,7 @@
 						checked={draft.games.includes(key)}
 						onchange={() => (draft.games = toggleGame({ games: draft.games, key }))}
 					/>
-					{t({ locale: $localeStore, key: `game.${key}.name` as I18nKey })}
+					{t({ locale: $localeStore, key: `game.${key}.name` })}
 				</label>
 			{/each}
 		</div>
