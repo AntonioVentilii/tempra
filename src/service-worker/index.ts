@@ -55,7 +55,8 @@ sw.addEventListener('fetch', (event) => {
 		(async () => {
 			const cache = await caches.open(CACHE);
 
-			// Hashed build assets and static files: cache first, they never change under one version.
+			// Build assets, static files and the app's pages: cache first, they never change under one
+			// version, and a new version brings its own worker and cache.
 			if (ASSETS.includes(url.pathname)) {
 				const cached = await cache.match(url.pathname);
 
@@ -64,7 +65,8 @@ sw.addEventListener('fetch', (event) => {
 				}
 			}
 
-			// Pages: network first so a fresh deploy wins, cache (then the shell) when offline.
+			// Anything else, such as an address the app does not list: network first, then the copy of an
+			// earlier visit.
 			try {
 				const response = await fetch(request);
 

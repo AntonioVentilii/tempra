@@ -36,7 +36,6 @@ export interface AnalyticsEventProps {
 	athlete_results_deleted: NoProps;
 	locale_changed: { from: Locale; to: Locale };
 	haptics_changed: { on: boolean };
-	// Stage 2, with the look picker: declared now so the catalog is complete.
 	look_changed: { from: LookId; to: LookId; source: LookChangeSource };
 	look_offer_shown: NoProps;
 	look_offer_answered: { kept: boolean; to: LookId };

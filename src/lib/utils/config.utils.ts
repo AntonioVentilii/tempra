@@ -18,7 +18,10 @@ export const toggleGame = ({ games, key }: { games: GameKey[]; key: GameKey }): 
 		? games.filter((g) => g !== key)
 		: GAME_KEYS.filter((g) => g === key || games.includes(g));
 
-/** When the coach last published the parameters, in words; `undefined` before the first time. */
+/**
+ * When the coach last published the parameters, or created the squad if they never did, in words;
+ * `undefined` until the squad is read.
+ */
 export const lastPublishedText = ({
 	at,
 	locale

@@ -110,7 +110,7 @@ export interface ProfileProps extends AccountFormProps {
 	onSave: (edits: ProfileEdits) => void;
 	/** The providers tied to the account; `undefined` until read. */
 	connections: Connections | undefined;
-	/** Leaves for the provider's page to tie it to the account. */
+	/** Ties the provider to the account: in the phone apps on the spot, on the web by leaving for its page. */
 	onLink: (provider: SignInProvider) => void;
 	onUnlink: (connection: Connection) => void;
 	onSignOut: () => void;
@@ -236,7 +236,7 @@ export interface SquadCardProps {
 	/** When the coach last published the parameters. */
 	updatedAt: string | undefined;
 	onCopyAthleteLink: () => void;
-	/** Only for a squad reached with its key: one the coach owns opens with the account. */
+	/** Only for a squad reached with its key: one they coach with an account opens with it. */
 	onCopyCoachLink: (() => void) | undefined;
 	onLeave: () => void;
 }
@@ -258,7 +258,7 @@ export interface SquadInvitesProps {
 	onRevoke: (role: SquadRole) => void;
 }
 
-/** Who is in the squad, the seats its athletes take, and who asks to join a full squad. */
+/** Who is in the squad, the owner's seats, and who waits for one. */
 export interface SquadMembersProps {
 	people: SquadPeople;
 	busy: boolean;
@@ -336,8 +336,8 @@ export interface SquadDeleteProps {
 
 /*
  * One group of views per surface, so each route loads only its own. A look
- * provides each group in its folder (`<look>/shell.ts`, `pages.ts`, `athlete.ts`,
- * `coach.ts`, `games.ts`) and registers it in the matching registry
+ * provides each group in its folder (`<look>/shell.ts`, `pages.ts`, `account.ts`,
+ * `athlete.ts`, `coach.ts`, `games.ts`) and registers it in the matching registry
  * (`looks/shell.ts`...).
  */
 
@@ -383,7 +383,7 @@ export interface CoachViews {
 	squadDelete: Component<SquadDeleteProps>;
 }
 
-/** One view per game: it builds the game's model with `mountGame` and draws it. */
+/** One view per game: it builds the game's model with `mountWithFeedback` and draws it. */
 export type GameViews = Record<GameKey, Component<GameProps>>;
 
 /**

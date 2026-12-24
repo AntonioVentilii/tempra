@@ -37,9 +37,9 @@ export interface OutgoingResult {
 }
 
 /**
- * What an athlete has done in all, over every block and never falling: the XP the blocks earned
- * (each its score), the best Tempra index, how many blocks, and the days in a row. Rewards are
- * built on it.
+ * What an athlete has done in all, over every block: the XP the blocks earned (each its
+ * score), the best Tempra index and how many blocks, which never fall, and the days in a row, which
+ * start again after a day without one. Rewards are built on it.
  */
 export interface AthleteProgress {
 	xp: number;
@@ -58,7 +58,7 @@ export type ProgressRow = Pick<AthleteProgress, 'xp' | 'blocks' | 'streak'> & {
 	day: string | null;
 };
 
-/** One athlete's XP and block count over every result of a squad, as `athlete_totals` returns it. */
+/** One athlete's XP and block count over every result its coach may see, as `athlete_totals` returns it. */
 export type AthleteTotals = { athlete: string } & Pick<AthleteProgress, 'xp' | 'blocks'>;
 
 /** Row shape of `public.results` as returned by `list_results`. */

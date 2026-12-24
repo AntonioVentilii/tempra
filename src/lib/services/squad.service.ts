@@ -41,7 +41,7 @@ const normaliseConfig = (raw: unknown): SquadConfig => {
 	return { ...config, ...knownProgram(config) };
 };
 
-// Who acts on the squad: its key, or none for a squad the signed-in coach owns (the database asks
+// Who acts on the squad: its key, or none for a squad the signed-in person coaches (the database asks
 // the account then). A missing key goes as null, so the call keeps its signature.
 export const coachArgs = (session: CoachSession) => ({
 	p_code: session.code,
@@ -188,7 +188,7 @@ export const listResults = async ({
 	return (data ?? []) as RemoteResult[];
 };
 
-/** Every athlete's progress over all the squad's results, not only the latest `list_results` rows. */
+/** Every athlete's progress over all the results the coach may see, not only the latest `list_results` rows. */
 export const listAthleteTotals = async ({
 	session
 }: {
@@ -279,13 +279,13 @@ interface PersonParams {
 	userId: string;
 }
 
-/** Lets a request in; the database refuses it while the squad is full. */
+/** Lets a request in; the database refuses it while the owner has no seat left. */
 export const acceptJoinRequest = ({ session, userId }: PersonParams) =>
 	coachCall({ fn: 'accept_join_request', session, args: { p_user: userId } });
 
 export const declineJoinRequest = ({ session, userId }: PersonParams) =>
 	coachCall({ fn: 'decline_join_request', session, args: { p_user: userId } });
 
-/** Takes a member out of the squad; their results stay until a coach deletes them. */
+/** Takes a member out of the squad; their results stay theirs. */
 export const removeSquadMember = ({ session, userId }: PersonParams) =>
 	coachCall({ fn: 'remove_squad_member', session, args: { p_user: userId } });

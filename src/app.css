@@ -46,7 +46,7 @@
 }
 
 /* Tokens per look: each look sets them under its own [data-look] (the layout keeps the
-   attribute on <html>), and the @theme bridge below turns them into Tailwind utilities.
+   attribute on <html>), and the @theme bridge below turns them into Tailwind utilities. */
 
 /* Essenziale. One thing at a time: chalk ground, black ink, huge condensed type, no cards
    and no borders; black is the action (the big Inizia bar), volt is only a small mark (`--mark`); every
@@ -135,7 +135,7 @@
 
 /* Sprint. The brand at its loudest, a track meet: asphalt ground, volt as the one action
    colour, a hot red for the start and the misses, scoreboard amber (`--accent-2`) for the
-   index and records, slanted shapes and italic heavy uppercase type. The coach's track is the
+   index at the end of a block, slanted shapes and italic heavy uppercase type. The coach's track is the
    red of a running track (`--tartan`, a ground: only white text sits on it). Every colour used
    as text reads at 4.5:1 or more on the asphalt. Dark only: the asphalt is the look. */
 [data-look='sprint'] {

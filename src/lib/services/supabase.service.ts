@@ -22,8 +22,9 @@ export const supabase = (): SupabaseClient =>
 	}));
 
 /**
- * For calls that must never carry who is signed in (usage statistics). With no token of its own
- * it sends the publishable key alone, and supabase-js builds no auth client for it.
+ * For calls that must never carry an account: usage statistics, and the blocks played with nobody
+ * signed in. With no token of its own it sends the publishable key alone, and supabase-js builds no
+ * auth client for it.
  */
 export const anonymousSupabase = (): SupabaseClient =>
 	(anonymousClient ??= createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {

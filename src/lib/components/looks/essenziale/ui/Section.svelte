@@ -12,7 +12,7 @@
 	let { title, action, children, class: extra = '', ...rest }: Props = $props();
 </script>
 
-<!-- One part of the coach page: no box, only air above it and its title. -->
+<!-- One part of a page: no box, only air above it and its title. -->
 <section class="flex flex-col gap-4 pt-12 {extra}" {...rest}>
 	<header class="flex items-baseline justify-between gap-3">
 		<h2 class="text-2xl">{title}</h2>

@@ -1,10 +1,11 @@
-// Who runs Tempra and how to reach them: the only two values /privacy and /terms
-// need from outside the catalogs. While either is unset both pages say they are a
-// draft and show the placeholder. Fill both before a store submission (HANDOVER.md).
+// Who runs Tempra and how to reach them: the two values /privacy and /terms need
+// besides the catalogs and the limits set in the code. While either is unset both
+// pages say they are a draft and show the placeholder. Fill both before a store
+// submission (HANDOVER.md).
 import { SITE_ORIGIN } from '#lib/constants/site.constants.js';
 
 export const LEGAL_OWNER: string | undefined = undefined;
-// A forwarder on the site's domain (Namecheap → Redirect Email), read by the owner.
+// A forwarder on the site's domain (Namecheap → Redirect Email); docs/ai/pr-and-ci.md says who reads it.
 export const LEGAL_EMAIL: string | undefined = `privacy@${new URL(SITE_ORIGIN).host}`;
 
 export const TERMS_SECTIONS = [

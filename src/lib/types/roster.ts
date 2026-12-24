@@ -6,7 +6,7 @@ export type Trend = 'up' | 'down' | 'flat';
 export type AthleteStatus = 'block' | 'online' | 'offline';
 
 /**
- * One athlete of the squad. Blocks and XP count every result (`athlete_totals`); the means, the
+ * One athlete of the squad. Blocks and XP count every result the coach may see (`athlete_totals`); the means, the
  * trend and the latest index read the latest results the coach page loads (`list_results` caps them).
  */
 export interface AthleteSummary {
@@ -19,7 +19,7 @@ export interface AthleteSummary {
 	/** Indices in chronological order, for the sparkline. */
 	indices: number[];
 	trend: Trend;
-	/** XP over every result of the athlete (`athlete_totals`): what a look turns into a level. */
+	/** XP over every result of theirs the coach may see (`athlete_totals`): what a look turns into a level. */
 	xp: number;
 	presence: SquadPresence | undefined;
 	status: AthleteStatus;

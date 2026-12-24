@@ -15,7 +15,7 @@ export interface ArithmeticTrial {
 const RANGE = [10, 20, 50, 100, 200] as const;
 const WINDOW_MS = [7000, 6000, 5000, 4000, 3000] as const;
 const TIMES_FROM: Difficulty = 3;
-// Close distractors only from this level; below, half of them are far off.
+// From this level a wrong answer keeps its offset; below, one in three is moved twice as far.
 const CLOSE_ONLY_FROM: Difficulty = 4;
 const OFFSETS = [-10, -3, -2, -1, 1, 2, 3, 10];
 const WRONG_CHOICES = 3;

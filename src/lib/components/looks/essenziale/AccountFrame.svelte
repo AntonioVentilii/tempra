@@ -13,7 +13,7 @@
 	let { error, children }: Props = $props();
 </script>
 
-<!-- Every account view: the one word, the view's own fields, then the last failure if any. -->
+<!-- The frame of the account page itself (sign-in, code, profile): the one word, the view's own fields, then the last failure if any. -->
 <section class="flex flex-col gap-8 pt-12" data-tid="account">
 	<Headline as="h1" text={t({ locale: $localeStore, key: 'account.title' })} />
 	{@render children()}

@@ -4,8 +4,8 @@ import { verdictOf, type Verdict } from '#lib/utils/scoring.utils.js';
 import { localDayOf } from '#lib/utils/time.utils.js';
 
 // A look's rewards (level, streak, stars, records, the run of right answers). Level, record and
-// streak come from the athlete's progress, which counts every block and never falls; stars and the
-// run from a block and the game on screen.
+// streak come from the athlete's progress, which counts every block; stars and the run from a
+// block and the game on screen.
 
 /** XP to climb one level; a block earns its score in XP, so a level is a few good blocks. */
 export const XP_PER_LEVEL = 500;

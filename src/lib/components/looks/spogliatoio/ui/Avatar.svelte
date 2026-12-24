@@ -20,8 +20,8 @@
 	};
 </script>
 
-<!-- Who speaks in the thread: initials in the ink of the action on their colour. The name is
-     always written next to it, so the disc is decoration. -->
+<!-- Who speaks in the thread: initials in the ink of the action on their colour. The line next
+     to it always says whose it is, by name or as the app's, so the disc is decoration. -->
 <span
 	class={[
 		'text-on-accent grid shrink-0 place-items-center rounded-full leading-none font-bold',

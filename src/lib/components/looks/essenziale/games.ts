@@ -7,7 +7,7 @@ import Trail from '#lib/components/looks/essenziale/games/Trail.svelte';
 import type { GameViews } from '#lib/types/look.js';
 
 /**
- * Essenziale's views of the six games: all of them, so it needs none of the default look's. The
+ * Essenziale's views of the six games: all of them, as the default look must have. The
  * arithmetic is the shared view in Essenziale's stage and zones; the others are its own (the Stroop
  * inks in their shade for chalk with the label in a corner, its own sizes and target elsewhere).
  */

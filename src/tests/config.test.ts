@@ -26,7 +26,7 @@ describe('toggleGame', () => {
 });
 
 describe('lastPublishedText', () => {
-	it('says nothing before the first publication', () => {
+	it('says nothing until the squad is read', () => {
 		assert.equal(lastPublishedText({ at: undefined, locale: 'it' }), undefined);
 	});
 
