@@ -12,6 +12,6 @@
 		"noEmit": true,
 		"moduleResolution": "bundler"
 	},
-	"include": ["src", "test", "*"],
+	"include": ["src", "*"],
 	"exclude": ["src/service-worker"]
 }

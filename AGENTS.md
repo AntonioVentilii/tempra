@@ -23,7 +23,7 @@ Tempra is a static SvelteKit 3 / Svelte 5 app published on GitHub Pages at https
 npm ci             # once; the Claude session hook does it for you
 npm run dev        # http://localhost:5173
 npm run quality    # prettier --write + eslint --fix, then prettier --check + eslint + i18n catalogs
-npm run check      # svelte-check: zero errors, zero warnings
+npm run check      # svelte-check, then tsc over the service worker, specs and scripts: zero errors, zero warnings
 npm test           # node --test over src/tests
 npm run e2e        # Playwright against a mocked Supabase (npm run e2e:install once)
 npm run build      # static export to build/ (CI also asserts build/CNAME)
