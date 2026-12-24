@@ -1,6 +1,13 @@
 import { expect, type Page, type Route } from '@playwright/test';
 import { test } from './look';
-import { expireSession, joinSquad, mockSupabase, signIn, SQUAD_CODE } from './supabase-mock';
+import {
+	expireSession,
+	joinSquad,
+	mockSupabase,
+	signIn,
+	SQUAD_CODE,
+	TEST_USER_ID
+} from './supabase-mock';
 
 const queued = (athlete: string, account?: string) => ({
 	code: SQUAD_CODE,
@@ -159,4 +166,40 @@ test('a block played offline with a session to refresh still goes out with its a
 	expect(state.calls.filter((c) => c.fn === 'submit_result')).toEqual([
 		expect.objectContaining({ signedIn: true })
 	]);
+});
+
+test('back in signal, a waiting block goes out as soon as its person is signed in again', async ({
+	page
+}) => {
+	const state = await mockSupabase(page);
+	await page.clock.install();
+	await signIn(page);
+	await joinSquad(page, { name: 'Marco' });
+	await seedOutbox(page, [queued('Marco', TEST_USER_ID)]);
+	await expireSession(page);
+	const offline = (route: Route) => route.abort();
+	await page.route('**/*.supabase.co/**', offline);
+	await page.reload();
+	// The library gives up on the session after half a minute, and only later tries again.
+	await page.clock.fastForward('01:00');
+	await page.unroute('**/*.supabase.co/**', offline);
+	await page.evaluate(() => window.dispatchEvent(new Event('online')));
+
+	await expect(async () => {
+		await page.clock.fastForward('00:10');
+		expect(await outbox(page)).toEqual([]);
+	}).toPass();
+	expect(state.calls.filter((c) => c.fn === 'submit_result')).toEqual([
+		expect.objectContaining({ signedIn: true })
+	]);
+});
+
+test('an account whose session has ended elsewhere holds no block back', async ({ page }) => {
+	const state = await mockSupabase(page);
+	state.config = { ...state.config, ...SHORT_BLOCK };
+	await page.addInitScript(() => localStorage.setItem('tempra.account.holder', '"user-1"'));
+	await joinSquad(page, { name: 'Marco' });
+	await playBlock(page);
+	await expect(page.getByRole('status')).toContainText('Inviato al coach');
+	expect(state.results).toHaveLength(1);
 });
