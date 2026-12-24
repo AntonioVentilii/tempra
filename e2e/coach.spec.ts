@@ -144,6 +144,17 @@ test('an info note stays on screen, even from the right edge', async ({ page }) 
 	expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(viewport);
 });
 
+test('"Ti piace così?" is answered in the look on screen', async ({ page, look }) => {
+	await mockSupabase(page, { lookOffer: true });
+	await createSquad(page);
+	const offer = page.getByTestId('look-offer');
+	await expect(offer).toBeVisible();
+	const other = look === 'gioco' ? 'sprint' : 'gioco';
+	await offer.locator(`[data-look-option="${other}"]`).click();
+	await expect(offer).toBeHidden();
+	expect(await page.evaluate(() => localStorage.getItem('tempra.look'))).toBe(`"${other}"`);
+});
+
 test('coach link restores the session on a new device', async ({ page }) => {
 	await mockSupabase(page);
 	await page.goto(`/coach?code=${SQUAD_CODE.toLowerCase()}&key=${COACH_KEY}`);
