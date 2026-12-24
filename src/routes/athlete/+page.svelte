@@ -43,6 +43,13 @@
 
 	type View = 'home' | 'session' | 'summary';
 
+	// What the athlete reads after a block; one for a squad the coach deleted can never arrive.
+	const SENT_NOTICE = {
+		sent: 'summary.saved',
+		kept: 'summary.queued',
+		dropped: 'join.error.notfound'
+	} as const;
+
 	let view = $state<View>('home');
 	let joining = $state(false);
 	let joinError = $state<string | undefined>(undefined);
@@ -232,12 +239,13 @@
 			account: signedInUserId($signInStore) ?? accountOnDevice()
 		};
 
-		if (await sendResult(outgoing)) {
+		const outcome = await sendResult(outgoing);
+
+		if (outcome === 'sent') {
 			void channel?.announceResult();
-			toast(t({ locale: $localeStore, key: 'summary.saved' }));
-		} else {
-			toast(t({ locale: $localeStore, key: 'summary.queued' }));
 		}
+
+		toast(t({ locale: $localeStore, key: SENT_NOTICE[outcome] }));
 	};
 
 	const abort = (durationMs: number, game?: GameKey) => {

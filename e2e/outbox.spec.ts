@@ -42,6 +42,19 @@ test('queued results for a deleted squad are all dropped, not retried forever', 
 	expect(state.results).toHaveLength(0);
 });
 
+test('a block for a squad the coach has deleted is not said to go out later', async ({ page }) => {
+	const state = await mockSupabase(page);
+	state.config = { ...state.config, block_duration_s: 12, game_duration_s: 8, games: ['trail'] };
+	await joinSquad(page, { name: 'Marco' });
+	state.squadDeleted = true;
+	await page.getByTestId('start-block').click();
+	await expect(page.getByRole('heading', { name: 'Blocco completato' })).toBeVisible({
+		timeout: 30_000
+	});
+	await expect(page.getByRole('status')).toContainText('Codice non trovato');
+	expect(await outbox(page)).toEqual([]);
+});
+
 test('queued results stay queued, in order, while the network is down', async ({ page }) => {
 	const state = await mockSupabase(page);
 	await page.route('**/rest/v1/rpc/submit_result', (route) => route.abort());
