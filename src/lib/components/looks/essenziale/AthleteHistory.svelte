@@ -6,8 +6,9 @@
 	import { localeStore } from '#lib/stores/locale.store.js';
 	import type { AthleteHistoryProps } from '#lib/types/look.js';
 	import { t } from '#lib/utils/i18n.utils.js';
+	import { nonNullish } from '#lib/utils/nullish.utils.js';
 
-	let { name, results, onClose, onDelete }: AthleteHistoryProps = $props();
+	let { name, results, busy, onClose, onDelete }: AthleteHistoryProps = $props();
 </script>
 
 <!-- The chosen athlete's blocks, open under the roster until the coach closes them. -->
@@ -19,10 +20,11 @@
 		<TextButton label={t({ locale: $localeStore, key: 'coach.athlete.back' })} onclick={onClose} />
 	{/snippet}
 	<ResultsList {results} columns={BLOCK_COLUMNS} />
-	{#if results.length > 0}
+	{#if nonNullish(onDelete)}
 		<TextButton
 			label={t({ locale: $localeStore, key: 'coach.athlete.delete' })}
 			data-tid="athlete-delete"
+			disabled={busy}
 			onclick={onDelete}
 		/>
 	{/if}

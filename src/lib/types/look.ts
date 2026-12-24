@@ -294,8 +294,10 @@ export interface AthleteHistoryProps {
 	name: string;
 	/** The athlete's blocks, newest first. */
 	results: RemoteResult[];
+	busy: boolean;
 	onClose: () => void;
-	onDelete: () => void;
+	/** Deletes the results sent without an account; none when every one is the person's. */
+	onDelete?: () => void;
 }
 
 /** Edits a draft of the config; the route remounts it whenever the published one changes. */

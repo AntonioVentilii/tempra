@@ -12,6 +12,7 @@ import type {
 	SquadPerson,
 	SquadRole
 } from '#lib/types/config.js';
+import type { SquadPresence } from '#lib/types/presence.js';
 import type { ProgressRow } from '#lib/types/result.js';
 import { isNullish, nonNullish } from '#lib/utils/nullish.utils.js';
 import { skipLookOffer } from './look';
@@ -92,6 +93,8 @@ export interface MockState {
 	joined: string[];
 	/** Broadcasts the page sent on the squad topic, decoded. */
 	sent: { topic: string; event: string; payload: unknown }[];
+	/** Who else is on the squad's channel, told to a page as it joins. */
+	present: SquadPresence[];
 	/** Send an empty signal to every open socket: `config` as the database trigger does, `result` as an athlete does. */
 	signal: (event: 'config' | 'result') => void;
 }
@@ -271,6 +274,15 @@ const peopleOf = ({ people }: MockState, coachKey?: unknown): SquadPeople => {
 		}))
 	};
 };
+
+// What the squad's coaches read (`squad_results`): the names sent without an account, and the results
+// of the athletes with one while they are in the squad.
+const squadResults = ({ results, people }: MockState) =>
+	results.filter(
+		({ user_id }) =>
+			isNullish(user_id) ||
+			people.members.some((one) => one.role === 'athlete' && one.user_id === user_id)
+	);
 
 // The role a live link of the mock's squad gives, if the token is one.
 const inviteRole = (state: MockState, token: unknown): SquadRole | undefined =>
@@ -465,6 +477,7 @@ export const mockSupabase = async (
 		invite: { coach: 'Olga', switches: false, current_coach: null },
 		coaches: [],
 		joined: [],
+		present: [],
 		sent: [],
 		signal: (event) => {
 			for (const ws of sockets) {
@@ -503,6 +516,13 @@ export const mockSupabase = async (
 			ws.send(
 				frame({ joinRef, ref, topic, event: 'phx_reply', payload: { status: 'ok', response: {} } })
 			);
+
+			if (event === 'phx_join' && state.present.length > 0) {
+				const payload = Object.fromEntries(
+					state.present.map((one, i) => [one.name, { metas: [{ phx_ref: String(i), ...one }] }])
+				);
+				ws.send(frame({ joinRef, ref: null, topic, event: 'presence_state', payload }));
+			}
 		});
 	});
 
@@ -623,7 +643,7 @@ export const mockSupabase = async (
 					return;
 				}
 
-				// Stored once per athlete and device time, like the unique index on results.
+				// Stored once per athlete and device time, like the unique indexes on results.
 				if (
 					state.results.some(
 						(row) =>
@@ -647,6 +667,7 @@ export const mockSupabase = async (
 					mean_rt_ms: body.p_mean_rt_ms,
 					trials: body.p_trials,
 					duration_ms: body.p_duration_ms,
+					user_id: signedIn ? TEST_USER_ID : null,
 					params: body.p_params,
 					created_at: new Date().toISOString()
 				});
@@ -727,7 +748,7 @@ export const mockSupabase = async (
 
 				// One row per athlete over every result, as the SQL function groups them.
 				const byAthlete = new Map<string, { xp: number; blocks: number }>();
-				for (const row of state.results) {
+				for (const row of squadResults(state)) {
 					const sum = byAthlete.get(String(row.athlete)) ?? { xp: 0, blocks: 0 };
 					byAthlete.set(String(row.athlete), {
 						xp: sum.xp + Number(row.score),
@@ -746,7 +767,7 @@ export const mockSupabase = async (
 					return;
 				}
 
-				const rows = [...state.results];
+				const rows = squadResults(state);
 				await state.holdListResults;
 				await json(route, rows);
 
@@ -758,7 +779,10 @@ export const mockSupabase = async (
 				}
 
 				const before = state.results.length;
-				state.results = state.results.filter((r) => r.athlete !== body.p_athlete);
+				// Results sent with an account are the person's: a coach deletes only the others.
+				state.results = state.results.filter(
+					(r) => r.athlete !== body.p_athlete || nonNullish(r.user_id)
+				);
 				await json(route, before - state.results.length);
 
 				return;
@@ -768,7 +792,8 @@ export const mockSupabase = async (
 					return;
 				}
 
-				state.results = [];
+				// A person's results stay theirs, without the squad.
+				state.results = state.results.filter(({ user_id }) => nonNullish(user_id));
 				state.squadDeleted = true;
 				await json(route, null);
 

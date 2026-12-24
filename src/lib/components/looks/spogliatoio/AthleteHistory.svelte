@@ -4,8 +4,9 @@
 	import { localeStore } from '#lib/stores/locale.store.js';
 	import type { AthleteHistoryProps } from '#lib/types/look.js';
 	import { t } from '#lib/utils/i18n.utils.js';
+	import { nonNullish } from '#lib/utils/nullish.utils.js';
 
-	let { name, results, onClose, onDelete }: AthleteHistoryProps = $props();
+	let { name, results, busy, onClose, onDelete }: AthleteHistoryProps = $props();
 </script>
 
 <!-- One athlete's blocks, as their thread, open under the roster until the coach closes it. -->
@@ -17,10 +18,11 @@
 		<TextAction label={t({ locale: $localeStore, key: 'coach.athlete.back' })} onclick={onClose} />
 	</header>
 	<ResultFeed {results} />
-	{#if results.length > 0}
+	{#if nonNullish(onDelete)}
 		<button
 			class="text-bad cursor-pointer self-center py-1 text-sm underline underline-offset-4"
 			data-tid="athlete-delete"
+			disabled={busy}
 			onclick={onDelete}
 		>
 			{t({ locale: $localeStore, key: 'coach.athlete.delete' })}

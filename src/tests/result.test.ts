@@ -15,7 +15,8 @@ const row: RemoteResult = {
 	trials: 26,
 	duration_ms: 90_000,
 	params: {},
-	created_at: '2026-12-16T07:04:00.000Z'
+	created_at: '2026-12-16T07:04:00.000Z',
+	user_id: null
 };
 
 describe('resultTextsOf', () => {
