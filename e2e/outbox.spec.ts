@@ -2,7 +2,9 @@ import { expect, type Page, type Route } from '@playwright/test';
 import { test } from './look';
 import {
 	expireSession,
+	inTime,
 	joinSquad,
+	loseSignal,
 	mockSupabase,
 	signIn,
 	SQUAD_CODE,
@@ -176,26 +178,14 @@ test('back in signal, a waiting block goes out as soon as its person is signed i
 	await signIn(page);
 	await joinSquad(page, { name: 'Marco' });
 	await seedOutbox(page, [queued('Marco', TEST_USER_ID)]);
-	await expireSession(page);
-	const offline = (route: Route) => route.abort();
-	await page.route('**/*.supabase.co/**', offline);
-	// The library gives up on the session after half a minute, which the account page shows, and for
-	// a while answers nobody without asking again.
-	await page.goto('/account');
-	await expect(async () => {
-		await page.clock.fastForward('00:10');
-		await expect(page.locator('#account-email')).toBeVisible({ timeout: 500 });
-	}).toPass();
+	const signalBack = await loseSignal(page);
 	await page.getByRole('link', { name: 'Atleta' }).first().click();
 	await expect(page.getByTestId('athlete-home')).toBeVisible();
-	await page.unroute('**/*.supabase.co/**', offline);
+	await signalBack();
 	await page.evaluate(() => window.dispatchEvent(new Event('online')));
 
 	expect(await outbox(page)).toEqual(['Marco']);
-	await expect(async () => {
-		await page.clock.fastForward('00:10');
-		expect(await outbox(page)).toEqual([]);
-	}).toPass();
+	await inTime(page, async () => expect(await outbox(page)).toEqual([]));
 	expect(state.calls.filter((c) => c.fn === 'submit_result')).toEqual([
 		expect.objectContaining({ signedIn: true })
 	]);
