@@ -6,8 +6,6 @@
 	}
 
 	let { share, label }: Props = $props();
-
-	const done = $derived(Math.min(1, Math.max(0, share)));
 </script>
 
 <!-- Sprint's bar: a volt run over a striped track, a labelled progressbar; it scales, so a tick
@@ -18,11 +16,11 @@
 	aria-label={label}
 	aria-valuemin={0}
 	aria-valuemax={100}
-	aria-valuenow={Math.round(done * 100)}
+	aria-valuenow={Math.round(share * 100)}
 >
 	<i
 		class="bg-accent block h-full origin-left transition-transform duration-300 ease-linear"
-		style:transform="scaleX({done})"
+		style:transform="scaleX({share})"
 	></i>
 </div>
 

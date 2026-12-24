@@ -107,7 +107,7 @@
 				<span class="lane h-4" aria-hidden="true">
 					<i
 						class="bg-accent block h-full origin-left"
-						style:transform="scaleX({revealed ? Math.max(0, split.score) / bestGame : 0})"
+						style:transform="scaleX({revealed ? split.score / bestGame : 0})"
 						style:transition-delay="{950 + i * 140}ms"
 					></i>
 				</span>
