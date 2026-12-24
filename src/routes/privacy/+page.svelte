@@ -21,13 +21,4 @@
 	};
 </script>
 
-<svelte:head>
-	<title>
-		{t({ locale: $localeStore, key: 'privacy.title' })} · {t({
-			locale: $localeStore,
-			key: 'app.name'
-		})}
-	</title>
-</svelte:head>
-
 <PAGE_VIEWS.privacy onEraseDevice={() => void eraseDevice()} />

@@ -53,6 +53,15 @@ test('no horizontal overflow at phone width', async ({ page }) => {
 	expect(overflow).toBeLessThanOrEqual(0);
 });
 
+test('the tab says the page on screen, and no longer the one left', async ({ page }) => {
+	await mockSupabase(page);
+	await page.goto('/privacy');
+	await expect(page).toHaveTitle('Privacy · Tempra');
+	await page.getByRole('link', { name: 'Atleta' }).first().click();
+	await expect(page).toHaveURL(/\/athlete$/);
+	await expect(page).toHaveTitle('Tempra');
+});
+
 test('footer links to the privacy page, readable at phone width', async ({ page }) => {
 	await page.setViewportSize({ width: 390, height: 844 });
 	await page.goto('/');

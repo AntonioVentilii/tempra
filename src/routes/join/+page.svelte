@@ -118,15 +118,6 @@
 	};
 </script>
 
-<svelte:head>
-	<title>
-		{t({ locale: $localeStore, key: 'invite.title' })} · {t({
-			locale: $localeStore,
-			key: 'app.name'
-		})}
-	</title>
-</svelte:head>
-
 <InviteView
 	{step}
 	{invite}

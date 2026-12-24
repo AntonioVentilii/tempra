@@ -10,6 +10,7 @@
 	import { answerLookOffer, lookOfferStore, lookStore, setLook } from '#lib/stores/look.store.js';
 	import { entryOf } from '#lib/utils/analytics.utils.js';
 	import { t, type I18nKey } from '#lib/utils/i18n.utils.js';
+	import { nonNullish } from '#lib/utils/nullish.utils.js';
 	import { onMount, type Snippet } from 'svelte';
 
 	interface Props {
@@ -26,6 +27,20 @@
 		{ href: '/coach', label: 'nav.coach' },
 		{ href: '/account', label: 'nav.account', shown: ACCOUNTS_LEGAL.inMenu }
 	];
+
+	// Here and not in each page: a title of its own stays on the tab once its page is left.
+	const TITLES: Partial<Record<string, I18nKey>> = {
+		'/account': 'account.title',
+		'/join': 'invite.title',
+		'/privacy': 'privacy.title',
+		'/terms': 'terms.title'
+	};
+	const title = $derived.by(() => {
+		const app = t({ locale: $localeStore, key: 'app.name' });
+		const own = TITLES[page.route.id ?? ''];
+
+		return nonNullish(own) ? `${t({ locale: $localeStore, key: own })} · ${app}` : app;
+	});
 
 	const tabs = $derived(
 		NAV.filter(({ shown = true }) => shown).map(({ href, label }) => ({
@@ -49,7 +64,7 @@
 </script>
 
 <svelte:head>
-	<title>{t({ locale: $localeStore, key: 'app.name' })}</title>
+	<title>{title}</title>
 </svelte:head>
 
 <Shell

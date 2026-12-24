@@ -230,15 +230,6 @@
 	};
 </script>
 
-<svelte:head>
-	<title>
-		{t({ locale: $localeStore, key: 'account.title' })} · {t({
-			locale: $localeStore,
-			key: 'app.name'
-		})}
-	</title>
-</svelte:head>
-
 {#if $signInStore.status === 'signed-in' && profileLoaded}
 	<ProfileView
 		email={$signInStore.email}
