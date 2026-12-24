@@ -279,13 +279,13 @@ interface PersonParams {
 	userId: string;
 }
 
-/** Lets a request in; the database refuses it while the squad is full. */
+/** Lets a request in; the database refuses it while the owner has no seat left. */
 export const acceptJoinRequest = ({ session, userId }: PersonParams) =>
 	coachCall({ fn: 'accept_join_request', session, args: { p_user: userId } });
 
 export const declineJoinRequest = ({ session, userId }: PersonParams) =>
 	coachCall({ fn: 'decline_join_request', session, args: { p_user: userId } });
 
-/** Takes a member out of the squad; their results stay until a coach deletes them. */
+/** Takes a member out of the squad; their results stay theirs. */
 export const removeSquadMember = ({ session, userId }: PersonParams) =>
 	coachCall({ fn: 'remove_squad_member', session, args: { p_user: userId } });

@@ -13,8 +13,8 @@ export type GameOrder = 'set' | 'random';
 export type BlockMode = 'time' | 'rounds';
 
 /**
- * The parameters a coach controls remotely. Stored as JSON in
- * `squad_config.config` and pushed to athletes over realtime.
+ * The parameters a coach controls remotely. Stored as JSON in `squad_config.config`; athletes read
+ * them again when a signal says they changed.
  */
 export interface SquadConfig {
 	difficulty: Difficulty;
@@ -95,7 +95,7 @@ export interface LeftAthlete extends JoinRequest {
 
 /** Who is in a squad and who asks to be, for its coaches (`squad_people`). */
 export interface SquadPeople {
-	/** How many athletes the squad holds, how many it has and whether that is all; the database keeps the count. */
+	/** The owner's seats, their athletes in every squad of theirs and whether that is all; the database keeps the count. */
 	seats: number;
 	athletes: number;
 	full: boolean;
