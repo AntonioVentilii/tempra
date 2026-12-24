@@ -41,10 +41,10 @@
 	let live = $state({ correct: 0, wrong: 0, rts: [] as number[] });
 	let aborted = false;
 
-	const liveScore = $derived(
-		bankedScore +
-			gameScore({ correct: live.correct, wrong: live.wrong, penalty: config.penalty_on_error })
+	const slotScore = $derived(
+		gameScore({ correct: live.correct, wrong: live.wrong, penalty: config.penalty_on_error })
 	);
+	const liveScore = $derived(bankedScore + slotScore);
 	const leftS = $derived(Math.max(0, total - elapsedS));
 	const Game = $derived(nonNullish(currentGame) ? GAME_VIEWS[currentGame] : undefined);
 	const hint = $derived(
@@ -116,11 +116,7 @@
 				}
 
 				showingGame = false;
-				const score = gameScore({
-					correct: live.correct,
-					wrong: live.wrong,
-					penalty: config.penalty_on_error
-				});
+				const score = slotScore;
 				finished = [
 					...finished,
 					{ game: key, correct: live.correct, wrong: live.wrong, rts_ms: live.rts, score }
