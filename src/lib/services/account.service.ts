@@ -171,7 +171,7 @@ export const deleteMyAccount = async () => {
 /**
  * Calls back with who is signed in, now and whenever that person changes, until the returned
  * stop. A token refresh or a return to the tab brings the same person and calls nothing. The
- * session is refreshed only while someone is signed in.
+ * session is refreshed only while the device holds one.
  */
 export const watchSignIn = (onChange: (signIn: SignIn) => void) => {
 	let current: string | undefined;
@@ -191,7 +191,14 @@ export const watchSignIn = (onChange: (signIn: SignIn) => void) => {
 		current = userId;
 
 		if (isNullish(session)) {
-			void supabase().auth.stopAutoRefresh();
+			// A session still on the device is tried again until the signal is back, and then says who
+			// is in; with none there is nothing to refresh.
+			if (isNullish(accountOnDevice())) {
+				void supabase().auth.stopAutoRefresh();
+			} else {
+				void supabase().auth.startAutoRefresh();
+			}
+
 			onChange({ status: 'signed-out' });
 
 			return;
