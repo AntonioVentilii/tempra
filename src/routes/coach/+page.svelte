@@ -43,6 +43,7 @@
 	import { isNullish, nonNullish } from '#lib/utils/nullish.utils.js';
 	import { athletePath, coachPath } from '#lib/utils/paths.utils.js';
 	import { buildRoster } from '#lib/utils/roster.utils.js';
+	import { siteUrl } from '#lib/utils/site.utils.js';
 	import { onMount, tick } from 'svelte';
 	import MyAthletesPanel from './MyAthletesPanel.svelte';
 	import SquadPeoplePanel from './SquadPeoplePanel.svelte';
@@ -224,6 +225,8 @@
 			toast(t({ locale: $localeStore, key: 'coach.squad.deleted' }));
 		});
 
+	const share = (path: string, done: I18nKey) => void copyText({ text: siteUrl(path), done });
+
 	const selectAthlete = (name: string) => {
 		selected = selected === name ? undefined : name;
 
@@ -318,18 +321,14 @@
 		{session}
 		{realtimeLive}
 		{updatedAt}
-		onCopyAthleteLink={() =>
-			void copyText({
-				text: `${page.url.origin}${athletePath(session.code)}`,
-				done: 'coach.link.athletes.copied'
-			})}
+		onCopyAthleteLink={() => share(athletePath(session.code), 'coach.link.athletes.copied')}
 		onCopyCoachLink={isNullish(session.coach_key)
 			? undefined
 			: () =>
-					void copyText({
-						text: `${page.url.origin}${coachPath({ code: session.code, key: session.coach_key ?? '' })}`,
-						done: 'coach.link.copied'
-					})}
+					share(
+						coachPath({ code: session.code, key: session.coach_key ?? '' }),
+						'coach.link.copied'
+					)}
 		onLeave={clearCoachSession}
 	/>
 
