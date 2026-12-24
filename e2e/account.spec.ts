@@ -5,6 +5,8 @@ import {
 	PROVIDER_EMAIL,
 	sendToBackground,
 	signIn,
+	SQUAD_CODE,
+	SQUAD_NAME,
 	TEST_CODE,
 	TEST_EMAIL
 } from './supabase-mock';
@@ -101,6 +103,27 @@ test('opened offline with a session to refresh, the person is back in once the s
 
 	await page.unroute('**/*.supabase.co/**', offline);
 	await untilShown(page.getByTestId('account-email'));
+});
+
+test('offline with a session to refresh, a coach keeps their squad open', async ({ page }) => {
+	const state = await mockSupabase(page);
+	await page.clock.install();
+	await signIn(page);
+	state.mine = [{ code: SQUAD_CODE, name: SQUAD_NAME, role: 'coach' }];
+	await page.goto('/coach');
+	await page.getByTestId('my-squads').getByRole('button').first().click();
+	await expect(page.getByTestId('squad-code')).toHaveText(SQUAD_CODE);
+
+	await expireSession(page);
+	await page.route('**/*.supabase.co/**', (route) => route.abort());
+	await page.goto('/account');
+	await expect(async () => {
+		await page.clock.fastForward('00:10');
+		await expect(page.locator('#account-email')).toBeVisible({ timeout: 500 });
+	}).toPass();
+	await page.getByRole('link', { name: 'Coach' }).first().click();
+	await expect(page.getByTestId('squad-code')).toHaveText(SQUAD_CODE);
+	await expect(page.getByTestId('create-squad')).toHaveCount(0);
 });
 
 test('a refused or cancelled provider sign-in says so and leaves the address clean', async ({
