@@ -60,6 +60,10 @@ describe('look tokens', () => {
 	}
 });
 
+it('sprint: white reads on the running track', () => {
+	assert.ok(contrast('#ffffff', tokensOf('sprint').get('--tartan') ?? '') >= MIN_CONTRAST);
+});
+
 // The looks that paint their athletes in a colour each (`ui/athletes.ts`).
 for (const look of LOOKS.filter((id) =>
 	ATHLETE_TONES.some((athlete) => tokensOf(id).has(athlete))
