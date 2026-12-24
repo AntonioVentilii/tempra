@@ -28,7 +28,7 @@
 		squadStore
 	} from '#lib/stores/squad.store.js';
 	import { toast } from '#lib/stores/toast.store.js';
-	import type { Difficulty, GameKey } from '#lib/types/config.js';
+	import type { Difficulty, GameKey, SquadConfig } from '#lib/types/config.js';
 	import type { PresenceStatus } from '#lib/types/presence.js';
 	import type { AthleteProgress, BlockResult, GameStats } from '#lib/types/result.js';
 	import { deviceProgressOf, NO_PROGRESS, progressKeyOf } from '#lib/utils/progress.utils.js';
@@ -72,6 +72,11 @@
 	);
 	// The progress the summary adds the last block to, taken just before it counts.
 	let progressBefore = $state<AthleteProgress>(NO_PROGRESS);
+
+	const levelOf = ({ config, athlete }: { config: SquadConfig; athlete: string }): Difficulty =>
+		config.auto_adapt
+			? (readAdaptedDifficulty({ athlete }) ?? config.difficulty)
+			: config.difficulty;
 
 	const announce = (status: PresenceStatus, game?: GameKey) => {
 		if (isNullish(channel) || $athleteNameStore.length === 0) {
@@ -184,9 +189,7 @@
 		}
 
 		setAthleteName(name);
-		sessionDifficulty = squad.config.auto_adapt
-			? (readAdaptedDifficulty({ athlete: name }) ?? squad.config.difficulty)
-			: squad.config.difficulty;
+		sessionDifficulty = levelOf({ config: squad.config, athlete: name });
 		view = 'session';
 		announce('block');
 		track('block_started', blockSetupOf(squad.config));
@@ -279,6 +282,7 @@
 		pending={$outboxStore.length}
 		history={myHistory}
 		progress={myProgress}
+		difficulty={levelOf({ config: squad.config, athlete: $athleteNameStore })}
 		onRename={rename}
 		onStart={start}
 		onLeave={leaveSquad}

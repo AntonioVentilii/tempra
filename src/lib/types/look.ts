@@ -180,6 +180,8 @@ export interface AthleteHomeProps {
 	pending: number;
 	history: AthleteBlocks;
 	progress: AthleteProgress;
+	/** The level the next block is played at: the coach's, or where auto-adapt has brought the athlete. */
+	difficulty: Difficulty;
 	/** The name field changed: save it and tell the coach. */
 	onRename: (name: string) => void;
 	onStart: (name: string) => void;

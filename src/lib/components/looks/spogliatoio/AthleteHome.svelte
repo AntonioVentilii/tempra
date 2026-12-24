@@ -29,6 +29,7 @@
 		realtimeLive,
 		pending,
 		history,
+		difficulty,
 		onRename,
 		onStart,
 		onLeave
@@ -87,7 +88,7 @@
 			<p class="mt-2 flex flex-wrap items-center gap-1.5" data-tid="athlete-kpis">
 				<Chip>
 					{t({ locale: $localeStore, key: 'athlete.difficulty' })}
-					<b class="tnum" data-kpi-value>{squad.config.difficulty}</b>
+					<b class="tnum" data-kpi-value>{difficulty}</b>
 				</Chip>
 				<Chip class="tnum">
 					{formatDuration(blockLengthS(squad.config))}

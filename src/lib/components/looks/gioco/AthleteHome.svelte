@@ -31,6 +31,7 @@
 		pending,
 		history,
 		progress,
+		difficulty,
 		onRename,
 		onStart,
 		onLeave
@@ -97,7 +98,7 @@
 		<p class="flex flex-wrap items-center gap-2 text-sm font-semibold" data-tid="athlete-kpis">
 			<span class="bg-bg-3 rounded-lg px-2.5 py-1">
 				{t({ locale: $localeStore, key: 'athlete.difficulty' })}
-				<b class="tnum" data-kpi-value>{squad.config.difficulty}</b>
+				<b class="tnum" data-kpi-value>{difficulty}</b>
 			</span>
 			<span class="bg-bg-3 tnum rounded-lg px-2.5 py-1">
 				{formatDuration(blockLengthS(squad.config))}
