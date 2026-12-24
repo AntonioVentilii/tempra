@@ -24,7 +24,11 @@ sw.addEventListener('install', (event) => {
 	event.waitUntil(
 		caches
 			.open(CACHE)
-			.then((cache) => cache.addAll(ASSETS))
+			.then((cache) =>
+				// Past the browser's own cache, which may hold a page for ten minutes: one of the version
+				// before would ask for files that are nowhere any more, and stay broken until the next deploy.
+				cache.addAll(ASSETS.map((path) => new Request(path, { cache: 'reload' })))
+			)
 			.then(() => sw.skipWaiting())
 	);
 });
