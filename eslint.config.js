@@ -185,6 +185,10 @@ export default ts.config(
 		files: ['src/lib/components/ui/**'],
 		rules: restrictAppImports(
 			layer(['services', 'components'], 'ui/ components import no other component and no service.'),
+			{
+				regex: '^\\./.*\\.svelte$',
+				message: 'ui/ components import no other component. See docs/ai/structure.md.'
+			},
 			storesOtherThan(
 				['locale', 'toast', 'haptics'],
 				'ui/ pieces read only the stores of the device: language, toast, vibration.'
