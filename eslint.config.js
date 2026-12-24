@@ -242,6 +242,14 @@ export default ts.config(
 		})
 	},
 	{
+		files: ['src/lib/components/looks/common/games/**'],
+		rules: restrictAppImports(...VIEW_IMPORTS, {
+			regex: '^#lib/components/(?!games/|looks/game-parts\\.js$)',
+			message:
+				'A shared game view draws with the parts of the look on screen and nothing else. See docs/ai/structure.md.'
+		})
+	},
+	{
 		files: ['src/routes/**'],
 		rules: restrictAppImports(VIEWS_THROUGH_REGISTRY)
 	},
