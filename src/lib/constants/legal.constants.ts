@@ -1,6 +1,7 @@
-// Who runs Tempra and how to reach them: the two values /privacy and /terms
-// need besides the catalogs and the limits set in the code. While either is unset both pages say they are a
-// draft and show the placeholder. Fill both before a store submission (HANDOVER.md).
+// Who runs Tempra and how to reach them: the two values /privacy and /terms need
+// besides the catalogs and the limits set in the code. While either is unset both
+// pages say they are a draft and show the placeholder. Fill both before a store
+// submission (HANDOVER.md).
 import { SITE_ORIGIN } from '#lib/constants/site.constants.js';
 
 export const LEGAL_OWNER: string | undefined = undefined;
