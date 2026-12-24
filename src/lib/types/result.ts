@@ -58,7 +58,7 @@ export type ProgressRow = Pick<AthleteProgress, 'xp' | 'blocks' | 'streak'> & {
 	day: string | null;
 };
 
-/** One athlete's XP and block count over every result of a squad, as `athlete_totals` returns it. */
+/** One athlete's XP and block count over every result its coach may see, as `athlete_totals` returns it. */
 export type AthleteTotals = { athlete: string } & Pick<AthleteProgress, 'xp' | 'blocks'>;
 
 /** Row shape of `public.results` as returned by `list_results`. */

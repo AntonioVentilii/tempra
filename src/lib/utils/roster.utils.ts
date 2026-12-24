@@ -72,11 +72,11 @@ export const trendOf = (indices: number[]): Trend => {
 };
 
 /**
- * One row per athlete: everyone who ever submitted a block, plus anyone
+ * One row per athlete: everyone whose blocks the coach may see, plus anyone
  * currently present on the channel even with no block yet. Results arrive
  * newest first from `list_results`, which caps them: the means and the trend
  * read that window, while XP and the block count come from `totals`, which
- * count every result of the squad.
+ * count them all.
  */
 export const buildRoster = ({
 	results,

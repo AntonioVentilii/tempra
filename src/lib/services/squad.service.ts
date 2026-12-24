@@ -188,7 +188,7 @@ export const listResults = async ({
 	return (data ?? []) as RemoteResult[];
 };
 
-/** Every athlete's progress over all the squad's results, not only the latest `list_results` rows. */
+/** Every athlete's progress over all the results the coach may see, not only the latest `list_results` rows. */
 export const listAthleteTotals = async ({
 	session
 }: {
