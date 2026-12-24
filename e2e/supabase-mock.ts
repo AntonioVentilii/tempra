@@ -797,6 +797,14 @@ export const mockSupabase = async (
 	return state;
 };
 
+/** The stored session as it is hours later: its token has expired and needs a refresh. */
+export const expireSession = (page: Page) =>
+	page.evaluate(() => {
+		const key = Object.keys(localStorage).find((k) => /^sb-.*-auth-token$/.test(k)) ?? '';
+		const session = JSON.parse(localStorage.getItem(key) ?? '{}');
+		localStorage.setItem(key, JSON.stringify({ ...session, expires_at: 1, expires_in: 0 }));
+	});
+
 // The analytics queue is sent every 30 s, when the app goes to the background and when the
 // network comes back; going to the background is the one a spec can trigger at once. The footer
 // on screen means the layout has mounted, so the opening is already queued.
@@ -862,11 +870,3 @@ export const signIn = async (page: Page) => {
 	await page.getByRole('button', { name: 'Entra' }).click();
 	await expect(page.getByTestId('account-email')).toHaveText(TEST_EMAIL);
 };
-
-/** The stored session as it is hours later: its token has expired and needs a refresh. */
-export const expireSession = (page: Page) =>
-	page.evaluate(() => {
-		const key = Object.keys(localStorage).find((k) => /^sb-.*-auth-token$/.test(k)) ?? '';
-		const session = JSON.parse(localStorage.getItem(key) ?? '{}');
-		localStorage.setItem(key, JSON.stringify({ ...session, expires_at: 1, expires_in: 0 }));
-	});

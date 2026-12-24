@@ -81,6 +81,28 @@ test('deletes the account after asking, and usage statistics never carry it', as
 	await expect(page.locator('#account-email')).toBeVisible();
 });
 
+test('opened offline with a session to refresh, the person is back in once the signal is', async ({
+	page
+}) => {
+	await mockSupabase(page);
+	await page.clock.install();
+	await signIn(page);
+	await expireSession(page);
+	const offline = (route: Route) => route.abort();
+	await page.route('**/*.supabase.co/**', offline);
+	await page.reload();
+	// The library tries for half a minute, gives up, and tries again every half a minute.
+	const untilShown = (shown: Locator) =>
+		expect(async () => {
+			await page.clock.fastForward('00:10');
+			await expect(shown).toBeVisible({ timeout: 500 });
+		}).toPass();
+	await untilShown(page.locator('#account-email'));
+
+	await page.unroute('**/*.supabase.co/**', offline);
+	await untilShown(page.getByTestId('account-email'));
+});
+
 test('a refused or cancelled provider sign-in says so and leaves the address clean', async ({
 	page
 }) => {
@@ -134,26 +156,4 @@ test('a provider already tied to another account says so', async ({ page }) => {
 	await mockSupabase(page);
 	await page.goto('/account?error=server_error&error_code=identity_already_exists');
 	await expect(page.getByTestId('account-error')).toContainText('già collegato a un altro account');
-});
-
-test('opened offline with a session to refresh, the person is back in once the signal is', async ({
-	page
-}) => {
-	await mockSupabase(page);
-	await page.clock.install();
-	await signIn(page);
-	await expireSession(page);
-	const offline = (route: Route) => route.abort();
-	await page.route('**/*.supabase.co/**', offline);
-	await page.reload();
-	// The library tries for half a minute, gives up, and tries again every half a minute.
-	const untilShown = (shown: Locator) =>
-		expect(async () => {
-			await page.clock.fastForward('00:10');
-			await expect(shown).toBeVisible({ timeout: 500 });
-		}).toPass();
-	await untilShown(page.locator('#account-email'));
-
-	await page.unroute('**/*.supabase.co/**', offline);
-	await untilShown(page.getByTestId('account-email'));
 });
