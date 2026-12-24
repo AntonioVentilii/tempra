@@ -144,6 +144,27 @@ test('an info note stays on screen, even from the right edge', async ({ page }) 
 	expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(viewport);
 });
 
+test('a load already in flight cannot undo a publish', async ({ page }) => {
+	const state = await mockSupabase(page);
+	await page.goto(`/coach?code=${SQUAD_CODE}&key=${COACH_KEY}`);
+	await expect(page.getByTestId('roster')).toBeVisible();
+
+	let release = () => {};
+	state.holdListResults = new Promise((resolve) => (release = resolve));
+	const loads = () => state.calls.filter((c) => c.fn === 'list_results').length;
+	const before = loads();
+	await page.getByRole('button', { name: 'Aggiorna' }).click();
+	await expect.poll(loads).toBeGreaterThan(before);
+
+	await page.fill('#c-msg', 'Oggi si soffre');
+	await publishConfig({ page, state });
+	const stale = page.waitForResponse(/list_results/);
+	release();
+	await stale;
+	await page.evaluate(() => new Promise((resolve) => setTimeout(resolve, 100)));
+	await expect(page.locator('#c-msg')).toHaveValue('Oggi si soffre');
+});
+
 test('coach link restores the session on a new device', async ({ page }) => {
 	await mockSupabase(page);
 	await page.goto(`/coach?code=${SQUAD_CODE.toLowerCase()}&key=${COACH_KEY}`);
