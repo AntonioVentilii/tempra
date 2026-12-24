@@ -21,7 +21,7 @@ import { skipLookOffer } from './look';
  * and never write to the live database. RPC bodies mirror what PostgREST
  * returns for the SECURITY DEFINER functions in supabase/migrations/; the
  * Realtime socket accepts every join and push, records what the page
- * broadcasts and plays back the empty signals other devices would send.
+ * broadcasts and plays back the signals other devices would send, all empty: no page reads what they carry.
  */
 export const SQUAD_CODE = 'TESTSQ';
 export const SQUAD_NAME = 'Test squad';
@@ -92,7 +92,7 @@ export interface MockState {
 	joined: string[];
 	/** Broadcasts the page sent on the squad topic, decoded. */
 	sent: { topic: string; event: string; payload: unknown }[];
-	/** Send an empty signal to every open socket: `config` as the database trigger does, `result` as an athlete does. */
+	/** Send a signal to every open socket: `config` as the database trigger does (its `updated_at` left out), `result` as an athlete does. */
 	signal: (event: 'config' | 'result') => void;
 }
 
@@ -141,6 +141,21 @@ const signedInRequest = (route: Route) => {
 			TEST_USER_ID
 	);
 };
+
+// The functions granted to a signed-in person alone, refused before they run to anybody else.
+const SIGNED_IN_ONLY = [
+	'create_my_squad',
+	'my_squads',
+	'join_squad',
+	'my_coach',
+	'share_history',
+	'leave_coach',
+	'stop_waiting',
+	'my_profile',
+	'save_profile',
+	'my_progress',
+	'delete_my_account'
+];
 
 // A token shaped like Supabase's (header.payload.signature), valid for an hour from now.
 const fakeJwt = () => {
@@ -354,6 +369,12 @@ const inviteHandle = (state: MockState, body: Record<string, unknown>) => {
 	return 'sent';
 };
 
+// The test person's own program, over the squad's while they are one of its athletes.
+const ownProgram = ({ people, programs }: MockState): Partial<SquadConfig> | undefined =>
+	people.members.some(({ user_id, role }) => user_id === TEST_USER_ID && role === 'athlete')
+		? programs[TEST_USER_ID]
+		: undefined;
+
 // Without a code the coach acts on their people outside any squad; with one, on the squad's.
 const dropInvite = (state: MockState, body: Record<string, unknown>) => {
 	const keep = (one: { user_id: string }) => one.user_id !== body.p_user;
@@ -367,6 +388,10 @@ const dropInvite = (state: MockState, body: Record<string, unknown>) => {
 	return null;
 };
 
+// What a mocked function gives back; an `Error` is the exception the SQL one raises.
+const answerRpc = (route: Route, answer: unknown) =>
+	answer instanceof Error ? json(route, { message: answer.message }, 400) : json(route, answer);
+
 // The invites by handle and the coach's people outside any squad.
 const HANDLE_RPCS: Record<string, (state: MockState, body: Record<string, unknown>) => unknown> = {
 	invite_by_handle: inviteHandle,
@@ -377,17 +402,61 @@ const HANDLE_RPCS: Record<string, (state: MockState, body: Record<string, unknow
 
 		return null;
 	},
+	admit_waiting: (state, body) => {
+		const { seats, athletes, avulso, waiting } = state.athletes;
+		const person = waiting.find((one) => one.user_id === body.p_user);
+
+		if (isNullish(person)) {
+			return new Error('no request');
+		}
+
+		if (athletes >= seats) {
+			return new Error('coach full');
+		}
+
+		state.athletes = {
+			...state.athletes,
+			athletes: athletes + 1,
+			full: athletes + 1 >= seats,
+			avulso: [...avulso, person],
+			waiting: waiting.filter((one) => one !== person)
+		};
+
+		return null;
+	},
+	decline_waiting: (state, body) => {
+		state.athletes.waiting = state.athletes.waiting.filter((one) => one.user_id !== body.p_user);
+
+		return null;
+	},
 	my_invites: (state) => state.myInvites,
 	athlete_program: (state, body) => state.programs[String(body.p_user)] ?? {},
 	set_athlete_program: (state, body) => {
 		state.programs[String(body.p_user)] = body.p_program as Partial<SquadConfig>;
 
+		// Only a squad has a channel; nothing in the app reads the program of an athlete with none yet.
+		if (nonNullish(body.p_code)) {
+			state.updated_at = new Date().toISOString();
+			state.signal('config');
+		}
+
 		return null;
 	},
 	answer_invite: (state, body) => {
+		if (!state.myInvites.some((one) => one.id === body.p_invite)) {
+			return new Error('unknown invite');
+		}
+
 		state.myInvites = state.myInvites.filter((one) => one.id !== body.p_invite);
 
-		return body.p_accept === true ? 'member' : 'declined';
+		if (body.p_accept !== true) {
+			return 'declined';
+		}
+
+		const status = peopleOf(state).full ? 'waiting' : 'active';
+		takeCoach(state, status, body.p_shares_history === true);
+
+		return status === 'waiting' ? 'waiting' : 'member';
 	}
 };
 
@@ -405,11 +474,18 @@ const PEOPLE_RPCS: Record<string, (state: MockState, body: Record<string, unknow
 		return null;
 	},
 	accept_join_request: (state, body) => {
-		const asked = state.people.requests.filter((one) => one.user_id === body.p_user);
-		state.people.requests = state.people.requests.filter((one) => !asked.includes(one));
-		state.people.members.push(
-			...asked.map((one) => ({ ...one, role: 'athlete' as const, owner: false }))
-		);
+		const asked = state.people.requests.find((one) => one.user_id === body.p_user);
+
+		if (isNullish(asked)) {
+			return new Error('no request');
+		}
+
+		if (peopleOf(state).full) {
+			return new Error('coach full');
+		}
+
+		state.people.requests = state.people.requests.filter((one) => one !== asked);
+		state.people.members.push({ ...asked, role: 'athlete', owner: false });
 
 		return null;
 	},
@@ -512,6 +588,7 @@ export const mockSupabase = async (
 		const coach =
 			body.p_coach_key === COACH_KEY ||
 			(isNullish(body.p_coach_key) &&
+				signedInRequest(route) &&
 				state.mine.some((squad) => squad.code === body.p_code && squad.role === 'coach'));
 
 		if (coach) {
@@ -544,10 +621,27 @@ export const mockSupabase = async (
 		const signedIn = signedInRequest(route);
 		state.calls.push({ fn, body, signedIn });
 
+		if (!signedIn && SIGNED_IN_ONLY.includes(fn)) {
+			await json(route, { message: `permission denied for function ${fn}` }, 401);
+
+			return;
+		}
+
 		const handleRpc = HANDLE_RPCS[fn];
 
 		if (nonNullish(handleRpc)) {
-			await json(route, handleRpc(state, body));
+			// With a squad's code the caller must coach it; with none they act as themselves, signed in.
+			if (nonNullish(body.p_code) && (await coachRefused(route, body))) {
+				return;
+			}
+
+			if (isNullish(body.p_code) && !signedIn) {
+				await json(route, { message: 'unauthorized' }, 400);
+
+				return;
+			}
+
+			await answerRpc(route, handleRpc(state, body));
 
 			return;
 		}
@@ -556,7 +650,7 @@ export const mockSupabase = async (
 
 		if (nonNullish(peopleRpc)) {
 			if (!(await coachRefused(route, body))) {
-				await json(route, peopleRpc(state, body));
+				await answerRpc(route, peopleRpc(state, body));
 			}
 
 			return;
@@ -570,9 +664,7 @@ export const mockSupabase = async (
 				return;
 			}
 			case 'join_squad':
-				await (signedIn
-					? joinSquadRpc(route, state, body)
-					: json(route, { message: 'not signed in' }, 400));
+				await joinSquadRpc(route, state, body);
 
 				return;
 			case 'get_squad':
@@ -586,7 +678,7 @@ export const mockSupabase = async (
 					{
 						code: SQUAD_CODE,
 						name: SQUAD_NAME,
-						config: state.config,
+						config: { ...state.config, ...(signedIn ? ownProgram(state) : {}) },
 						updated_at: state.updated_at
 					}
 				]);
@@ -688,12 +780,6 @@ export const mockSupabase = async (
 
 				return;
 			case 'my_progress':
-				if (!signedIn) {
-					await json(route, { message: 'permission denied for function my_progress' }, 401);
-
-					return;
-				}
-
 				await json(route, nonNullish(state.progress) ? [state.progress] : []);
 
 				return;
@@ -707,12 +793,6 @@ export const mockSupabase = async (
 
 				return;
 			case 'delete_my_account':
-				if (!signedIn) {
-					await json(route, { message: 'not signed in' }, 400);
-
-					return;
-				}
-
 				// The account's squads go with it, as the foreign keys do.
 				state.profile = undefined;
 				state.mine = [];
@@ -765,6 +845,12 @@ export const mockSupabase = async (
 			}
 			case 'delete_squad':
 				if (await coachRefused(route, body)) {
+					return;
+				}
+
+				if (!state.people.owner) {
+					await json(route, { message: 'unauthorized' }, 400);
+
 					return;
 				}
 

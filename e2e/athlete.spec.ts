@@ -115,6 +115,28 @@ test('the coach publishes and the athlete reads it again at once, on the squad s
 	await expect(page.getByText('Parametri aggiornati dal coach')).toBeVisible();
 });
 
+test('a signed-in athlete plays the program the coach set for them, not the squad’s', async ({
+	page
+}) => {
+	const state = await mockSupabase(page);
+	state.people.members = [
+		{
+			user_id: TEST_USER_ID,
+			name: 'Giulia',
+			role: 'athlete',
+			owner: false,
+			since: '2026-12-10T10:00:00Z'
+		}
+	];
+	state.programs = { [TEST_USER_ID]: { difficulty: 5 } };
+	await signIn(page);
+	await joinSquad(page, { name: 'Giulia' });
+
+	await expect(page.getByTestId('athlete-kpis').locator('[data-kpi-value]').first()).toHaveText(
+		'5'
+	);
+});
+
 test('signed in, the athlete’s blocks carry the account and their progress comes from it', async ({
 	page,
 	look

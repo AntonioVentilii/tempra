@@ -175,6 +175,32 @@ test('the coach lets a request in and removes an athlete', async ({ page }) => {
 	});
 });
 
+test('a coach’s link takes whoever joins to the panel of the squad', async ({ page }) => {
+	const state = await mockSupabase(page);
+	state.people.invites.coach = 'tok-coach';
+	state.profile = { handle: 'dario', display_name: 'Dario', birth_year: null };
+	await signIn(page);
+	await page.goto('/join?invite=tok-coach');
+	await page.getByTestId('invite-join').click();
+	await expect(page).toHaveURL(/\/coach$/);
+	await expect(page.getByTestId('squad-code')).toHaveText(SQUAD_CODE);
+	await expect(page.getByTestId('members')).toContainText('Dario');
+	// The account opens it, with no key to keep, and the link is spent.
+	expect(state.calls.findLast((c) => c.fn === 'squad_people')?.body.p_coach_key).toBeNull();
+	expect(state.people.invites).toEqual({});
+});
+
+test('the coach says no to who asks to join', async ({ page }) => {
+	const state = await mockSupabase(page);
+	state.people = { ...state.people, members: [member], requests: [request] };
+	await openOwnSquad(page, state);
+	await page.getByTestId('request-decline').click();
+	await expect(page.getByTestId('join-requests')).toHaveCount(0);
+	expect(state.calls.find((c) => c.fn === 'decline_join_request')?.body).toMatchObject({
+		p_user: request.user_id
+	});
+});
+
 test('the seats count the athletes of the owner in their other squads', async ({ page }) => {
 	const state = await mockSupabase(page);
 	state.people = {
@@ -305,6 +331,26 @@ test('a coach invites a client with no squad and sees their athletes outside squ
 	await expect(mine.getByTestId('avulso-athletes')).toHaveCount(0);
 });
 
+test('a coach lets one waiting athlete in outside any squad and says no to another', async ({
+	page
+}) => {
+	const state = await mockSupabase(page);
+	state.athletes.waiting = [
+		{ user_id: 'user-7', name: 'Nora', since: '2026-12-10T10:00:00Z' },
+		{ user_id: 'user-8', name: 'Ivo', since: '2026-12-11T10:00:00Z' }
+	];
+	await signIn(page);
+	await page.goto('/coach');
+
+	const mine = page.getByTestId('my-athletes');
+	await mine.getByTestId('request-accept').first().click();
+	await expect(mine.getByTestId('avulso-athletes')).toContainText('Nora');
+	await expect(mine.getByTestId('request-decline')).toHaveCount(1);
+	await mine.getByTestId('request-decline').click();
+	await expect(mine.getByTestId('join-requests')).toHaveCount(0);
+	await expect(mine).not.toContainText('Ivo');
+});
+
 test('an athlete accepts an invite by handle with an answer, and declines another', async ({
 	page
 }) => {
@@ -351,6 +397,28 @@ test('an athlete accepts an invite by handle with an answer, and declines anothe
 		p_invite: 'inv-2',
 		p_accept: false
 	});
+});
+
+test('accepting an invite by handle with no seat left is a wait', async ({ page }) => {
+	const state = await mockSupabase(page);
+	state.people = { ...state.people, seats: 0 };
+	state.myInvites = [
+		{
+			id: 'inv-1',
+			coach: 'Olga',
+			squad: null,
+			since: '2026-12-18T10:00:00Z',
+			switches: false,
+			current_coach: null
+		}
+	];
+	await signIn(page);
+	await page.fill('#account-handle', 'giulia_r');
+	await page.getByRole('button', { name: 'Salva' }).click();
+
+	await page.getByTestId('my-invite-share').click();
+	await expect(page.getByRole('status')).toContainText('Il coach ha finito i posti');
+	await expect(page.getByTestId('my-coach-waiting')).toBeVisible();
 });
 
 test("the coach sets one athlete's own program, keeping only what differs from the squad", async ({
