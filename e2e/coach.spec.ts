@@ -162,7 +162,8 @@ test('a load already in flight cannot undo a publish', async ({ page }) => {
 	release();
 	await stale;
 	await page.evaluate(() => new Promise((resolve) => setTimeout(resolve, 100)));
-	await expect(page.locator('#c-msg')).toHaveValue('Oggi si soffre');
+	// Read once: waiting would let the next poll hide a wrong answer.
+	expect(await page.locator('#c-msg').inputValue()).toBe('Oggi si soffre');
 });
 
 test('coach link restores the session on a new device', async ({ page }) => {
