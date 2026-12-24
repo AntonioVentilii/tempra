@@ -117,6 +117,18 @@ test('the coach publishes and the athlete reads it again at once, on the squad s
 	expect(state.joined).toHaveLength(1);
 });
 
+test('a change that keeps the date of the program still reaches the athlete', async ({ page }) => {
+	const state = await mockSupabase(page);
+	await joinSquad(page, { name: 'Giulia' });
+	const level = page.getByTestId('athlete-kpis').locator('[data-kpi-value]').first();
+	await expect(level).toHaveText('3');
+
+	// As when the person signs in: their own program, older than the squad's last publish.
+	state.config = { ...state.config, difficulty: 5 };
+	await page.reload();
+	await expect(level).toHaveText('5');
+});
+
 test('signed in, the athlete’s blocks carry the account and their progress comes from it', async ({
 	page,
 	look

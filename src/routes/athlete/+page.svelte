@@ -119,7 +119,8 @@
 		try {
 			const fresh = await getSquad({ code: squad.code });
 
-			if (nonNullish(fresh) && fresh.updated_at !== squad.updated_at) {
+			// Compared whole: signing in or losing one's own program changes it, and not its date.
+			if (nonNullish(fresh) && JSON.stringify(fresh) !== JSON.stringify(squad)) {
 				setSquad(fresh);
 
 				return true;
