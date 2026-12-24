@@ -21,6 +21,7 @@
 	import { t, type I18nKey } from '#lib/utils/i18n.utils.js';
 	import { handleInviteText, inviteLinks, memberName } from '#lib/utils/invite.utils.js';
 	import { nonNullish } from '#lib/utils/nullish.utils.js';
+	import { siteUrl } from '#lib/utils/site.utils.js';
 
 	/*
 	 * The actions on who is in the coach's squad: its links, its members and who asks to join. The
@@ -46,7 +47,7 @@
 	let programOf = $state<SquadMember | undefined>(undefined);
 
 	const { squadInvites: SquadInvites, squadMembers: SquadMembers } = $derived(COACH_VIEWS);
-	const links = $derived(inviteLinks({ origin: location.origin, invites: people.invites }));
+	const links = $derived(inviteLinks({ origin: siteUrl(''), invites: people.invites }));
 
 	// A change, then the squad read again; a failure is said with its toast.
 	const change = (action: () => Promise<void>) =>
