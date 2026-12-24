@@ -12,7 +12,7 @@
 	<p class="text-fg-2 text-sm">{t({ locale: $localeStore, key: 'coach.mine.text' })}</p>
 	{#if squads.length > 0}
 		<ul>
-			{#each squads as squad (squad.code)}
+			{#each squads as squad (squad.role + squad.code)}
 				<li class="border-line border-t">
 					<button
 						class="group flex w-full cursor-pointer items-center gap-4 py-4 text-left"
