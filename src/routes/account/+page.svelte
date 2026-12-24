@@ -38,8 +38,8 @@
 		signedInUserId
 	} from '#lib/utils/account.utils.js';
 	import { t, type I18nKey } from '#lib/utils/i18n.utils.js';
-	import { nonNullish } from '#lib/utils/nullish.utils.js';
-	import { onMount, tick } from 'svelte';
+	import { isNullish, nonNullish } from '#lib/utils/nullish.utils.js';
+	import { onDestroy, onMount, tick } from 'svelte';
 	import CoachPanel from './CoachPanel.svelte';
 
 	const {
@@ -89,7 +89,39 @@
 		}
 	};
 
-	// A new person signed in: their profile and providers; nobody: none.
+	/** How long after a failure the profile is read again: without it the page has nothing to show. */
+	const PROFILE_RETRY_MS = 5000;
+	let retry: ReturnType<typeof setTimeout> | undefined;
+	let closed = false;
+	onDestroy(() => (closed = true));
+
+	const sayFailed = () => toast(t({ locale: $localeStore, key: 'account.error.generic' }));
+
+	const readProfile = async (id: string) => {
+		try {
+			const loaded = await getMyProfile();
+
+			if (id === userId) {
+				profile = loaded;
+				profileLoaded = true;
+			}
+		} catch {
+			if (closed || id !== userId) {
+				return;
+			}
+
+			// Said once, not at every try.
+			if (isNullish(retry)) {
+				sayFailed();
+			}
+
+			retry = setTimeout(() => void readProfile(id), PROFILE_RETRY_MS);
+		}
+	};
+
+	// A new person signed in: their profile and providers; nobody: none. Read on its own, not as an
+	// action: it keeps what a provider's return just said, and a profile that could not be read is
+	// never drawn as an empty form, which saving would write over the one there is.
 	$effect(() => {
 		const id = signedInUserId($signInStore);
 		userId = id;
@@ -99,18 +131,18 @@
 
 		if (nonNullish(id)) {
 			codeSentTo = undefined;
-			void run(async () => {
-				try {
-					const [loaded] = await Promise.all([getMyProfile(), loadConnections()]);
-
-					if (id === userId) {
-						profile = loaded;
-					}
-				} finally {
-					profileLoaded = id === userId;
+			void readProfile(id);
+			loadConnections().catch(() => {
+				if (id === userId) {
+					sayFailed();
 				}
-			}, 'account.error.generic');
+			});
 		}
+
+		return () => {
+			clearTimeout(retry);
+			retry = undefined;
+		};
 	});
 
 	// Someone who left a page to sign in or choose a name goes back to it once both are done.
