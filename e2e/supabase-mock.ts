@@ -419,7 +419,7 @@ const HANDLE_RPCS: Record<string, (state: MockState, body: Record<string, unknow
 	set_athlete_program: (state, body) => {
 		state.programs[String(body.p_user)] = body.p_program as Partial<SquadConfig>;
 
-		// Only a squad has a channel: an athlete with none reads theirs at the next poll.
+		// Only a squad has a channel; nothing in the app reads the program of an athlete with none yet.
 		if (nonNullish(body.p_code)) {
 			state.updated_at = new Date().toISOString();
 			state.signal('config');
