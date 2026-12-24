@@ -11,6 +11,6 @@ describe('localDayOf', () => {
 
 describe('formatDay', () => {
 	it('writes a day with its year, in the locale', () => {
-		assert.equal(formatDay('2026-12-19T10:00:00Z', 'en-GB'), '19 Dec 2026');
+		assert.equal(formatDay({ iso: '2026-12-19T10:00:00Z', locale: 'en-GB' }), '19 Dec 2026');
 	});
 });

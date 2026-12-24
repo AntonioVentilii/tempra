@@ -19,7 +19,7 @@
 	];
 
 	const sinceOf = ({ squad, since }: MyCoach): string => {
-		const date = formatDay(since, LOCALE_TAG[$localeStore]);
+		const date = formatDay({ iso: since, locale: LOCALE_TAG[$localeStore] });
 
 		return isNullish(squad)
 			? t({ locale: $localeStore, key: 'account.coach.since.avulso', values: { date } })

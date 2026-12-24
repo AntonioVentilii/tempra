@@ -22,6 +22,6 @@
 </span>
 {#if nonNullish(athlete.lastAt)}
 	<span class="text-fg-2 tnum text-sm">
-		{formatWhen(athlete.lastAt, LOCALE_TAG[$localeStore])}
+		{formatWhen({ iso: athlete.lastAt, locale: LOCALE_TAG[$localeStore] })}
 	</span>
 {/if}

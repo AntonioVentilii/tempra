@@ -17,7 +17,7 @@ export const blockInfo = ({
 		key: 'athlete.info',
 		values: {
 			pressure: t({ locale, key: squad.config.time_pressure ? 'athlete.yes' : 'athlete.no' }),
-			when: formatWhen(squad.updated_at, LOCALE_TAG[locale])
+			when: formatWhen({ iso: squad.updated_at, locale: LOCALE_TAG[locale] })
 		}
 	})
 });
