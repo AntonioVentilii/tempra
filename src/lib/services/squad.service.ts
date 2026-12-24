@@ -1,4 +1,4 @@
-import { DEFAULT_SQUAD_CONFIG } from '#lib/constants/config.constants.js';
+import { DEFAULT_SQUAD_CONFIG, RESULTS_MAX } from '#lib/constants/config.constants.js';
 import {
 	anonymousSupabase,
 	rpcRow,
@@ -171,16 +171,15 @@ export const deleteAthleteResults = async ({
 export const deleteSquad = ({ session }: { session: CoachSession }) =>
 	coachCall({ fn: 'delete_squad', session, args: {} });
 
+/** The squad's latest results, as many as the database gives. */
 export const listResults = async ({
-	session,
-	limit = 100
+	session
 }: {
 	session: CoachSession;
-	limit?: number;
 }): Promise<RemoteResult[]> => {
 	const { data, error } = await supabase().rpc('list_results', {
 		...coachArgs(session),
-		p_limit: limit
+		p_limit: RESULTS_MAX
 	});
 
 	throwIfError(error);

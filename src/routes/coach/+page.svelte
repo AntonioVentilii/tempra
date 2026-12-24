@@ -45,7 +45,6 @@
 	import MyAthletesPanel from './MyAthletesPanel.svelte';
 	import SquadPeoplePanel from './SquadPeoplePanel.svelte';
 
-	const HISTORY_LIMIT = 1000;
 	const RECENT_LIMIT = 15;
 
 	let busy = $state(false);
@@ -140,7 +139,7 @@
 		try {
 			const [squad, rows, sums, inSquad] = await Promise.all([
 				getSquad({ code: session.code }),
-				listResults({ session, limit: HISTORY_LIMIT }),
+				listResults({ session }),
 				listAthleteTotals({ session }),
 				getSquadPeople({ session })
 			]);
