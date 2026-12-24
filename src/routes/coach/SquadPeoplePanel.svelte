@@ -96,14 +96,17 @@
 	onCopy={copy}
 	onRevoke={(role) => change(() => revokeSquadInvite({ session, role }))}
 />
-<SquadMembers
-	{people}
-	{busy}
-	onAccept={({ user_id }) => change(() => acceptJoinRequest({ session, userId: user_id }))}
-	onDecline={({ user_id }) => change(() => declineJoinRequest({ session, userId: user_id }))}
-	onRemove={remove}
-	onProgram={(member) => (programOf = member)}
-/>
+<!-- With no owner nobody joins as an athlete with an account: there is a list only once a coach is in. -->
+{#if people.invitable.includes('athlete') || people.members.length > 0}
+	<SquadMembers
+		{people}
+		{busy}
+		onAccept={({ user_id }) => change(() => acceptJoinRequest({ session, userId: user_id }))}
+		onDecline={({ user_id }) => change(() => declineJoinRequest({ session, userId: user_id }))}
+		onRemove={remove}
+		onProgram={(member) => (programOf = member)}
+	/>
+{/if}
 {#if nonNullish(programOf)}
 	<AthleteProgramPanel
 		{session}
