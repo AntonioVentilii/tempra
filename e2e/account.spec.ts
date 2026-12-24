@@ -84,6 +84,16 @@ test('deletes the account after asking, and usage statistics never carry it', as
 	await expect(page.locator('#account-email')).toBeVisible();
 });
 
+test('an account deleted just before the signal goes is said to be deleted', async ({ page }) => {
+	const state = await mockSupabase(page);
+	await signIn(page);
+	await page.route('**/auth/v1/logout**', (route) => route.abort());
+	page.once('dialog', (dialog) => void dialog.accept());
+	await page.getByTestId('account-delete').click();
+	await expect(page.getByRole('status')).toContainText('Account eliminato');
+	expect(state.accountDeleted).toBe(true);
+});
+
 test('opened offline with a session to refresh, the person is back in once the signal is', async ({
 	page
 }) => {

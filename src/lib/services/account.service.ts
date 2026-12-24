@@ -165,11 +165,12 @@ export const sessionPending = async (): Promise<boolean> =>
 
 /**
  * Deletes the signed-in person's account for good (`delete_my_account`), then forgets the session on
- * this device only: the server already dropped it with the person.
+ * this device only: the server already dropped it with the person, so whether it hears of this too
+ * changes nothing.
  */
 export const deleteMyAccount = async () => {
 	throwIfError((await supabase().rpc('delete_my_account')).error);
-	throwIfError((await supabase().auth.signOut({ scope: 'local' })).error);
+	await supabase().auth.signOut({ scope: 'local' });
 };
 
 /**
