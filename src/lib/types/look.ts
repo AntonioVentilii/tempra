@@ -336,8 +336,8 @@ export interface SquadDeleteProps {
 
 /*
  * One group of views per surface, so each route loads only its own. A look
- * provides each group in its folder (`<look>/shell.ts`, `pages.ts`, `athlete.ts`,
- * `coach.ts`, `games.ts`) and registers it in the matching registry
+ * provides each group in its folder (`<look>/shell.ts`, `pages.ts`, `account.ts`,
+ * `athlete.ts`, `coach.ts`, `games.ts`) and registers it in the matching registry
  * (`looks/shell.ts`...).
  */
 
