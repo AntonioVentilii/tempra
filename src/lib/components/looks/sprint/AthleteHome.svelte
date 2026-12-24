@@ -73,7 +73,7 @@
 			class="w-full max-w-80"
 			in:scale={{ start: 1.6, duration: motionMs(520), easing: backOut }}
 		>
-			<Bib band="Tempra · {squad.name}" class="-rotate-3">
+			<Bib band="{t({ locale: $localeStore, key: 'app.name' })} · {squad.name}" class="-rotate-3">
 				<p class="heading tnum text-[8.5rem] leading-[.95]">
 					<span class="sr-only">{t({ locale: $localeStore, key: 'summary.index' })}:</span>
 					{latest ?? MISSING_VALUE}

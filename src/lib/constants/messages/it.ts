@@ -148,6 +148,7 @@ export const it = {
 	'summary.delta': 'rispetto al blocco precedente',
 	'progress.level': 'Livello {level}',
 	'progress.level.up': 'Livello {level} raggiunto',
+	'progress.xp.label': 'XP',
 	'progress.xp': '{xp} / {max} XP',
 	'progress.xp.gain': '+{n} XP',
 	'progress.streak': 'Giorno {n} di fila',

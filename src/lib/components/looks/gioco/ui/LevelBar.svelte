@@ -27,7 +27,11 @@
 <div class="flex items-center gap-3">
 	<LevelBadge level={at.level} {reached} />
 	<div class="flex flex-1 flex-col gap-1">
-		<Bar share={at.xp / XP_PER_LEVEL} label="XP" valuetext={xpText} />
+		<Bar
+			share={at.xp / XP_PER_LEVEL}
+			label={t({ locale: $localeStore, key: 'progress.xp.label' })}
+			valuetext={xpText}
+		/>
 		<p class="tnum text-fg-2 text-xs font-semibold" aria-hidden="true">{xpText}</p>
 	</div>
 </div>
