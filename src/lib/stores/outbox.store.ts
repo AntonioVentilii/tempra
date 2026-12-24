@@ -17,6 +17,18 @@ export const queueResult = (item: OutgoingResult) => outboxStore.push(item);
 export const forgetQueuedOf = (account: string) =>
 	outboxStore.remove(outboxStore.items().filter((item) => item.account === account));
 
+// Whether a block leaves the queue: stored by the server, or for a squad the coach deleted, which
+// will never accept it. Anything else (offline) keeps it for the next try.
+const deliver = async (item: OutgoingResult): Promise<'sent' | 'dropped' | 'kept'> => {
+	try {
+		await submitResult(item);
+
+		return 'sent';
+	} catch (err: unknown) {
+		return err instanceof Error && err.message === UNKNOWN_SQUAD ? 'dropped' : 'kept';
+	}
+};
+
 let flushing = false;
 
 /**
@@ -43,14 +55,14 @@ export const flushOutbox = async (): Promise<number> => {
 				break;
 			}
 
-			try {
-				await submitResult(head);
+			const outcome = await deliver(head);
+
+			if (outcome === 'kept') {
+				break;
+			}
+
+			if (outcome === 'sent') {
 				sent++;
-			} catch (err: unknown) {
-				// A squad the coach deleted will never accept it: drop it instead of retrying forever.
-				if (!(err instanceof Error) || err.message !== UNKNOWN_SQUAD) {
-					break;
-				}
 			}
 
 			// Removed by identity: a block that ended while this one was in flight stays queued.

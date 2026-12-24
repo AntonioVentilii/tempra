@@ -3,15 +3,5 @@
     "complexity": {
       "count": 1
     }
-  },
-  "src/lib/stores/outbox.store.ts": {
-    "max-depth": {
-      "count": 1
-    }
-  },
-  "src/service-worker/index.ts": {
-    "no-restricted-syntax": {
-      "count": 1
-    }
   }
 }
